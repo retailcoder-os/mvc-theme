@@ -410,7 +410,7 @@ function mvc_register_all_rest_routes() {
         ),
     ));
 
-    // 21b. /settings/toggle-update-lock - RetailCoder StoreFront Update Shield Toggle
+    // 21b. /settings/toggle-update-lock - RetailCoder™ StoreFront Update Shield Toggle
     register_rest_route($namespace, '/settings/toggle-update-lock', array(
         'methods'             => WP_REST_Server::CREATABLE,
         'callback'            => 'mvc_rest_toggle_update_lock',
@@ -1650,7 +1650,7 @@ function mvc_rest_update_settings($request) {
     return rest_ensure_response($settings);
 }
 
-// 21b. /settings/toggle-update-lock - RetailCoder StoreFront Update Shield Toggle
+// 21b. /settings/toggle-update-lock - RetailCoder™ StoreFront Update Shield Toggle
 function mvc_rest_toggle_update_lock($request) {
     $settings = get_option('mvc_settings', array());
     $current = isset($settings['lock_updates']) ? (bool) $settings['lock_updates'] : true;
@@ -1679,7 +1679,7 @@ function mvc_rest_toggle_update_lock($request) {
         'success' => true,
         'locked'  => $new_state,
         'message' => $new_state
-            ? 'RetailCoder StoreFront [RC:StoreFront] Shield active: Theme & system updates are safely locked.'
+            ? 'RetailCoder™ StoreFront [RC:StoreFront] Shield active: Theme & system updates are safely locked.'
             : 'Maintenance Mode: Theme & system updates are temporarily unlocked.',
     ));
 }

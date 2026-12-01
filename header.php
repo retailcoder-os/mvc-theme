@@ -1,6 +1,6 @@
 <?php
 /**
- * Custom Header for M.V. College, Buxar (RetailCoder StoreFront [RC:StoreFront] Theme)
+ * Custom Header for M.V. College, Buxar (RetailCoder™ StoreFront [RC:StoreFront] Theme)
  * https://retailcoder.com
  * Universal 10/10 Standard Directive Implementation
  * 100% Repository Self-Contained | Zero Remote Dependencies

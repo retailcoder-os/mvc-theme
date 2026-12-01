@@ -1,6 +1,6 @@
 <?php
 /**
- * RetailCoder StoreFront [RC:StoreFront] Universal Email OTP Verification Engine
+ * RetailCoder™ StoreFront [RC:StoreFront] Universal Email OTP Verification Engine
  *
  * Implements 100% authentic email verification via One-Time Password (OTP)
  * across all public collegiate forms (Grievance, Alumni, Help Desk, Surveys, WPForms).

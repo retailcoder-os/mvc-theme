@@ -1,6 +1,6 @@
 <?php
 /**
- * RetailCoder StoreFront [RC:StoreFront] Hardened Security & Anti-Bot Defense Engine
+ * RetailCoder™ StoreFront [RC:StoreFront] Hardened Security & Anti-Bot Defense Engine
  *
  * Implements HTTP security headers, XML-RPC suppression, user enumeration protection,
  * generic login security, anti-bot honeypot shields, and malicious request filtering.

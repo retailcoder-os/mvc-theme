@@ -1,6 +1,6 @@
 <?php
 /**
- * RetailCoder StoreFront [RC:StoreFront] Master 10/10 SEO & Structured Data Engine
+ * RetailCoder™ StoreFront [RC:StoreFront] Master 10/10 SEO & Structured Data Engine
  *
  * Implements comprehensive JSON-LD Schema (CollegeOrUniversity, EducationalOrganization,
  * BreadcrumbList, WebSite, NewsArticle), high-intent meta keywords, OpenGraph/Twitter Cards,

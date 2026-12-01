@@ -1,6 +1,6 @@
 <?php
 /**
- * RetailCoder StoreFront [RC:StoreFront] Theme functions and definitions
+ * RetailCoder™ StoreFront [RC:StoreFront] Theme functions and definitions
  * https://retailcoder.com
  */
 

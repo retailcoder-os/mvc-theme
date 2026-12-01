@@ -1,9 +1,9 @@
 <?php
 /**
  * Grand Institutional Footer for Maharshi Vishwamitra Mahavidyalaya, Buxar
- * RetailCoder StoreFront [RC:StoreFront] Theme
+ * RetailCoder™ StoreFront [RC:StoreFront] Theme
  * Universal Directives: Royal Navy (#002147), Institutional Maroon (#800000), Metallic Gold (#D4AF37)
- * Powered by RetailCoder (https://retailcoder.com)
+ * Powered by RetailCoder™ (https://retailcoder.com)
  */
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
@@ -363,7 +363,7 @@ $active_count       = (is_array($active_transient) && count($active_transient) >
                 <div class="mvc-bottom-copyright">
                     <span class="mvc-inst-copy">&copy;&nbsp;<?php echo date('Y'); ?> <strong>Maharshi Vishwamitra Mahavidyalaya, Buxar</strong></span>
                     <span class="mvc-sep mvc-sep-credits" aria-hidden="true">&bull;</span>
-                    <span class="mvc-dev-inline">Designed by <a href="https://retailcoder.com" target="_blank" rel="noopener" class="mvc-credit-link">RetailCoder</a></span>
+                    <span class="mvc-dev-inline">Designed by <a href="https://retailcoder.com" target="_blank" rel="noopener" class="mvc-credit-link">RetailCoder™</a></span>
                     <span class="mvc-sep" aria-hidden="true">&bull;</span>
                     <span class="mvc-dev-inline">Managed by <a href="https://swadeshihost.com" target="_blank" rel="noopener" class="mvc-credit-link">Swadeshi Store</a></span>
                 </div>

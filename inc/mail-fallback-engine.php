@@ -1,6 +1,6 @@
 <?php
 /**
- * RetailCoder StoreFront [RC:StoreFront] Universal Mail & Centralized SMTP Fallback Engine
+ * RetailCoder™ StoreFront [RC:StoreFront] Universal Mail & Centralized SMTP Fallback Engine
  *
  * Provides a single centralized SMTP fallback configuration and dispatcher for the entire site.
  * Ensures:

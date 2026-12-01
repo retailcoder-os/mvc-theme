@@ -1,15 +1,15 @@
 <?php
 /**
- * RetailCoder StoreFront [RC:StoreFront] Update Shield & Theme Protection Engine
+ * RetailCoder™ StoreFront [RC:StoreFront] Update Shield & Theme Protection Engine
  * 
  * Version 1.0.0
- * Author: RetailCoder (https://retailcoder.com)
+ * Author: RetailCoder™ (https://retailcoder.com)
  * 
  * Prevents inadvertent parent theme (Astra) or dependency updates from
  * overwriting custom templates, modifying responsive hooks, or breaking
  * institutional layouts. Provides an instant toggle in Command Center Settings.
  * 
- * @package RetailCoder_StoreFront
+ * @package RetailCoder™_StoreFront
  */
 
 if (!defined('ABSPATH')) {
@@ -17,7 +17,7 @@ if (!defined('ABSPATH')) {
 }
 
 /**
- * Check if the RetailCoder StoreFront update lock is active.
+ * Check if the RetailCoder™ StoreFront update lock is active.
  *
  * Defaults to true (Safe Mode Locked).
  *
@@ -33,7 +33,7 @@ function mvc_is_update_locked() {
 
 /**
  * Filter WordPress theme update transients.
- * Blinds WordPress update checks for Astra and RetailCoder StoreFront child theme.
+ * Blinds WordPress update checks for Astra and RetailCoder™ StoreFront child theme.
  *
  * @param object $transient Update transient
  * @return object Modified transient
@@ -95,7 +95,7 @@ function mvc_shield_auto_update_core($update, $item) {
 add_filter('auto_update_core', 'mvc_shield_auto_update_core', 99, 2);
 
 /**
- * Hard abort if an upgrader attempts to overwrite Astra or RetailCoder StoreFront while locked.
+ * Hard abort if an upgrader attempts to overwrite Astra or RetailCoder™ StoreFront while locked.
  *
  * @param bool|WP_Error $return
  * @param array $hook_extra Upgrader parameters
@@ -111,7 +111,7 @@ function mvc_shield_pre_install_guard($return, $hook_extra) {
         if (in_array($theme_slug, array('astra', 'astra-child', 'mvc-theme', 'retailcoder-storefront', 'retailcoder-edu'), true)) {
             return new WP_Error(
                 'rc_storefront_theme_locked',
-                __('RetailCoder StoreFront [RC:StoreFront] Shield: Theme updates are locked to protect customized institutional templates. Toggle OFF the update lock in Command Center Settings if you wish to perform maintenance.', 'retailcoder-storefront')
+                __('RetailCoder™ StoreFront [RC:StoreFront] Shield: Theme updates are locked to protect customized institutional templates. Toggle OFF the update lock in Command Center Settings if you wish to perform maintenance.', 'retailcoder-storefront')
             );
         }
     }
@@ -158,10 +158,10 @@ function mvc_shield_admin_notices() {
         ?>
         <div class="notice notice-info" style="border-left:4px solid #002147; background:#F8FAFC; padding:12px 16px; margin:15px 0; border-radius:6px; box-shadow:0 1px 3px rgba(0,0,0,0.05); display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px;">
             <div style="display:flex; align-items:center; gap:12px;">
-                <img src="<?php echo esc_url($icon_url); ?>" alt="RetailCoder" width="32" height="32" style="background:#ffffff; padding:2px; border-radius:6px; box-shadow:0 1px 3px rgba(0,0,0,0.1);">
+                <img src="<?php echo esc_url($icon_url); ?>" alt="RetailCoder™" width="32" height="32" style="background:#ffffff; padding:2px; border-radius:6px; box-shadow:0 1px 3px rgba(0,0,0,0.1);">
                 <div>
                     <div style="display:flex; align-items:center; gap:6px;">
-                        <strong style="color:#002147; font-size:14px;">RetailCoder StoreFront [RC:StoreFront] Shield Active</strong>
+                        <strong style="color:#002147; font-size:14px;">RetailCoder™ StoreFront [RC:StoreFront] Shield Active</strong>
                         <span style="font-size:10px; background:#10B981; color:#ffffff; font-weight:700; padding:2px 6px; border-radius:10px; text-transform:uppercase;">Safe Mode</span>
                     </div>
                     <div style="font-size:12.5px; color:#475569; margin-top:2px;">
@@ -180,10 +180,10 @@ function mvc_shield_admin_notices() {
         ?>
         <div class="notice notice-warning" style="border-left:4px solid #F59E0B; background:#FFFBEB; padding:12px 16px; margin:15px 0; border-radius:6px; box-shadow:0 1px 3px rgba(0,0,0,0.05); display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px;">
             <div style="display:flex; align-items:center; gap:12px;">
-                <img src="<?php echo esc_url($icon_url); ?>" alt="RetailCoder" width="32" height="32" style="background:#ffffff; padding:2px; border-radius:6px; box-shadow:0 1px 3px rgba(0,0,0,0.1);">
+                <img src="<?php echo esc_url($icon_url); ?>" alt="RetailCoder™" width="32" height="32" style="background:#ffffff; padding:2px; border-radius:6px; box-shadow:0 1px 3px rgba(0,0,0,0.1);">
                 <div>
                     <div style="display:flex; align-items:center; gap:6px;">
-                        <strong style="color:#92400E; font-size:14px;">⚠️ RetailCoder StoreFront [RC:StoreFront] Maintenance Mode</strong>
+                        <strong style="color:#92400E; font-size:14px;">⚠️ RetailCoder™ StoreFront [RC:StoreFront] Maintenance Mode</strong>
                         <span style="font-size:10px; background:#F59E0B; color:#ffffff; font-weight:700; padding:2px 6px; border-radius:10px; text-transform:uppercase;">Updates Allowed</span>
                     </div>
                     <div style="font-size:12.5px; color:#78350F; margin-top:2px;">
