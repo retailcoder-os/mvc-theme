@@ -3222,7 +3222,7 @@ function mvc_render_homepage() {
                                 'post_type'      => 'notice',
                                 'posts_per_page' => 12,
                                 'post_status'    => 'publish',
-                                'orderby'        => 'date',
+                                'orderby'        => 'modified',
                                 'order'          => 'DESC',
                                 'tax_query'      => array(
                                     array('taxonomy' => 'audience', 'field' => 'slug', 'terms' => array('students', 'student'))
@@ -3231,13 +3231,6 @@ function mvc_render_homepage() {
 
                             $s_posts = $s_query->posts;
                             if (!empty($s_posts)) {
-                                usort($s_posts, function($a, $b) {
-                                    $d_a = get_field('date_picker', $a->ID) ?: get_the_date('Ymd', $a->ID);
-                                    $d_b = get_field('date_picker', $b->ID) ?: get_the_date('Ymd', $b->ID);
-                                    $cmp = strcmp($d_b, $d_a);
-                                    return $cmp !== 0 ? $cmp : strcmp($b->post_date, $a->post_date);
-                                });
-
                                 foreach ($s_posts as $p) :
                                     setup_postdata($p);
                                     $raw_d = get_field('date_picker', $p->ID);
@@ -3296,19 +3289,17 @@ function mvc_render_homepage() {
                         </div>
 
                         <?php
-                        // Fetch all published events
+                        // Fetch all published events ordered by last update date DESC
                         $all_events = get_posts(array(
                             'post_type'      => 'event',
                             'posts_per_page' => -1,
                             'post_status'    => 'publish',
-                            'orderby'        => 'date',
+                            'orderby'        => 'modified',
                             'order'          => 'DESC'
                         ));
 
                         $count_upcoming = 0;
                         $count_completed = 0;
-                        $upcoming_events = array();
-                        $completed_events = array();
 
                         if (!empty($all_events)) {
                             foreach ($all_events as $ev) {
@@ -3316,16 +3307,13 @@ function mvc_render_homepage() {
                                 $st = (!empty($terms) && !is_wp_error($terms)) ? strtolower($terms[0]->slug) : 'completed';
                                 if ($st === 'upcoming') {
                                     $count_upcoming++;
-                                    $upcoming_events[] = $ev;
                                 } else {
                                     $count_completed++;
-                                    $completed_events[] = $ev;
                                 }
                             }
                         }
 
-                        // Order: Upcoming milestones first, followed by concluded chronologically (latest first)
-                        $sorted_events = array_merge($upcoming_events, $completed_events);
+                        $sorted_events = $all_events;
                         ?>
 
                         <!-- Switcher Tabs -->
@@ -3486,19 +3474,12 @@ function mvc_render_homepage() {
                                 'post_type'      => 'tender',
                                 'posts_per_page' => 12,
                                 'post_status'    => 'publish',
-                                'orderby'        => 'date',
+                                'orderby'        => 'modified',
                                 'order'          => 'DESC'
                             ));
 
                             $board_tenders = array();
                             if (!empty($tender_posts)) {
-                                usort($tender_posts, function($a, $b) {
-                                    $d_a = get_post_meta($a->ID, 'tender_date', true) ?: get_the_date('Ymd', $a->ID);
-                                    $d_b = get_post_meta($b->ID, 'tender_date', true) ?: get_the_date('Ymd', $b->ID);
-                                    $cmp = strcmp($d_b, $d_a);
-                                    return $cmp !== 0 ? $cmp : strcmp($b->post_date, $a->post_date);
-                                });
-
                                 foreach ($tender_posts as $tp) {
                                     $t_id       = $tp->ID;
                                     $raw_d      = get_post_meta($t_id, 'tender_date', true);
