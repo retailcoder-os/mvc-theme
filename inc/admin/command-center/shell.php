@@ -1134,15 +1134,15 @@ if (function_exists('mvc_render_command_center_preloader')) {
                             </div>
                         </div>
 
-                        <!-- 3. Pin to Homepage Toggle -->
+                        <!-- 3. Pin to Topbar Toggle -->
                         <div style="background:var(--mvc-card-bg, #f8fafc); border:1px solid var(--mvc-border); border-radius:8px; padding:12px 16px; display:flex; align-items:center; justify-content:space-between; gap:12px;">
                             <div>
-                                <div style="font-weight:700; font-size:13.5px; color:var(--mvc-text);">Featured on Homepage &amp; Marquee</div>
-                                <div style="font-size:12px; color:var(--mvc-text-muted);">Pin this notice prominently to the homepage ticker, notification modal, and urgent circulars bar.</div>
+                                <div style="font-weight:700; font-size:13.5px; color:var(--mvc-text);">Spotlight in Topbar Ticker</div>
+                                <div style="font-size:12px; color:var(--mvc-text-muted);">Pin this notice to the topbar marquee ribbon across the website (homepage boards always show latest first).</div>
                             </div>
                             <label style="display:inline-flex; align-items:center; cursor:pointer; gap:8px;">
-                                <input type="checkbox" id="mvcNoticePinHomepage" checked style="width:18px; height:18px; accent-color:var(--mvc-navy, #002147); cursor:pointer;">
-                                <span style="font-size:13px; font-weight:700;">Pin to Homepage</span>
+                                <input type="checkbox" id="mvcNoticePinTopbar" style="width:18px; height:18px; accent-color:var(--mvc-navy, #002147); cursor:pointer;">
+                                <span style="font-size:13px; font-weight:700;">Pin to Topbar</span>
                             </label>
                         </div>
 
@@ -1234,12 +1234,12 @@ if (function_exists('mvc_render_command_center_preloader')) {
 
                         <div style="background:var(--mvc-card-bg, #f8fafc); border:1px solid var(--mvc-border); border-radius:8px; padding:12px 16px; display:flex; align-items:center; justify-content:space-between; gap:12px;">
                             <div>
-                                <div style="font-weight:700; font-size:13.5px; color:var(--mvc-text);">Featured on Homepage Events Board</div>
-                                <div style="font-size:12px; color:var(--mvc-text-muted);">Pin this event to the top of the Homepage Campus Events board with a priority badge.</div>
+                                <div style="font-weight:700; font-size:13.5px; color:var(--mvc-text);">Spotlight in Topbar Ticker</div>
+                                <div style="font-size:12px; color:var(--mvc-text-muted);">Pin this event to the topbar marquee ribbon across the website.</div>
                             </div>
                             <label style="display:inline-flex; align-items:center; cursor:pointer; gap:8px;">
-                                <input type="checkbox" id="mvcEventPinHomepage" style="width:18px; height:18px; accent-color:var(--mvc-navy, #002147); cursor:pointer;">
-                                <span style="font-size:13px; font-weight:700;">Pin to Homepage</span>
+                                <input type="checkbox" id="mvcEventPinTopbar" style="width:18px; height:18px; accent-color:var(--mvc-navy, #002147); cursor:pointer;">
+                                <span style="font-size:13px; font-weight:700;">Pin to Topbar</span>
                             </label>
                         </div>
 
@@ -1345,12 +1345,12 @@ if (function_exists('mvc_render_command_center_preloader')) {
 
                         <div style="background:var(--mvc-card-bg, #f8fafc); border:1px solid var(--mvc-border); border-radius:8px; padding:12px 16px; display:flex; align-items:center; justify-content:space-between; gap:12px;">
                             <div>
-                                <div style="font-weight:700; font-size:13.5px; color:var(--mvc-text);">Featured on Homepage Tenders Board</div>
-                                <div style="font-size:12px; color:var(--mvc-text-muted);">Pin this tender notice to the top of the Homepage Tenders &amp; Procurement panel.</div>
+                                <div style="font-weight:700; font-size:13.5px; color:var(--mvc-text);">Spotlight in Topbar Ticker</div>
+                                <div style="font-size:12px; color:var(--mvc-text-muted);">Pin this tender notice to the topbar marquee ribbon across the website.</div>
                             </div>
                             <label style="display:inline-flex; align-items:center; cursor:pointer; gap:8px;">
-                                <input type="checkbox" id="mvcTenderPinHomepage" checked style="width:18px; height:18px; accent-color:var(--mvc-navy, #002147); cursor:pointer;">
-                                <span style="font-size:13px; font-weight:700;">Pin to Homepage</span>
+                                <input type="checkbox" id="mvcTenderPinTopbar" style="width:18px; height:18px; accent-color:var(--mvc-navy, #002147); cursor:pointer;">
+                                <span style="font-size:13px; font-weight:700;">Pin to Topbar</span>
                             </label>
                         </div>
 

@@ -304,38 +304,82 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
 				<div class="mvc-ticker mvc-ribbon-ticker" id="mvcNoticeTicker" aria-label="Official announcements and notices" title="Pause on hover to click">
 					<div class="mvc-ticker-track" id="mvcTickerTrack">
 						<?php
-						$latest_notices = new WP_Query(array( 
-							'post_type'      => array('notice', 'notices'), 
+						$pinned_topbar_posts = get_posts(array(
+							'post_type'      => array('notice', 'notices', 'event', 'tender'),
 							'posts_per_page' => 8,
 							'post_status'    => 'publish',
+							'meta_query'     => array(
+								array(
+									'key'     => 'pin_to_topbar',
+									'value'   => '1',
+									'compare' => '=',
+								),
+							),
 							'orderby'        => 'date',
-							'order'          => 'DESC'
+							'order'          => 'DESC',
 						));
 
-						if ($latest_notices->have_posts()) :
-							while ($latest_notices->have_posts()) : $latest_notices->the_post();
-								$pdf_val = get_field('pdf_file');
+						$pinned_ids = wp_list_pluck($pinned_topbar_posts, 'ID');
+						$remaining_slots = max(0, 8 - count($pinned_topbar_posts));
+						$latest_notices_posts = array();
+						if ($remaining_slots > 0) {
+							$latest_notices_posts = get_posts(array(
+								'post_type'      => array('notice', 'notices'),
+								'posts_per_page' => $remaining_slots,
+								'post_status'    => 'publish',
+								'post__not_in'   => $pinned_ids,
+								'orderby'        => 'date',
+								'order'          => 'DESC',
+							));
+						}
+
+						$ticker_items = array_merge($pinned_topbar_posts, $latest_notices_posts);
+
+						if (!empty($ticker_items)) :
+							foreach ($ticker_items as $tk_post) :
+								$tk_id   = $tk_post->ID;
+								$tk_type = $tk_post->post_type;
+								$is_pinned_topbar = (bool) get_post_meta($tk_id, 'pin_to_topbar', true);
+
+								$pdf_val = ($tk_type === 'event')
+									? (function_exists('get_field') ? get_field('event_brochure_pdf', $tk_id) : get_post_meta($tk_id, 'event_brochure_pdf', true))
+									: (function_exists('get_field') ? get_field('pdf_file', $tk_id) : get_post_meta($tk_id, 'pdf_file', true));
+
 								$pdf_url = '';
 								if (is_array($pdf_val) && !empty($pdf_val['url'])) $pdf_url = $pdf_val['url'];
 								elseif (is_numeric($pdf_val) && (int)$pdf_val > 0) $pdf_url = wp_get_attachment_url((int)$pdf_val);
 								elseif (is_string($pdf_val) && !empty($pdf_val) && $pdf_val !== '0') $pdf_url = $pdf_val;
-								if (empty($pdf_url)) $pdf_url = get_post_meta(get_the_ID(), '_pdf_url', true);
-								
-								$link = $pdf_url ? esc_url($pdf_url) : get_permalink();
-								$is_pdf = !empty($pdf_url);
-								$date_str = get_the_date('d M Y');
+								if (empty($pdf_url)) {
+									$att_id = get_post_meta($tk_id, '_pdf_attachment_id', true);
+									if ($att_id) $pdf_url = wp_get_attachment_url((int)$att_id);
+								}
+								if (empty($pdf_url)) $pdf_url = get_post_meta($tk_id, '_pdf_url', true);
+								if (empty($pdf_url) && $tk_type === 'tender') {
+									$fname = get_post_meta($tk_id, 'tender_file_name', true);
+									if (!empty($fname)) $pdf_url = home_url('/wp-content/uploads/tender/' . ltrim($fname, '/'));
+								}
+
+								$link     = ($tk_type === 'event') ? get_permalink($tk_id) : ($pdf_url ? esc_url($pdf_url) : get_permalink($tk_id));
+								$is_pdf   = !empty($pdf_url) && $tk_type !== 'event';
+								$date_str = get_the_date('d M Y', $tk_id);
 								?>
-								<a href="<?php echo $link; ?>" target="_blank" rel="noopener" class="mvc-ticker-link" title="<?php echo esc_attr(get_the_title()); ?>">
+								<a href="<?php echo esc_url($link); ?>" <?php echo ($is_pdf || $is_pinned_topbar) ? 'target="_blank" rel="noopener"' : ''; ?> class="mvc-ticker-link<?php echo $is_pinned_topbar ? ' mvc-ticker-priority' : ''; ?>" title="<?php echo esc_attr(get_the_title($tk_id)); ?>">
+									<?php if ($tk_type === 'tender') : ?>
+										<span class="mvc-ticker-pill">TENDER</span>
+									<?php elseif ($tk_type === 'event') : ?>
+										<span class="mvc-ticker-pill">EVENT</span>
+									<?php elseif ($is_pinned_topbar) : ?>
+										<span class="mvc-ticker-pill">PINNED</span>
+									<?php endif; ?>
 									<span class="mvc-ticker-date"><?php echo esc_html($date_str); ?></span>
-									<span class="mvc-ticker-text"><?php echo esc_html(wp_strip_all_tags(get_the_title())); ?></span>
+									<span class="mvc-ticker-text"><?php echo esc_html(wp_strip_all_tags(get_the_title($tk_id))); ?></span>
 									<?php if ($is_pdf): ?>
 										<span class="mvc-ticker-tag">PDF ↗</span>
 									<?php endif; ?>
 								</a>
 								<span class="mvc-ticker-sep" aria-hidden="true">✦</span>
 								<?php
-							endwhile;
-							wp_reset_postdata();
+							endforeach;
 						else:
 							?>
 							<a href="<?php echo esc_url(home_url('/')); ?>" class="mvc-ticker-link">

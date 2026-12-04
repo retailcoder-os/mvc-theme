@@ -772,7 +772,7 @@ function mvc_maybe_seed_default_tenders() {
             update_post_meta($post_id, 'tender_status', $status);
             update_post_meta($post_id, 'tender_category_label', $category);
             update_post_meta($post_id, 'tender_file_size', !empty($t['file_size']) ? sanitize_text_field($t['file_size']) : '');
-            update_post_meta($post_id, 'pin_to_homepage', 0);
+            update_post_meta($post_id, 'pin_to_topbar', 0);
             update_post_meta($post_id, 'new_badge', 0);
             if (!empty($file_url)) {
                 update_post_meta($post_id, '_pdf_url', $file_url);

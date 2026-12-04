@@ -988,14 +988,6 @@ function mvc_render_events_grid() {
         'orderby'        => 'date',
         'order'          => 'DESC'
     ]);
-    if (!empty($events)) {
-        usort($events, function($a, $b) {
-            $pin_a = (int) (function_exists('get_field') ? get_field('pin_to_homepage', $a->ID) : get_post_meta($a->ID, 'pin_to_homepage', true));
-            $pin_b = (int) (function_exists('get_field') ? get_field('pin_to_homepage', $b->ID) : get_post_meta($b->ID, 'pin_to_homepage', true));
-            if ($pin_a !== $pin_b) return $pin_b <=> $pin_a;
-            return strcmp($b->post_date, $a->post_date);
-        });
-    }
 
     // Fallback collegiate photos array if post has no thumbnail (100% verified physical files)
     $fallback_photos = [

@@ -3222,6 +3222,8 @@ function mvc_render_homepage() {
                                 'post_type'      => 'notice',
                                 'posts_per_page' => 12,
                                 'post_status'    => 'publish',
+                                'orderby'        => 'date',
+                                'order'          => 'DESC',
                                 'tax_query'      => array(
                                     array('taxonomy' => 'audience', 'field' => 'slug', 'terms' => array('students', 'student'))
                                 )
@@ -3230,12 +3232,10 @@ function mvc_render_homepage() {
                             $s_posts = $s_query->posts;
                             if (!empty($s_posts)) {
                                 usort($s_posts, function($a, $b) {
-                                    $pin_a = (int) get_field('pin_to_homepage', $a->ID);
-                                    $pin_b = (int) get_field('pin_to_homepage', $b->ID);
-                                    if ($pin_a !== $pin_b) return $pin_b <=> $pin_a;
                                     $d_a = get_field('date_picker', $a->ID) ?: get_the_date('Ymd', $a->ID);
                                     $d_b = get_field('date_picker', $b->ID) ?: get_the_date('Ymd', $b->ID);
-                                    return strcmp($d_b, $d_a);
+                                    $cmp = strcmp($d_b, $d_a);
+                                    return $cmp !== 0 ? $cmp : strcmp($b->post_date, $a->post_date);
                                 });
 
                                 foreach ($s_posts as $p) :
@@ -3243,13 +3243,11 @@ function mvc_render_homepage() {
                                     $raw_d = get_field('date_picker', $p->ID);
                                     $disp_d = $format_acf_date($raw_d, $p->ID);
                                     $is_new = get_field('new_badge', $p->ID);
-                                    $is_pin = get_field('pin_to_homepage', $p->ID);
                                     $pdf_url = $resolve_pdf_url($p->ID);
                                     ?>
                                     <div class="mvc-notice-item">
                                         <div class="mvc-notice-meta-line">
                                             <span class="mvc-notice-date-pill"><?php echo esc_html($disp_d); ?></span>
-                                            <?php if ($is_pin) : ?><span class="mvc-badge-pinned-gold">PINNED</span><?php endif; ?>
                                             <?php if ($is_new) : ?><span class="mvc-badge-new-pulse">NEW</span><?php endif; ?>
                                         </div>
                                         <p class="mvc-notice-headline">
@@ -3326,19 +3324,7 @@ function mvc_render_homepage() {
                             }
                         }
 
-                        // Sort: Pinned first within Upcoming / Concluded, then by date DESC
-                        $sort_by_pin_then_date = function($a, $b) {
-                            $pin_a = (int) (function_exists('get_field') ? get_field('pin_to_homepage', $a->ID) : get_post_meta($a->ID, 'pin_to_homepage', true));
-                            $pin_b = (int) (function_exists('get_field') ? get_field('pin_to_homepage', $b->ID) : get_post_meta($b->ID, 'pin_to_homepage', true));
-                            if ($pin_a !== $pin_b) {
-                                return $pin_b <=> $pin_a;
-                            }
-                            return strcmp($b->post_date, $a->post_date);
-                        };
-                        usort($upcoming_events, $sort_by_pin_then_date);
-                        usort($completed_events, $sort_by_pin_then_date);
-
-                        // Order: Upcoming milestones first, followed by concluded chronologically
+                        // Order: Upcoming milestones first, followed by concluded chronologically (latest first)
                         $sorted_events = array_merge($upcoming_events, $completed_events);
                         ?>
 
@@ -3358,7 +3344,6 @@ function mvc_render_homepage() {
                                     $terms = wp_get_object_terms($e_id, 'event-status');
                                     $ev_status = (!empty($terms) && !is_wp_error($terms)) ? strtolower($terms[0]->slug) : 'completed';
                                     $is_upcoming = ($ev_status === 'upcoming');
-                                    $ev_pin = (int) (function_exists('get_field') ? get_field('pin_to_homepage', $e_id) : get_post_meta($e_id, 'pin_to_homepage', true));
                                     $ev_new = (int) (function_exists('get_field') ? get_field('new_badge', $e_id) : get_post_meta($e_id, 'new_badge', true));
 
                                     $raw_dates = get_field('event_dates', $e_id) ?: get_post_meta($e_id, 'event_dates', true);
@@ -3392,9 +3377,6 @@ function mvc_render_homepage() {
                                                     &bull; <span class="mvc-badge-status-upcoming">UPCOMING</span>
                                                 <?php else : ?>
                                                     &bull; <span class="mvc-badge-status-concluded">CONCLUDED</span>
-                                                <?php endif; ?>
-                                                <?php if ($ev_pin) : ?>
-                                                    <span class="mvc-badge-pinned-gold">PINNED</span>
                                                 <?php endif; ?>
                                                 <?php if ($ev_new) : ?>
                                                     <span class="mvc-badge-new-pulse">NEW</span>
@@ -3511,12 +3493,10 @@ function mvc_render_homepage() {
                             $board_tenders = array();
                             if (!empty($tender_posts)) {
                                 usort($tender_posts, function($a, $b) {
-                                    $pin_a = (int) (function_exists('get_field') ? get_field('pin_to_homepage', $a->ID) : get_post_meta($a->ID, 'pin_to_homepage', true));
-                                    $pin_b = (int) (function_exists('get_field') ? get_field('pin_to_homepage', $b->ID) : get_post_meta($b->ID, 'pin_to_homepage', true));
-                                    if ($pin_a !== $pin_b) return $pin_b <=> $pin_a;
                                     $d_a = get_post_meta($a->ID, 'tender_date', true) ?: get_the_date('Ymd', $a->ID);
                                     $d_b = get_post_meta($b->ID, 'tender_date', true) ?: get_the_date('Ymd', $b->ID);
-                                    return strcmp($d_b, $d_a);
+                                    $cmp = strcmp($d_b, $d_a);
+                                    return $cmp !== 0 ? $cmp : strcmp($b->post_date, $a->post_date);
                                 });
 
                                 foreach ($tender_posts as $tp) {
@@ -3545,7 +3525,6 @@ function mvc_render_homepage() {
                                         'file_size'  => get_post_meta($t_id, 'tender_file_size', true) ?: 'PDF',
                                         'category'   => $cat_name,
                                         'status'     => get_post_meta($t_id, 'tender_status', true) ?: 'Open / Active',
-                                        'is_pin'     => (int) (function_exists('get_field') ? get_field('pin_to_homepage', $t_id) : get_post_meta($t_id, 'pin_to_homepage', true)),
                                         'is_new'     => (int) (function_exists('get_field') ? get_field('new_badge', $t_id) : get_post_meta($t_id, 'new_badge', true)),
                                     );
                                 }
@@ -3564,7 +3543,6 @@ function mvc_render_homepage() {
                                     $t_ref = !empty($t['ref']) ? $t['ref'] : 'TENDER';
                                     $t_cat = !empty($t['category']) ? $t['category'] : 'Procurement';
                                     $t_status = !empty($t['status']) ? $t['status'] : 'Published';
-                                    $t_pin = !empty($t['is_pin']);
                                     $t_new = !empty($t['is_new']);
                                     ?>
                                     <div class="mvc-notice-item mvc-tender-item">
@@ -3572,7 +3550,6 @@ function mvc_render_homepage() {
                                             <span class="mvc-notice-date-pill"><?php echo esc_html($t['date']); ?></span>
                                             <span class="mvc-badge-pinned-gold"><?php echo esc_html($t_ref); ?></span>
                                             <span class="mvc-badge-tender-status"><?php echo esc_html($t_status); ?></span>
-                                            <?php if ($t_pin) : ?><span class="mvc-badge-pinned-gold">PINNED</span><?php endif; ?>
                                             <?php if ($t_new) : ?><span class="mvc-badge-new-pulse">NEW</span><?php endif; ?>
                                         </div>
                                         <p class="mvc-notice-headline">

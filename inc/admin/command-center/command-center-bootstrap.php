@@ -54,7 +54,7 @@ function mvc_enqueue_command_center_assets($hook) {
     // Enqueue native WP media modal for document & file attachments
     wp_enqueue_media();
 
-    $ver = '2.2.0';
+    $ver = '2.2.1';
     $base_url = get_stylesheet_directory_uri() . '/inc/admin/command-center/assets';
 
     // Google Fonts for 10/10 Executive Typography

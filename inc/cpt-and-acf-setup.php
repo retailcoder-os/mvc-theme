@@ -2016,11 +2016,12 @@ function mvc_register_free_acf_fields() {
             ),
             array(
                 'key'          => 'field_mvc_tender_pin',
-                'label'        => 'Pin to Homepage',
-                'name'         => 'pin_to_homepage',
+                'label'        => 'Pin to Topbar',
+                'name'         => 'pin_to_topbar',
                 'type'         => 'true_false',
                 'ui'           => 1,
                 'default_value'=> 0,
+                'instructions' => 'Spotlight this tender in the topbar ticker marquee across the site.',
             ),
             array(
                 'key'          => 'field_mvc_tender_new',
@@ -2093,11 +2094,12 @@ function mvc_register_free_acf_fields() {
             ),
             array(
                 'key'          => 'field_mvc_event_pin',
-                'label'        => 'Pin to Homepage',
-                'name'         => 'pin_to_homepage',
+                'label'        => 'Pin to Topbar',
+                'name'         => 'pin_to_topbar',
                 'type'         => 'true_false',
                 'ui'           => 1,
                 'default_value'=> 0,
+                'instructions' => 'Spotlight this event in the topbar ticker marquee across the site.',
             ),
             array(
                 'key'          => 'field_mvc_event_new',
@@ -2118,6 +2120,34 @@ function mvc_register_free_acf_fields() {
             ),
         ),
         'menu_order' => 0,
+    ));
+
+    // X. Topbar Ticker Spotlight (on CPT: 'notice')
+    acf_add_local_field_group(array(
+        'key'    => 'group_mvc_notice_topbar_pin',
+        'title'  => 'Topbar Marquee Spotlight',
+        'fields' => array(
+            array(
+                'key'          => 'field_mvc_notice_pin_topbar',
+                'label'        => 'Pin to Topbar',
+                'name'         => 'pin_to_topbar',
+                'type'         => 'true_false',
+                'ui'           => 1,
+                'default_value'=> 0,
+                'instructions' => 'Spotlight this notice in the topbar marquee across the site.',
+            ),
+        ),
+        'location' => array(
+            array(
+                array(
+                    'param'    => 'post_type',
+                    'operator' => '==',
+                    'value'    => 'notice',
+                ),
+            ),
+        ),
+        'position'   => 'side',
+        'menu_order' => 1,
     ));
 }
 add_action('acf/init', 'mvc_register_free_acf_fields');

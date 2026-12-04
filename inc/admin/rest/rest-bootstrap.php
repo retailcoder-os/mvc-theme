@@ -768,7 +768,7 @@ function mvc_rest_quick_notice($request) {
     $content       = wp_kses_post(trim($request['content'] ?? ''));
     $audience      = sanitize_text_field(trim($request['audience'] ?? 'Students'));
     $dept_id       = !empty($request['dept_id']) && $request['dept_id'] !== 'all' ? (int) $request['dept_id'] : 0;
-    $is_pin        = !empty($request['pinned']) ? 1 : 0;
+    $is_pin        = (!empty($request['pin_to_topbar']) || !empty($request['pinned'])) ? 1 : 0;
     $file_url      = esc_url_raw(trim($request['file_url'] ?? ''));
     $attachment_id = !empty($request['attachment_id']) ? (int) $request['attachment_id'] : 0;
 
@@ -798,7 +798,7 @@ function mvc_rest_quick_notice($request) {
 
     update_post_meta($post_id, 'memo_number', $memo_no);
     update_post_meta($post_id, 'date_picker', current_time('Ymd'));
-    update_post_meta($post_id, 'pin_to_homepage', $is_pin);
+    update_post_meta($post_id, 'pin_to_topbar', $is_pin);
     update_post_meta($post_id, 'new_badge', 1);
 
     if (!empty($file_url)) {
@@ -813,7 +813,7 @@ function mvc_rest_quick_notice($request) {
     if (function_exists('update_field')) {
         update_field('memo_number', $memo_no, $post_id);
         update_field('date_picker', current_time('Ymd'), $post_id);
-        update_field('pin_to_homepage', $is_pin, $post_id);
+        update_field('pin_to_topbar', $is_pin, $post_id);
         update_field('new_badge', 1, $post_id);
         if ($attachment_id > 0) {
             update_field('pdf_file', $attachment_id, $post_id);
@@ -860,7 +860,7 @@ function mvc_rest_quick_event($request) {
     $organizer     = sanitize_text_field(trim($request['organizer'] ?? ''));
     $content       = wp_kses_post(trim($request['content'] ?? ''));
     $dept_id       = !empty($request['dept_id']) && $request['dept_id'] !== 'all' ? (int) $request['dept_id'] : 0;
-    $is_pin        = !empty($request['pinned']) ? 1 : 0;
+    $is_pin        = (!empty($request['pin_to_topbar']) || !empty($request['pinned'])) ? 1 : 0;
     $file_url      = esc_url_raw(trim($request['file_url'] ?? ''));
     $attachment_id = !empty($request['attachment_id']) ? (int) $request['attachment_id'] : 0;
     $image_url     = esc_url_raw(trim($request['image_url'] ?? ''));
@@ -902,7 +902,7 @@ function mvc_rest_quick_event($request) {
     update_post_meta($post_id, 'event_venue', $venue);
     update_post_meta($post_id, 'event_organizer', $organizer);
     update_post_meta($post_id, 'description', wp_strip_all_tags($content));
-    update_post_meta($post_id, 'pin_to_homepage', $is_pin);
+    update_post_meta($post_id, 'pin_to_topbar', $is_pin);
     update_post_meta($post_id, 'new_badge', 1);
 
     $resolved_pdf_url = $file_url;
@@ -932,7 +932,7 @@ function mvc_rest_quick_event($request) {
         update_field('event_venue', $venue, $post_id);
         update_field('event_organizer', $organizer, $post_id);
         update_field('description', $content, $post_id);
-        update_field('pin_to_homepage', $is_pin, $post_id);
+        update_field('pin_to_topbar', $is_pin, $post_id);
         update_field('new_badge', 1, $post_id);
         if (!empty($resolved_pdf_url)) {
             update_field('event_brochure_pdf', $resolved_pdf_url, $post_id);
@@ -979,7 +979,7 @@ function mvc_rest_quick_tender($request) {
     $tender_date   = sanitize_text_field(trim($request['tender_date'] ?? ''));
     $deadline      = sanitize_text_field(trim($request['deadline'] ?? ''));
     $content       = wp_kses_post(trim($request['content'] ?? ''));
-    $is_pin        = !empty($request['pinned']) ? 1 : 0;
+    $is_pin        = (!empty($request['pin_to_topbar']) || !empty($request['pinned'])) ? 1 : 0;
     $file_url      = esc_url_raw(trim($request['file_url'] ?? ''));
     $attachment_id = !empty($request['attachment_id']) ? (int) $request['attachment_id'] : 0;
     $file_size     = sanitize_text_field(trim($request['file_size'] ?? ''));
@@ -1039,7 +1039,7 @@ function mvc_rest_quick_tender($request) {
     update_post_meta($post_id, 'tender_status', $tender_status);
     update_post_meta($post_id, 'tender_category_label', $category);
     update_post_meta($post_id, 'tender_file_size', $file_size);
-    update_post_meta($post_id, 'pin_to_homepage', $is_pin);
+    update_post_meta($post_id, 'pin_to_topbar', $is_pin);
     update_post_meta($post_id, 'new_badge', 1);
 
     if (!empty($file_url)) {
@@ -1060,7 +1060,7 @@ function mvc_rest_quick_tender($request) {
         update_field('tender_status', $tender_status, $post_id);
         update_field('tender_category_label', $category, $post_id);
         update_field('tender_file_size', $file_size, $post_id);
-        update_field('pin_to_homepage', $is_pin, $post_id);
+        update_field('pin_to_topbar', $is_pin, $post_id);
         update_field('new_badge', 1, $post_id);
         if ($attachment_id > 0) {
             update_field('pdf_file', $attachment_id, $post_id);

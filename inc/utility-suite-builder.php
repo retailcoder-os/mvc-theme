@@ -1356,12 +1356,10 @@ function mvc_render_tender_page() {
     $tenders = array();
     if (!empty($tender_posts)) {
         usort($tender_posts, function($a, $b) {
-            $pin_a = (int) (function_exists('get_field') ? get_field('pin_to_homepage', $a->ID) : get_post_meta($a->ID, 'pin_to_homepage', true));
-            $pin_b = (int) (function_exists('get_field') ? get_field('pin_to_homepage', $b->ID) : get_post_meta($b->ID, 'pin_to_homepage', true));
-            if ($pin_a !== $pin_b) return $pin_b <=> $pin_a;
             $d_a = get_post_meta($a->ID, 'tender_date', true) ?: get_the_date('Ymd', $a->ID);
             $d_b = get_post_meta($b->ID, 'tender_date', true) ?: get_the_date('Ymd', $b->ID);
-            return strcmp($d_b, $d_a);
+            $cmp = strcmp($d_b, $d_a);
+            return $cmp !== 0 ? $cmp : strcmp($b->post_date, $a->post_date);
         });
 
         foreach ($tender_posts as $tp) {
