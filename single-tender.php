@@ -350,65 +350,7 @@ $is_open_status = (stripos($tender_status, 'open') !== false || stripos($tender_
             </section>
         <?php endif; ?>
 
-        <article class="mvc-letterhead-card">
-            <header class="mvc-lh-header">
-                <?php if (!empty($logo_url)) : ?>
-                    <img src="<?php echo esc_url($logo_url); ?>" alt="MV College Crest" class="mvc-lh-logo">
-                <?php endif; ?>
-                <div class="mvc-title-lockup mvc-lh-lockup">
-                    <h2 class="mvc-lh-inst-en">Maharshi Vishwamitra Mahavidyalaya, Buxar</h2>
-                    <div class="mvc-lh-inst-hi">महर्षि विश्वामित्र महाविद्यालय, बक्सर</div>
-                </div>
-                <div class="mvc-lh-inst-sub">A Premier Constituent Unit of Veer Kunwar Singh University, Ara (Bihar) &bull; Purchase &amp; Finance Committee &bull; AISHE: C-27158</div>
-                <div class="mvc-lh-inst-addr">Charitravan, Buxar - 802101 &bull; Email: mvcollegebuxar@gmail.com</div>
-            </header>
-
-            <div class="mvc-lh-dispatch-row">
-                <span>TENDER REF: <?php echo esc_html($ref_no); ?></span>
-                <span>PUBLISHED: <?php echo esc_html($disp_date); ?></span>
-            </div>
-
-            <div class="mvc-lh-order-banner">
-                <span>PUBLIC PROCUREMENT &amp; TENDER NOTICE / सार्वजनिक निविदा सूचना</span>
-            </div>
-
-            <div class="mvc-lh-subject-box">
-                <span class="mvc-lh-subject-label">Tender Scope / विषय:</span>
-                <?php echo esc_html($title); ?>
-            </div>
-
-            <div class="mvc-lh-body-text">
-                <?php
-                if (!empty($content)) {
-                    echo wp_kses_post(apply_filters('the_content', $content));
-                } else {
-                    ?>
-                    <p>Sealed quotations / technical &amp; financial bids are invited from eligible and experienced vendors, contractors, and authorized suppliers for <strong><?php echo esc_html($title); ?></strong> under <strong><?php echo esc_html($cat_name); ?></strong>.</p>
-                    <p>Interested bidders are requested to review the complete tender notice, eligibility norms, technical specifications, and submission schedule provided in the official PDF document attached above.</p>
-                    <?php
-                }
-                ?>
-            </div>
-
-            <footer class="mvc-lh-signatory-row">
-                <div class="mvc-lh-copies-box">
-                    <strong>Procurement Details:</strong><br>
-                    1. Category: <?php echo esc_html($cat_name); ?><br>
-                    2. Status: <?php echo esc_html($tender_status); ?><br>
-                    <?php if (!empty($disp_deadline)) : ?>
-                    3. Bid Closing Date: <?php echo esc_html($disp_deadline); ?><br>
-                    <?php endif; ?>
-                    4. Office Archive: Purchase &amp; Finance Committee, M.V. College, Buxar
-                </div>
-
-                <div class="mvc-lh-sign-box">
-                    <div class="mvc-lh-sign-title">By Order of the Principal</div>
-                    <div class="mvc-lh-sign-name">Purchase &amp; Finance Committee</div>
-                    <div class="mvc-lh-sign-desig">M.V. College, Buxar</div>
-                    <span class="mvc-lh-seal-badge">Official Procurement Gazette</span>
-                </div>
-            </footer>
-        </article>
+        
 
         <?php
         $related_tenders = new WP_Query(array(

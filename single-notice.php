@@ -707,69 +707,7 @@ if (is_array($college_logo) && !empty($college_logo['url'])) {
             </section>
         <?php endif; ?>
 
-        <!-- CREATIVE OFFICIAL INSTITUTIONAL NOTIFICATION LETTERHEAD MEMO -->
-        <article class="mvc-letterhead-card">
-            
-            <header class="mvc-lh-header">
-                <?php if (!empty($logo_url)) : ?>
-                    <img src="<?php echo esc_url($logo_url); ?>" alt="MV College Crest" class="mvc-lh-logo">
-                <?php endif; ?>
-                <div class="mvc-title-lockup mvc-lh-lockup">
-                    <h2 class="mvc-lh-inst-en">Maharshi Vishwamitra Mahavidyalaya, Buxar</h2>
-                    <div class="mvc-lh-inst-hi">महर्षि विश्वामित्र महाविद्यालय, बक्सर</div>
-                </div>
-                <div class="mvc-lh-inst-sub">A Premier Constituent Unit of Veer Kunwar Singh University, Ara (Bihar) &bull; UGC 2(f) &amp; 12(B) Recognized &bull; AISHE: C-27158</div>
-                <div class="mvc-lh-inst-addr">Charitravan, Buxar - 802101 &bull; Phone: 0612-2672236 &bull; Email: mvcollegebuxar@gmail.com</div>
-            </header>
-
-            <div class="mvc-lh-dispatch-row">
-                <span>MEMO REF: <?php echo esc_html($ref_no); ?></span>
-                <span>DATED: <?php echo esc_html($disp_date); ?></span>
-            </div>
-
-            <div class="mvc-lh-order-banner">
-                <span>OFFICE OF THE PRINCIPAL / विश्वविद्यालय कार्यालय आदेश</span>
-            </div>
-
-            <div class="mvc-lh-subject-box">
-                <span class="mvc-lh-subject-label">Subject / विषय:</span>
-                <?php echo esc_html($title); ?>
-            </div>
-
-            <!-- Content Area -->
-            <div class="mvc-lh-body-text">
-                <?php
-                if (!empty($content)) {
-                    echo wp_kses_post($content);
-                } else {
-                    ?>
-                    <p>This is to inform all students, faculty members, and administrative staff that in pursuance of University regulations and institutional academic guidelines, the notification regarding <strong><?php echo esc_html($title); ?></strong> has been formally issued on <strong><?php echo esc_html($disp_date); ?></strong>.</p>
-                    <p>All concerned individuals are hereby advised to take cognisance of the schedules, instructions, and directives provided in the official document linked above and ensure prompt compliance within the stipulated deadlines.</p>
-                    <p>For any clarifications regarding this circular, students may contact their respective Department Heads or the college administrative counter during working hours.</p>
-                    <?php
-                }
-                ?>
-            </div>
-
-            <!-- Signatory Footer -->
-            <footer class="mvc-lh-signatory-row">
-                <div class="mvc-lh-copies-box">
-                    <strong>Copy forwarded for information &amp; necessary action to:</strong><br>
-                    1. Notice Board (College &amp; Departments)<br>
-                    2. All Heads of Departments (HODs) &amp; Faculty Members<br>
-                    3. Examination Section &amp; IQAC Cell<br>
-                    4. College Official Website Archive / Guard File
-                </div>
-
-                <div class="mvc-lh-sign-box">
-                    <div class="mvc-lh-sign-title">By Order of the Principal</div>
-                    <div class="mvc-lh-sign-name">Prof. (Dr.) Krishna Kant Singh</div>
-                    <div class="mvc-lh-sign-desig">Principal, M.V. College, Buxar</div>
-                    <span class="mvc-lh-seal-badge">Official Seal &amp; Authority</span>
-                </div>
-            </footer>
-
-        </article>
+        
 
         <!-- RECENT & RELATED CIRCULARS ROSTER -->
         <?php
