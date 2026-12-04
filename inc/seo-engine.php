@@ -218,6 +218,32 @@ function mvc_output_master_json_ld_schema() {
                 'name'     => get_the_title(),
                 'item'     => mvc_to_canonical_url(get_permalink())
             );
+        } elseif (is_singular('event')) {
+            $breadcrumbs['itemListElement'][] = array(
+                '@type'    => 'ListItem',
+                'position' => $pos++,
+                'name'     => 'Events',
+                'item'     => mvc_get_canonical_site_url('/events/')
+            );
+            $breadcrumbs['itemListElement'][] = array(
+                '@type'    => 'ListItem',
+                'position' => $pos,
+                'name'     => get_the_title(),
+                'item'     => mvc_to_canonical_url(get_permalink())
+            );
+        } elseif (is_singular('tender')) {
+            $breadcrumbs['itemListElement'][] = array(
+                '@type'    => 'ListItem',
+                'position' => $pos++,
+                'name'     => 'Tenders',
+                'item'     => mvc_get_canonical_site_url('/tender/')
+            );
+            $breadcrumbs['itemListElement'][] = array(
+                '@type'    => 'ListItem',
+                'position' => $pos,
+                'name'     => get_the_title(),
+                'item'     => mvc_to_canonical_url(get_permalink())
+            );
         }
 
         echo '<script type="application/ld+json">' . json_encode($breadcrumbs, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) . '</script>' . "\n";
@@ -245,6 +271,52 @@ function mvc_output_master_json_ld_schema() {
             'identifier'       => $memo
         );
         echo '<script type="application/ld+json">' . json_encode($notice_schema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) . '</script>' . "\n";
+    }
+
+    // 5. Single Event & Tender Schema
+    if (is_singular('event')) {
+        global $post;
+        $venue = get_post_meta($post->ID, 'event_venue', true) ?: 'Maharshi Vishwamitra Mahavidyalaya Campus, Charitravan, Buxar';
+        $event_schema = array(
+            '@context'    => 'https://schema.org',
+            '@type'       => 'Event',
+            'name'        => get_the_title($post->ID),
+            'description' => wp_strip_all_tags(get_the_excerpt($post->ID)),
+            'startDate'   => get_the_date('c', $post->ID),
+            'location'    => array(
+                '@type'   => 'Place',
+                'name'    => $venue,
+                'address' => 'Charitravan, Buxar, Bihar 802101'
+            ),
+            'organizer'   => array(
+                '@id' => $site_url . '#college'
+            ),
+            'url'         => mvc_to_canonical_url(get_permalink($post->ID))
+        );
+        echo '<script type="application/ld+json">' . json_encode($event_schema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) . '</script>' . "\n";
+    }
+
+    if (is_singular('tender')) {
+        global $post;
+        $tender_ref = get_post_meta($post->ID, 'tender_ref', true) ?: ('MVC/TEND/' . $post->ID);
+        $tender_schema = array(
+            '@context'         => 'https://schema.org',
+            '@type'            => 'NewsArticle',
+            'mainEntityOfPage' => mvc_to_canonical_url(get_permalink($post->ID)),
+            'headline'         => get_the_title($post->ID),
+            'description'      => wp_strip_all_tags(get_the_excerpt($post->ID)),
+            'datePublished'    => get_the_date('c', $post->ID),
+            'dateModified'     => get_the_modified_date('c', $post->ID),
+            'publisher'        => array(
+                '@id' => $site_url . '#college'
+            ),
+            'author'           => array(
+                '@type' => 'EducationalOrganization',
+                'name'  => $college_name
+            ),
+            'identifier'       => $tender_ref
+        );
+        echo '<script type="application/ld+json">' . json_encode($tender_schema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) . '</script>' . "\n";
     }
 }
 add_action('wp_head', 'mvc_output_master_json_ld_schema', 2);

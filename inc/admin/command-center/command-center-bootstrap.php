@@ -54,7 +54,7 @@ function mvc_enqueue_command_center_assets($hook) {
     // Enqueue native WP media modal for document & file attachments
     wp_enqueue_media();
 
-    $ver = '2.1.0';
+    $ver = '2.2.0';
     $base_url = get_stylesheet_directory_uri() . '/inc/admin/command-center/assets';
 
     // Google Fonts for 10/10 Executive Typography
@@ -76,6 +76,7 @@ function mvc_enqueue_command_center_assets($hook) {
     // Real-time CPT Counts for All CMS Options
     $post_counts = array(
         'notice'             => (int) (wp_count_posts('notice')->publish ?? 0),
+        'tender'             => (int) (wp_count_posts('tender')->publish ?? 0),
         'slider'             => (int) (wp_count_posts('slider')->publish ?? 0),
         'leadership'         => (int) (wp_count_posts('leadership')->publish ?? 0),
         'calendar_milestone' => (int) (wp_count_posts('calendar_milestone')->publish ?? 0),
@@ -96,7 +97,7 @@ function mvc_enqueue_command_center_assets($hook) {
     // Pending review count
     $pending_query = new WP_Query(array(
         'post_status'    => 'pending',
-        'post_type'      => array('notice', 'event', 'faculty', 'study_material', 'research', 'department'),
+        'post_type'      => array('notice', 'event', 'tender', 'faculty', 'study_material', 'research', 'department'),
         'posts_per_page' => 1,
         'fields'         => 'ids'
     ));
@@ -155,6 +156,9 @@ function mvc_enqueue_command_center_assets($hook) {
             'departments_add'   => admin_url('post-new.php?post_type=department'),
             'events_all'        => admin_url('edit.php?post_type=event'),
             'events_add'        => admin_url('post-new.php?post_type=event'),
+            'tenders_all'       => admin_url('edit.php?post_type=tender'),
+            'tenders_add'       => admin_url('post-new.php?post_type=tender'),
+            'tenders_cats'      => admin_url('edit-tags.php?taxonomy=tender_category&post_type=tender'),
             'press_all'         => admin_url('edit.php?post_type=press-media'),
             'press_add'         => admin_url('post-new.php?post_type=press-media'),
             'pages_all'         => admin_url('edit.php?post_type=page'),

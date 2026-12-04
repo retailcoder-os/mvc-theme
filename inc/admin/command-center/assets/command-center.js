@@ -105,14 +105,15 @@
     };
 
     const cptMeta = {
-        notice: { title: '📢 Institutional Notices Desk', desc: 'Browse, filter, view, and manage all notifications, examination schedules, and certified memos.', addLabel: 'Notice' },
+        notice: { title: '📢 Institutional Notices Desk', desc: 'Browse, filter, view, and manage all notifications, examination schedules, and certified memos.', addLabel: 'Notice', quickSection: 'quick-publish' },
+        tender: { title: '📑 Public Tenders & Procurement Desk', desc: 'Browse, filter, view, and manage official public tenders, quotations, and certified procurement PDFs.', addLabel: 'Tender', quickSection: 'quick-tender' },
         slider: { title: '🖼️ Hero Slider Banners Desk', desc: 'Manage collegiate homepage banners, captions, and call-to-action buttons.', addLabel: 'Slide' },
         leadership: { title: '🌟 Leadership & Administration Desk', desc: 'Manage institutional leadership profiles, principals and executive officers.', addLabel: 'Leader' },
         calendar_milestone: { title: '🏆 Academic Milestones Desk', desc: 'Manage historical timeline entries, foundation history, and accreditation achievements.', addLabel: 'Milestone' },
         calendar_gazette: { title: '📜 Academic Gazettes Desk', desc: 'Manage syllabus documents, curriculum regulations, and university gazettes.', addLabel: 'Gazette' },
         faculty: { title: '👨‍🏫 Faculty Directory Desk', desc: 'Manage academic faculty directory, professor profiles, designations, and departments.', addLabel: 'Faculty' },
         department: { title: '🏛️ Academic Departments Desk', desc: 'Manage university-affiliated academic departments, codes, and faculty rosters.', addLabel: 'Department' },
-        event: { title: '📅 Campus Events & Seminars Desk', desc: 'Manage academic seminars, sports meets, workshops, and institutional ceremonies.', addLabel: 'Event' },
+        event: { title: '📅 Campus Events & Seminars Desk', desc: 'Manage academic seminars, sports meets, workshops, and institutional ceremonies.', addLabel: 'Event', quickSection: 'quick-event' },
         'press-media': { title: '📰 Press Media & Clippings Desk', desc: 'Manage newspaper coverage clippings, press releases, and print media archives.', addLabel: 'Clipping' },
         press_media: { title: '📰 Press Media & Clippings Desk', desc: 'Manage newspaper coverage clippings, press releases, and print media archives.', addLabel: 'Clipping' },
         page: { title: '📄 Institutional Pages Desk', desc: 'Manage core institutional static pages, statutory disclosures, and campus overviews.', addLabel: 'Page' },
@@ -138,6 +139,8 @@
         initMaintenanceModeToggle();
         initGrievanceDeskEvents();
         initQuickNoticeForm();
+        initQuickEventForm();
+        initQuickTenderForm();
 
         // Expose global navigation helpers for robust DOM calls
         window.mvcSwitchSection = switchSection;
@@ -824,136 +827,258 @@
         });
     }
 
+        // Shared Media Uploader Helper for Quick Dispatch Forms
+    function bindMediaUploader({ btnId, urlInputId, idInputId, previewId, modalTitle, buttonText, promptText, icon }) {
+        const uploadBtn = document.getElementById(btnId);
+        const fileUrlInput = document.getElementById(urlInputId);
+        const fileIdInput = document.getElementById(idInputId);
+        const filePreview = document.getElementById(previewId);
+        if (!uploadBtn) return;
+
+        uploadBtn.addEventListener('click', function(e) {
+            e.preventDefault();
+            if (window.wp && window.wp.media) {
+                const customUploader = window.wp.media({
+                    title: modalTitle || 'Select or Upload File',
+                    button: { text: buttonText || 'Use this file' },
+                    multiple: false
+                });
+                customUploader.on('select', function() {
+                    const attachment = customUploader.state().get('selection').first().toJSON();
+                    if (fileUrlInput) fileUrlInput.value = attachment.url;
+                    if (fileIdInput) fileIdInput.value = attachment.id;
+                    if (filePreview) {
+                        filePreview.style.display = 'flex';
+                        filePreview.innerHTML = `${icon || '📎'} <strong>Attached:</strong> <a href="${escapeHtml(attachment.url)}" target="_blank" style="color:var(--mvc-navy); text-decoration:underline;">${escapeHtml(attachment.filename || attachment.title || 'View File')}</a>`;
+                    }
+                });
+                customUploader.open();
+            } else {
+                const directUrl = prompt(promptText || 'Enter file URL:');
+                if (directUrl && fileUrlInput) {
+                    fileUrlInput.value = directUrl.trim();
+                    if (filePreview) {
+                        filePreview.style.display = 'flex';
+                        filePreview.innerHTML = `${icon || '📎'} <strong>Attached:</strong> <a href="${escapeHtml(directUrl.trim())}" target="_blank" style="color:var(--mvc-navy); text-decoration:underline;">View File</a>`;
+                    }
+                }
+            }
+        });
+    }
+
+    // Shared Quick Dispatch Submission Helper
+    async function dispatchQuickForm({ form, endpoint, payload, feedbackEl, submitBtn, loadingText, defaultBtnText, cpt, deskLabel, viewLabel, successText }) {
+        if (submitBtn) {
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = loadingText;
+        }
+        try {
+            const res = await mvcApi(endpoint, { method: 'POST', body: payload });
+            const viewUrl = res.url || `/?p=${res.id}`;
+            const toastMsg = res.message || successText;
+            showToast(toastMsg);
+
+            if (feedbackEl) {
+                feedbackEl.style.display = 'flex';
+                feedbackEl.style.background = '#ECFDF5';
+                feedbackEl.style.color = '#065F46';
+                feedbackEl.style.border = '1.5px solid #6EE7B7';
+                feedbackEl.innerHTML = `
+                    <div style="display:flex; justify-content:space-between; align-items:center; width:100%; gap:12px; flex-wrap:wrap;">
+                        <div>
+                            <strong>✅ Success!</strong> ${escapeHtml(toastMsg)}
+                        </div>
+                        <div style="display:flex; gap:8px;">
+                            <a href="${escapeHtml(viewUrl)}" target="_blank" class="mvc-btn mvc-btn-primary" style="font-size:12px; padding:4px 10px; text-decoration:none;">
+                                ${escapeHtml(viewLabel)} ↗
+                            </a>
+                            <button type="button" class="mvc-btn mvc-btn-outline" style="font-size:12px; padding:4px 10px;" onclick="if(window.mvcOpenContentDesk){window.mvcOpenContentDesk('${escapeHtml(cpt)}');}">
+                                ${escapeHtml(deskLabel)} &rarr;
+                            </button>
+                        </div>
+                    </div>
+                `;
+                feedbackEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }
+
+            form.reset();
+            form.querySelectorAll('[id$="Preview"]').forEach(el => { el.style.display = 'none'; });
+            form.querySelectorAll('input[type="hidden"]').forEach(el => { el.value = ''; });
+            loadOverviewMetrics();
+        } catch (err) {
+            console.error(`[Quick ${cpt} Error]`, err);
+            showToast(`Failed to publish ${cpt}: ` + (err.message || 'Validation error'), 'danger');
+            if (feedbackEl) {
+                feedbackEl.style.display = 'block';
+                feedbackEl.style.background = '#FEF2F2';
+                feedbackEl.style.color = '#991B1B';
+                feedbackEl.style.border = '1.5px solid #F87171';
+                feedbackEl.innerHTML = `<strong>⚠️ Submission Error:</strong> ${escapeHtml(err.message || 'Validation error')}`;
+            }
+        } finally {
+            if (submitBtn) {
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = defaultBtnText;
+            }
+        }
+    }
+
         // 3. Quick Notice Publish
     function initQuickNoticeForm() {
         const quickNoticeForm = document.getElementById('mvcQuickNoticeForm');
         if (!quickNoticeForm) return;
 
-        // Media Uploader for Document Attachment
-        const uploadBtn = document.getElementById('mvcNoticeUploadBtn');
-        const fileUrlInput = document.getElementById('mvcNoticeFileUrl');
-        const fileIdInput = document.getElementById('mvcNoticeAttachmentId');
-        const filePreview = document.getElementById('mvcNoticeFilePreview');
-
-        if (uploadBtn) {
-            uploadBtn.addEventListener('click', function(e) {
-                e.preventDefault();
-                if (window.wp && window.wp.media) {
-                    const customUploader = window.wp.media({
-                        title: 'Select or Upload Notice PDF/Document',
-                        button: { text: 'Use this document' },
-                        multiple: false
-                    });
-                    customUploader.on('select', function() {
-                        const attachment = customUploader.state().get('selection').first().toJSON();
-                        if (fileUrlInput) fileUrlInput.value = attachment.url;
-                        if (fileIdInput) fileIdInput.value = attachment.id;
-                        if (filePreview) {
-                            filePreview.style.display = 'flex';
-                            filePreview.innerHTML = `📎 <strong>Attached:</strong> <a href="${attachment.url}" target="_blank" style="color:var(--mvc-navy); text-decoration:underline;">${attachment.filename || attachment.title || 'View Document'}</a>`;
-                        }
-                    });
-                    customUploader.open();
-                } else {
-                    const directUrl = prompt('Enter document URL (PDF/Image/Doc):');
-                    if (directUrl && fileUrlInput) {
-                        fileUrlInput.value = directUrl.trim();
-                        if (filePreview) {
-                            filePreview.style.display = 'flex';
-                            filePreview.innerHTML = `📎 <strong>Attached:</strong> <a href="${directUrl}" target="_blank" style="color:var(--mvc-navy); text-decoration:underline;">View Document</a>`;
-                        }
-                    }
-                }
-            });
-        }
+        bindMediaUploader({
+            btnId: 'mvcNoticeUploadBtn',
+            urlInputId: 'mvcNoticeFileUrl',
+            idInputId: 'mvcNoticeAttachmentId',
+            previewId: 'mvcNoticeFilePreview',
+            modalTitle: 'Select or Upload Notice PDF/Document',
+            buttonText: 'Use this document',
+            promptText: 'Enter document URL (PDF/Image/Doc):',
+            icon: '📎'
+        });
 
         quickNoticeForm.addEventListener('submit', async (e) => {
             e.preventDefault();
-            const submitBtn = quickNoticeForm.querySelector('button[type="submit"]');
-            const feedbackEl = document.getElementById('mvcQuickNoticeFeedback');
-
             const title = (document.getElementById('mvcNoticeTitle')?.value || '').trim();
-            const audience = document.getElementById('mvcNoticeAudience')?.value || 'Students';
-            const deptId = document.getElementById('mvcNoticeDept')?.value || 'all';
-            const isHomepage = document.getElementById('mvcNoticePinHomepage')?.checked ? 1 : 0;
-            const fileUrl = (document.getElementById('mvcNoticeFileUrl')?.value || '').trim();
-            const attachmentId = document.getElementById('mvcNoticeAttachmentId')?.value || '';
-            const content = (document.getElementById('mvcNoticeContent')?.value || '').trim();
-
             if (!title) {
                 showToast('Notice headline / title is required.', 'danger');
                 return;
             }
+            await dispatchQuickForm({
+                form: quickNoticeForm,
+                endpoint: '/notices',
+                payload: {
+                    title: title,
+                    audience: document.getElementById('mvcNoticeAudience')?.value || 'Students',
+                    dept_id: document.getElementById('mvcNoticeDept')?.value || 'all',
+                    pinned: document.getElementById('mvcNoticePinHomepage')?.checked ? 1 : 0,
+                    file_url: (document.getElementById('mvcNoticeFileUrl')?.value || '').trim(),
+                    attachment_id: document.getElementById('mvcNoticeAttachmentId')?.value || '',
+                    content: (document.getElementById('mvcNoticeContent')?.value || '').trim()
+                },
+                feedbackEl: document.getElementById('mvcQuickNoticeFeedback'),
+                submitBtn: quickNoticeForm.querySelector('button[type="submit"]'),
+                loadingText: '⏳ Publishing Notice...',
+                defaultBtnText: '🚀 Publish / Dispatch Notice',
+                cpt: 'notice',
+                deskLabel: 'Notice Desk',
+                viewLabel: 'View Notice',
+                successText: 'Notice published successfully and dispatched to archives.'
+            });
+        });
+    }
 
-            if (submitBtn) {
-                submitBtn.disabled = true;
-                submitBtn.innerHTML = '⏳ Publishing Notice...';
+    // 3b. Quick Event Publish
+    function initQuickEventForm() {
+        const quickEventForm = document.getElementById('mvcQuickEventForm');
+        if (!quickEventForm) return;
+
+        bindMediaUploader({
+            btnId: 'mvcEventImageBtn',
+            urlInputId: 'mvcEventImageUrl',
+            idInputId: 'mvcEventImageId',
+            previewId: 'mvcEventImagePreview',
+            modalTitle: 'Select or Upload Event Cover Photo',
+            buttonText: 'Use this image',
+            promptText: 'Enter cover image URL:',
+            icon: '🖼️'
+        });
+
+        bindMediaUploader({
+            btnId: 'mvcEventUploadBtn',
+            urlInputId: 'mvcEventFileUrl',
+            idInputId: 'mvcEventAttachmentId',
+            previewId: 'mvcEventFilePreview',
+            modalTitle: 'Select or Upload Event Brochure PDF',
+            buttonText: 'Use this brochure PDF',
+            promptText: 'Enter brochure PDF URL:',
+            icon: '📎'
+        });
+
+        quickEventForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const title = (document.getElementById('mvcEventTitle')?.value || '').trim();
+            if (!title) {
+                showToast('Event title / headline is required.', 'danger');
+                return;
             }
+            await dispatchQuickForm({
+                form: quickEventForm,
+                endpoint: '/events',
+                payload: {
+                    title: title,
+                    event_dates: (document.getElementById('mvcEventDates')?.value || '').trim(),
+                    event_status: document.getElementById('mvcEventStatus')?.value || 'upcoming',
+                    venue: (document.getElementById('mvcEventVenue')?.value || '').trim(),
+                    dept_id: document.getElementById('mvcEventDept')?.value || 'all',
+                    pinned: document.getElementById('mvcEventPinHomepage')?.checked ? 1 : 0,
+                    image_url: (document.getElementById('mvcEventImageUrl')?.value || '').trim(),
+                    image_id: document.getElementById('mvcEventImageId')?.value || '',
+                    file_url: (document.getElementById('mvcEventFileUrl')?.value || '').trim(),
+                    attachment_id: document.getElementById('mvcEventAttachmentId')?.value || '',
+                    content: (document.getElementById('mvcEventContent')?.value || '').trim()
+                },
+                feedbackEl: document.getElementById('mvcQuickEventFeedback'),
+                submitBtn: quickEventForm.querySelector('button[type="submit"]'),
+                loadingText: '⏳ Publishing Event...',
+                defaultBtnText: '🚀 Publish Campus Event',
+                cpt: 'event',
+                deskLabel: 'Events Desk',
+                viewLabel: 'View Event',
+                successText: 'Campus event published successfully.'
+            });
+        });
+    }
 
-            try {
-                const res = await mvcApi('/notices', {
-                    method: 'POST',
-                    body: {
-                        title: title,
-                        audience: audience,
-                        dept_id: deptId,
-                        pinned: isHomepage,
-                        file_url: fileUrl,
-                        attachment_id: attachmentId,
-                        content: content
-                    }
-                });
+    // 3c. Quick Tender Publish
+    function initQuickTenderForm() {
+        const quickTenderForm = document.getElementById('mvcQuickTenderForm');
+        if (!quickTenderForm) return;
 
-                const postTitle = res.title || title;
-                const viewUrl = res.url || `/?p=${res.id}`;
-                const msg = `Notice "${postTitle}" published successfully!`;
+        bindMediaUploader({
+            btnId: 'mvcTenderUploadBtn',
+            urlInputId: 'mvcTenderFileUrl',
+            idInputId: 'mvcTenderAttachmentId',
+            previewId: 'mvcTenderFilePreview',
+            modalTitle: 'Select or Upload Official Tender PDF',
+            buttonText: 'Use this tender PDF',
+            promptText: 'Enter Tender PDF URL:',
+            icon: '📑'
+        });
 
-                showToast(msg);
-
-                if (feedbackEl) {
-                    feedbackEl.style.display = 'flex';
-                    feedbackEl.style.background = '#ECFDF5';
-                    feedbackEl.style.color = '#065F46';
-                    feedbackEl.style.border = '1.5px solid #6EE7B7';
-                    feedbackEl.innerHTML = `
-                        <div style="display:flex; justify-content:space-between; align-items:center; width:100%; gap:12px; flex-wrap:wrap;">
-                            <div>
-                                <strong>✅ Success!</strong> Notice published successfully and dispatched to archives.
-                            </div>
-                            <div style="display:flex; gap:8px;">
-                                <a href="${viewUrl}" target="_blank" class="mvc-btn mvc-btn-primary" style="font-size:12px; padding:4px 10px; text-decoration:none;">
-                                    View Notice ↗
-                                </a>
-                                <button type="button" class="mvc-btn mvc-btn-outline" style="font-size:12px; padding:4px 10px;" onclick="if(window.mvcOpenContentDesk){window.mvcOpenContentDesk('notice');}">
-                                    Notice Desk &rarr;
-                                </button>
-                            </div>
-                        </div>
-                    `;
-                    feedbackEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-                }
-
-                quickNoticeForm.reset();
-                if (filePreview) filePreview.style.display = 'none';
-
-                // Refresh overview metrics
-                loadOverviewMetrics();
-            } catch (err) {
-                console.error('[Quick Notice Error]', err);
-                showToast('Failed to create notice: ' + (err.message || 'Validation error'), 'danger');
-                if (feedbackEl) {
-                    feedbackEl.style.display = 'block';
-                    feedbackEl.style.background = '#FEF2F2';
-                    feedbackEl.style.color = '#991B1B';
-                    feedbackEl.style.border = '1.5px solid #F87171';
-                    feedbackEl.innerHTML = `<strong>⚠️ Submission Error:</strong> ${escapeHtml(err.message || 'Validation error')}`;
-                }
-            } finally {
-                if (submitBtn) {
-                    submitBtn.disabled = false;
-                    submitBtn.innerHTML = '🚀 Publish / Dispatch Notice';
-                }
+        quickTenderForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const title = (document.getElementById('mvcTenderTitle')?.value || '').trim();
+            if (!title) {
+                showToast('Tender notice title / scope is required.', 'danger');
+                return;
             }
+            await dispatchQuickForm({
+                form: quickTenderForm,
+                endpoint: '/tenders',
+                payload: {
+                    title: title,
+                    tender_ref: (document.getElementById('mvcTenderRef')?.value || '').trim(),
+                    category: document.getElementById('mvcTenderCategory')?.value || 'General Procurement',
+                    tender_status: document.getElementById('mvcTenderStatus')?.value || 'Open / Active',
+                    tender_date: document.getElementById('mvcTenderDate')?.value || '',
+                    deadline: document.getElementById('mvcTenderDeadline')?.value || '',
+                    pinned: document.getElementById('mvcTenderPinHomepage')?.checked ? 1 : 0,
+                    file_url: (document.getElementById('mvcTenderFileUrl')?.value || '').trim(),
+                    attachment_id: document.getElementById('mvcTenderAttachmentId')?.value || '',
+                    content: (document.getElementById('mvcTenderContent')?.value || '').trim()
+                },
+                feedbackEl: document.getElementById('mvcQuickTenderFeedback'),
+                submitBtn: quickTenderForm.querySelector('button[type="submit"]'),
+                loadingText: '⏳ Publishing Tender...',
+                defaultBtnText: '🚀 Publish Tender Notice',
+                cpt: 'tender',
+                deskLabel: 'Tenders Desk',
+                viewLabel: 'View Tender',
+                successText: 'Tender notice published successfully.'
+            });
         });
     }
     // Modern Grievance Investigation & Resolution Modal
@@ -1412,6 +1537,8 @@
             { title: 'Executive Overview', type: 'Section', icon: '📊', action: () => switchSection('overview') },
             { title: 'CMS Content Hub (All Modules)', type: 'Section', icon: '🎨', action: () => switchSection('cms-hub') },
             { title: 'Quick Dispatch Notice', type: 'Action', icon: '⚡', action: () => switchSection('quick-publish') },
+            { title: 'Quick Publish Event', type: 'Action', icon: '📅', action: () => switchSection('quick-event') },
+            { title: 'Quick Publish Tender', type: 'Action', icon: '📑', action: () => switchSection('quick-tender') },
             { title: 'Editorial Review Queue', type: 'Section', icon: '📬', action: () => switchSection('review-queue') },
             { title: 'Grievance Redressal Desk', type: 'Section', icon: '⚖️', action: () => switchSection('grievances') },
             { title: 'Scholar Accounts Desk', type: 'Section', icon: '👥', action: () => switchSection('accounts') },
@@ -1420,6 +1547,7 @@
             { title: 'NAAC Quality Suite', type: 'Link', icon: '🏆', url: state.urls.naac_suite },
             { title: 'Add New Institutional Notice', type: 'Action', icon: '📢', url: state.urls.notices_add },
             { title: 'Add New Campus Event', type: 'Action', icon: '📅', url: state.urls.events_add },
+            { title: 'Add New Public Tender', type: 'Action', icon: '📑', url: state.urls.tenders_add },
             { title: 'Add New Faculty Member', type: 'Action', icon: '👨‍🏫', url: state.urls.faculty_add },
             { title: 'Add New Hero Slide', type: 'Action', icon: '🖼️', url: state.urls.sliders_add },
             { title: 'Add New Leadership Profile', type: 'Action', icon: '🌟', url: state.urls.leadership_add },
@@ -1601,6 +1729,7 @@
         const badgeEl = document.getElementById('mvcDeskCptSlugBadge');
         const addBtn = document.getElementById('mvcDeskAddBtn');
         const addLabel = document.getElementById('mvcDeskAddLabel');
+        const quickPubBtn = document.getElementById('mvcDeskQuickPublishBtn');
         const searchInput = document.getElementById('mvcContentDeskSearch');
 
         if (titleEl) titleEl.innerText = meta.title;
@@ -1609,6 +1738,15 @@
         if (addLabel) addLabel.innerText = meta.addLabel;
         if (addBtn) {
             addBtn.href = `post-new.php?post_type=${encodeURIComponent(deskState.cpt)}`;
+        }
+        if (quickPubBtn) {
+            if (meta.quickSection) {
+                quickPubBtn.style.display = 'inline-flex';
+                quickPubBtn.onclick = () => switchSection(meta.quickSection);
+            } else {
+                quickPubBtn.style.display = 'none';
+                quickPubBtn.onclick = null;
+            }
         }
         if (searchInput) {
             searchInput.value = deskState.search;

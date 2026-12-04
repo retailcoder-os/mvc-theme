@@ -151,7 +151,25 @@ function mvc_register_all_rest_routes() {
         'methods'             => WP_REST_Server::CREATABLE,
         'callback'            => 'mvc_rest_quick_notice',
         'permission_callback' => function() {
-            return current_user_can('edit_notices');
+            return current_user_can('edit_notices') || current_user_can('manage_options');
+        },
+    ));
+
+    // 9b. /events - Quick Publish
+    register_rest_route($namespace, '/events', array(
+        'methods'             => WP_REST_Server::CREATABLE,
+        'callback'            => 'mvc_rest_quick_event',
+        'permission_callback' => function() {
+            return current_user_can('edit_events') || current_user_can('manage_options');
+        },
+    ));
+
+    // 9c. /tenders - Quick Publish
+    register_rest_route($namespace, '/tenders', array(
+        'methods'             => WP_REST_Server::CREATABLE,
+        'callback'            => 'mvc_rest_quick_tender',
+        'permission_callback' => function() {
+            return current_user_can('edit_tenders') || current_user_can('manage_options');
         },
     ));
 
@@ -469,6 +487,22 @@ function mvc_register_all_rest_routes() {
         },
     ));
 
+    register_rest_route($namespace, '/quick-event', array(
+        'methods'             => WP_REST_Server::CREATABLE,
+        'callback'            => 'mvc_rest_quick_event',
+        'permission_callback' => function() {
+            return current_user_can('edit_events') || current_user_can('manage_options');
+        },
+    ));
+
+    register_rest_route($namespace, '/quick-tender', array(
+        'methods'             => WP_REST_Server::CREATABLE,
+        'callback'            => 'mvc_rest_quick_tender',
+        'permission_callback' => function() {
+            return current_user_can('edit_tenders') || current_user_can('manage_options');
+        },
+    ));
+
     register_rest_route($namespace, '/account-action', array(
         'methods'             => WP_REST_Server::CREATABLE,
         'callback'            => 'mvc_rest_handle_account_action',
@@ -584,6 +618,7 @@ function mvc_rest_search($request) {
     if (current_user_can('mvc_access_admin') || current_user_can('manage_options') || current_user_can('mvc_review_content')) {
         $search_types = array(
             'notice',
+            'tender',
             'press-media',
             'event',
             'faculty',
@@ -813,6 +848,242 @@ function mvc_rest_quick_notice($request) {
         'status'  => $status,
         'url'     => get_permalink($post_id),
         'message' => __('Notice published successfully.', 'mvc-college')
+    ));
+}
+
+// 9b. /events - Quick Publish
+function mvc_rest_quick_event($request) {
+    $title         = sanitize_text_field(trim($request['title'] ?? ''));
+    $event_dates   = sanitize_text_field(trim($request['event_dates'] ?? ''));
+    $event_status  = sanitize_key($request['event_status'] ?? 'upcoming');
+    $venue         = sanitize_text_field(trim($request['venue'] ?? ''));
+    $organizer     = sanitize_text_field(trim($request['organizer'] ?? ''));
+    $content       = wp_kses_post(trim($request['content'] ?? ''));
+    $dept_id       = !empty($request['dept_id']) && $request['dept_id'] !== 'all' ? (int) $request['dept_id'] : 0;
+    $is_pin        = !empty($request['pinned']) ? 1 : 0;
+    $file_url      = esc_url_raw(trim($request['file_url'] ?? ''));
+    $attachment_id = !empty($request['attachment_id']) ? (int) $request['attachment_id'] : 0;
+    $image_url     = esc_url_raw(trim($request['image_url'] ?? ''));
+    $image_id      = !empty($request['image_id']) ? (int) $request['image_id'] : 0;
+
+    if (empty($title)) {
+        return new WP_Error('mvc_missing_title', __('Event headline / title is required.', 'mvc-college'), array('status' => 400));
+    }
+
+    if (empty($event_dates)) {
+        $event_dates = current_time('d M Y');
+    }
+    if (empty($venue)) {
+        $venue = 'Maharshi Vishwamitra Mahavidyalaya Campus, Charitravan, Buxar';
+    }
+    if (empty($organizer)) {
+        $organizer = 'Maharshi Vishwamitra Mahavidyalaya (VKSU Unit)';
+    }
+    if (!in_array($event_status, array('upcoming', 'completed'), true)) {
+        $event_status = 'upcoming';
+    }
+
+    $user_id = get_current_user_id();
+    $status  = (current_user_can('publish_events') || current_user_can('manage_options')) ? 'publish' : 'pending';
+
+    $post_id = wp_insert_post(array(
+        'post_type'    => 'event',
+        'post_title'   => $title,
+        'post_content' => $content,
+        'post_status'  => $status,
+        'post_author'  => $user_id,
+    ), true);
+
+    if (is_wp_error($post_id)) {
+        return new WP_Error($post_id->get_error_code(), $post_id->get_error_message(), array('status' => 422));
+    }
+
+    update_post_meta($post_id, 'event_dates', $event_dates);
+    update_post_meta($post_id, 'event_venue', $venue);
+    update_post_meta($post_id, 'event_organizer', $organizer);
+    update_post_meta($post_id, 'description', wp_strip_all_tags($content));
+    update_post_meta($post_id, 'pin_to_homepage', $is_pin);
+    update_post_meta($post_id, 'new_badge', 1);
+
+    $resolved_pdf_url = $file_url;
+    if ($attachment_id > 0 && empty($resolved_pdf_url)) {
+        $resolved_pdf_url = wp_get_attachment_url($attachment_id);
+    }
+    if (!empty($resolved_pdf_url)) {
+        update_post_meta($post_id, 'event_brochure_pdf', $resolved_pdf_url);
+        update_post_meta($post_id, '_pdf_url', $resolved_pdf_url);
+    }
+    if ($attachment_id > 0) {
+        update_post_meta($post_id, '_pdf_attachment_id', $attachment_id);
+    }
+
+    if ($image_id > 0) {
+        set_post_thumbnail($post_id, $image_id);
+        if (empty($image_url)) {
+            $image_url = wp_get_attachment_url($image_id);
+        }
+    }
+    if (!empty($image_url)) {
+        update_post_meta($post_id, 'event_image_url', $image_url);
+    }
+
+    if (function_exists('update_field')) {
+        update_field('event_dates', $event_dates, $post_id);
+        update_field('event_venue', $venue, $post_id);
+        update_field('event_organizer', $organizer, $post_id);
+        update_field('description', $content, $post_id);
+        update_field('pin_to_homepage', $is_pin, $post_id);
+        update_field('new_badge', 1, $post_id);
+        if (!empty($resolved_pdf_url)) {
+            update_field('event_brochure_pdf', $resolved_pdf_url, $post_id);
+        }
+        if (!empty($image_url)) {
+            update_field('event_image_url', $image_url, $post_id);
+        }
+    }
+
+    if (taxonomy_exists('event-status')) {
+        wp_set_object_terms($post_id, $event_status, 'event-status', false);
+    }
+
+    if ($dept_id > 0) {
+        wp_set_object_terms($post_id, array($dept_id), 'dept_link', false);
+    } elseif (mvc_is_user_dept_scoped($user_id)) {
+        $scoped_dept = (int) get_user_meta($user_id, 'mvc_dept_term_id', true);
+        if ($scoped_dept) {
+            wp_set_object_terms($post_id, array($scoped_dept), 'dept_link', false);
+        }
+    }
+
+    delete_transient('mvc_latest_events_home');
+    delete_transient('mvc_events_cache');
+
+    return rest_ensure_response(array(
+        'success' => true,
+        'id'      => $post_id,
+        'title'   => $title,
+        'status'  => $status,
+        'url'     => get_permalink($post_id),
+        'message' => $status === 'publish'
+            ? __('Event published successfully.', 'mvc-college')
+            : __('Event submitted for editorial review.', 'mvc-college')
+    ));
+}
+
+// 9c. /tenders - Quick Publish
+function mvc_rest_quick_tender($request) {
+    $title         = sanitize_text_field(trim($request['title'] ?? ''));
+    $tender_ref    = sanitize_text_field(trim($request['tender_ref'] ?? ''));
+    $category      = sanitize_text_field(trim($request['category'] ?? 'General Procurement'));
+    $tender_status = sanitize_text_field(trim($request['tender_status'] ?? 'Open / Active'));
+    $tender_date   = sanitize_text_field(trim($request['tender_date'] ?? ''));
+    $deadline      = sanitize_text_field(trim($request['deadline'] ?? ''));
+    $content       = wp_kses_post(trim($request['content'] ?? ''));
+    $is_pin        = !empty($request['pinned']) ? 1 : 0;
+    $file_url      = esc_url_raw(trim($request['file_url'] ?? ''));
+    $attachment_id = !empty($request['attachment_id']) ? (int) $request['attachment_id'] : 0;
+    $file_size     = sanitize_text_field(trim($request['file_size'] ?? ''));
+
+    if (empty($title)) {
+        return new WP_Error('mvc_missing_title', __('Tender notice headline / title is required.', 'mvc-college'), array('status' => 400));
+    }
+
+    if (empty($tender_ref)) {
+        $tender_ref = 'MVC/TEND/' . current_time('Y') . '/' . wp_rand(101, 999);
+    }
+    if (empty($tender_date)) {
+        $tender_date_ymd = current_time('Ymd');
+    } else {
+        $ts = strtotime($tender_date);
+        $tender_date_ymd = $ts ? date('Ymd', $ts) : current_time('Ymd');
+    }
+    $deadline_ymd = '';
+    if (!empty($deadline)) {
+        $dl_ts = strtotime($deadline);
+        $deadline_ymd = $dl_ts ? date('Ymd', $dl_ts) : '';
+    }
+
+    if (empty($file_size) && $attachment_id > 0) {
+        $attached_path = get_attached_file($attachment_id);
+        if ($attached_path && file_exists($attached_path)) {
+            $bytes = filesize($attached_path);
+            if ($bytes !== false) {
+                $file_size = $bytes >= 1048576
+                    ? round($bytes / 1048576, 1) . ' MB'
+                    : max(1, round($bytes / 1024)) . ' KB';
+            }
+        }
+    }
+
+    $user_id = get_current_user_id();
+    $status  = (current_user_can('publish_tenders') || current_user_can('manage_options')) ? 'publish' : 'pending';
+
+    $post_id = wp_insert_post(array(
+        'post_type'    => 'tender',
+        'post_title'   => $title,
+        'post_content' => $content,
+        'post_status'  => $status,
+        'post_author'  => $user_id,
+    ), true);
+
+    if (is_wp_error($post_id)) {
+        return new WP_Error($post_id->get_error_code(), $post_id->get_error_message(), array('status' => 422));
+    }
+
+    update_post_meta($post_id, 'tender_ref', $tender_ref);
+    update_post_meta($post_id, 'memo_number', $tender_ref);
+    update_post_meta($post_id, 'tender_date', $tender_date_ymd);
+    if (!empty($deadline_ymd)) {
+        update_post_meta($post_id, 'tender_deadline', $deadline_ymd);
+    }
+    update_post_meta($post_id, 'tender_status', $tender_status);
+    update_post_meta($post_id, 'tender_category_label', $category);
+    update_post_meta($post_id, 'tender_file_size', $file_size);
+    update_post_meta($post_id, 'pin_to_homepage', $is_pin);
+    update_post_meta($post_id, 'new_badge', 1);
+
+    if (!empty($file_url)) {
+        update_post_meta($post_id, '_pdf_url', $file_url);
+        update_post_meta($post_id, 'pdf_file', $file_url);
+    }
+    if ($attachment_id > 0) {
+        update_post_meta($post_id, '_pdf_attachment_id', $attachment_id);
+        update_post_meta($post_id, 'pdf_file', $attachment_id);
+    }
+
+    if (function_exists('update_field')) {
+        update_field('tender_ref', $tender_ref, $post_id);
+        update_field('tender_date', $tender_date_ymd, $post_id);
+        if (!empty($deadline_ymd)) {
+            update_field('tender_deadline', $deadline_ymd, $post_id);
+        }
+        update_field('tender_status', $tender_status, $post_id);
+        update_field('tender_category_label', $category, $post_id);
+        update_field('tender_file_size', $file_size, $post_id);
+        update_field('pin_to_homepage', $is_pin, $post_id);
+        update_field('new_badge', 1, $post_id);
+        if ($attachment_id > 0) {
+            update_field('pdf_file', $attachment_id, $post_id);
+        } elseif (!empty($file_url)) {
+            update_field('pdf_file', $file_url, $post_id);
+        }
+    }
+
+    if (taxonomy_exists('tender_category') && !empty($category)) {
+        wp_set_object_terms($post_id, $category, 'tender_category', false);
+    }
+
+    delete_transient('mvc_latest_tenders_home');
+    delete_transient('mvc_tenders_cache');
+
+    return rest_ensure_response(array(
+        'success' => true,
+        'id'      => $post_id,
+        'title'   => $title,
+        'ref'     => $tender_ref,
+        'status'  => $status,
+        'url'     => get_permalink($post_id),
+        'message' => __('Tender notice published successfully.', 'mvc-college')
     ));
 }
 
@@ -1722,6 +1993,7 @@ function mvc_rest_get_content_list($request) {
 
     $labels_map = array(
         'notice'             => 'Institutional Notices',
+        'tender'             => 'Public Tenders & Procurement',
         'slider'             => 'Hero Slider Banners',
         'leadership'         => 'Leadership Profiles',
         'calendar_milestone' => 'Academic Milestones',
@@ -1775,19 +2047,33 @@ function mvc_rest_get_content_list($request) {
     $items = array();
 
     foreach ($q->posts as $p) {
-        $memo_no = get_post_meta($p->ID, 'memo_no', true) ?: get_post_meta($p->ID, '_mvc_memo_no', true);
+        $memo_no = get_post_meta($p->ID, 'memo_number', true)
+            ?: get_post_meta($p->ID, 'tender_ref', true)
+            ?: get_post_meta($p->ID, 'memo_no', true)
+            ?: get_post_meta($p->ID, '_mvc_memo_no', true);
         $audience = get_post_meta($p->ID, 'audience', true) ?: 'General';
         
         $dept_terms = wp_get_object_terms($p->ID, 'dept_link');
         $dept_name = (!empty($dept_terms) && !is_wp_error($dept_terms)) ? $dept_terms[0]->name : 'Institutional';
+        if ($p->post_type === 'tender') {
+            $t_cats = wp_get_object_terms($p->ID, 'tender_category');
+            $dept_name = (!empty($t_cats) && !is_wp_error($t_cats))
+                ? $t_cats[0]->name
+                : (get_post_meta($p->ID, 'tender_category_label', true) ?: 'Procurement');
+        }
 
         $author = get_userdata($p->post_author);
         $author_name = $author ? $author->display_name : 'Staff';
 
         // Check for attached PDF or media
         $has_pdf = false;
-        $pdf_id = get_post_meta($p->ID, 'certified_pdf', true) ?: get_post_meta($p->ID, '_mvc_pdf_id', true);
-        if ($pdf_id) {
+        $pdf_id = get_post_meta($p->ID, 'certified_pdf', true)
+            ?: get_post_meta($p->ID, '_mvc_pdf_id', true)
+            ?: get_post_meta($p->ID, '_pdf_attachment_id', true)
+            ?: get_post_meta($p->ID, 'pdf_file', true)
+            ?: get_post_meta($p->ID, '_pdf_url', true)
+            ?: get_post_meta($p->ID, 'event_brochure_pdf', true);
+        if (!empty($pdf_id) && $pdf_id !== '0') {
             $has_pdf = true;
         }
 
@@ -1796,7 +2082,14 @@ function mvc_rest_get_content_list($request) {
         if ($p->post_type === 'faculty' || $p->post_type === 'leadership' || $p->post_type === 'staff_member') {
             $subtitle = get_post_meta($p->ID, 'designation', true) ?: get_post_meta($p->ID, 'faculty_designation', true);
         } elseif ($p->post_type === 'event') {
-            $subtitle = get_post_meta($p->ID, 'event_date', true) ?: get_post_meta($p->ID, 'start_date', true);
+            $ev_dates = get_post_meta($p->ID, 'event_dates', true) ?: get_post_meta($p->ID, 'event_date', true) ?: get_post_meta($p->ID, 'start_date', true);
+            $ev_terms = wp_get_object_terms($p->ID, 'event-status');
+            $ev_st    = (!empty($ev_terms) && !is_wp_error($ev_terms)) ? ucfirst($ev_terms[0]->name) : '';
+            $subtitle = trim(($ev_st ? $ev_st . ' • ' : '') . $ev_dates, ' •');
+        } elseif ($p->post_type === 'tender') {
+            $t_st = get_post_meta($p->ID, 'tender_status', true) ?: 'Open / Active';
+            $t_sz = get_post_meta($p->ID, 'tender_file_size', true);
+            $subtitle = $t_st . ($t_sz ? ' • ' . $t_sz : '');
         } elseif ($p->post_type === 'calendar_milestone') {
             $subtitle = get_post_meta($p->ID, 'milestone_year', true) ?: get_post_meta($p->ID, 'year', true);
         } elseif ($p->post_type === 'press-media' || $p->post_type === 'press_media') {

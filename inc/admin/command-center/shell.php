@@ -39,6 +39,7 @@ if (empty($initials)) {
 // Post type counts
 $counts = array(
     'notice'             => (int) (wp_count_posts('notice')->publish ?? 0),
+    'tender'             => (int) (wp_count_posts('tender')->publish ?? 0),
     'slider'             => (int) (wp_count_posts('slider')->publish ?? 0),
     'leadership'         => (int) (wp_count_posts('leadership')->publish ?? 0),
     'calendar_milestone' => (int) (wp_count_posts('calendar_milestone')->publish ?? 0),
@@ -275,6 +276,18 @@ if (function_exists('mvc_render_command_center_preloader')) {
                             <span class="mvc-nav-text">Quick Dispatch Notice</span>
                             <span class="mvc-nav-badge mvc-badge-accent">⚡ FAST</span>
                         </div>
+
+                        <div class="mvc-cc-nav-item" data-section="quick-event">
+                            <span class="mvc-nav-icon dashicons dashicons-calendar-alt"></span>
+                            <span class="mvc-nav-text">Quick Publish Event</span>
+                            <span class="mvc-nav-badge mvc-badge-accent">⚡ FAST</span>
+                        </div>
+
+                        <div class="mvc-cc-nav-item" data-section="quick-tender">
+                            <span class="mvc-nav-icon dashicons dashicons-clipboard"></span>
+                            <span class="mvc-nav-text">Quick Publish Tender</span>
+                            <span class="mvc-nav-badge mvc-badge-accent">⚡ FAST</span>
+                        </div>
                     <?php elseif ($is_hod) : ?>
                         <div class="mvc-cc-nav-item active" data-section="my-department">
                             <span class="mvc-nav-icon dashicons dashicons-welcome-learn-more"></span>
@@ -283,6 +296,10 @@ if (function_exists('mvc_render_command_center_preloader')) {
                         <div class="mvc-cc-nav-item" data-section="quick-publish">
                             <span class="mvc-nav-icon dashicons dashicons-megaphone"></span>
                             <span class="mvc-nav-text">Submit Notice</span>
+                        </div>
+                        <div class="mvc-cc-nav-item" data-section="quick-event">
+                            <span class="mvc-nav-icon dashicons dashicons-calendar-alt"></span>
+                            <span class="mvc-nav-text">Submit Event</span>
                         </div>
                         <div class="mvc-cc-nav-item" data-section="my-submissions">
                             <span class="mvc-nav-icon dashicons dashicons-text-page"></span>
@@ -376,7 +393,19 @@ if (function_exists('mvc_render_command_center_preloader')) {
                             <span class="mvc-nav-count"><?php echo esc_html($counts['event']); ?></span>
                         </div>
                         <div class="mvc-nav-quick-actions">
-                            <a href="<?php echo esc_url(admin_url('post-new.php?post_type=event')); ?>" class="mvc-nav-add-btn" title="Add New Event">+ Add</a>
+                            <button type="button" class="mvc-nav-add-btn" onclick="if(window.mvcSwitchSection){window.mvcSwitchSection('quick-event');} return false;" title="Quick Publish Event">+ Add</button>
+                        </div>
+                    </div>
+
+                    <!-- Public Tenders -->
+                    <div class="mvc-nav-item-has-submenu">
+                        <div class="mvc-cc-nav-item mvc-nav-cpt" data-section="content-desk" data-cpt="tender">
+                            <span class="mvc-nav-icon dashicons dashicons-clipboard"></span>
+                            <span class="mvc-nav-text">Public Tenders</span>
+                            <span class="mvc-nav-count"><?php echo esc_html($counts['tender']); ?></span>
+                        </div>
+                        <div class="mvc-nav-quick-actions">
+                            <button type="button" class="mvc-nav-add-btn" onclick="if(window.mvcSwitchSection){window.mvcSwitchSection('quick-tender');} return false;" title="Quick Publish Tender">+ Add</button>
                         </div>
                     </div>
 
@@ -675,11 +704,27 @@ if (function_exists('mvc_render_command_center_preloader')) {
                             </div>
                         </button>
 
+                        <button type="button" class="mvc-shortcut-card" onclick="if(window.mvcSwitchSection){window.mvcSwitchSection('quick-event');} return false;">
+                            <span class="mvc-shortcut-icon">📅</span>
+                            <div class="mvc-shortcut-text">
+                                <strong>Quick Publish Event</strong>
+                                <span>Publish seminar, workshop or campus activity</span>
+                            </div>
+                        </button>
+
+                        <button type="button" class="mvc-shortcut-card" onclick="if(window.mvcSwitchSection){window.mvcSwitchSection('quick-tender');} return false;">
+                            <span class="mvc-shortcut-icon">📑</span>
+                            <div class="mvc-shortcut-text">
+                                <strong>Quick Publish Tender</strong>
+                                <span>Publish procurement tender notice &amp; PDF</span>
+                            </div>
+                        </button>
+
                         <button type="button" class="mvc-shortcut-card" onclick="if(window.mvcSwitchSection){window.mvcSwitchSection('cms-hub');} return false;">
                             <span class="mvc-shortcut-icon">🎨</span>
                             <div class="mvc-shortcut-text">
                                 <strong>CMS Content Hub</strong>
-                                <span>Browse &amp; manage all 14 collegiate post types</span>
+                                <span>Browse &amp; manage all 15 collegiate post types</span>
                             </div>
                         </button>
 
@@ -737,6 +782,11 @@ if (function_exists('mvc_render_command_center_preloader')) {
                             <span class="mvc-snapshot-icon">📅</span>
                             <span class="mvc-snapshot-count"><?php echo esc_html($counts['event']); ?></span>
                             <span class="mvc-snapshot-name">Events</span>
+                        </div>
+                        <div class="mvc-snapshot-item mvc-open-desk-btn" data-cpt="tender" role="button" tabindex="0">
+                            <span class="mvc-snapshot-icon">📑</span>
+                            <span class="mvc-snapshot-count"><?php echo esc_html($counts['tender']); ?></span>
+                            <span class="mvc-snapshot-name">Tenders</span>
                         </div>
                         <div class="mvc-snapshot-item mvc-open-desk-btn" data-cpt="press-media" role="button" tabindex="0">
                             <span class="mvc-snapshot-icon">📰</span>
@@ -883,7 +933,21 @@ if (function_exists('mvc_render_command_center_preloader')) {
                         <p class="mvc-cms-card-desc">Institutional calendar for workshops, sports tournaments, seminars, and convocations.</p>
                         <div class="mvc-cms-card-actions">
                             <button type="button" class="mvc-btn mvc-btn-outline mvc-open-desk-btn" data-cpt="event">Browse Events</button>
-                            <a href="<?php echo esc_url(admin_url('post-new.php?post_type=event')); ?>" class="mvc-btn mvc-btn-primary">+ Add Event</a>
+                            <button type="button" class="mvc-btn mvc-btn-primary" onclick="if(window.mvcSwitchSection){window.mvcSwitchSection('quick-event');} return false;">+ Quick Event</button>
+                        </div>
+                    </div>
+
+                    <!-- 8B. Public Tenders & Procurement -->
+                    <div class="mvc-cms-card" data-keywords="tenders procurement quotations bidding purchase e-procurement">
+                        <div class="mvc-cms-card-top">
+                            <div class="mvc-cms-card-icon mvc-icon-gold">📑</div>
+                            <span class="mvc-badge mvc-badge-publish"><?php echo esc_html($counts['tender']); ?> Tenders</span>
+                        </div>
+                        <h3 class="mvc-cms-card-title">Public Tenders &amp; Procurement</h3>
+                        <p class="mvc-cms-card-desc">Official tender notices, quotations, procurement schedules, and certified PDF dossiers.</p>
+                        <div class="mvc-cms-card-actions">
+                            <button type="button" class="mvc-btn mvc-btn-outline mvc-open-desk-btn" data-cpt="tender">Browse Tenders</button>
+                            <button type="button" class="mvc-btn mvc-btn-primary" onclick="if(window.mvcSwitchSection){window.mvcSwitchSection('quick-tender');} return false;">+ Quick Tender</button>
                         </div>
                     </div>
 
@@ -1110,6 +1174,212 @@ if (function_exists('mvc_render_command_center_preloader')) {
                             </div>
                             <button type="submit" class="mvc-btn mvc-btn-primary" style="padding:10px 24px; font-size:14px; font-weight:700;">
                                 🚀 Publish / Dispatch Notice
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- PANE 4B: QUICK PUBLISH EVENT -->
+            <div id="mvc-section-quick-event" class="mvc-section-pane" style="display:none;">
+                <div class="mvc-cc-header">
+                    <div>
+                        <h2 class="mvc-cc-heading">📅 Quick Publish Campus Event Desk</h2>
+                        <div class="mvc-cc-desc">Publish academic seminars, workshops, sports tournaments, and institutional ceremonies directly to the Events Showcase &amp; Homepage Board.</div>
+                    </div>
+                </div>
+
+                <div class="mvc-card" style="max-width:820px;">
+                    <div id="mvcQuickEventFeedback" style="display:none; margin:20px 24px 0; padding:14px 18px; border-radius:8px; font-size:13.5px; font-weight:600;"></div>
+
+                    <form id="mvcQuickEventForm" style="padding:24px; display:flex; flex-direction:column; gap:18px;">
+                        <div>
+                            <label style="display:block; font-weight:700; margin-bottom:6px; font-size:13.5px; color:var(--mvc-text);">Event Title / Headline <span style="color:#DC2626;">*</span></label>
+                            <input type="text" id="mvcEventTitle" required placeholder="e.g. National Seminar on NEP-2020 Multidisciplinary Curriculum" class="mvc-input" style="font-size:14.5px; font-weight:600;">
+                        </div>
+
+                        <div class="mvc-form-grid-2col" style="display:grid; grid-template-columns:1fr 1fr; gap:16px;">
+                            <div>
+                                <label style="display:block; font-weight:700; margin-bottom:6px; font-size:13px; color:var(--mvc-text);">Scheduled Date / Duration</label>
+                                <input type="text" id="mvcEventDates" placeholder="e.g. 18 Dec 2026 or 18-20 Dec 2026" class="mvc-input">
+                            </div>
+                            <div>
+                                <label style="display:block; font-weight:700; margin-bottom:6px; font-size:13px; color:var(--mvc-text);">Event Lifecycle Status</label>
+                                <select id="mvcEventStatus" class="mvc-input">
+                                    <option value="upcoming" selected>Upcoming Milestone</option>
+                                    <option value="completed">Completed / Concluded</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="mvc-form-grid-2col" style="display:grid; grid-template-columns:1fr 1fr; gap:16px;">
+                            <div>
+                                <label style="display:block; font-weight:700; margin-bottom:6px; font-size:13px; color:var(--mvc-text);">Campus Venue</label>
+                                <input type="text" id="mvcEventVenue" value="Maharshi Vishwamitra Mahavidyalaya Campus, Charitravan, Buxar" class="mvc-input">
+                            </div>
+                            <div>
+                                <label style="display:block; font-weight:700; margin-bottom:6px; font-size:13px; color:var(--mvc-text);">Organizing Department</label>
+                                <select id="mvcEventDept" class="mvc-input">
+                                    <option value="all">General / All Departments (Institutional)</option>
+                                    <?php
+                                    if (!empty($quick_depts) && !is_wp_error($quick_depts)):
+                                        foreach ($quick_depts as $qd):
+                                            printf('<option value="%d">%s</option>', (int) $qd->term_id, esc_html($qd->name));
+                                        endforeach;
+                                    endif;
+                                    ?>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div style="background:var(--mvc-card-bg, #f8fafc); border:1px solid var(--mvc-border); border-radius:8px; padding:12px 16px; display:flex; align-items:center; justify-content:space-between; gap:12px;">
+                            <div>
+                                <div style="font-weight:700; font-size:13.5px; color:var(--mvc-text);">Featured on Homepage Events Board</div>
+                                <div style="font-size:12px; color:var(--mvc-text-muted);">Pin this event to the top of the Homepage Campus Events board with a priority badge.</div>
+                            </div>
+                            <label style="display:inline-flex; align-items:center; cursor:pointer; gap:8px;">
+                                <input type="checkbox" id="mvcEventPinHomepage" style="width:18px; height:18px; accent-color:var(--mvc-navy, #002147); cursor:pointer;">
+                                <span style="font-size:13px; font-weight:700;">Pin to Homepage</span>
+                            </label>
+                        </div>
+
+                        <div class="mvc-form-grid-2col" style="display:grid; grid-template-columns:1fr 1fr; gap:16px;">
+                            <div>
+                                <label style="display:block; font-weight:700; margin-bottom:6px; font-size:13px; color:var(--mvc-text);">Cover Photo / Banner Image (Optional)</label>
+                                <div style="display:flex; gap:8px; align-items:center;">
+                                    <input type="text" id="mvcEventImageUrl" placeholder="Image URL or Upload &rarr;" class="mvc-input" style="flex:1;">
+                                    <input type="hidden" id="mvcEventImageId" value="">
+                                    <button type="button" id="mvcEventImageBtn" class="mvc-btn mvc-btn-secondary" style="white-space:nowrap; padding:9px 14px; font-size:12.5px;">🖼️ Image</button>
+                                </div>
+                                <div id="mvcEventImagePreview" style="display:none; align-items:center; gap:8px; margin-top:8px; font-size:12px; background:rgba(0,33,71,0.04); padding:6px 10px; border-radius:6px; border:1px dashed var(--mvc-border);"></div>
+                            </div>
+                            <div>
+                                <label style="display:block; font-weight:700; margin-bottom:6px; font-size:13px; color:var(--mvc-text);">Brochure / Schedule PDF (Optional)</label>
+                                <div style="display:flex; gap:8px; align-items:center;">
+                                    <input type="text" id="mvcEventFileUrl" placeholder="PDF URL or Upload &rarr;" class="mvc-input" style="flex:1;">
+                                    <input type="hidden" id="mvcEventAttachmentId" value="">
+                                    <button type="button" id="mvcEventUploadBtn" class="mvc-btn mvc-btn-secondary" style="white-space:nowrap; padding:9px 14px; font-size:12.5px;">📎 Upload PDF</button>
+                                </div>
+                                <div id="mvcEventFilePreview" style="display:none; align-items:center; gap:8px; margin-top:8px; font-size:12px; background:rgba(0,33,71,0.04); padding:6px 10px; border-radius:6px; border:1px dashed var(--mvc-border);"></div>
+                            </div>
+                        </div>
+
+                        <div>
+                            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                                <label style="font-weight:700; font-size:13px; color:var(--mvc-text);">Event Synopsis / Details</label>
+                                <span style="font-size:12px; color:var(--mvc-text-muted); font-weight:600;">Optional</span>
+                            </div>
+                            <textarea id="mvcEventContent" rows="4" placeholder="Keynote speakers, registration details, agenda, or post-event report..." class="mvc-input"></textarea>
+                        </div>
+
+                        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; padding-top:14px; border-top:1px solid var(--mvc-border);">
+                            <div style="font-size:12.5px; color:var(--mvc-text-muted);">
+                                🔒 Authenticated by <strong><?php echo esc_html($user_display); ?></strong>
+                            </div>
+                            <button type="submit" class="mvc-btn mvc-btn-primary" style="padding:10px 24px; font-size:14px; font-weight:700;">
+                                🚀 Publish Campus Event
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- PANE 4C: QUICK PUBLISH TENDER -->
+            <div id="mvc-section-quick-tender" class="mvc-section-pane" style="display:none;">
+                <div class="mvc-cc-header">
+                    <div>
+                        <h2 class="mvc-cc-heading">📑 Quick Publish Public Tender Desk</h2>
+                        <div class="mvc-cc-desc">Dispatch official procurement tenders, quotations, and e-procurement PDFs directly to the Tenders Suite &amp; Homepage Board.</div>
+                    </div>
+                </div>
+
+                <div class="mvc-card" style="max-width:820px;">
+                    <div id="mvcQuickTenderFeedback" style="display:none; margin:20px 24px 0; padding:14px 18px; border-radius:8px; font-size:13.5px; font-weight:600;"></div>
+
+                    <form id="mvcQuickTenderForm" style="padding:24px; display:flex; flex-direction:column; gap:18px;">
+                        <div>
+                            <label style="display:block; font-weight:700; margin-bottom:6px; font-size:13.5px; color:var(--mvc-text);">Tender Notice Title / Scope <span style="color:#DC2626;">*</span></label>
+                            <input type="text" id="mvcTenderTitle" required placeholder="e.g. Tender Notice Publication For Smart Classroom ICT Setup" class="mvc-input" style="font-size:14.5px; font-weight:600;">
+                        </div>
+
+                        <div class="mvc-form-grid-2col" style="display:grid; grid-template-columns:1fr 1fr; gap:16px;">
+                            <div>
+                                <label style="display:block; font-weight:700; margin-bottom:6px; font-size:13px; color:var(--mvc-text);">Reference / Memo No. <span style="font-weight:500; color:var(--mvc-text-muted);">(Auto if blank)</span></label>
+                                <input type="text" id="mvcTenderRef" placeholder="e.g. MVC/TEND/ICT/2026-05" class="mvc-input">
+                            </div>
+                            <div>
+                                <label style="display:block; font-weight:700; margin-bottom:6px; font-size:13px; color:var(--mvc-text);">Procurement Category</label>
+                                <select id="mvcTenderCategory" class="mvc-input">
+                                    <option value="ICT Infrastructure">ICT Infrastructure</option>
+                                    <option value="Civil Works">Civil Works</option>
+                                    <option value="Equipment & Lab">Equipment &amp; Lab</option>
+                                    <option value="Examination Equipment">Examination Equipment</option>
+                                    <option value="Power Backup & Electrical">Power Backup &amp; Electrical</option>
+                                    <option value="Campus Signage & Branding">Campus Signage &amp; Branding</option>
+                                    <option value="Campus Services">Campus Services</option>
+                                    <option value="General Procurement" selected>General Procurement</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="mvc-form-grid-2col" style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:16px;">
+                            <div>
+                                <label style="display:block; font-weight:700; margin-bottom:6px; font-size:13px; color:var(--mvc-text);">Procurement Status</label>
+                                <select id="mvcTenderStatus" class="mvc-input">
+                                    <option value="Open / Active" selected>Open / Active</option>
+                                    <option value="Under Evaluation">Under Evaluation</option>
+                                    <option value="Completed">Completed</option>
+                                    <option value="Installed">Installed</option>
+                                    <option value="Archived / Implemented">Archived / Implemented</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label style="display:block; font-weight:700; margin-bottom:6px; font-size:13px; color:var(--mvc-text);">Publication Date</label>
+                                <input type="date" id="mvcTenderDate" value="<?php echo esc_attr(current_time('Y-m-d')); ?>" class="mvc-input">
+                            </div>
+                            <div>
+                                <label style="display:block; font-weight:700; margin-bottom:6px; font-size:13px; color:var(--mvc-text);">Bid Deadline (Optional)</label>
+                                <input type="date" id="mvcTenderDeadline" class="mvc-input">
+                            </div>
+                        </div>
+
+                        <div style="background:var(--mvc-card-bg, #f8fafc); border:1px solid var(--mvc-border); border-radius:8px; padding:12px 16px; display:flex; align-items:center; justify-content:space-between; gap:12px;">
+                            <div>
+                                <div style="font-weight:700; font-size:13.5px; color:var(--mvc-text);">Featured on Homepage Tenders Board</div>
+                                <div style="font-size:12px; color:var(--mvc-text-muted);">Pin this tender notice to the top of the Homepage Tenders &amp; Procurement panel.</div>
+                            </div>
+                            <label style="display:inline-flex; align-items:center; cursor:pointer; gap:8px;">
+                                <input type="checkbox" id="mvcTenderPinHomepage" checked style="width:18px; height:18px; accent-color:var(--mvc-navy, #002147); cursor:pointer;">
+                                <span style="font-size:13px; font-weight:700;">Pin to Homepage</span>
+                            </label>
+                        </div>
+
+                        <div>
+                            <label style="display:block; font-weight:700; margin-bottom:6px; font-size:13px; color:var(--mvc-text);">Official Tender Notice PDF Attachment</label>
+                            <div style="display:flex; gap:10px; align-items:center;">
+                                <input type="text" id="mvcTenderFileUrl" placeholder="Paste PDF URL or click Upload &rarr;" class="mvc-input" style="flex:1;">
+                                <input type="hidden" id="mvcTenderAttachmentId" value="">
+                                <button type="button" id="mvcTenderUploadBtn" class="mvc-btn mvc-btn-secondary" style="white-space:nowrap; padding:9px 16px; font-size:13px;">
+                                    📎 Upload / Select PDF
+                                </button>
+                            </div>
+                            <div id="mvcTenderFilePreview" style="display:none; align-items:center; gap:8px; margin-top:8px; font-size:12.5px; background:rgba(0,33,71,0.04); padding:6px 12px; border-radius:6px; border:1px dashed var(--mvc-border);"></div>
+                        </div>
+
+                        <div>
+                            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                                <label style="font-weight:700; font-size:13px; color:var(--mvc-text);">Technical Specifications / Tender Summary</label>
+                                <span style="font-size:12px; color:var(--mvc-text-muted); font-weight:600;">Optional</span>
+                            </div>
+                            <textarea id="mvcTenderContent" rows="4" placeholder="Brief tender scope, eligibility requirements, EMD details, or submission instructions..." class="mvc-input"></textarea>
+                        </div>
+
+                        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; padding-top:14px; border-top:1px solid var(--mvc-border);">
+                            <div style="font-size:12.5px; color:var(--mvc-text-muted);">
+                                🔒 Authenticated by <strong><?php echo esc_html($user_display); ?></strong>
+                            </div>
+                            <button type="submit" class="mvc-btn mvc-btn-primary" style="padding:10px 24px; font-size:14px; font-weight:700;">
+                                🚀 Publish Tender Notice
                             </button>
                         </div>
                     </form>
@@ -2138,6 +2408,9 @@ if (function_exists('mvc_render_command_center_preloader')) {
                         <div class="mvc-cc-desc" id="mvcDeskCptDesc">Browse, filter, search, and manage all published and draft collegiate records.</div>
                     </div>
                     <div class="d-flex gap-8 align-items-center">
+                        <button type="button" id="mvcDeskQuickPublishBtn" class="mvc-btn mvc-btn-outline" style="display:none; cursor:pointer;">
+                            <span>⚡ Quick Publish</span>
+                        </button>
                         <a href="<?php echo esc_url(admin_url('post-new.php?post_type=notice')); ?>" id="mvcDeskAddBtn" class="mvc-btn mvc-btn-primary" style="text-decoration:none;">
                             <span class="dashicons dashicons-plus-alt2" style="font-size:16px; width:16px; height:16px;"></span>
                             <span>+ Add <span id="mvcDeskAddLabel">Notice</span></span>

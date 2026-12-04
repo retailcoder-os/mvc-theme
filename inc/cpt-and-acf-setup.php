@@ -1943,6 +1943,182 @@ function mvc_register_free_acf_fields() {
         ),
         'menu_order' => 1,
     ));
+
+    // V. Public Tenders & Procurement Fields (on CPT: 'tender')
+    acf_add_local_field_group(array(
+        'key'    => 'group_mvc_tender_details',
+        'title'  => 'Public Tender & Procurement Specifications',
+        'fields' => array(
+            array(
+                'key'          => 'field_mvc_tender_ref',
+                'label'        => 'Reference / Memo No.',
+                'name'         => 'tender_ref',
+                'type'         => 'text',
+                'placeholder'  => 'e.g. MVC/TEND/WEB/2026-01',
+                'instructions' => 'Official tender notice / dispatch memo number. Leave blank to auto-generate.',
+            ),
+            array(
+                'key'          => 'field_mvc_tender_date',
+                'label'        => 'Publication Date',
+                'name'         => 'tender_date',
+                'type'         => 'date_picker',
+                'display_format' => 'M d, Y',
+                'return_format'  => 'Ymd',
+                'first_day'      => 1,
+            ),
+            array(
+                'key'          => 'field_mvc_tender_deadline',
+                'label'        => 'Closing / Bid Submission Date (Optional)',
+                'name'         => 'tender_deadline',
+                'type'         => 'date_picker',
+                'display_format' => 'M d, Y',
+                'return_format'  => 'Ymd',
+                'first_day'      => 1,
+            ),
+            array(
+                'key'          => 'field_mvc_tender_status',
+                'label'        => 'Procurement Status',
+                'name'         => 'tender_status',
+                'type'         => 'select',
+                'choices'      => array(
+                    'Open / Active'          => 'Open / Active',
+                    'Under Evaluation'       => 'Under Evaluation',
+                    'Completed'              => 'Completed',
+                    'Installed'              => 'Installed',
+                    'Archived / Implemented' => 'Archived / Implemented',
+                    'Cancelled'              => 'Cancelled',
+                ),
+                'default_value'=> 'Open / Active',
+                'allow_null'   => 0,
+            ),
+            array(
+                'key'          => 'field_mvc_tender_category_label',
+                'label'        => 'Procurement Scope / Category Label',
+                'name'         => 'tender_category_label',
+                'type'         => 'text',
+                'placeholder'  => 'e.g. ICT Infrastructure & Web Modernization',
+            ),
+            array(
+                'key'          => 'field_mvc_tender_pdf_file',
+                'label'        => 'Official Tender PDF Document',
+                'name'         => 'pdf_file',
+                'type'         => 'file',
+                'return_format'=> 'array',
+                'mime_types'   => 'pdf',
+                'instructions' => 'Upload the certified tender notice PDF (1-Click PDF & In-Page Dossier).',
+            ),
+            array(
+                'key'          => 'field_mvc_tender_file_size',
+                'label'        => 'PDF File Size Label (Optional)',
+                'name'         => 'tender_file_size',
+                'type'         => 'text',
+                'placeholder'  => 'e.g. 117 KB',
+            ),
+            array(
+                'key'          => 'field_mvc_tender_pin',
+                'label'        => 'Pin to Homepage',
+                'name'         => 'pin_to_homepage',
+                'type'         => 'true_false',
+                'ui'           => 1,
+                'default_value'=> 0,
+            ),
+            array(
+                'key'          => 'field_mvc_tender_new',
+                'label'        => 'Show NEW Badge',
+                'name'         => 'new_badge',
+                'type'         => 'true_false',
+                'ui'           => 1,
+                'default_value'=> 1,
+            ),
+        ),
+        'location' => array(
+            array(
+                array(
+                    'param'    => 'post_type',
+                    'operator' => '==',
+                    'value'    => 'tender',
+                ),
+            ),
+        ),
+        'menu_order' => 0,
+    ));
+
+    // W. Campus Event Details (on CPT: 'event')
+    acf_add_local_field_group(array(
+        'key'    => 'group_mvc_event_details',
+        'title'  => 'Campus Event & Seminar Specifications',
+        'fields' => array(
+            array(
+                'key'          => 'field_mvc_event_dates',
+                'label'        => 'Scheduled Date / Duration',
+                'name'         => 'event_dates',
+                'type'         => 'text',
+                'placeholder'  => 'e.g. 18 Dec 2026 or 14-15 Nov 2026',
+                'instructions' => 'Displayed on the Homepage Events Board, Calendar Tile, and Events Showcase.',
+            ),
+            array(
+                'key'          => 'field_mvc_event_venue',
+                'label'        => 'Campus Venue',
+                'name'         => 'event_venue',
+                'type'         => 'text',
+                'default_value'=> 'Maharshi Vishwamitra Mahavidyalaya Campus, Charitravan, Buxar',
+            ),
+            array(
+                'key'          => 'field_mvc_event_organizer',
+                'label'        => 'Organized By',
+                'name'         => 'event_organizer',
+                'type'         => 'text',
+                'default_value'=> 'Maharshi Vishwamitra Mahavidyalaya (VKSU Unit)',
+            ),
+            array(
+                'key'          => 'field_mvc_event_description',
+                'label'        => 'Event Synopsis / Description',
+                'name'         => 'description',
+                'type'         => 'textarea',
+                'rows'         => 4,
+            ),
+            array(
+                'key'          => 'field_mvc_event_brochure_pdf',
+                'label'        => 'Official Brochure / Schedule PDF',
+                'name'         => 'event_brochure_pdf',
+                'type'         => 'file',
+                'return_format'=> 'url',
+                'mime_types'   => 'pdf',
+            ),
+            array(
+                'key'          => 'field_mvc_event_image_url',
+                'label'        => 'Fallback Cover Image URL (Optional)',
+                'name'         => 'event_image_url',
+                'type'         => 'url',
+            ),
+            array(
+                'key'          => 'field_mvc_event_pin',
+                'label'        => 'Pin to Homepage',
+                'name'         => 'pin_to_homepage',
+                'type'         => 'true_false',
+                'ui'           => 1,
+                'default_value'=> 0,
+            ),
+            array(
+                'key'          => 'field_mvc_event_new',
+                'label'        => 'Show NEW Badge',
+                'name'         => 'new_badge',
+                'type'         => 'true_false',
+                'ui'           => 1,
+                'default_value'=> 0,
+            ),
+        ),
+        'location' => array(
+            array(
+                array(
+                    'param'    => 'post_type',
+                    'operator' => '==',
+                    'value'    => 'event',
+                ),
+            ),
+        ),
+        'menu_order' => 0,
+    ));
 }
 add_action('acf/init', 'mvc_register_free_acf_fields');
 
@@ -1980,6 +2156,7 @@ function mvc_custom_cpt_menu_icons($args, $post_type) {
         'staff_member'       => 'dashicons-groups',                // Non-Teaching Staff
         'notice'             => 'dashicons-megaphone',             // Megaphone announcement
         'event'              => 'dashicons-calendar-alt',          // Calendar event
+        'tender'             => 'dashicons-clipboard',             // Procurement tender notice
         'faculty'            => 'dashicons-welcome-learn-status',   // Scholar / Graduation cap
         'department'         => 'dashicons-bank',                  // Academic institute building
         'gallery-cat'        => 'dashicons-format-gallery',        // Photo gallery album

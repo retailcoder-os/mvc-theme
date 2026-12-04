@@ -19,7 +19,7 @@ if (!defined('ABSPATH')) {
  * @return array
  */
 function mvc_workflow_post_types() {
-    return array('notice', 'event', 'faculty', 'study_material', 'department');
+    return array('notice', 'event', 'tender', 'faculty', 'study_material', 'department');
 }
 
 /**

@@ -3326,6 +3326,18 @@ function mvc_render_homepage() {
                             }
                         }
 
+                        // Sort: Pinned first within Upcoming / Concluded, then by date DESC
+                        $sort_by_pin_then_date = function($a, $b) {
+                            $pin_a = (int) (function_exists('get_field') ? get_field('pin_to_homepage', $a->ID) : get_post_meta($a->ID, 'pin_to_homepage', true));
+                            $pin_b = (int) (function_exists('get_field') ? get_field('pin_to_homepage', $b->ID) : get_post_meta($b->ID, 'pin_to_homepage', true));
+                            if ($pin_a !== $pin_b) {
+                                return $pin_b <=> $pin_a;
+                            }
+                            return strcmp($b->post_date, $a->post_date);
+                        };
+                        usort($upcoming_events, $sort_by_pin_then_date);
+                        usort($completed_events, $sort_by_pin_then_date);
+
                         // Order: Upcoming milestones first, followed by concluded chronologically
                         $sorted_events = array_merge($upcoming_events, $completed_events);
                         ?>
@@ -3346,6 +3358,8 @@ function mvc_render_homepage() {
                                     $terms = wp_get_object_terms($e_id, 'event-status');
                                     $ev_status = (!empty($terms) && !is_wp_error($terms)) ? strtolower($terms[0]->slug) : 'completed';
                                     $is_upcoming = ($ev_status === 'upcoming');
+                                    $ev_pin = (int) (function_exists('get_field') ? get_field('pin_to_homepage', $e_id) : get_post_meta($e_id, 'pin_to_homepage', true));
+                                    $ev_new = (int) (function_exists('get_field') ? get_field('new_badge', $e_id) : get_post_meta($e_id, 'new_badge', true));
 
                                     $raw_dates = get_field('event_dates', $e_id) ?: get_post_meta($e_id, 'event_dates', true);
                                     if (empty($raw_dates)) {
@@ -3378,6 +3392,12 @@ function mvc_render_homepage() {
                                                     &bull; <span class="mvc-badge-status-upcoming">UPCOMING</span>
                                                 <?php else : ?>
                                                     &bull; <span class="mvc-badge-status-concluded">CONCLUDED</span>
+                                                <?php endif; ?>
+                                                <?php if ($ev_pin) : ?>
+                                                    <span class="mvc-badge-pinned-gold">PINNED</span>
+                                                <?php endif; ?>
+                                                <?php if ($ev_new) : ?>
+                                                    <span class="mvc-badge-new-pulse">NEW</span>
                                                 <?php endif; ?>
                                             </div>
                                             <h4 class="mvc-event-title-text">
@@ -3480,24 +3500,83 @@ function mvc_render_homepage() {
                                 ]
                             ];
 
-                            $board_tenders = function_exists('mvc_get_page_array') ? mvc_get_page_array(293, 'tenders_list', $default_tenders_board) : $default_tenders_board;
+                            $tender_posts = get_posts(array(
+                                'post_type'      => 'tender',
+                                'posts_per_page' => 12,
+                                'post_status'    => 'publish',
+                                'orderby'        => 'date',
+                                'order'          => 'DESC'
+                            ));
+
+                            $board_tenders = array();
+                            if (!empty($tender_posts)) {
+                                usort($tender_posts, function($a, $b) {
+                                    $pin_a = (int) (function_exists('get_field') ? get_field('pin_to_homepage', $a->ID) : get_post_meta($a->ID, 'pin_to_homepage', true));
+                                    $pin_b = (int) (function_exists('get_field') ? get_field('pin_to_homepage', $b->ID) : get_post_meta($b->ID, 'pin_to_homepage', true));
+                                    if ($pin_a !== $pin_b) return $pin_b <=> $pin_a;
+                                    $d_a = get_post_meta($a->ID, 'tender_date', true) ?: get_the_date('Ymd', $a->ID);
+                                    $d_b = get_post_meta($b->ID, 'tender_date', true) ?: get_the_date('Ymd', $b->ID);
+                                    return strcmp($d_b, $d_a);
+                                });
+
+                                foreach ($tender_posts as $tp) {
+                                    $t_id       = $tp->ID;
+                                    $raw_d      = get_post_meta($t_id, 'tender_date', true);
+                                    $disp_d     = $format_acf_date($raw_d, $t_id);
+                                    $t_pdf      = $resolve_pdf_url($t_id);
+                                    if (empty($t_pdf)) {
+                                        $fname = get_post_meta($t_id, 'tender_file_name', true);
+                                        if (!empty($fname)) {
+                                            $t_pdf = home_url('/wp-content/uploads/tender/' . ltrim($fname, '/'));
+                                        }
+                                    }
+                                    $cat_terms = wp_get_object_terms($t_id, 'tender_category');
+                                    $cat_name  = (!empty($cat_terms) && !is_wp_error($cat_terms))
+                                        ? $cat_terms[0]->name
+                                        : (get_post_meta($t_id, 'tender_category_label', true) ?: 'Procurement');
+
+                                    $board_tenders[] = array(
+                                        'post_id'    => $t_id,
+                                        'title'      => get_the_title($t_id),
+                                        'date'       => $disp_d,
+                                        'ref'        => get_post_meta($t_id, 'tender_ref', true) ?: get_post_meta($t_id, 'memo_number', true) ?: ('MVC/TEND/' . $t_id),
+                                        'pdf_url'    => $t_pdf,
+                                        'detail_url' => get_permalink($t_id),
+                                        'file_size'  => get_post_meta($t_id, 'tender_file_size', true) ?: 'PDF',
+                                        'category'   => $cat_name,
+                                        'status'     => get_post_meta($t_id, 'tender_status', true) ?: 'Open / Active',
+                                        'is_pin'     => (int) (function_exists('get_field') ? get_field('pin_to_homepage', $t_id) : get_post_meta($t_id, 'pin_to_homepage', true)),
+                                        'is_new'     => (int) (function_exists('get_field') ? get_field('new_badge', $t_id) : get_post_meta($t_id, 'new_badge', true)),
+                                    );
+                                }
+                            } else {
+                                $board_tenders = function_exists('mvc_get_page_array') ? mvc_get_page_array(293, 'tenders_list', $default_tenders_board) : $default_tenders_board;
+                            }
 
                             if (!empty($board_tenders)) :
                                 foreach ($board_tenders as $t) :
-                                    $local_pdf = !empty($t['file_name']) ? home_url('/wp-content/uploads/tender/' . $t['file_name']) : (!empty($t['pdf_url']) ? $t['pdf_url'] : home_url('/tender/'));
+                                    $local_pdf = !empty($t['pdf_url'])
+                                        ? $t['pdf_url']
+                                        : (!empty($t['file_name']) ? home_url('/wp-content/uploads/tender/' . ltrim($t['file_name'], '/')) : '');
+                                    $detail_url = !empty($t['detail_url']) ? $t['detail_url'] : home_url('/tender/');
+                                    $headline_url = !empty($local_pdf) ? $local_pdf : $detail_url;
                                     $t_size = !empty($t['file_size']) ? $t['file_size'] : 'PDF';
                                     $t_ref = !empty($t['ref']) ? $t['ref'] : 'TENDER';
                                     $t_cat = !empty($t['category']) ? $t['category'] : 'Procurement';
                                     $t_status = !empty($t['status']) ? $t['status'] : 'Published';
+                                    $t_pin = !empty($t['is_pin']);
+                                    $t_new = !empty($t['is_new']);
                                     ?>
                                     <div class="mvc-notice-item mvc-tender-item">
                                         <div class="mvc-notice-meta-line">
                                             <span class="mvc-notice-date-pill"><?php echo esc_html($t['date']); ?></span>
                                             <span class="mvc-badge-pinned-gold"><?php echo esc_html($t_ref); ?></span>
                                             <span class="mvc-badge-tender-status"><?php echo esc_html($t_status); ?></span>
+                                            <?php if ($t_pin) : ?><span class="mvc-badge-pinned-gold">PINNED</span><?php endif; ?>
+                                            <?php if ($t_new) : ?><span class="mvc-badge-new-pulse">NEW</span><?php endif; ?>
                                         </div>
                                         <p class="mvc-notice-headline">
-                                            <a href="<?php echo esc_url($local_pdf); ?>" target="_blank" rel="noopener" title="<?php echo esc_attr($t['title']); ?>">
+                                            <a href="<?php echo esc_url($headline_url); ?>" <?php if (!empty($local_pdf)) echo 'target="_blank" rel="noopener"'; ?> title="<?php echo esc_attr($t['title']); ?>">
                                                 <?php echo esc_html($t['title']); ?>
                                             </a>
                                         </p>
@@ -3505,11 +3584,13 @@ function mvc_render_homepage() {
                                             <span>📂</span> <span><?php echo esc_html($t_cat); ?></span>
                                         </div>
                                         <div class="mvc-notice-actions-dual">
-                                            <a href="<?php echo esc_url($local_pdf); ?>" target="_blank" rel="noopener" class="mvc-dual-btn-pdf" title="Download Official Tender PDF">
-                                                📄 1-Click PDF (<?php echo esc_html($t_size); ?>) &rarr;
-                                            </a>
-                                            <a href="<?php echo esc_url(home_url('/tender/')); ?>" class="mvc-dual-btn-memo" title="Open Tenders &amp; Procurement Suite">
-                                                Full Details &rarr;
+                                            <?php if (!empty($local_pdf)) : ?>
+                                                <a href="<?php echo esc_url($local_pdf); ?>" target="_blank" rel="noopener" class="mvc-dual-btn-pdf" title="Download Official Tender PDF">
+                                                    📄 1-Click PDF (<?php echo esc_html($t_size); ?>) &rarr;
+                                                </a>
+                                            <?php endif; ?>
+                                            <a href="<?php echo esc_url($detail_url); ?>" class="mvc-dual-btn-memo" title="View Tender Notice Details">
+                                                View Details &rarr;
                                             </a>
                                         </div>
                                     </div>

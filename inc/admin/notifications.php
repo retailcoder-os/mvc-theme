@@ -271,7 +271,7 @@ function mvc_get_role_notifications($user_id = null) {
         // 1. Pending Editorial Reviews
         $pending_q = new WP_Query(array(
             'post_status'    => 'pending',
-            'post_type'      => array('notice', 'event', 'faculty', 'study_material', 'department'),
+            'post_type'      => array('notice', 'event', 'tender', 'faculty', 'study_material', 'department'),
             'posts_per_page' => 1,
             'fields'         => 'ids',
         ));

@@ -1345,7 +1345,67 @@ function mvc_render_tender_page() {
             'status'      => 'Completed'
         ]
     ];
-    $tenders = mvc_get_page_array($post_id, 'tenders_list', $default_tenders);
+    $tender_posts = get_posts(array(
+        'post_type'      => 'tender',
+        'posts_per_page' => -1,
+        'post_status'    => 'publish',
+        'orderby'        => 'date',
+        'order'          => 'DESC',
+    ));
+
+    $tenders = array();
+    if (!empty($tender_posts)) {
+        usort($tender_posts, function($a, $b) {
+            $pin_a = (int) (function_exists('get_field') ? get_field('pin_to_homepage', $a->ID) : get_post_meta($a->ID, 'pin_to_homepage', true));
+            $pin_b = (int) (function_exists('get_field') ? get_field('pin_to_homepage', $b->ID) : get_post_meta($b->ID, 'pin_to_homepage', true));
+            if ($pin_a !== $pin_b) return $pin_b <=> $pin_a;
+            $d_a = get_post_meta($a->ID, 'tender_date', true) ?: get_the_date('Ymd', $a->ID);
+            $d_b = get_post_meta($b->ID, 'tender_date', true) ?: get_the_date('Ymd', $b->ID);
+            return strcmp($d_b, $d_a);
+        });
+
+        foreach ($tender_posts as $tp) {
+            $t_id   = $tp->ID;
+            $raw_d  = get_post_meta($t_id, 'tender_date', true);
+            $ts     = !empty($raw_d) ? strtotime($raw_d) : false;
+            $disp_d = $ts ? date('M d, Y', $ts) : get_the_date('M d, Y', $t_id);
+
+            $pdf     = function_exists('get_field') ? get_field('pdf_file', $t_id) : '';
+            $pdf_url = '';
+            if (is_array($pdf) && !empty($pdf['url'])) $pdf_url = $pdf['url'];
+            elseif (is_numeric($pdf) && (int) $pdf > 0) $pdf_url = wp_get_attachment_url((int) $pdf);
+            elseif (is_string($pdf) && !empty($pdf) && $pdf !== '0') $pdf_url = $pdf;
+            if (empty($pdf_url)) {
+                $att_id = get_post_meta($t_id, '_pdf_attachment_id', true);
+                if ($att_id) $pdf_url = wp_get_attachment_url((int) $att_id);
+            }
+            if (empty($pdf_url)) $pdf_url = get_post_meta($t_id, '_pdf_url', true);
+            if (empty($pdf_url)) {
+                $fname = get_post_meta($t_id, 'tender_file_name', true);
+                if (!empty($fname)) $pdf_url = home_url('/wp-content/uploads/tender/' . ltrim($fname, '/'));
+            }
+
+            $cat_terms = wp_get_object_terms($t_id, 'tender_category');
+            $cat_name  = (!empty($cat_terms) && !is_wp_error($cat_terms))
+                ? $cat_terms[0]->name
+                : (get_post_meta($t_id, 'tender_category_label', true) ?: 'General Procurement');
+
+            $tenders[] = array(
+                'id'         => 'tender-' . $t_id,
+                'post_id'    => $t_id,
+                'title'      => get_the_title($t_id),
+                'date'       => $disp_d,
+                'ref'        => get_post_meta($t_id, 'tender_ref', true) ?: get_post_meta($t_id, 'memo_number', true) ?: ('MVC/TEND/' . $t_id),
+                'pdf_url'    => $pdf_url,
+                'detail_url' => get_permalink($t_id),
+                'file_size'  => get_post_meta($t_id, 'tender_file_size', true) ?: 'PDF',
+                'category'   => $cat_name,
+                'status'     => get_post_meta($t_id, 'tender_status', true) ?: 'Open / Active',
+            );
+        }
+    } else {
+        $tenders = mvc_get_page_array($post_id, 'tenders_list', $default_tenders);
+    }
     ?>
     <div class="mvc-util-root">
         <!-- Hero Banner -->
@@ -1378,6 +1438,15 @@ function mvc_render_tender_page() {
                         Interested vendors, contractors, and service providers can download complete technical specifications, terms of contract, and submission envelopes below. Every tender provides both direct PDF download and instant in-page dossier review:
                     </p>
 
+                    <div style="display:flex; gap:12px; flex-wrap:wrap; align-items:center; justify-content:space-between; margin-bottom:18px;">
+                        <input type="text" id="mvcTenderSearchInput" placeholder="Search tenders by title, memo reference, or category..." style="flex:1; min-width:240px; max-width:420px; padding:10px 14px; border:1px solid var(--mvc-border); border-radius:8px; font-size:13.5px;">
+                        <div style="display:flex; gap:6px; flex-wrap:wrap;" id="mvcTenderStatusPills">
+                            <button type="button" class="mvc-btn mvc-btn-navy mvc-tender-filter-btn active" data-status="all" style="padding:6px 12px; font-size:12px;">All (<?php echo count($tenders); ?>)</button>
+                            <button type="button" class="mvc-btn mvc-btn-outline mvc-tender-filter-btn" data-status="open" style="padding:6px 12px; font-size:12px;">Open / Active</button>
+                            <button type="button" class="mvc-btn mvc-btn-outline mvc-tender-filter-btn" data-status="completed" style="padding:6px 12px; font-size:12px;">Completed / Archived</button>
+                        </div>
+                    </div>
+
                     <div class="mvc-util-table-wrap">
                         <table class="mvc-util-table">
                             <thead>
@@ -1392,16 +1461,27 @@ function mvc_render_tender_page() {
                             </thead>
                             <tbody>
                                 <?php foreach ($tenders as $idx => $t): 
-                                    $local_pdf_url = home_url('/wp-content/uploads/tender/' . $t['file_name']);
+                                    $local_pdf_url = !empty($t['pdf_url'])
+                                        ? $t['pdf_url']
+                                        : (!empty($t['file_name']) ? home_url('/wp-content/uploads/tender/' . ltrim($t['file_name'], '/')) : '');
+                                    $detail_url = !empty($t['detail_url']) ? $t['detail_url'] : '';
+                                    $t_status   = !empty($t['status']) ? $t['status'] : 'Open / Active';
+                                    $t_size     = !empty($t['file_size']) ? $t['file_size'] : 'PDF';
+                                    $is_open    = (stripos($t_status, 'open') !== false || stripos($t_status, 'active') !== false);
+                                    $status_key = $is_open ? 'open' : 'completed';
                                 ?>
-                                    <tr>
+                                    <tr data-status="<?php echo esc_attr($status_key); ?>" data-search="<?php echo esc_attr(strtolower($t['title'] . ' ' . $t['ref'] . ' ' . $t['category'] . ' ' . $t_status)); ?>">
                                         <td data-label="Sr. No."><strong><?php echo esc_html($idx + 1); ?></strong></td>
                                         <td data-label="Published Date">
                                             <span style="font-weight:700; color:var(--mvc-navy);"><?php echo esc_html($t['date']); ?></span>
                                         </td>
                                         <td data-label="Title & Scope">
                                             <strong style="color:var(--mvc-navy); font-size:14.5px; display:block; margin-bottom:3px;">
-                                                <?php echo esc_html($t['title']); ?>
+                                                <?php if (!empty($detail_url)) : ?>
+                                                    <a href="<?php echo esc_url($detail_url); ?>" style="color:inherit; text-decoration:none;"><?php echo esc_html($t['title']); ?></a>
+                                                <?php else : ?>
+                                                    <?php echo esc_html($t['title']); ?>
+                                                <?php endif; ?>
                                             </strong>
                                             <span style="font-size:12px; color:var(--mvc-slate-light); background:var(--mvc-bg-alt); padding:2px 8px; border-radius:4px; border:1px solid var(--mvc-border);">
                                                 <?php echo esc_html($t['category']); ?>
@@ -1411,18 +1491,25 @@ function mvc_render_tender_page() {
                                             <code style="font-size:12px; background:#F1F5F9; padding:3px 6px; border-radius:4px; color:var(--mvc-slate);"><?php echo esc_html($t['ref']); ?></code>
                                         </td>
                                         <td data-label="Status">
-                                            <span class="mvc-util-badge" style="background:#ecfdf5; color:#065f46; font-size:11px;">
-                                                <?php echo esc_html($t['status']); ?>
+                                            <span class="mvc-util-badge" style="background:<?php echo $is_open ? '#dbeafe' : '#ecfdf5'; ?>; color:<?php echo $is_open ? '#1e40af' : '#065f46'; ?>; font-size:11px;">
+                                                <?php echo esc_html($t_status); ?>
                                             </span>
                                         </td>
                                         <td data-label="Actions" style="text-align:right;">
                                             <div style="display:inline-flex; gap:8px; flex-wrap:wrap; justify-content:flex-end;">
-                                                <a href="<?php echo esc_url($local_pdf_url); ?>" target="_blank" rel="noopener" class="mvc-btn mvc-btn-navy" style="padding:6px 12px; font-size:12px;" title="Download Official Tender PDF (<?php echo esc_attr($t['file_size']); ?>)">
-                                                    <span>Download PDF (<?php echo esc_html($t['file_size']); ?>)</span>
-                                                </a>
-                                                <button type="button" class="mvc-btn mvc-btn-outline" style="padding:6px 12px; font-size:12px;" onclick="mvcOpenTenderModal('<?php echo esc_js($t['title']); ?>', '<?php echo esc_url($local_pdf_url); ?>')">
-                                                    <span>Details & Dossier &rarr;</span>
-                                                </button>
+                                                <?php if (!empty($local_pdf_url)) : ?>
+                                                    <a href="<?php echo esc_url($local_pdf_url); ?>" target="_blank" rel="noopener" class="mvc-btn mvc-btn-navy" style="padding:6px 12px; font-size:12px;" title="Download Official Tender PDF (<?php echo esc_attr($t_size); ?>)">
+                                                        <span>Download PDF (<?php echo esc_html($t_size); ?>)</span>
+                                                    </a>
+                                                    <button type="button" class="mvc-btn mvc-btn-outline" style="padding:6px 12px; font-size:12px;" onclick="mvcOpenTenderModal('<?php echo esc_js($t['title']); ?>', '<?php echo esc_url($local_pdf_url); ?>')">
+                                                        <span>Preview Dossier</span>
+                                                    </button>
+                                                <?php endif; ?>
+                                                <?php if (!empty($detail_url)) : ?>
+                                                    <a href="<?php echo esc_url($detail_url); ?>" class="mvc-btn mvc-btn-outline" style="padding:6px 12px; font-size:12px;">
+                                                        <span>Details &rarr;</span>
+                                                    </a>
+                                                <?php endif; ?>
                                             </div>
                                         </td>
                                     </tr>
@@ -1482,14 +1569,29 @@ function mvc_render_tender_page() {
                 }
             });
 
-            // Client-Side Table Pagination Engine (10/10 Standard)
+            // Client-Side Search, Filter & Table Pagination Engine (10/10 Standard)
             (function() {
                 var pageSize = 10;
                 var currentPage = 1;
-                var rows = Array.from(document.querySelectorAll('.mvc-util-table tbody tr'));
-                if (rows.length === 0) return;
+                var currentStatus = 'all';
+                var searchTerm = '';
+                var allRows = Array.from(document.querySelectorAll('.mvc-util-table tbody tr'));
+                var searchInput = document.getElementById('mvcTenderSearchInput');
+                var filterBtns = Array.from(document.querySelectorAll('.mvc-tender-filter-btn'));
+                if (allRows.length === 0) return;
+
+                function getFilteredRows() {
+                    return allRows.filter(function(r) {
+                        var rStatus = r.getAttribute('data-status') || 'all';
+                        var rSearch = r.getAttribute('data-search') || '';
+                        var matchStatus = (currentStatus === 'all' || rStatus === currentStatus);
+                        var matchSearch = (!searchTerm || rSearch.indexOf(searchTerm) !== -1);
+                        return matchStatus && matchSearch;
+                    });
+                }
 
                 function renderTendersPage() {
+                    var rows = getFilteredRows();
                     var totalMatches = rows.length;
                     var totalPages = Math.ceil(totalMatches / pageSize) || 1;
                     if (currentPage > totalPages) currentPage = 1;
@@ -1498,7 +1600,7 @@ function mvc_render_tender_page() {
                     var startIndex = (currentPage - 1) * pageSize;
                     var endIndex = Math.min(startIndex + pageSize, totalMatches);
 
-                    rows.forEach(function(r) { r.style.display = 'none'; });
+                    allRows.forEach(function(r) { r.style.display = 'none'; });
                     for (var i = startIndex; i < endIndex; i++) {
                         if (rows[i]) rows[i].style.display = '';
                     }
@@ -1542,7 +1644,29 @@ function mvc_render_tender_page() {
                                         var targetPage = parseInt(this.getAttribute('data-page'), 10);
                                         if (!isNaN(targetPage) && targetPage >= 1 && targetPage <= totalPages && targetPage !== currentPage) {
                                             currentPage = targetPage;
-                                            renderTendersPage();
+                                            if (searchInput) {
+                    searchInput.addEventListener('input', function() {
+                        searchTerm = this.value.trim().toLowerCase();
+                        currentPage = 1;
+                        renderTendersPage();
+                    });
+                }
+
+                filterBtns.forEach(function(btn) {
+                    btn.addEventListener('click', function() {
+                        currentStatus = this.getAttribute('data-status') || 'all';
+                        currentPage = 1;
+                        filterBtns.forEach(function(b) {
+                            b.classList.remove('mvc-btn-navy', 'active');
+                            b.classList.add('mvc-btn-outline');
+                        });
+                        this.classList.remove('mvc-btn-outline');
+                        this.classList.add('mvc-btn-navy', 'active');
+                        renderTendersPage();
+                    });
+                });
+
+                renderTendersPage();
                                             var tableWrap = document.querySelector('.mvc-util-table-wrap');
                                             if (tableWrap) {
                                                 var topPos = tableWrap.getBoundingClientRect().top + window.pageYOffset - 90;
@@ -1555,6 +1679,28 @@ function mvc_render_tender_page() {
                         }
                     }
                 }
+
+                if (searchInput) {
+                    searchInput.addEventListener('input', function() {
+                        searchTerm = this.value.trim().toLowerCase();
+                        currentPage = 1;
+                        renderTendersPage();
+                    });
+                }
+
+                filterBtns.forEach(function(btn) {
+                    btn.addEventListener('click', function() {
+                        currentStatus = this.getAttribute('data-status') || 'all';
+                        currentPage = 1;
+                        filterBtns.forEach(function(b) {
+                            b.classList.remove('mvc-btn-navy', 'active');
+                            b.classList.add('mvc-btn-outline');
+                        });
+                        this.classList.remove('mvc-btn-outline');
+                        this.classList.add('mvc-btn-navy', 'active');
+                        renderTendersPage();
+                    });
+                });
 
                 renderTendersPage();
             })();

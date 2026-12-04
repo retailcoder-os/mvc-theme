@@ -988,6 +988,14 @@ function mvc_render_events_grid() {
         'orderby'        => 'date',
         'order'          => 'DESC'
     ]);
+    if (!empty($events)) {
+        usort($events, function($a, $b) {
+            $pin_a = (int) (function_exists('get_field') ? get_field('pin_to_homepage', $a->ID) : get_post_meta($a->ID, 'pin_to_homepage', true));
+            $pin_b = (int) (function_exists('get_field') ? get_field('pin_to_homepage', $b->ID) : get_post_meta($b->ID, 'pin_to_homepage', true));
+            if ($pin_a !== $pin_b) return $pin_b <=> $pin_a;
+            return strcmp($b->post_date, $a->post_date);
+        });
+    }
 
     // Fallback collegiate photos array if post has no thumbnail (100% verified physical files)
     $fallback_photos = [
@@ -1082,7 +1090,7 @@ function mvc_render_events_grid() {
 
                     <div class="mvc-event-venue-row">
                         <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>
-                        <span>M.V. College Campus, Buxar</span>
+                        <span><?php echo esc_html(get_post_meta($post_id, 'event_venue', true) ?: 'M.V. College Campus, Buxar'); ?></span>
                     </div>
 
                     <h2 class="mvc-event-card-title">

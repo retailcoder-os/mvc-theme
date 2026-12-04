@@ -21,6 +21,13 @@ if (empty($thumb)) {
 }
 $brochure_pdf = get_post_meta($post_id, 'event_brochure_pdf', true) ?: get_field('event_brochure_pdf', $post_id);
 
+$venue     = (function_exists('get_field') ? get_field('event_venue', $post_id) : '')
+    ?: get_post_meta($post_id, 'event_venue', true)
+    ?: 'Maharshi Vishwamitra Mahavidyalaya Campus, Charitravan, Buxar';
+$organizer = (function_exists('get_field') ? get_field('event_organizer', $post_id) : '')
+    ?: get_post_meta($post_id, 'event_organizer', true)
+    ?: 'Maharshi Vishwamitra Mahavidyalaya (VKSU Unit)';
+
 $terms = wp_get_object_terms($post_id, 'event-status');
 $status_label = (!empty($terms) && !is_wp_error($terms)) ? ucfirst($terms[0]->name) : 'Completed';
 $is_upcoming = (strtolower($status_label) === 'upcoming');
@@ -371,11 +378,11 @@ $logo_url = (is_array($college_logo) && !empty($college_logo['url'])) ? $college
                         </div>
                         <div class="mvc-event-spec-row">
                             <span class="mvc-event-spec-label">Campus Venue</span>
-                            <span class="mvc-event-spec-value">Maharshi Vishwamitra Mahavidyalaya Campus, Charitravan, Buxar</span>
+                            <span class="mvc-event-spec-value"><?php echo esc_html($venue); ?></span>
                         </div>
                         <div class="mvc-event-spec-row">
                             <span class="mvc-event-spec-label">Organized By</span>
-                            <span class="mvc-event-spec-value">Maharshi Vishwamitra Mahavidyalaya (VKSU Unit)</span>
+                            <span class="mvc-event-spec-value"><?php echo esc_html($organizer); ?></span>
                         </div>
                     </div>
                 </div>

@@ -20,6 +20,7 @@ function mvc_cpt_capability_pairs() {
     return array(
         'notice'             => array('singular' => 'notice',           'plural' => 'notices'),
         'event'              => array('singular' => 'event',            'plural' => 'events'),
+        'tender'             => array('singular' => 'tender',           'plural' => 'tenders'),
         'faculty'            => array('singular' => 'faculty_member',   'plural' => 'faculty_members'),
         'department'         => array('singular' => 'department',       'plural' => 'departments'),
         'staff_member'       => array('singular' => 'staff_member',     'plural' => 'staff_members'),
@@ -114,8 +115,8 @@ function mvc_role_definitions() {
         'read'         => true,
         'upload_files' => true,
     );
-    // FULL on: notices, events, faculty, study_material, researches, galleries, videos, press, slider, testimonials, gazettes, milestones
-    $cm_full_cpts = array('notice', 'event', 'faculty', 'study_material', 'research', 'gallery-cat', 'video', 'press-media', 'slider', 'testimonial', 'calendar_gazette', 'calendar_milestone');
+    // FULL on: notices, events, tenders, faculty, study_material, researches, galleries, videos, press, slider, testimonials, gazettes, milestones
+    $cm_full_cpts = array('notice', 'event', 'tender', 'faculty', 'study_material', 'research', 'gallery-cat', 'video', 'press-media', 'slider', 'testimonial', 'calendar_gazette', 'calendar_milestone');
     foreach ($cm_full_cpts as $cpt) {
         $cm_caps = array_merge($cm_caps, mvc_get_full_cpt_caps($cpt_pairs[$cpt]['plural']));
     }
@@ -486,8 +487,107 @@ function mvc_register_cpts_with_capabilities() {
         'rewrite'           => array('slug' => 'research-category'),
     ));
 
-    // 4. Register dept_link taxonomy (attached to content post types, research, and grievances)
-    register_taxonomy('dept_link', array('faculty', 'notice', 'event', 'study_material', 'grievance', 'research'), array(
+    // 4. Register tender CPT (Public Tenders & Procurement)
+    register_post_type('tender', array(
+        'labels' => array(
+            'name'               => __('Public Tenders', 'mvc-college'),
+            'singular_name'      => __('Tender Notice', 'mvc-college'),
+            'add_new'            => __('Add New Tender', 'mvc-college'),
+            'add_new_item'       => __('Add New Tender Notice', 'mvc-college'),
+            'edit_item'          => __('Edit Tender Notice', 'mvc-college'),
+            'all_items'          => __('All Tenders', 'mvc-college'),
+            'menu_name'          => __('Tenders', 'mvc-college'),
+            'view_item'          => __('View Tender Notice', 'mvc-college'),
+            'search_items'       => __('Search Tenders', 'mvc-college'),
+            'not_found'          => __('No tenders found', 'mvc-college'),
+            'not_found_in_trash' => __('No tenders found in Trash', 'mvc-college'),
+        ),
+        'public'             => true,
+        'publicly_queryable' => true,
+        'show_ui'            => true,
+        'show_in_menu'       => true,
+        'show_in_rest'       => true,
+        'menu_icon'          => 'dashicons-clipboard',
+        'menu_position'      => 21,
+        'supports'           => array('title', 'editor', 'author', 'excerpt', 'custom-fields'),
+        'capability_type'    => array($cpt_pairs['tender']['singular'], $cpt_pairs['tender']['plural']),
+        'map_meta_cap'       => true,
+        'has_archive'        => false,
+        'rewrite'            => array('slug' => 'tender-notice', 'with_front' => false),
+    ));
+
+    // Register tender_category taxonomy
+    register_taxonomy('tender_category', array('tender'), array(
+        'labels' => array(
+            'name'              => __('Tender Categories', 'mvc-college'),
+            'singular_name'     => __('Tender Category', 'mvc-college'),
+            'search_items'      => __('Search Tender Categories', 'mvc-college'),
+            'all_items'         => __('All Tender Categories', 'mvc-college'),
+            'edit_item'         => __('Edit Tender Category', 'mvc-college'),
+            'update_item'       => __('Update Tender Category', 'mvc-college'),
+            'add_new_item'      => __('Add New Tender Category', 'mvc-college'),
+            'new_item_name'     => __('New Tender Category Name', 'mvc-college'),
+            'menu_name'         => __('Tender Categories', 'mvc-college'),
+        ),
+        'hierarchical'      => true,
+        'public'            => true,
+        'show_ui'           => true,
+        'show_in_menu'      => true,
+        'show_admin_column' => true,
+        'show_in_rest'      => true,
+        'capabilities'      => array(
+            'manage_terms' => 'mvc_access_admin',
+            'edit_terms'   => 'mvc_access_admin',
+            'delete_terms' => 'manage_options',
+            'assign_terms' => 'edit_tenders',
+        ),
+        'rewrite'           => array('slug' => 'tender-category'),
+    ));
+
+    // Ensure default tender_category terms exist
+    $tender_terms = array(
+        'ICT Infrastructure',
+        'Civil Works',
+        'Equipment & Lab',
+        'Examination Equipment',
+        'Power Backup & Electrical',
+        'Campus Signage & Branding',
+        'Campus Services',
+        'General Procurement',
+    );
+    foreach ($tender_terms as $t_name) {
+        if (!term_exists($t_name, 'tender_category')) {
+            wp_insert_term($t_name, 'tender_category', array('slug' => sanitize_title($t_name)));
+        }
+    }
+
+    // Ensure event-status taxonomy exists with Upcoming & Completed terms
+    if (!taxonomy_exists('event-status')) {
+        register_taxonomy('event-status', array('event'), array(
+            'labels' => array(
+                'name'          => __('Event Statuses', 'mvc-college'),
+                'singular_name' => __('Event Status', 'mvc-college'),
+                'menu_name'     => __('Event Statuses', 'mvc-college'),
+            ),
+            'hierarchical'      => true,
+            'public'            => true,
+            'show_ui'           => true,
+            'show_in_menu'      => true,
+            'show_admin_column' => true,
+            'show_in_rest'      => true,
+            'rewrite'           => array('slug' => 'event-status'),
+        ));
+    }
+    if (taxonomy_exists('event-status')) {
+        foreach (array('Upcoming' => 'upcoming', 'Completed' => 'completed') as $es_name => $es_slug) {
+            if (!term_exists($es_slug, 'event-status')) {
+                wp_insert_term($es_name, 'event-status', array('slug' => $es_slug));
+            }
+        }
+    }
+
+    // 5. Register dept_link taxonomy (attached to content post types, tenders, research, and grievances)
+    register_taxonomy('dept_link', array('faculty', 'notice', 'event', 'tender', 'study_material', 'grievance', 'research'), array(
         'labels' => array(
             'name'              => __('Academic Departments', 'mvc-college'),
             'singular_name'     => __('Academic Department', 'mvc-college'),
@@ -547,7 +647,148 @@ add_action('init', function() {
             ));
         }
     }
+
+    if (!get_option('mvc_tender_rewrite_flushed_v1') && post_type_exists('tender')) {
+        flush_rewrite_rules(false);
+        update_option('mvc_tender_rewrite_flushed_v1', 1);
+    }
 }, 99);
+
+/**
+ * One-time idempotent migration of existing tenders_list (or authentic defaults) into 'tender' CPT.
+ */
+add_action('init', 'mvc_maybe_seed_default_tenders', 105);
+function mvc_maybe_seed_default_tenders() {
+    if (get_option('mvc_tenders_seeded_v1') || !post_type_exists('tender')) {
+        return;
+    }
+
+    $counts = wp_count_posts('tender');
+    $existing_total = (int) (($counts->publish ?? 0) + ($counts->draft ?? 0) + ($counts->pending ?? 0) + ($counts->trash ?? 0));
+    if ($existing_total > 0) {
+        update_option('mvc_tenders_seeded_v1', 1);
+        return;
+    }
+
+    $fallback_tenders = array(
+        array(
+            'title'     => 'Tender Notice Publication For Website Development',
+            'date'      => 'Sep 14, 2026',
+            'ref'       => 'MVC/TEND/WEB/2026-01',
+            'file_name' => 'Tender_1789373092.pdf',
+            'file_size' => '117 KB',
+            'category'  => 'ICT Infrastructure',
+            'status'    => 'Archived / Implemented',
+        ),
+        array(
+            'title'     => 'Tender Notice Publication For Conference Hall Refurbishment',
+            'date'      => 'May 14, 2026',
+            'ref'       => 'MVC/TEND/CIVIL/2026-04',
+            'file_name' => 'Tender_1778740080.pdf',
+            'file_size' => '97 KB',
+            'category'  => 'Civil Works',
+            'status'    => 'Completed',
+        ),
+        array(
+            'title'     => 'Tender Notice Publication For Automated Smart I.D. Card System',
+            'date'      => 'May 14, 2026',
+            'ref'       => 'MVC/TEND/ID/2026-03',
+            'file_name' => 'Tender_1778740147.pdf',
+            'file_size' => '74 KB',
+            'category'  => 'ICT Infrastructure',
+            'status'    => 'Completed',
+        ),
+        array(
+            'title'     => 'Tender Notice Publication For Soundless Heavy Generator',
+            'date'      => 'Apr 09, 2026',
+            'ref'       => 'MVC/TEND/ELEC/2026-02',
+            'file_name' => 'Tender_1775723074.pdf',
+            'file_size' => '83 KB',
+            'category'  => 'Power Backup & Electrical',
+            'status'    => 'Installed',
+        ),
+        array(
+            'title'     => 'Tender Notice Publication For Heavy Duty Photo state Machine',
+            'date'      => 'Apr 09, 2026',
+            'ref'       => 'MVC/TEND/EXAM/2026-01',
+            'file_name' => 'Tender_1775723113.pdf',
+            'file_size' => '83 KB',
+            'category'  => 'Examination Equipment',
+            'status'    => 'Installed',
+        ),
+        array(
+            'title'     => 'Tender Notice For Installation of Steel Made Name Plate of M.V. College',
+            'date'      => 'Jan 15, 2026',
+            'ref'       => 'MVC/TEND/SIGN/2026-01',
+            'file_name' => 'Tender_1768460142.pdf',
+            'file_size' => '77 KB',
+            'category'  => 'Campus Signage & Branding',
+            'status'    => 'Completed',
+        ),
+    );
+
+    $source_tenders = function_exists('mvc_get_page_array')
+        ? mvc_get_page_array(293, 'tenders_list', $fallback_tenders)
+        : $fallback_tenders;
+
+    if (empty($source_tenders) || !is_array($source_tenders)) {
+        $source_tenders = $fallback_tenders;
+    }
+
+    foreach ($source_tenders as $t) {
+        $title = !empty($t['title']) ? sanitize_text_field($t['title']) : '';
+        if (empty($title)) {
+            continue;
+        }
+        $ts = !empty($t['date']) ? strtotime($t['date']) : time();
+        if (!$ts) {
+            $ts = time();
+        }
+        $post_date = date('Y-m-d H:i:s', $ts);
+        $post_id = wp_insert_post(array(
+            'post_type'     => 'tender',
+            'post_title'    => $title,
+            'post_content'  => sprintf(
+                'Official tender notice (%s) published by the Purchase & Finance Committee of Maharshi Vishwamitra Mahavidyalaya, Buxar under %s.',
+                !empty($t['ref']) ? $t['ref'] : 'Procurement Gazette',
+                !empty($t['category']) ? $t['category'] : 'General Procurement'
+            ),
+            'post_status'   => 'publish',
+            'post_date'     => $post_date,
+            'post_date_gmt' => get_gmt_from_date($post_date),
+        ));
+
+        if (!is_wp_error($post_id) && $post_id > 0) {
+            $ref      = !empty($t['ref']) ? sanitize_text_field($t['ref']) : 'MVC/TEND/' . date('Y', $ts) . '/' . str_pad($post_id, 3, '0', STR_PAD_LEFT);
+            $status   = !empty($t['status']) ? sanitize_text_field($t['status']) : 'Open / Active';
+            $category = !empty($t['category']) ? sanitize_text_field($t['category']) : 'General Procurement';
+            $file_url = !empty($t['pdf_url'])
+                ? esc_url_raw($t['pdf_url'])
+                : (!empty($t['file_name']) ? home_url('/wp-content/uploads/tender/' . ltrim($t['file_name'], '/')) : '');
+
+            update_post_meta($post_id, 'tender_ref', $ref);
+            update_post_meta($post_id, 'memo_number', $ref);
+            update_post_meta($post_id, 'tender_date', date('Ymd', $ts));
+            update_post_meta($post_id, 'tender_status', $status);
+            update_post_meta($post_id, 'tender_category_label', $category);
+            update_post_meta($post_id, 'tender_file_size', !empty($t['file_size']) ? sanitize_text_field($t['file_size']) : '');
+            update_post_meta($post_id, 'pin_to_homepage', 0);
+            update_post_meta($post_id, 'new_badge', 0);
+            if (!empty($file_url)) {
+                update_post_meta($post_id, '_pdf_url', $file_url);
+                update_post_meta($post_id, 'pdf_file', $file_url);
+            }
+            if (!empty($t['file_name'])) {
+                update_post_meta($post_id, 'tender_file_name', sanitize_file_name($t['file_name']));
+            }
+            if (taxonomy_exists('tender_category') && !empty($category)) {
+                wp_set_object_terms($post_id, $category, 'tender_category', false);
+            }
+        }
+    }
+
+    update_option('mvc_tenders_seeded_v1', 1);
+}
 
 /**
  * Verification helper for acceptance testing.
