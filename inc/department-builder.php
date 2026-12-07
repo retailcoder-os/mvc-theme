@@ -438,15 +438,15 @@ function mvc_render_department_page($post_or_slug = null) {
             array(
                 '@type'         => 'EducationalOrganization',
                 '@id'           => home_url('/#institution'),
-                'name'          => 'Maharshi Vishwamitra Mahavidyalaya',
-                'alternateName' => 'M.V. College, Buxar',
+                'name'          => function_exists('mvc_get_global_setting') ? mvc_get_global_setting('college_name') : get_bloginfo('name'),
+                'alternateName' => function_exists('mvc_get_global_setting') ? mvc_get_global_setting('college_short_name') : get_bloginfo('name'),
                 'url'           => home_url('/'),
                 'address'       => array(
                     '@type'           => 'PostalAddress',
-                    'streetAddress'   => 'Charitravan',
-                    'addressLocality' => 'Buxar',
-                    'addressRegion'   => 'Bihar',
-                    'postalCode'      => '802101',
+                    'streetAddress'   => function_exists('mvc_get_global_setting') ? mvc_get_global_setting('street_address') : '',
+                    'addressLocality' => function_exists('mvc_get_global_setting') ? mvc_get_global_setting('city') : '',
+                    'addressRegion'   => function_exists('mvc_get_global_setting') ? mvc_get_global_setting('state') : '',
+                    'postalCode'      => function_exists('mvc_get_global_setting') ? mvc_get_global_setting('postal_code') : '',
                     'addressCountry'  => 'IN'
                 )
             ),
@@ -1790,9 +1790,9 @@ function mvc_render_department_page($post_or_slug = null) {
                             <h4>Departmental Office</h4>
                             <p>Located in the Academic Block at M.V. College campus, welcoming students during official academic working hours.</p>
                             <ul>
-                                <li>🕒 <strong>Hours:</strong> Mon – Sat: 10:00 AM – 4:00 PM</li>
-                                <li>📍 <strong>Campus:</strong> Charitravan, Buxar – 802101 (Bihar)</li>
-                                <?php $dynamic_office_email = mvc_get_global_setting('college_email') ?: mvc_get_global_setting('principal_email', get_option('admin_email')); ?>
+                                <li>🕒 <strong>Hours:</strong> <?php echo esc_html(mvc_get_global_setting('office_hours')); ?></li>
+                                <li>📍 <strong>Campus:</strong> <?php echo esc_html(mvc_get_global_setting('campus_address')); ?></li>
+                                <?php $dynamic_office_email = mvc_get_global_setting('college_email'); ?>
                                 <li>✉️ <strong>Office:</strong> <a href="mailto:<?php echo esc_attr($dynamic_office_email); ?>"><?php echo esc_html($dynamic_office_email); ?></a></li>
                             </ul>
                         </div>

@@ -610,10 +610,12 @@ function mvc_handle_classic_grievance_save($post_id, $post) {
     // 5. Dispatch Email to Submitter via Centralized Zoho SMTP Fallback
     if ($has_changes_for_submitter && !empty($target_mail) && is_email($target_mail)) {
         $tracking_url = home_url('/track/?ref=' . rawurlencode($ref_no) . '&email=' . rawurlencode($target_mail));
-        $admin_email  = get_option('admin_email') ?: 'mvcollegebuxar@gmail.com';
-        $college_name = function_exists('mvc_get_global_setting') ? mvc_get_global_setting('college_name', 'Maharshi Vishwamitra Mahavidyalaya, Buxar') : 'Maharshi Vishwamitra Mahavidyalaya, Buxar';
+        $admin_email  = function_exists('mvc_get_global_setting') ? mvc_get_global_setting('grievance_email') : get_option('admin_email');
+        $college_name = function_exists('mvc_get_global_setting') ? mvc_get_global_setting('college_name') : get_bloginfo('name');
+        $short_name   = function_exists('mvc_get_global_setting') ? mvc_get_global_setting('college_short_name', $college_name) : $college_name;
+        $helpline     = function_exists('mvc_get_global_setting') ? mvc_get_global_setting('contact_phone') : '';
 
-        $subject = sprintf('[%s] Official Case Update — Ref: %s', 'M.V. College, Buxar', $ref_no);
+        $subject = sprintf('[%s] Official Case Update — Ref: %s', $short_name, $ref_no);
         $notes_html = implode('<hr style="border:0; border-top:1px dashed #CBD5E1; margin:14px 0;">', $notification_notes);
 
         $body_html = '
@@ -668,8 +670,8 @@ function mvc_handle_classic_grievance_save($post_id, $post) {
                     </p>
                 </div>
                 <div class="footer">
-                    <strong>Maharshi Vishwamitra Mahavidyalaya, Buxar</strong><br>
-                    Secretariat of Grievance Redressal &amp; Student Inquiries &bull; Helpline: 06183-796317<br>
+                    <strong><?php echo esc_html($college_name); ?></strong><br>
+                    Secretariat of Grievance Redressal &amp; Student Inquiries &bull; Helpline: ' . esc_html($helpline) . '<br>
                     Official Admin Contact: ' . esc_html($admin_email) . '
                 </div>
             </div>

@@ -93,22 +93,35 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
 			<div class="mvc-container mvc-top-flex">
 				
 				<!-- Left: Official Institutional Contacts (Phone & Email with Visible SVGs) -->
+				<?php
+				$mvc_hdr_phone       = function_exists('mvc_get_global_setting') ? mvc_get_global_setting('contact_phone') : '';
+				$mvc_hdr_phone_href  = function_exists('mvc_tel_href') ? mvc_tel_href($mvc_hdr_phone) : ('tel:' . preg_replace('/[^0-9\+]/', '', $mvc_hdr_phone));
+				$mvc_hdr_email       = function_exists('mvc_get_global_setting') ? mvc_get_global_setting('college_email') : get_option('admin_email');
+				$mvc_hdr_city        = function_exists('mvc_get_global_setting') ? mvc_get_global_setting('city') : '';
+				$mvc_hdr_state       = function_exists('mvc_get_global_setting') ? mvc_get_global_setting('state') : '';
+				$mvc_hdr_name        = function_exists('mvc_get_global_setting') ? mvc_get_global_setting('college_name') : get_bloginfo('name');
+				$mvc_hdr_name_hi     = function_exists('mvc_get_global_setting') ? mvc_get_global_setting('college_name_hi') : '';
+				$mvc_hdr_address     = function_exists('mvc_get_global_setting') ? mvc_get_global_setting('campus_address') : '';
+				$mvc_hdr_estd        = function_exists('mvc_get_global_setting') ? mvc_get_global_setting('estd_year') : '';
+				$mvc_hdr_aishe       = function_exists('mvc_get_global_setting') ? mvc_get_global_setting('aishe_code') : '';
+				$mvc_hdr_parent_univ = function_exists('mvc_get_global_setting') ? mvc_get_global_setting('parent_university') : '';
+				?>
 				<div class="mvc-top-contacts">
-					<a href="tel:06183796317" class="mvc-top-contact-link mvc-utility-call-btn" title="Campus Central Helpline: 06183-796317">
+					<a href="<?php echo esc_attr($mvc_hdr_phone_href); ?>" class="mvc-top-contact-link mvc-utility-call-btn" title="<?php echo esc_attr('Campus Central Helpline: ' . $mvc_hdr_phone); ?>">
 						<svg class="mvc-top-svg-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#FFD54F" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
-						<span class="mvc-desk-call-text">Helpline: <strong>06183-796317</strong></span>
-						<span class="mvc-mob-call-text"><strong>06183-796317</strong></span>
+						<span class="mvc-desk-call-text">Helpline: <strong><?php echo esc_html($mvc_hdr_phone); ?></strong></span>
+						<span class="mvc-mob-call-text"><strong><?php echo esc_html($mvc_hdr_phone); ?></strong></span>
 					</a>
 					<span class="mvc-contact-sep" aria-hidden="true">•</span>
-					<a href="mailto:mvcollegebuxar@gmail.com" class="mvc-top-contact-link mvc-utility-email-btn" title="Official Institutional Email: mvcollegebuxar@gmail.com">
+					<a href="mailto:<?php echo esc_attr($mvc_hdr_email); ?>" class="mvc-top-contact-link mvc-utility-email-btn" title="<?php echo esc_attr('Official Institutional Email: ' . $mvc_hdr_email); ?>">
 						<svg class="mvc-top-svg-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#FFD54F" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
-						<span class="mvc-desk-email-text">mvcollegebuxar@gmail.com</span>
-						<span class="mvc-mob-email-text">mvcollegebuxar@gmail.com</span>
+						<span class="mvc-desk-email-text"><?php echo esc_html($mvc_hdr_email); ?></span>
+						<span class="mvc-mob-email-text"><?php echo esc_html($mvc_hdr_email); ?></span>
 					</a>
 					<span class="mvc-contact-sep mvc-hide-mobile" aria-hidden="true">•</span>
 					<span class="mvc-top-location mvc-hide-mobile">
 						<svg class="mvc-top-svg-icon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#FFD54F" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
-						<span>Buxar, Bihar</span>
+						<span><?php echo esc_html(trim($mvc_hdr_city . ($mvc_hdr_state ? ', ' . $mvc_hdr_state : ''))); ?></span>
 					</span>
 				</div>
 
@@ -209,48 +222,42 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
 				<!-- College Seal & Identity Block -->
 				<div class="mvc-logo-section">
 					<?php 
-					$logo_url = '';
-					if (function_exists('get_field')) {
-						$cf_logo = get_field('college_logo', 209);
-						if (!empty($cf_logo) && is_array($cf_logo) && !empty($cf_logo['url'])) {
-							$logo_url = $cf_logo['url'];
-						}
-					}
-					if (empty($logo_url)) {
-						$custom_logo_id = get_theme_mod('custom_logo');
-						if ($custom_logo_id) {
-							$logo_url = wp_get_attachment_image_url($custom_logo_id, 'full');
-						}
-					}
+					$logo_url = function_exists('mvc_get_college_logo') ? mvc_get_college_logo() : '';
 					if (empty($logo_url)) {
 						$local_logo = ABSPATH . 'wp-content/uploads/settings/website-logo.png';
 						if (file_exists($local_logo)) {
 							$logo_url = '/wp-content/uploads/settings/website-logo.png';
-						} else {
-							$logo_url = '/wp-content/uploads/2026/10/mv-college-website-logo.png';
 						}
 					}
-					$logo_url = wp_make_link_relative($logo_url);
+					$logo_url = $logo_url ? wp_make_link_relative($logo_url) : '';
 					?>
-					<a href="<?php echo esc_url(home_url('/')); ?>" class="mvc-logo-link" aria-label="Maharshi Vishwamitra Mahavidyalaya, Buxar Home">
-						<img src="<?php echo esc_url($logo_url); ?>" alt="Maharshi Vishwamitra Mahavidyalaya Buxar Crest" class="mvc-college-logo" width="92" height="96" loading="eager">
+					<a href="<?php echo esc_url(home_url('/')); ?>" class="mvc-logo-link" aria-label="<?php echo esc_attr($mvc_hdr_name . ' Home'); ?>">
+						<?php if ($logo_url) : ?>
+							<img src="<?php echo esc_url($logo_url); ?>" alt="<?php echo esc_attr($mvc_hdr_name); ?>" class="mvc-college-logo" width="92" height="96" loading="eager">
+						<?php endif; ?>
 					</a>
 					<div class="mvc-college-names">
 						<div class="mvc-title-lockup">
 							<?php if (is_front_page()) : ?>
-								<h1 class="mvc-site-title">MAHARSHI VISHWAMITRA MAHAVIDYALAYA</h1>
+								<h1 class="mvc-site-title"><?php echo esc_html(strtoupper($mvc_hdr_name)); ?></h1>
 							<?php else : ?>
-								<div class="mvc-site-title" role="heading" aria-level="1">MAHARSHI VISHWAMITRA MAHAVIDYALAYA</div>
+								<div class="mvc-site-title" role="heading" aria-level="1"><?php echo esc_html(strtoupper($mvc_hdr_name)); ?></div>
 							<?php endif; ?>
-							<div class="mvc-hindi-title">महर्षि विश्वामित्र महाविद्यालय</div>
+							<?php if ($mvc_hdr_name_hi) : ?>
+								<div class="mvc-hindi-title"><?php echo esc_html($mvc_hdr_name_hi); ?></div>
+							<?php endif; ?>
 						</div>
 						<div class="mvc-address-row">
 							<span class="mvc-address">
 								<svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" class="mvc-pin-icon" aria-hidden="true"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>
-								Charitravan, Buxar – 802101 (Bihar)
+								<?php echo esc_html($mvc_hdr_address); ?>
 							</span>
-							<span class="mvc-badge-pill mvc-est-pill">Est. 1958</span>
-							<span class="mvc-badge-pill mvc-aishe-pill">AISHE: C-27158</span>
+							<?php if ($mvc_hdr_estd) : ?>
+								<span class="mvc-badge-pill mvc-est-pill">Est. <?php echo esc_html($mvc_hdr_estd); ?></span>
+							<?php endif; ?>
+							<?php if ($mvc_hdr_aishe) : ?>
+								<span class="mvc-badge-pill mvc-aishe-pill">AISHE: <?php echo esc_html($mvc_hdr_aishe); ?></span>
+							<?php endif; ?>
 						</div>
 					</div>
 				</div>
@@ -258,7 +265,7 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
 				<!-- Right Side: Statutory Affiliation, Accreditation & Admission Action -->
 				<div class="mvc-affiliation-section">
 					<div class="mvc-affil-text">
-						A Constituent Unit of <strong>Veer Kunwar Singh University, Ara (Bihar)</strong>
+						A Constituent Unit of <strong><?php echo esc_html($mvc_hdr_parent_univ); ?></strong>
 					</div>
 					<div class="mvc-accreditation-badges">
 						<span class="mvc-badge mvc-badge-ugc">
@@ -519,11 +526,11 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
 							<?php endif; ?>
 						</div>
 						<div class="mvc-drawer-contact-block">
-							<a href="tel:06183796317" class="mvc-drawer-contact-item">
-								<span>📞 06183-796317</span>
+							<a href="<?php echo esc_attr($mvc_hdr_phone_href); ?>" class="mvc-drawer-contact-item">
+								<span>📞 <?php echo esc_html($mvc_hdr_phone); ?></span>
 							</a>
-							<a href="mailto:mvcollegebuxar@gmail.com" class="mvc-drawer-contact-item">
-								<span>✉️ mvcollegebuxar@gmail.com</span>
+							<a href="mailto:<?php echo esc_attr($mvc_hdr_email); ?>" class="mvc-drawer-contact-item">
+								<span>✉️ <?php echo esc_html($mvc_hdr_email); ?></span>
 							</a>
 						</div>
 						<div class="mvc-drawer-bottom-close-wrap">

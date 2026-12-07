@@ -24,6 +24,10 @@ function mvc_send_notification($to, $subject, $body, $event = 'notification') {
     $site_name = get_bloginfo('name') ?: 'M.V. College Buxar';
     $site_url  = home_url('/');
 
+    $college_name    = function_exists('mvc_get_global_setting') ? mvc_get_global_setting('college_name') : get_bloginfo('name');
+    $college_short   = function_exists('mvc_get_global_setting') ? mvc_get_global_setting('college_short_name', $college_name) : $college_name;
+    $college_tagline = function_exists('mvc_get_global_setting') ? mvc_get_global_setting('college_tagline') : '';
+
     // Wrapped in institutional Royal Navy & Metallic Gold letterhead container
     $html_message = '
     <!DOCTYPE html>
@@ -48,14 +52,14 @@ function mvc_send_notification($to, $subject, $body, $event = 'notification') {
         <div class="mvc-mail-card">
             <div class="mvc-mail-header">
                 <div class="mvc-mail-crest">🏛️</div>
-                <div class="mvc-mail-college">Maharshi Vishwamitra Mahavidyalaya</div>
-                <div class="mvc-mail-tagline">Buxar, Bihar • Constituent Unit of V.K.S.U. Ara (Estd. 1958)</div>
+                <div class="mvc-mail-college">' . esc_html($college_name) . '</div>
+                <div class="mvc-mail-tagline">' . esc_html($college_tagline) . '</div>
             </div>
             <div class="mvc-mail-body">
                 ' . $body . '
             </div>
             <div class="mvc-mail-footer">
-                <p>This is an automated institutional notification from M.V. College Buxar.</p>
+                <p>This is an automated institutional notification from ' . esc_html($college_short) . '.</p>
                 <p><a href="' . esc_url($site_url) . '" style="color:#002147; text-decoration:none;">' . esc_html($site_url) . '</a></p>
             </div>
         </div>
@@ -63,7 +67,8 @@ function mvc_send_notification($to, $subject, $body, $event = 'notification') {
     </html>';
 
     $smtp_cfg   = function_exists('mvc_get_centralized_smtp_config') ? mvc_get_centralized_smtp_config() : array();
-    $from_email = !empty($smtp_cfg['from_email']) ? $smtp_cfg['from_email'] : (get_option('admin_email') ?: 'mvcollegebuxar@gmail.com');
+    $def_email  = function_exists('mvc_get_global_setting') ? mvc_get_global_setting('college_email') : get_option('admin_email');
+    $from_email = !empty($smtp_cfg['from_email']) ? $smtp_cfg['from_email'] : (get_option('admin_email') ?: $def_email);
     $from_name  = !empty($smtp_cfg['from_name']) ? $smtp_cfg['from_name'] : $site_name;
     $reply_to   = function_exists('mvc_get_principal_email') ? mvc_get_principal_email() : $from_email;
 

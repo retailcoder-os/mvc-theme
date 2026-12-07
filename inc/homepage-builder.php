@@ -71,8 +71,15 @@ function mvc_render_homepage() {
         return '';
     };
 
-    // Global settings from Page ID 209
-    $global_about = function_exists('get_field') ? get_field('about_us_excerpt', 209) : '';
+    // Global settings from Front Page
+    $mvc_front_id = function_exists('mvc_get_front_page_id') ? mvc_get_front_page_id() : 0;
+    $global_about = (function_exists('get_field') && $mvc_front_id) ? get_field('about_us_excerpt', $mvc_front_id) : '';
+    $hp_college_name    = function_exists('mvc_get_global_setting') ? mvc_get_global_setting('college_name') : get_bloginfo('name');
+    $hp_college_name_hi = function_exists('mvc_get_global_setting') ? mvc_get_global_setting('college_name_hi') : '';
+    $hp_estd_year       = function_exists('mvc_get_global_setting') ? mvc_get_global_setting('estd_year') : '';
+    $hp_accred_text     = function_exists('mvc_get_global_setting') ? mvc_get_global_setting('accreditation_text') : '';
+    $hp_aishe_code      = function_exists('mvc_get_global_setting') ? mvc_get_global_setting('aishe_code') : '';
+    $hp_parent_univ     = function_exists('mvc_get_global_setting') ? mvc_get_global_setting('parent_university') : '';
     ?>
     <div class="mvc-portal-root">
         <style>
@@ -2856,15 +2863,15 @@ function mvc_render_homepage() {
                         <div class="mvc-hero-auth-badge">
                             <div class="mvc-hero-auth-laurel">
                                 <span class="mvc-hero-auth-radar"></span>
-                                <span>ESTD. 1958 &bull; UGC 2(f) &amp; 12(B) RECOGNIZED &bull; AICTE APPROVED &bull; AISHE: C-27158</span>
+                                <span>ESTD. <?php echo esc_html($hp_estd_year); ?> &bull; <?php echo esc_html(strtoupper($hp_accred_text)); ?> &bull; AISHE: <?php echo esc_html($hp_aishe_code); ?></span>
                             </div>
                             <h1 class="mvc-hero-auth-h1">
-                                MAHARSHI VISHWAMITRA MAHAVIDYALAYA
+                                <?php echo esc_html(strtoupper($hp_college_name)); ?>
                             </h1>
                             <p class="mvc-hero-auth-sub">
-                                <span>महर्षि विश्वामित्र महाविद्यालय, बक्सर</span>
+                                <span><?php echo esc_html($hp_college_name_hi); ?></span>
                                 <span class="mvc-hero-auth-sub-dot">&bull;</span>
-                                <span>Constituent Unit of Veer Kunwar Singh University, Ara (Bihar)</span>
+                                <span>Constituent Unit of <?php echo esc_html($hp_parent_univ); ?></span>
                             </p>
                         </div>
 
@@ -3936,9 +3943,9 @@ function mvc_render_homepage() {
              9. OFFICIAL YOUTUBE BROADCASTS & VIDEO DOCUMENTARIES (10/10)
              ======================================================== -->
         <?php
-        $yt_channel_url = 'https://www.youtube.com/channel/UChAoUFiLfqO61Q22MTWd0ag';
-        if (function_exists('get_field')) {
-            $custom_ch = get_field('college_youtube_channel', 209);
+        $yt_channel_url = function_exists('mvc_get_global_setting') ? mvc_get_global_setting('yt_url') : '';
+        if (function_exists('get_field') && $mvc_front_id) {
+            $custom_ch = get_field('college_youtube_channel', $mvc_front_id);
             if (!empty($custom_ch)) $yt_channel_url = $custom_ch;
         }
 
@@ -4175,7 +4182,7 @@ function mvc_render_homepage() {
                 <div class="mvc-testi-dots-row" id="mvcTestiDotsRow"></div>
 
                 <div class="mvc-testi-cta-wrap">
-                    <a href="https://www.youtube.com/channel/UChAoUFiLfqO61Q22MTWd0ag" target="_blank" rel="noopener" class="mvc-btn mvc-btn-primary">
+                    <a href="<?php echo esc_url($yt_channel_url); ?>" target="_blank" rel="noopener" class="mvc-btn mvc-btn-primary">
                         Watch Student &amp; Alumni Stories on YouTube &nearr;
                     </a>
                 </div>

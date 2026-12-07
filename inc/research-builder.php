@@ -2445,7 +2445,7 @@ function mvc_render_research_admin_meta_box($post) {
         <div class="mvc-admin-meta-group mvc-admin-meta-full">
             <label for="research_pdf_url">Full-Text PDF Document URL</label>
             <div style="display:flex; gap:10px; align-items:center;">
-                <input type="url" id="research_pdf_url" name="research_pdf_url" value="<?php echo esc_url($pdf_url); ?>" placeholder="https://demo.retailcoder.com/wp-content/uploads/research-paper.pdf" style="flex:1;">
+                <input type="url" id="research_pdf_url" name="research_pdf_url" value="<?php echo esc_url($pdf_url); ?>" placeholder="<?php echo esc_attr(home_url('/wp-content/uploads/research-paper.pdf')); ?>" style="flex:1;">
                 <button type="button" class="button button-secondary" id="mvcBtnUploadPdf" style="height:36px;">📁 Choose from Media</button>
             </div>
             <div class="mvc-admin-meta-hint">Upload or link full-text research manuscript PDF</div>

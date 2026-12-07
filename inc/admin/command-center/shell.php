@@ -1220,7 +1220,7 @@ if (function_exists('mvc_render_command_center_preloader')) {
                         <div class="mvc-form-grid-2col" style="display:grid; grid-template-columns:1fr 1fr; gap:16px;">
                             <div>
                                 <label style="display:block; font-weight:700; margin-bottom:6px; font-size:13px; color:var(--mvc-text);">Campus Venue</label>
-                                <input type="text" id="mvcEventVenue" value="Maharshi Vishwamitra Mahavidyalaya Campus, Charitravan, Buxar" class="mvc-input">
+                                <input type="text" id="mvcEventVenue" value="<?php echo esc_attr(function_exists('mvc_get_global_setting') ? mvc_get_global_setting('default_event_venue') : ''); ?>" class="mvc-input">
                             </div>
                             <div>
                                 <label style="display:block; font-weight:700; margin-bottom:6px; font-size:13px; color:var(--mvc-text);">Organizing Department</label>
@@ -2368,11 +2368,15 @@ if (function_exists('mvc_render_command_center_preloader')) {
 
                     <!-- Card 3: Institutional Email & SMTP Gateway Configuration (Zoho Optimized & Admin Configurable) -->
                     <?php
+                    $smtp_cfg_def = function_exists('mvc_get_centralized_smtp_config') ? mvc_get_centralized_smtp_config() : array();
                     $smtp_diag = function_exists('mvc_get_smtp_diagnostics') ? mvc_get_smtp_diagnostics() : array(
-                        'enabled' => true, 'mode' => 'smtp', 'host' => 'smtp.zoho.in', 'port' => 587,
-                        'encryption' => 'tls', 'username' => 'notification@retailcoder.com',
+                        'enabled' => true, 'mode' => 'smtp',
+                        'host' => $smtp_cfg_def['host'] ?? '', 'port' => $smtp_cfg_def['port'] ?? 587,
+                        'encryption' => $smtp_cfg_def['encryption'] ?? 'tls',
+                        'username' => $smtp_cfg_def['username'] ?? '',
                         'has_password' => false, 'password_source' => 'missing',
-                        'from_email' => 'notification@retailcoder.com', 'from_name' => 'RC:Echo Via MV College',
+                        'from_email' => $smtp_cfg_def['from_email'] ?? '',
+                        'from_name' => $smtp_cfg_def['from_name'] ?? '',
                         'reply_to' => get_option('admin_email'), 'force_from' => true,
                         'zoho_plugin_active' => false, 'zoho_oauth_ready' => false,
                         'last_error' => '', 'last_success' => '',
@@ -2975,13 +2979,24 @@ if (function_exists('mvc_render_command_center_preloader')) {
             </div>
 
             <!-- Command Center Bottom Institutional Footer -->
+            <?php
+            $cc_ftr_name   = function_exists('mvc_get_global_setting') ? mvc_get_global_setting('college_short_name') : get_bloginfo('name');
+            $cc_des_name   = function_exists('mvc_get_global_setting') ? mvc_get_global_setting('designed_by_name') : '';
+            $cc_des_url    = function_exists('mvc_get_global_setting') ? mvc_get_global_setting('designed_by_url') : '';
+            $cc_mgr_name   = function_exists('mvc_get_global_setting') ? mvc_get_global_setting('managed_by_name') : '';
+            $cc_mgr_url    = function_exists('mvc_get_global_setting') ? mvc_get_global_setting('managed_by_url') : '';
+            ?>
             <footer class="mvc-cc-content-footer" style="margin-top: 40px; padding: 24px 0 12px; border-top: 1px solid var(--mvc-border); text-align: center; font-size: 12.5px; color: var(--mvc-text-muted);">
                 <p style="margin: 0; line-height: 1.6;">
-                    &copy; 2026 <strong>Maharshi Vishwamitra Mahavidyalaya, Buxar</strong>. All Rights Reserved.
-                    <span style="margin: 0 8px; opacity: 0.5;">&bull;</span>
-                    Designed by <a href="https://retailcoder.com" target="_blank" rel="noopener" style="color: var(--mvc-gold); font-weight: 600; text-decoration: none;">RetailCoder™</a>
-                    <span style="margin: 0 8px; opacity: 0.5;">&bull;</span>
-                    Managed by <a href="https://swadeshihost.com" target="_blank" rel="noopener" style="color: var(--mvc-gold); font-weight: 600; text-decoration: none;">Swadeshi Store</a>
+                    &copy; <?php echo esc_html(date('Y')); ?> <strong><?php echo esc_html($cc_ftr_name); ?></strong>. All Rights Reserved.
+                    <?php if ($cc_des_name && $cc_des_url) : ?>
+                        <span style="margin: 0 8px; opacity: 0.5;">&bull;</span>
+                        Designed by <a href="<?php echo esc_url($cc_des_url); ?>" target="_blank" rel="noopener" style="color: var(--mvc-gold); font-weight: 600; text-decoration: none;"><?php echo esc_html($cc_des_name); ?></a>
+                    <?php endif; ?>
+                    <?php if ($cc_mgr_name && $cc_mgr_url) : ?>
+                        <span style="margin: 0 8px; opacity: 0.5;">&bull;</span>
+                        Managed by <a href="<?php echo esc_url($cc_mgr_url); ?>" target="_blank" rel="noopener" style="color: var(--mvc-gold); font-weight: 600; text-decoration: none;"><?php echo esc_html($cc_mgr_name); ?></a>
+                    <?php endif; ?>
                 </p>
             </footer>
         </main>

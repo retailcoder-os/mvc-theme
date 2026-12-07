@@ -966,10 +966,10 @@ function mvc_rest_quick_event($request) {
         $event_dates = current_time('d M Y');
     }
     if (empty($venue)) {
-        $venue = 'Maharshi Vishwamitra Mahavidyalaya Campus, Charitravan, Buxar';
+        $venue = function_exists('mvc_get_global_setting') ? mvc_get_global_setting('default_event_venue') : '';
     }
     if (empty($organizer)) {
-        $organizer = 'Maharshi Vishwamitra Mahavidyalaya (VKSU Unit)';
+        $organizer = function_exists('mvc_get_global_setting') ? mvc_get_global_setting('college_name') : get_bloginfo('name');
     }
     if (!in_array($event_status, array('upcoming', 'completed'), true)) {
         $event_status = 'upcoming';
@@ -1559,10 +1559,12 @@ function mvc_rest_grievance_action($request) {
     // 5. Send Email to Submitter via Zoho SMTP Fallback
     if ($has_public_update && !empty($target_mail) && is_email($target_mail)) {
         $tracking_url = home_url('/track/?ref=' . rawurlencode($ref_no) . '&email=' . rawurlencode($target_mail));
-        $admin_email  = get_option('admin_email') ?: 'mvcollegebuxar@gmail.com';
-        $college_name = function_exists('mvc_get_global_setting') ? mvc_get_global_setting('college_name', 'Maharshi Vishwamitra Mahavidyalaya, Buxar') : 'Maharshi Vishwamitra Mahavidyalaya, Buxar';
+        $admin_email  = function_exists('mvc_get_global_setting') ? mvc_get_global_setting('grievance_email') : get_option('admin_email');
+        $college_name = function_exists('mvc_get_global_setting') ? mvc_get_global_setting('college_name') : get_bloginfo('name');
+        $short_name   = function_exists('mvc_get_global_setting') ? mvc_get_global_setting('college_short_name', $college_name) : $college_name;
+        $helpline     = function_exists('mvc_get_global_setting') ? mvc_get_global_setting('contact_phone') : '';
 
-        $subject = sprintf('[%s] Official Case Update — Ref: %s', 'M.V. College, Buxar', $ref_no);
+        $subject = sprintf('[%s] Official Case Update — Ref: %s', $short_name, $ref_no);
         $notes_html = implode('<hr style="border:0; border-top:1px dashed #CBD5E1; margin:14px 0;">', $notification_notes);
 
         $body_html = '
@@ -1617,8 +1619,8 @@ function mvc_rest_grievance_action($request) {
                     </p>
                 </div>
                 <div class="footer">
-                    <strong>Maharshi Vishwamitra Mahavidyalaya, Buxar</strong><br>
-                    Secretariat of Grievance Redressal &amp; Student Inquiries &bull; Helpline: 06183-796317<br>
+                    <strong>' . esc_html($college_name) . '</strong><br>
+                    Secretariat of Grievance Redressal &amp; Student Inquiries &bull; Helpline: ' . esc_html($helpline) . '<br>
                     Official Admin Contact: ' . esc_html($admin_email) . '
                 </div>
             </div>

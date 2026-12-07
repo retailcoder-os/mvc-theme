@@ -68,7 +68,7 @@ function mvc_render_principal_desk_page() {
         $p_phone = get_field('principal_phone', $post_id);
     }
     if (empty($p_phone)) {
-        $p_phone = '06183-295055';
+        $p_phone = mvc_get_global_setting('principal_phone');
     }
 
     $p_email = get_post_meta($post_id, 'principal_email', true);
@@ -76,7 +76,7 @@ function mvc_render_principal_desk_page() {
         $p_email = get_field('principal_email', $post_id);
     }
     if (empty($p_email)) {
-        $p_email = mvc_get_global_setting('principal_email', get_option('admin_email'));
+        $p_email = mvc_get_global_setting('principal_email');
     }
 
     $p_address = get_post_meta($post_id, 'principal_office_address', true);
@@ -84,7 +84,7 @@ function mvc_render_principal_desk_page() {
         $p_address = get_field('principal_office_address', $post_id);
     }
     if (empty($p_address)) {
-        $p_address = "Principal's Chamber, Ground Floor, Administrative Block, M.V. College Campus, Charitravan, Buxar (Bihar) – 802101";
+        $p_address = "Principal's Chamber, Administrative Block, " . mvc_get_global_setting('college_short_name') . ", " . mvc_get_global_setting('campus_address');
     }
 
     // Incumbent Tag & Links

@@ -57,13 +57,7 @@ if (!$thumb_url) {
 }
 
 // College Logo for verification seal
-$college_logo = function_exists('get_field') ? get_field('college_logo', 209) : null;
-$logo_url = '';
-if (is_array($college_logo) && !empty($college_logo['url'])) {
-    $logo_url = $college_logo['url'];
-} else {
-    $logo_url = home_url('/wp-content/uploads/2026/10/mv-college-website-logo.png');
-}
+$logo_url = function_exists('mvc_get_college_logo') ? mvc_get_college_logo() : '';
 
 // Print Media Suite shared styles if available
 if (function_exists('mvc_print_media_suite_styles')) {
@@ -884,11 +878,11 @@ if (function_exists('mvc_print_media_suite_styles')) {
                             </div>
                             <div class="mvc-meta-spec-row">
                                 <span class="mvc-meta-spec-label">Constituent University</span>
-                                <span class="mvc-meta-spec-value">Veer Kunwar Singh University, Ara</span>
+                                <span class="mvc-meta-spec-value"><?php echo esc_html(function_exists('mvc_get_global_setting') ? mvc_get_global_setting('parent_university') : ''); ?></span>
                             </div>
                             <div class="mvc-meta-spec-row">
                                 <span class="mvc-meta-spec-label">Accreditations &amp; Code</span>
-                                <span class="mvc-meta-spec-value">AISHE: C-27158 • UGC 2(f) &amp; 12(B)</span>
+                                <span class="mvc-meta-spec-value">AISHE: <?php echo esc_html(function_exists('mvc_get_global_setting') ? mvc_get_global_setting('aishe_code') : ''); ?> • <?php echo esc_html(function_exists('mvc_get_global_setting') ? mvc_get_global_setting('accreditation_text') : ''); ?></span>
                             </div>
                         </div>
 
@@ -939,8 +933,12 @@ if (function_exists('mvc_print_media_suite_styles')) {
                     <div class="mvc-helpdesk-text">
                         For official institutional statements, event coverage permissions, or press inquiries, contact the Public Relations desk.
                     </div>
-                    <a href="tel:06183796317" class="mvc-helpdesk-contact">
-                        <span>📞 Helpline: <strong>06183-796317</strong></span>
+                    <?php
+                    $press_phone      = function_exists('mvc_get_global_setting') ? mvc_get_global_setting('contact_phone') : '';
+                    $press_phone_href = function_exists('mvc_tel_href') ? mvc_tel_href($press_phone) : ('tel:' . preg_replace('/[^0-9\+]/', '', $press_phone));
+                    ?>
+                    <a href="<?php echo esc_attr($press_phone_href); ?>" class="mvc-helpdesk-contact">
+                        <span>📞 Helpline: <strong><?php echo esc_html($press_phone); ?></strong></span>
                     </a>
                 </div>
 

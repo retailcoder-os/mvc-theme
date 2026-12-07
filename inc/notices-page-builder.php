@@ -1332,14 +1332,19 @@ function mvc_render_notices_protocol() {
                     <span aria-hidden="true">✍️</span>
                     <span>Issuing Authorities</span>
                 </h3>
+                <?php
+                $np_phone = mvc_get_global_setting('contact_phone');
+                $np_email = mvc_get_global_setting('college_email');
+                $np_addr  = mvc_get_global_setting('campus_address');
+                $np_name  = mvc_get_global_setting('college_name');
+                ?>
                 <p>
                     <strong>Office of the Principal</strong><br>
-                    Prof. (Dr.) S. N. Singh, Principal<br>
-                    Maharshi Vishwamitra Mahavidyalaya, Buxar
+                    <?php echo esc_html($np_name); ?>
                 </p>
                 <p>
                     <strong>Convener, Examination &amp; Circulars Board</strong><br>
-                    Charitravan Campus, Buxar – 802101 (Bihar)
+                    <?php echo esc_html($np_addr); ?>
                 </p>
             </div>
 
@@ -1352,13 +1357,13 @@ function mvc_render_notices_protocol() {
                     For clarification regarding internal assessments, practical schedules, or admission notices, contact the campus office:
                 </p>
                 <p>
-                    <a href="tel:06183796317" class="mvc-protocol-hotline">
+                    <a href="<?php echo esc_attr(mvc_tel_href($np_phone)); ?>" class="mvc-protocol-hotline">
                         <span aria-hidden="true">📞</span>
-                        <span>06183-796317</span>
+                        <span><?php echo esc_html($np_phone); ?></span>
                     </a>
                 </p>
                 <p style="font-size: 12px; color: #64748B;">
-                    Official Inquiries: <a href="mailto:mvcollegebuxar@gmail.com" style="color: #002147; font-weight: 600;">mvcollegebuxar@gmail.com</a>
+                    Official Inquiries: <a href="mailto:<?php echo esc_attr($np_email); ?>" style="color: #002147; font-weight: 600;"><?php echo esc_html($np_email); ?></a>
                 </p>
             </div>
 

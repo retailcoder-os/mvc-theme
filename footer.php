@@ -14,26 +14,41 @@ astra_content_bottom();
 <?php
 astra_content_after();
 
-// Fetch dynamic metadata from Post 209 or defaults
-$raw_phone       = function_exists('get_field') && get_field('college_phone', 209) ? get_field('college_phone', 209) : '06183-222035';
-if (preg_match('/(061\d{2}[-\s]?\d{5,6})/', $raw_phone, $m)) {
-    $college_phone = $m[1];
-} else {
-    $college_phone = '06183-222035';
-}
-$college_email   = function_exists('get_field') && get_field('college_email', 209) ? get_field('college_email', 209) : 'mvcollegebuxar@gmail.com';
-$college_address = function_exists('get_field') && get_field('college_address', 209) ? get_field('college_address', 209) : 'Charitravan, Buxar – 802101, Bihar (India)';
-$college_logo    = function_exists('get_field') ? get_field('college_logo', 209) : false;
-$logo_url        = (is_array($college_logo) && !empty($college_logo['url'])) ? $college_logo['url'] : '/wp-content/uploads/2026/10/mv-college-website-logo.png';
+// Fetch dynamic metadata from Global Settings & Front Page
+$front_page_id   = function_exists('mvc_get_front_page_id') ? mvc_get_front_page_id() : 0;
+$college_name    = function_exists('mvc_get_global_setting') ? mvc_get_global_setting('college_name') : get_bloginfo('name');
+$college_short   = function_exists('mvc_get_global_setting') ? mvc_get_global_setting('college_short_name', $college_name) : $college_name;
+$college_name_hi = function_exists('mvc_get_global_setting') ? mvc_get_global_setting('college_name_hi') : '';
+$college_tagline = function_exists('mvc_get_global_setting') ? mvc_get_global_setting('college_tagline') : '';
+$aishe_code      = function_exists('mvc_get_global_setting') ? mvc_get_global_setting('aishe_code') : '';
+$estd_year       = function_exists('mvc_get_global_setting') ? mvc_get_global_setting('estd_year') : '';
+$office_hours    = function_exists('mvc_get_global_setting') ? mvc_get_global_setting('office_hours') : '';
 
-$fb_url = function_exists('get_field') && get_field('facebook_url', 209) ? get_field('facebook_url', 209) : 'https://www.facebook.com/mvcollegebuxar';
-$tw_url = function_exists('get_field') && get_field('twitter_url', 209) ? get_field('twitter_url', 209) : 'https://twitter.com/mvcollegebuxar';
-$ig_url = function_exists('get_field') && get_field('instagram_url', 209) ? get_field('instagram_url', 209) : 'https://www.instagram.com/mvcollegebuxar';
-$yt_url = function_exists('get_field') && get_field('youtube_url', 209) ? get_field('youtube_url', 209) : 'https://www.youtube.com/channel/UChAoUFiLfqO61Q22MTWd0ag';
-$li_url = function_exists('get_field') && get_field('linkedin_url', 209) ? get_field('linkedin_url', 209) : 'https://www.linkedin.com/school/mvcollegebuxar';
+$raw_phone       = (function_exists('get_field') && $front_page_id && get_field('college_phone', $front_page_id))
+    ? get_field('college_phone', $front_page_id)
+    : (function_exists('mvc_get_global_setting') ? mvc_get_global_setting('college_phone') : '');
+$college_phone   = $raw_phone;
+$college_email   = (function_exists('get_field') && $front_page_id && get_field('college_email', $front_page_id))
+    ? get_field('college_email', $front_page_id)
+    : (function_exists('mvc_get_global_setting') ? mvc_get_global_setting('college_email') : get_option('admin_email'));
+$college_address = (function_exists('get_field') && $front_page_id && get_field('college_address', $front_page_id))
+    ? get_field('college_address', $front_page_id)
+    : (function_exists('mvc_get_global_setting') ? mvc_get_global_setting('campus_address') : '');
+$logo_url        = function_exists('mvc_get_college_logo') ? mvc_get_college_logo() : '';
+
+$fb_url = (function_exists('get_field') && $front_page_id && get_field('facebook_url', $front_page_id)) ? get_field('facebook_url', $front_page_id) : (function_exists('mvc_get_global_setting') ? mvc_get_global_setting('fb_url') : '');
+$tw_url = (function_exists('get_field') && $front_page_id && get_field('twitter_url', $front_page_id)) ? get_field('twitter_url', $front_page_id) : (function_exists('mvc_get_global_setting') ? mvc_get_global_setting('tw_url') : '');
+$ig_url = (function_exists('get_field') && $front_page_id && get_field('instagram_url', $front_page_id)) ? get_field('instagram_url', $front_page_id) : (function_exists('mvc_get_global_setting') ? mvc_get_global_setting('ig_url') : '');
+$yt_url = (function_exists('get_field') && $front_page_id && get_field('youtube_url', $front_page_id)) ? get_field('youtube_url', $front_page_id) : (function_exists('mvc_get_global_setting') ? mvc_get_global_setting('yt_url') : '');
+$li_url = (function_exists('get_field') && $front_page_id && get_field('linkedin_url', $front_page_id)) ? get_field('linkedin_url', $front_page_id) : (function_exists('mvc_get_global_setting') ? mvc_get_global_setting('li_url') : '');
+
+$designed_by_name = function_exists('mvc_get_global_setting') ? mvc_get_global_setting('designed_by_name') : '';
+$designed_by_url  = function_exists('mvc_get_global_setting') ? mvc_get_global_setting('designed_by_url') : '';
+$managed_by_name  = function_exists('mvc_get_global_setting') ? mvc_get_global_setting('managed_by_name') : '';
+$managed_by_url   = function_exists('mvc_get_global_setting') ? mvc_get_global_setting('managed_by_url') : '';
 
 // Real visitor stats from tracking engine
-$total_visitors     = (int) get_option('mvc_total_visitors', 166150);
+$total_visitors     = (int) get_option('mvc_total_visitors', (int) (function_exists('mvc_get_global_setting') ? mvc_get_global_setting('total_visitors') : 0));
 $today_visitors     = (int) get_option('mvc_today_visitors', 1);
 $yesterday_visitors = (int) get_option('mvc_yesterday_visitors', 0);
 $active_transient   = get_transient('mvc_real_active_visitors');
@@ -53,14 +68,18 @@ $active_count       = (is_array($active_transient) && count($active_transient) >
                 <div class="mvc-footer-col mvc-col-brand">
                     <div class="mvc-footer-brand-header">
                         <div class="mvc-footer-seal-ring">
-                            <img src="<?php echo esc_url($logo_url); ?>" alt="Maharshi Vishwamitra Mahavidyalaya Official Crest" class="mvc-footer-seal-img" loading="lazy" itemprop="logo">
+                            <?php if ($logo_url) : ?>
+                                <img src="<?php echo esc_url($logo_url); ?>" alt="<?php echo esc_attr($college_name); ?>" class="mvc-footer-seal-img" loading="lazy" itemprop="logo">
+                            <?php endif; ?>
                         </div>
                         <div class="mvc-footer-titles">
                             <div class="mvc-title-lockup mvc-footer-lockup">
-                                <h3 class="mvc-footer-inst-name" itemprop="name">MAHARSHI VISHWAMITRA MAHAVIDYALAYA</h3>
-                                <div class="mvc-footer-inst-hindi">महर्षि विश्वामित्र महाविद्यालय, बक्सर</div>
+                                <h3 class="mvc-footer-inst-name" itemprop="name"><?php echo esc_html(strtoupper($college_name)); ?></h3>
+                                <?php if ($college_name_hi) : ?>
+                                    <div class="mvc-footer-inst-hindi"><?php echo esc_html($college_name_hi); ?></div>
+                                <?php endif; ?>
                             </div>
-                            <span class="mvc-footer-affil-sub">A Constituent Unit of Veer Kunwar Singh University, Ara &bull; Estd. 1958 &bull; AISHE: C-27158</span>
+                            <span class="mvc-footer-affil-sub"><?php echo esc_html($college_tagline); ?><?php echo $aishe_code ? ' &bull; AISHE: ' . esc_html($aishe_code) : ''; ?></span>
                         </div>
                     </div>
 
@@ -79,8 +98,12 @@ $active_count       = (is_array($active_transient) && count($active_transient) >
                     <div class="mvc-footer-accred-tags">
                         <span class="mvc-accred-tag">🏛️ VKSU Constituent</span>
                         <span class="mvc-accred-tag">⭐ UGC 2(f) &amp; 12(B)</span>
-                        <span class="mvc-accred-tag">📋 AISHE: C-27158</span>
-                        <span class="mvc-accred-tag">📅 Estd. 1958</span>
+                        <?php if ($aishe_code) : ?>
+                            <span class="mvc-accred-tag">📋 AISHE: <?php echo esc_html($aishe_code); ?></span>
+                        <?php endif; ?>
+                        <?php if ($estd_year) : ?>
+                            <span class="mvc-accred-tag">📅 Estd. <?php echo esc_html($estd_year); ?></span>
+                        <?php endif; ?>
                     </div>
                 </div>
 
@@ -281,7 +304,7 @@ $active_count       = (is_array($active_transient) && count($active_transient) >
                             </div>
                             <div class="mvc-contact-text">
                                 <span class="mvc-contact-label">Administrative Hours:</span>
-                                <span>Mon – Sat: 10:00 AM – 05:00 PM</span>
+                                <span><?php echo esc_html($office_hours); ?></span>
                             </div>
                         </li>
                     </ul>
@@ -361,11 +384,15 @@ $active_count       = (is_array($active_transient) && count($active_transient) >
         <div class="mvc-container">
             <div class="mvc-bottom-flex">
                 <div class="mvc-bottom-copyright">
-                    <span class="mvc-inst-copy">&copy;&nbsp;<?php echo date('Y'); ?> <strong>Maharshi Vishwamitra Mahavidyalaya, Buxar</strong></span>
-                    <span class="mvc-sep mvc-sep-credits" aria-hidden="true">&bull;</span>
-                    <span class="mvc-dev-inline">Designed by <a href="https://retailcoder.com" target="_blank" rel="noopener" class="mvc-credit-link">RetailCoder™</a></span>
-                    <span class="mvc-sep" aria-hidden="true">&bull;</span>
-                    <span class="mvc-dev-inline">Managed by <a href="https://swadeshihost.com" target="_blank" rel="noopener" class="mvc-credit-link">Swadeshi Store</a></span>
+                    <span class="mvc-inst-copy">&copy;&nbsp;<?php echo date('Y'); ?> <strong><?php echo esc_html($college_short); ?></strong></span>
+                    <?php if ($designed_by_name && $designed_by_url) : ?>
+                        <span class="mvc-sep mvc-sep-credits" aria-hidden="true">&bull;</span>
+                        <span class="mvc-dev-inline">Designed by <a href="<?php echo esc_url($designed_by_url); ?>" target="_blank" rel="noopener" class="mvc-credit-link"><?php echo esc_html($designed_by_name); ?></a></span>
+                    <?php endif; ?>
+                    <?php if ($managed_by_name && $managed_by_url) : ?>
+                        <span class="mvc-sep" aria-hidden="true">&bull;</span>
+                        <span class="mvc-dev-inline">Managed by <a href="<?php echo esc_url($managed_by_url); ?>" target="_blank" rel="noopener" class="mvc-credit-link"><?php echo esc_html($managed_by_name); ?></a></span>
+                    <?php endif; ?>
                 </div>
 
                 <div class="mvc-bottom-legal-links">

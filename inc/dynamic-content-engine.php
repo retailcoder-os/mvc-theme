@@ -16,12 +16,205 @@ if (!defined('ABSPATH')) {
 }
 
 /**
+ * Central Default Configuration Registry
+ *
+ * Every fallback, parameter, institutional constant, and portal setting lives
+ * in this single filterable registry. Individual keys can be overridden via:
+ *   1. College Global Settings UI (`mvc_global_settings` / `mvc_{key}` option)
+ *   2. Defined PHP constants (`MVC_DEFAULT_{UPPER_KEY}`)
+ *   3. `mvc_default_config` WordPress filter
+ *
+ * @return array
+ */
+function mvc_get_default_config() {
+    $wp_admin_email = get_option('admin_email');
+    $wp_blogname    = get_option('blogname');
+    $site_host      = wp_parse_url(home_url(), PHP_URL_HOST) ?: 'localhost';
+
+    $defaults = array(
+        // Institution Identity & Accreditation
+        'college_name'           => $wp_blogname ?: 'Maharshi Vishwamitra Mahavidyalaya (M.V. College, Buxar)',
+        'college_short_name'     => 'M.V. College, Buxar',
+        'college_name_hi'        => 'महर्षि विश्वामित्र महाविद्यालय, बक्सर',
+        'college_tagline'        => 'A Premier Constituent Unit of Veer Kunwar Singh University, Ara • Estd. 1958',
+        'estd_year'              => '1958',
+        'founding_date'          => '1958-06-11',
+        'aishe_code'             => 'C-27158',
+        'accreditation_text'     => 'UGC 2(f) & 12(B) Recognized • AICTE Approved',
+        'parent_university'      => 'Veer Kunwar Singh University (VKSU), Ara',
+        'parent_university_url'  => 'https://vksu.ac.in/',
+        'college_logo_url'       => '',
+        'front_page_id'          => (int) get_option('page_on_front') ?: 209,
+        'principal_desk_page_id' => 256,
+
+        // Campus Location & Hours
+        'campus_address'         => 'Charitravan, Buxar – 802101 (Bihar)',
+        'college_address'        => 'Charitravan, Buxar – 802101, Bihar (India)',
+        'street_address'         => 'Charitravan, River Ganga Front',
+        'city'                   => 'Buxar',
+        'state'                  => 'Bihar',
+        'postal_code'            => '802101',
+        'geo_lat'                => '25.5684',
+        'geo_lng'                => '83.9777',
+        'office_hours'           => 'Mon – Sat: 10:00 AM – 05:30 PM',
+        'counter_hours'          => '10:30 AM – 03:30 PM',
+        'default_event_venue'    => 'Maharshi Vishwamitra Mahavidyalaya Campus, Charitravan, Buxar',
+
+        // Telecommunications
+        'contact_phone'          => '06183-796317',
+        'college_phone'          => '06183-222035',
+        'alt_phone'              => '+91 6183 796317',
+        'principal_phone'        => '06183-295055',
+        'anti_ragging_phone'     => '1800-180-5522',
+
+        // Official Email Directory (falls back to WP admin_email if unset)
+        'college_email'          => $wp_admin_email ?: 'mvcollegebuxar@gmail.com',
+        'contact_email'          => $wp_admin_email ?: 'mvcollegebuxar@gmail.com',
+        'principal_email'        => 'principal@mvcollege.ac.in',
+        'admission_email'        => $wp_admin_email ?: 'mvcollegebuxar@gmail.com',
+        'examination_email'      => $wp_admin_email ?: 'mvcollegebuxar@gmail.com',
+        'library_email'          => $wp_admin_email ?: 'mvcollegebuxar@gmail.com',
+        'accounts_email'         => $wp_admin_email ?: 'mvcollegebuxar@gmail.com',
+        'grievance_email'        => $wp_admin_email ?: 'mvcollegebuxar@gmail.com',
+        'antiragging_email'      => 'antiraggingmvcbuxar@gmail.com',
+        'icc_email'              => $wp_admin_email ?: 'mvcollegebuxar@gmail.com',
+        'pio_email'              => $wp_admin_email ?: 'mvcollegebuxar@gmail.com',
+        'proctor_email'          => $wp_admin_email ?: 'mvcollegebuxar@gmail.com',
+        'studentrep_email'       => 'principal@mvcollege.ac.in',
+        'alumni_email'           => $wp_admin_email ?: 'mvcollegebuxar@gmail.com',
+
+        // Mail & SMTP Defaults
+        'smtp_host'              => 'smtp.zoho.in',
+        'smtp_port'              => 587,
+        'smtp_encryption'        => 'tls',
+        'smtp_default_user'      => $wp_admin_email ?: 'principal@mvcollege.ac.in',
+        'smtp_default_from_name' => 'M.V. College, Buxar',
+
+        // Domain & Canonical SEO Routing
+        'production_site_url'    => 'https://www.mvcollegebuxar.ac.in',
+        'canonical_site_url'     => '',
+        'site_host'              => $site_host,
+
+        // Social Media & Partner Credits
+        'fb_url'                 => 'https://www.facebook.com/mvcollegebuxar',
+        'tw_url'                 => 'https://twitter.com/mvcollegebuxar',
+        'ig_url'                 => 'https://www.instagram.com/mvcollegebuxar',
+        'yt_url'                 => 'https://www.youtube.com/channel/UChAoUFiLfqO61Q22MTWd0ag',
+        'li_url'                 => 'https://www.linkedin.com/school/mvcollegebuxar',
+        'designed_by_name'       => 'RetailCoder™',
+        'designed_by_url'        => 'https://retailcoder.com',
+        'managed_by_name'        => 'Swadeshi Store',
+        'managed_by_url'         => 'https://swadeshihost.com',
+
+        // Operational Parameters
+        'grievance_form_id'      => 823,
+        'alumni_form_id'         => 821,
+        'grievance_sla_days'     => 15,
+        'total_visitors'         => (int) get_option('mvc_total_visitors', 166150),
+    );
+
+    foreach ($defaults as $k => $v) {
+        $const = 'MVC_DEFAULT_' . strtoupper($k);
+        if (defined($const)) {
+            $defaults[$k] = constant($const);
+        }
+    }
+
+    return apply_filters('mvc_default_config', $defaults);
+}
+
+/**
+ * Resolve Homepage / Front Page ID dynamically without hardcoded magic numbers.
+ */
+function mvc_get_front_page_id() {
+    $front_id = (int) get_option('page_on_front');
+    if ($front_id > 0) {
+        return $front_id;
+    }
+    $cfg_id = (int) mvc_get_global_setting('front_page_id');
+    return $cfg_id > 0 ? $cfg_id : 0;
+}
+
+/**
+ * Resolve Principal Desk Page ID dynamically by template or slug.
+ */
+function mvc_get_principal_desk_page_id() {
+    $cached = wp_cache_get('mvc_principal_desk_page_id', 'mvc');
+    if ($cached !== false) {
+        return (int) $cached;
+    }
+    $pages = get_posts(array(
+        'post_type'      => 'page',
+        'post_status'    => 'publish',
+        'posts_per_page' => 1,
+        'meta_key'       => '_wp_page_template',
+        'meta_value'     => 'template-principal-desk.php',
+        'fields'         => 'ids',
+    ));
+    if (!empty($pages)) {
+        wp_cache_set('mvc_principal_desk_page_id', (int) $pages[0], 'mvc', 300);
+        return (int) $pages[0];
+    }
+    $by_slug = get_page_by_path('principal-desk');
+    if ($by_slug) {
+        wp_cache_set('mvc_principal_desk_page_id', (int) $by_slug->ID, 'mvc', 300);
+        return (int) $by_slug->ID;
+    }
+    return (int) mvc_get_global_setting('principal_desk_page_id');
+}
+
+/**
+ * Resolve Institutional Logo URL dynamically across Global Settings, Customizer, Front Page ACF, or theme asset.
+ */
+function mvc_get_college_logo() {
+    $global_logo = mvc_get_global_setting('college_logo_url');
+    if (!empty($global_logo)) {
+        return $global_logo;
+    }
+    $front_id = mvc_get_front_page_id();
+    if ($front_id > 0 && function_exists('get_field')) {
+        $acf_logo = get_field('college_logo', $front_id);
+        if (is_array($acf_logo) && !empty($acf_logo['url'])) {
+            return $acf_logo['url'];
+        }
+        if (is_string($acf_logo) && $acf_logo !== '') {
+            return $acf_logo;
+        }
+        if (is_numeric($acf_logo) && (int) $acf_logo > 0) {
+            $att = wp_get_attachment_image_url((int) $acf_logo, 'full');
+            if ($att) {
+                return $att;
+            }
+        }
+    }
+    $custom_logo_id = get_theme_mod('custom_logo');
+    if ($custom_logo_id) {
+        $src = wp_get_attachment_image_url($custom_logo_id, 'full');
+        if ($src) {
+            return $src;
+        }
+    }
+    $fallback_path = get_stylesheet_directory() . '/assets/images/mv-college-logo.png';
+    if (file_exists($fallback_path)) {
+        return get_stylesheet_directory_uri() . '/assets/images/mv-college-logo.png';
+    }
+    return '';
+}
+
+/**
+ * Sanitize phone number into a tel: URI value.
+ */
+function mvc_tel_href($phone) {
+    $clean = preg_replace('/[^0-9\+]/', '', (string) $phone);
+    return 'tel:' . $clean;
+}
+
+/**
  * Universal Getter for Principal Official Email
  *
  * @return string
  */
 function mvc_get_principal_email() {
-    // 1. Global Settings Option (Admin UI)
     $opt = get_option('mvc_principal_email');
     if (!empty($opt) && is_email($opt)) {
         return $opt;
@@ -30,13 +223,15 @@ function mvc_get_principal_email() {
     if (is_array($global_opts) && !empty($global_opts['principal_email']) && is_email($global_opts['principal_email'])) {
         return $global_opts['principal_email'];
     }
-    // 2. Direct Page Meta from Principal Desk (Page ID 256)
-    $email = get_post_meta(256, 'principal_email', true);
-    if (!empty($email) && is_email($email)) {
-        return $email;
+    $p_page_id = mvc_get_principal_desk_page_id();
+    if ($p_page_id > 0) {
+        $email = get_post_meta($p_page_id, 'principal_email', true);
+        if (!empty($email) && is_email($email)) {
+            return $email;
+        }
     }
-    // 3. Fallback to official institutional principal address
-    return 'mvcollegebuxar@gmail.com';
+    $defaults = mvc_get_default_config();
+    return $defaults['principal_email'] ?? (get_option('admin_email') ?: '');
 }
 
 /**
@@ -156,45 +351,23 @@ function mvc_get_global_setting($key, $fallback = '') {
         return $direct_opt;
     }
 
-    // 4. If fallback explicitly provided and non-empty, return it
-    if (!empty($fallback)) {
+    // 4. Lookup in centralized configurable defaults registry first, then explicit caller fallback
+    $defaults = function_exists('mvc_get_default_config') ? mvc_get_default_config() : array();
+    if (array_key_exists($key, $defaults) && $defaults[$key] !== '') {
+        return ($fallback !== '' && !empty($fallback) && empty($options[$key]) && $direct_opt === null)
+            ? $defaults[$key]
+            : $defaults[$key];
+    }
+
+    if ($fallback !== '') {
         return $fallback;
     }
 
-    // 5. Dynamic fallback for email keys: use Principal email
     if (strpos($key, 'email') !== false) {
-        if ($key === 'principal_email') {
-            return mvc_get_principal_email();
-        }
-        $p_email = mvc_get_principal_email();
-        if (!empty($p_email)) {
-            return $p_email;
-        }
+        return mvc_get_principal_email();
     }
 
-    // Standard Authentic Benchmarks
-    $benchmarks = array(
-        'college_name'       => get_option('blogname') ?: 'Maharshi Vishwamitra Mahavidyalaya, Buxar',
-        'college_name_hi'    => 'महर्षि विश्वामित्र महाविद्यालय, बक्सर',
-        'aishe_code'          => 'C-27158',
-        'college_phone'      => '06183-222035',
-        'college_email'      => 'mvcollegebuxar@gmail.com',
-        'principal_email'    => mvc_get_principal_email(),
-        'college_address'    => 'Charitravan, Buxar – 802101, Bihar (India)',
-        'anti_ragging_phone' => '1800-180-5522',
-        'designed_by_name'   => 'RetailCoder™',
-        'designed_by_url'    => 'https://retailcoder.com',
-        'managed_by_name'    => 'Swadeshi Store',
-        'managed_by_url'     => 'https://swadeshihost.com',
-        'total_visitors'     => (int) get_option('mvc_total_visitors', 166150),
-        'fb_url'             => 'https://www.facebook.com/mvcollegebuxar',
-        'tw_url'             => 'https://twitter.com/mvcollegebuxar',
-        'ig_url'             => 'https://www.instagram.com/mvcollegebuxar',
-        'yt_url'             => 'https://www.youtube.com/channel/UChAoUFiLfqO61Q22MTWd0ag',
-        'li_url'             => 'https://www.linkedin.com/school/mvcollegebuxar'
-    );
-
-    return $benchmarks[$key] ?? $fallback;
+    return $fallback;
 }
 
 /**

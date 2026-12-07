@@ -2031,8 +2031,8 @@ function mvc_render_sz_student_testimonial() {
  */
 function mvc_render_sz_alumni_registration() {
     $post_id = mvc_get_sz_page_id('alumni-registration');
-    $p_email   = mvc_get_global_setting('principal_email', mvc_get_principal_email());
-    $a_email   = mvc_get_global_setting('alumni_email', 'mvcollegebuxar@gmail.com');
+    $p_email   = mvc_get_global_setting('principal_email');
+    $a_email   = mvc_get_global_setting('alumni_email');
 
     $default_committee = [
         ['name' => 'Prof. (Dr.) Krishna Kant Singh', 'role' => 'Principal', 'capacity' => 'Principal, M.V. College, Buxar', 'email' => $p_email],
@@ -2155,7 +2155,7 @@ function mvc_render_sz_360_feedback() {
         <div style="background:var(--mvc-bg-alt); border:1px solid var(--mvc-border); border-radius:10px; padding:24px; text-align:center; margin-top:28px;">
             <h4 style="margin:0 0 8px; color:var(--mvc-navy); font-size:16px;">Stakeholder Feedback Submissions</h4>
             <p style="margin:0; font-size:13.5px; color:var(--mvc-slate-light); line-height:1.6; max-width:720px; margin:0 auto;">
-                Structured 360-degree stakeholder surveys and curriculum feedback are conducted periodically through internal institutional channels by the IQAC. For official submissions and feedback documentation, please contact the IQAC Coordinator at <strong>mvcollegebuxar@gmail.com</strong>.
+                Structured 360-degree stakeholder surveys and curriculum feedback are conducted periodically through internal institutional channels by the IQAC. For official submissions and feedback documentation, please contact the IQAC Coordinator at <strong><?php echo esc_html(mvc_get_global_setting('college_email')); ?></strong>.
             </p>
         </div>
     </div>
@@ -2244,8 +2244,8 @@ function mvc_render_sz_feedback_report() {
  */
 function mvc_render_sz_student_grievance() {
     $post_id = mvc_get_sz_page_id('student-grievance');
-    $p_email   = mvc_get_global_setting('principal_email', mvc_get_principal_email());
-    $g_email   = mvc_get_global_setting('grievance_email', 'mvcollegebuxar@gmail.com');
+    $p_email   = mvc_get_global_setting('principal_email');
+    $g_email   = mvc_get_global_setting('grievance_email');
 
     $default_committee = [
         ['name' => 'Prof. (Dr.) Krishna Kant Singh', 'dept' => 'Principal, M.V. College', 'role' => 'Chairman', 'email' => $p_email],

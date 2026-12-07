@@ -86,7 +86,7 @@ function mvc_render_our_administration_page($override_form_id = null) {
 
             $desig = get_post_meta($fid, 'designation', true) ?: get_post_meta($fid, 'faculty_designation', true) ?: 'Assistant Professor';
             $qual  = get_post_meta($fid, 'qualification', true) ?: get_post_meta($fid, 'faculty_qualification', true) ?: 'Ph.D.';
-            $email = get_post_meta($fid, 'email', true) ?: get_post_meta($fid, 'faculty_email', true) ?: 'mvcollegebuxar@gmail.com';
+            $email = get_post_meta($fid, 'email', true) ?: get_post_meta($fid, 'faculty_email', true) ?: mvc_get_global_setting('college_email');
             $phone = get_post_meta($fid, 'faculty_phone', true) ?: '';
             $nature= get_post_meta($fid, 'faculty_nature', true) ?: 'Permanent';
             $is_hod = function_exists('mvc_is_faculty_post_hod') ? mvc_is_faculty_post_hod($fid) : (get_post_meta($fid, 'is_department_head', true) == '1');

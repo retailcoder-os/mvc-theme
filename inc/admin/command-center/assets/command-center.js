@@ -2098,18 +2098,19 @@
 
         if (cutoverBtn) {
             cutoverBtn.addEventListener('click', () => {
+                const preset = (window.MVC_DATA && window.MVC_DATA.smtp_preset) ? window.MVC_DATA.smtp_preset : {};
                 const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
                 setVal('mvcCcSmtpMode', 'smtp');
-                setVal('mvcCcSmtpHost', 'smtp.zoho.in');
-                setVal('mvcCcSmtpPort', '587');
-                setVal('mvcCcSmtpEncryption', 'tls');
-                setVal('mvcCcSmtpUser', 'principal@mvcollege.ac.in');
-                setVal('mvcCcSmtpFromEmail', 'principal@mvcollege.ac.in');
-                setVal('mvcCcSmtpFromName', 'M.V. College, Buxar');
-                setVal('mvcCcSmtpReplyTo', 'principal@mvcollege.ac.in');
+                setVal('mvcCcSmtpHost', preset.host || '');
+                setVal('mvcCcSmtpPort', preset.port || '587');
+                setVal('mvcCcSmtpEncryption', preset.encryption || 'tls');
+                setVal('mvcCcSmtpUser', preset.email || '');
+                setVal('mvcCcSmtpFromEmail', preset.email || '');
+                setVal('mvcCcSmtpFromName', preset.name || '');
+                setVal('mvcCcSmtpReplyTo', preset.email || '');
                 const testRecipient = document.getElementById('mvc_test_mail_recipient');
-                if (testRecipient) testRecipient.value = 'principal@mvcollege.ac.in';
-                showToast('Filled Zoho Mail defaults for principal@mvcollege.ac.in — enter App Password and click Save.');
+                if (testRecipient && preset.email) testRecipient.value = preset.email;
+                showToast(`Filled Zoho Mail defaults for ${preset.email || 'principal account'} — enter App Password and click Save.`);
             });
         }
 

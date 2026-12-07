@@ -90,26 +90,37 @@ function mvc_save_smtp_settings($input) {
 function mvc_get_centralized_smtp_config() {
     $saved = mvc_get_smtp_settings();
 
+    $default_admin = function_exists('mvc_get_global_setting')
+        ? mvc_get_global_setting('college_email')
+        : get_option('admin_email');
     $admin_email = get_option('admin_email');
     if (empty($admin_email) || !is_email($admin_email)) {
-        $admin_email = function_exists('mvc_get_principal_email') ? mvc_get_principal_email() : 'mvcollegebuxar@gmail.com';
+        $admin_email = function_exists('mvc_get_principal_email') ? mvc_get_principal_email() : $default_admin;
     }
+
+    $def_host = function_exists('mvc_get_global_setting') ? mvc_get_global_setting('smtp_host', 'smtp.zoho.in') : 'smtp.zoho.in';
+    $def_enc  = function_exists('mvc_get_global_setting') ? mvc_get_global_setting('smtp_encryption', 'tls') : 'tls';
+    $def_port = (int) (function_exists('mvc_get_global_setting') ? mvc_get_global_setting('smtp_port', 587) : 587);
+    $def_user = function_exists('mvc_get_global_setting') ? mvc_get_global_setting('smtp_default_user', $admin_email) : $admin_email;
+    $def_name = function_exists('mvc_get_global_setting')
+        ? mvc_get_global_setting('smtp_default_from_name', mvc_get_global_setting('college_short_name'))
+        : (get_bloginfo('name') ?: 'Institution Mailer');
 
     $host = !empty($saved['host'])
         ? $saved['host']
-        : (defined('MVC_SMTP_HOST') ? MVC_SMTP_HOST : 'smtp.zoho.in');
+        : (defined('MVC_SMTP_HOST') ? MVC_SMTP_HOST : $def_host);
 
     $encryption = !empty($saved['encryption'])
         ? $saved['encryption']
-        : (defined('MVC_SMTP_ENCRYPTION') ? strtolower((string) MVC_SMTP_ENCRYPTION) : 'tls');
+        : (defined('MVC_SMTP_ENCRYPTION') ? strtolower((string) MVC_SMTP_ENCRYPTION) : $def_enc);
 
     $port = !empty($saved['port'])
         ? (int) $saved['port']
-        : (defined('MVC_SMTP_PORT') ? (int) MVC_SMTP_PORT : ($encryption === 'ssl' ? 465 : 587));
+        : (defined('MVC_SMTP_PORT') ? (int) MVC_SMTP_PORT : ($encryption === 'ssl' ? 465 : $def_port));
 
     $username = !empty($saved['username'])
         ? $saved['username']
-        : (defined('MVC_SMTP_USER') ? MVC_SMTP_USER : 'notification@retailcoder.com');
+        : (defined('MVC_SMTP_USER') ? MVC_SMTP_USER : $def_user);
 
     $saved_pass = !empty($saved['password']) ? $saved['password'] : get_option('mvc_smtp_pass', '');
     $password = !empty($saved_pass)
@@ -122,7 +133,7 @@ function mvc_get_centralized_smtp_config() {
 
     $from_name = !empty($saved['from_name'])
         ? $saved['from_name']
-        : (defined('MVC_SMTP_FROM_NAME') ? MVC_SMTP_FROM_NAME : 'RC:Echo Via MV College');
+        : (defined('MVC_SMTP_FROM_NAME') ? MVC_SMTP_FROM_NAME : $def_name);
 
     $reply_to = (!empty($saved['reply_to']) && is_email($saved['reply_to']))
         ? $saved['reply_to']
@@ -144,7 +155,7 @@ function mvc_get_centralized_smtp_config() {
         'from_email'      => $from_email,
         'from_name'       => $from_name,
         'reply_to'        => $reply_to,
-        'reply_name'      => 'M.V. College Administration',
+        'reply_name'      => $from_name . ' Administration',
         'force_from'      => $force_from,
     );
 }
@@ -463,23 +474,26 @@ function mvc_send_form_acknowledgement_to_raiser($fields, $entry, $form_data, $e
         $raiser_name = 'Respected Citizen / Scholar';
     }
 
-    // 2. Build Submission Reference & Metadata
-    $form_title   = $form_data['settings']['form_title'] ?? 'Collegiate Portal Submission';
-    $form_id      = (int) ($form_data['id'] ?? 0);
-    $is_grievance = (strpos(strtolower($form_title), 'grievance') !== false || $form_id === 823);
-    $ref_prefix   = $is_grievance ? 'GRV' : 'ENQ';
+    // 2. Build Submission Details & Dynamic Institutional Parameters
+    $form_title        = $form_data['settings']['form_title'] ?? 'Collegiate Portal Submission';
+    $form_id           = (int) ($form_data['id'] ?? 0);
+    $grievance_form_id = (int) (function_exists('mvc_get_global_setting') ? mvc_get_global_setting('grievance_form_id', 823) : 823);
+    $is_grievance      = (strpos(strtolower($form_title), 'grievance') !== false || ($grievance_form_id > 0 && $form_id === $grievance_form_id));
+    $ref_prefix        = $is_grievance ? 'GRV' : 'ENQ';
 
     $tracking_ref = function_exists('mvc_generate_grievance_ref') ? mvc_generate_grievance_ref($ref_prefix) : sprintf('MVC/%s/%s/%04d', $ref_prefix, date('Y'), (int) $entry_id ?: wp_rand(1000, 9999));
     if (is_wp_error($tracking_ref) || empty($tracking_ref)) {
         $tracking_ref = sprintf('MVC/%s/%s/%04d', $ref_prefix, date('Y'), (int) $entry_id ?: wp_rand(1000, 9999));
     }
 
-    $timestamp    = current_time('d M Y, h:i A') . ' IST';
-    $college_name = function_exists('mvc_get_global_setting') ? mvc_get_global_setting('college_name', 'Maharshi Vishwamitra Mahavidyalaya, Buxar') : 'Maharshi Vishwamitra Mahavidyalaya, Buxar';
-    $admin_email  = get_option('admin_email') ?: 'mvcollegebuxar@gmail.com';
-    $helpline     = '06183-796317';
-    $sla_days     = 15;
-    $due_date     = gmdate('Y-m-d H:i:s', strtotime("+{$sla_days} days"));
+    $timestamp       = current_time('d M Y, h:i A') . ' IST';
+    $college_name    = function_exists('mvc_get_global_setting') ? mvc_get_global_setting('college_name') : get_bloginfo('name');
+    $short_name      = function_exists('mvc_get_global_setting') ? mvc_get_global_setting('college_short_name', $college_name) : $college_name;
+    $college_tagline = function_exists('mvc_get_global_setting') ? mvc_get_global_setting('college_tagline') : '';
+    $admin_email     = function_exists('mvc_get_global_setting') ? mvc_get_global_setting('grievance_email') : (get_option('admin_email') ?: '');
+    $helpline        = function_exists('mvc_get_global_setting') ? mvc_get_global_setting('contact_phone') : '';
+    $sla_days        = max(1, (int) (function_exists('mvc_get_global_setting') ? mvc_get_global_setting('grievance_sla_days', 15) : 15));
+    $due_date        = gmdate('Y-m-d H:i:s', strtotime("+{$sla_days} days"));
 
     // 3. Detect Department Affiliation from Fields
     $matched_dept_term_id = 0;
@@ -595,7 +609,7 @@ function mvc_send_form_acknowledgement_to_raiser($fields, $entry, $form_data, $e
     }
 
     // 4. Construct Stately Institutional Acknowledgement HTML
-    $subject = sprintf('[%s] Official Submission Registered — Ref: %s', 'M.V. College, Buxar', $tracking_ref);
+    $subject = sprintf('[%s] Official Submission Registered — Ref: %s', $short_name, $tracking_ref);
 
     $html_body = '
     <!DOCTYPE html>
@@ -622,7 +636,7 @@ function mvc_send_form_acknowledgement_to_raiser($fields, $entry, $form_data, $e
         <div class="card">
             <div class="header">
                 <h1>🏛️ ' . esc_html($college_name) . '</h1>
-                <p>Constituent Unit of Veer Kunwar Singh University, Ara &bull; Estd. 1958</p>
+                <p>' . esc_html($college_tagline) . '</p>
             </div>
             <div class="content">
                 <span class="badge-registered">✓ Submission Officially Registered</span>
@@ -631,7 +645,7 @@ function mvc_send_form_acknowledgement_to_raiser($fields, $entry, $form_data, $e
                     Dear <strong>' . esc_html($raiser_name) . '</strong>,
                 </p>
                 <p style="margin:0 0 16px 0; font-size:14px; color:#475569;">
-                    Thank you for contacting Maharshi Vishwamitra Mahavidyalaya, Buxar. Your official submission via the <strong>' . esc_html($form_title) . '</strong> has been authenticated and entered into our institutional records.
+                    Thank you for contacting ' . esc_html($college_name) . '. Your official submission via the <strong>' . esc_html($form_title) . '</strong> has been authenticated and entered into our institutional records.
                 </p>
 
                 <div class="ref-box">
@@ -663,10 +677,10 @@ function mvc_send_form_acknowledgement_to_raiser($fields, $entry, $form_data, $e
                 </p>
             </div>
             <div class="footer">
-                <strong>Maharshi Vishwamitra Mahavidyalaya, Buxar</strong><br>
+                <strong>' . esc_html($college_name) . '</strong><br>
                 Official Institutional Portal Notification &bull; Administrative Operations Secretariat<br>
                 Official Inquiries: <a href="mailto:' . esc_attr($admin_email) . '" style="color:#002147; font-weight:700; text-decoration:none;">' . esc_html($admin_email) . '</a> | Helpline: ' . esc_html($helpline) . '<br>
-                &copy; ' . date('Y') . ' M.V. College, Buxar. All Rights Reserved.
+                &copy; ' . date('Y') . ' ' . esc_html($short_name) . '. All Rights Reserved.
             </div>
         </div>
     </body>

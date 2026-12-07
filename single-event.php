@@ -23,18 +23,17 @@ $brochure_pdf = get_post_meta($post_id, 'event_brochure_pdf', true) ?: get_field
 
 $venue     = (function_exists('get_field') ? get_field('event_venue', $post_id) : '')
     ?: get_post_meta($post_id, 'event_venue', true)
-    ?: 'Maharshi Vishwamitra Mahavidyalaya Campus, Charitravan, Buxar';
+    ?: (function_exists('mvc_get_global_setting') ? mvc_get_global_setting('default_event_venue') : '');
 $organizer = (function_exists('get_field') ? get_field('event_organizer', $post_id) : '')
     ?: get_post_meta($post_id, 'event_organizer', true)
-    ?: 'Maharshi Vishwamitra Mahavidyalaya (VKSU Unit)';
+    ?: (function_exists('mvc_get_global_setting') ? mvc_get_global_setting('college_name') : get_bloginfo('name'));
 
 $terms = wp_get_object_terms($post_id, 'event-status');
 $status_label = (!empty($terms) && !is_wp_error($terms)) ? ucfirst($terms[0]->name) : 'Completed';
 $is_upcoming = (strtolower($status_label) === 'upcoming');
 
 // College Logo
-$college_logo = function_exists('get_field') ? get_field('college_logo', 209) : null;
-$logo_url = (is_array($college_logo) && !empty($college_logo['url'])) ? $college_logo['url'] : home_url('/wp-content/uploads/2026/10/mv-college-website-logo.png');
+$logo_url = function_exists('mvc_get_college_logo') ? mvc_get_college_logo() : '';
 ?>
 
 <div class="mvc-event-single-wrapper">

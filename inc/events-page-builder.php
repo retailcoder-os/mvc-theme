@@ -1176,14 +1176,18 @@ function mvc_render_events_protocol() {
                 <p>
                     For inquiries regarding delegate registration, seminar submissions, or venue booking:
                 </p>
+                <?php
+                $ep_phone = mvc_get_global_setting('contact_phone');
+                $ep_email = mvc_get_global_setting('college_email');
+                ?>
                 <p>
-                    <a href="tel:06183796317" class="mvc-events-protocol-hotline">
+                    <a href="<?php echo esc_attr(mvc_tel_href($ep_phone)); ?>" class="mvc-events-protocol-hotline">
                         <span aria-hidden="true">📞</span>
-                        <span>06183-796317</span>
+                        <span><?php echo esc_html($ep_phone); ?></span>
                     </a>
                 </p>
                 <p style="font-size: 12px; color: #64748B;">
-                    Direct Communications: <a href="mailto:mvcollegebuxar@gmail.com" style="color: #002147; font-weight: 600;">mvcollegebuxar@gmail.com</a>
+                    Direct Communications: <a href="mailto:<?php echo esc_attr($ep_email); ?>" style="color: #002147; font-weight: 600;"><?php echo esc_html($ep_email); ?></a>
                 </p>
             </div>
 

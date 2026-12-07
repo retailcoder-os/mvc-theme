@@ -64,15 +64,7 @@ $ref_no = 'MVC/NOT/2026/' . str_pad($current_post_id, 4, '0', STR_PAD_LEFT);
 $content = get_the_content(null, false, $current_post_id);
 
 // College Logo
-$college_logo = get_field('college_logo', 209);
-$logo_url = '';
-if (is_array($college_logo) && !empty($college_logo['url'])) {
-    $logo_url = $college_logo['url'];
-} elseif (is_string($college_logo) && !empty($college_logo)) {
-    $logo_url = $college_logo;
-} else {
-    $logo_url = '/wp-content/uploads/2026/10/mv-college-website-logo.png';
-}
+$logo_url = function_exists('mvc_get_college_logo') ? mvc_get_college_logo() : '';
 ?>
 
 <div class="mvc-notice-portal-wrapper">

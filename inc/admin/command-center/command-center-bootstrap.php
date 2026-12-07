@@ -190,6 +190,13 @@ function mvc_enqueue_command_center_assets($hook) {
         'site_url'    => home_url(),
         'ajax_url'    => admin_url('admin-ajax.php'),
         'admin_nonce' => wp_create_nonce('mvc_admin_nonce'),
+        'smtp_preset' => array(
+            'host'       => function_exists('mvc_get_global_setting') ? mvc_get_global_setting('smtp_host') : 'smtp.zoho.in',
+            'port'       => function_exists('mvc_get_global_setting') ? (string) mvc_get_global_setting('smtp_port') : '587',
+            'encryption' => function_exists('mvc_get_global_setting') ? mvc_get_global_setting('smtp_encryption') : 'tls',
+            'email'      => function_exists('mvc_get_global_setting') ? mvc_get_global_setting('principal_email') : get_option('admin_email'),
+            'name'       => function_exists('mvc_get_global_setting') ? mvc_get_global_setting('college_short_name') : get_bloginfo('name'),
+        ),
     ));
 }
 
@@ -213,11 +220,13 @@ function mvc_ajax_handle_admin_test_email() {
         wp_send_json_error(array('message' => 'Please enter a valid recipient email address.'));
     }
 
-    $college_name = mvc_get_global_setting('college_name', 'Maharshi Vishwamitra Mahavidyalaya, Buxar');
+    $college_name = function_exists('mvc_get_global_setting') ? mvc_get_global_setting('college_name') : get_bloginfo('name');
+    $short_name   = function_exists('mvc_get_global_setting') ? mvc_get_global_setting('college_short_name', $college_name) : $college_name;
+    $estd_year    = function_exists('mvc_get_global_setting') ? mvc_get_global_setting('estd_year') : '';
     $smtp_cfg     = function_exists('mvc_get_centralized_smtp_config') ? mvc_get_centralized_smtp_config() : array();
-    $from_email   = !empty($smtp_cfg['from_email']) ? $smtp_cfg['from_email'] : 'notification@retailcoder.com';
-    $smtp_host    = !empty($smtp_cfg['host']) ? $smtp_cfg['host'] . ':' . ($smtp_cfg['port'] ?? 587) : 'smtp.zoho.in:587';
-    $subject      = sprintf('⚡ [%s] Outgoing SMTP Deliverability Test Successful', 'M.V. College');
+    $from_email   = !empty($smtp_cfg['from_email']) ? $smtp_cfg['from_email'] : get_option('admin_email');
+    $smtp_host    = !empty($smtp_cfg['host']) ? $smtp_cfg['host'] . ':' . ($smtp_cfg['port'] ?? 587) : '';
+    $subject      = sprintf('⚡ [%s] Outgoing SMTP Deliverability Test Successful', $short_name);
 
     $message = '
     <!DOCTYPE html>
@@ -256,7 +265,7 @@ function mvc_ajax_handle_admin_test_email() {
                 </div>
             </div>
             <div class="ftr">
-                Maharshi Vishwamitra Mahavidyalaya, Buxar (Bihar) &bull; Estd. 1958
+                ' . esc_html($college_name) . ($estd_year ? ' &bull; Estd. ' . esc_html($estd_year) : '') . '
             </div>
         </div>
     </body>
@@ -266,6 +275,10 @@ function mvc_ajax_handle_admin_test_email() {
     $via_fallback = false;
     $sent = false;
 
+    while (ob_get_level() > 0) {
+        @ob_end_clean();
+    }
+    ob_start();
     try {
         $sent = wp_mail($email, $subject, $message, $headers);
     } catch (\Throwable $e) {
@@ -276,8 +289,12 @@ function mvc_ajax_handle_admin_test_email() {
         $sent = mvc_send_smtp_fallback_email($email, $subject, $message);
         $via_fallback = true;
     }
+    @ob_end_clean();
 
     if ($sent) {
+        if (function_exists('mvc_record_wp_mail_succeeded')) {
+            mvc_record_wp_mail_succeeded(array('to' => array($email), 'subject' => $subject));
+        }
         $provider_label = $via_fallback ? ' via Zoho SMTP Fallback (' . esc_html($from_email) . ')' : ' via ' . esc_html($from_email) . ' (' . esc_html($smtp_host) . ')';
         wp_send_json_success(array(
             'message' => '✓ Live test email dispatched successfully to ' . esc_html($email) . $provider_label . '!'

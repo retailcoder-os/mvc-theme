@@ -81,15 +81,7 @@ $file_size = (function_exists('get_field') ? get_field('tender_file_size', $curr
 $content = get_the_content(null, false, $current_post_id);
 
 // College Logo
-$college_logo = function_exists('get_field') ? get_field('college_logo', 209) : null;
-$logo_url     = '';
-if (is_array($college_logo) && !empty($college_logo['url'])) {
-    $logo_url = $college_logo['url'];
-} elseif (is_string($college_logo) && !empty($college_logo)) {
-    $logo_url = $college_logo;
-} else {
-    $logo_url = '/wp-content/uploads/2026/10/mv-college-website-logo.png';
-}
+$logo_url = function_exists('mvc_get_college_logo') ? mvc_get_college_logo() : '';
 
 $is_open_status = (stripos($tender_status, 'open') !== false || stripos($tender_status, 'active') !== false);
 ?>

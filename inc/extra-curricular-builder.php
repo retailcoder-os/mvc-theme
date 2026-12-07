@@ -3106,7 +3106,7 @@ function mvc_render_ec_nss() {
             <h3 class="mvc-ec-officer-name">Dr. Birendra Prasad</h3>
             <div class="mvc-ec-officer-email">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
-                <span>mvcollegebuxar@gmail.com</span>
+                <span><?php echo esc_html(mvc_get_global_setting('college_email')); ?></span>
             </div>
             <div class="mvc-ec-officer-designation">Programme Officer, National Service Scheme</div>
         </div>
@@ -3148,7 +3148,7 @@ function mvc_render_ec_nss() {
                         <td data-label="Sr No" style="text-align: center; font-weight: 700;">01</td>
                         <td data-label="Member Name" style="font-weight: 700; color: var(--mvc-navy);">Dr. Birendra Prasad</td>
                         <td data-label="Designation"><span class="mvc-ec-badge">Programme Officer</span></td>
-                        <td data-label="Contact Email">mvcollegebuxar@gmail.com</td>
+                        <td data-label="Contact Email"><?php echo esc_html(mvc_get_global_setting('college_email')); ?></td>
                     </tr>
                 </tbody>
             </table>
@@ -3772,7 +3772,7 @@ function mvc_render_ec_sports() {
             <h3 class="mvc-ec-officer-name">Dr. Awanish Kumar Pandey</h3>
             <div class="mvc-ec-officer-email">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
-                <span>mvcollegebuxar@gmail.com</span>
+                <span><?php echo esc_html(mvc_get_global_setting('college_email')); ?></span>
             </div>
             <div class="mvc-ec-officer-designation">Sports Coordinator, Sports & Games</div>
         </div>
@@ -3814,7 +3814,7 @@ function mvc_render_ec_sports() {
                         <td data-label="Sr No" style="text-align: center; font-weight: 700;">01</td>
                         <td data-label="Member Name" style="font-weight: 700; color: var(--mvc-navy);">Dr. Awanish Kumar Pandey</td>
                         <td data-label="Designation"><span class="mvc-ec-badge">Sports Coordinator</span></td>
-                        <td data-label="Email">mvcollegebuxar@gmail.com</td>
+                        <td data-label="Email"><?php echo esc_html(mvc_get_global_setting('college_email')); ?></td>
                     </tr>
                 </tbody>
             </table>

@@ -71,7 +71,7 @@ function mvc_render_tracking_portal_shortcode() {
                 );
 
                 // Alert administration
-                $admin_email = get_option('admin_email') ?: 'mvcollegebuxar@gmail.com';
+                $admin_email = function_exists('mvc_get_global_setting') ? mvc_get_global_setting('grievance_email') : get_option('admin_email');
                 $subject = sprintf('[Submitter Reply] Case %s: New follow-up received from %s', $reply_ref, $sub_name);
                 $alert_body = sprintf(
                     "<p>A new clarification response has been posted by <strong>%s</strong> (%s) regarding case <strong>%s</strong>:</p><blockquote style='border-left:4px solid #002147; padding:8px 14px; background:#F8FAFC;'>%s</blockquote><p><a href='%s'>View Case in Admin &rarr;</a></p>",

@@ -44,7 +44,9 @@ function mvc_get_canonical_site_url($path = '/') {
             strpos($home, 'localhost') !== false ||
             strpos($home, '127.0.0.1') !== false
         ) {
-            $canonical = 'https://www.mvcollegebuxar.ac.in';
+            $canonical = function_exists('mvc_get_global_setting')
+                ? (mvc_get_global_setting('production_site_url') ?: $home)
+                : $home;
         } else {
             $canonical = $home;
         }
@@ -77,13 +79,32 @@ function mvc_to_canonical_url($url) {
  * 1. Output Master JSON-LD Structured Data in wp_head
  */
 function mvc_output_master_json_ld_schema() {
-    $site_url = mvc_get_canonical_site_url('/');
-    $college_name = mvc_get_global_setting('college_name', 'Maharshi Vishwamitra Mahavidyalaya (M.V. College, Buxar)');
-    $college_name_hi = mvc_get_global_setting('college_name_hi', 'महर्षि विश्वामित्र महाविद्यालय, बक्सर');
-    $phone = mvc_get_global_setting('college_phone', '06183-222035');
-    $email = mvc_get_global_setting('college_email', mvc_get_principal_email());
-    $logo_url = mvc_to_canonical_url(get_stylesheet_directory_uri() . '/assets/images/retailcoder-logo.png');
-    $hero_image = mvc_to_canonical_url(get_stylesheet_directory_uri() . '/assets/images/mv-college-hero.jpg');
+    $site_url        = mvc_get_canonical_site_url('/');
+    $college_name    = mvc_get_global_setting('college_name');
+    $short_name      = mvc_get_global_setting('college_short_name');
+    $college_name_hi = mvc_get_global_setting('college_name_hi');
+    $phone           = mvc_get_global_setting('college_phone');
+    $email           = mvc_get_global_setting('college_email');
+    $logo_url        = mvc_to_canonical_url(mvc_get_college_logo() ?: (get_stylesheet_directory_uri() . '/assets/images/retailcoder-logo.png'));
+    $hero_image      = mvc_to_canonical_url(get_stylesheet_directory_uri() . '/assets/images/mv-college-hero.jpg');
+    $aishe_code      = mvc_get_global_setting('aishe_code');
+    $accred_text     = mvc_get_global_setting('accreditation_text');
+    $parent_univ     = mvc_get_global_setting('parent_university');
+    $parent_univ_url = mvc_get_global_setting('parent_university_url');
+    $founding_date   = mvc_get_global_setting('founding_date');
+    $street_addr     = mvc_get_global_setting('street_address');
+    $city            = mvc_get_global_setting('city');
+    $state           = mvc_get_global_setting('state');
+    $postal_code     = mvc_get_global_setting('postal_code');
+    $geo_lat         = (float) mvc_get_global_setting('geo_lat');
+    $geo_lng         = (float) mvc_get_global_setting('geo_lng');
+    $same_as         = array_values(array_filter(array(
+        mvc_get_global_setting('fb_url'),
+        mvc_get_global_setting('tw_url'),
+        mvc_get_global_setting('ig_url'),
+        mvc_get_global_setting('yt_url'),
+        mvc_get_global_setting('li_url'),
+    )));
 
     // 1. Core Educational Organization / CollegeOrUniversity Schema
     $college_schema = array(
@@ -91,47 +112,40 @@ function mvc_output_master_json_ld_schema() {
         '@type'               => array('CollegeOrUniversity', 'EducationalOrganization'),
         '@id'                 => $site_url . '#college',
         'name'                => $college_name,
-        'alternateName'       => array(
-            'M.V. College, Buxar',
-            'MV College Buxar',
-            'Maharshi Vishwamitra College',
-            $college_name_hi
-        ),
+        'alternateName'       => array_values(array_unique(array_filter(array(
+            $short_name,
+            $college_name_hi,
+        )))),
         'url'                 => $site_url,
         'logo'                => $logo_url,
         'image'               => $hero_image,
-        'description'         => 'Premier constituent degree college of Veer Kunwar Singh University (VKSU), Ara. Established on 11 June 1958, providing undergraduate and postgraduate programs across Arts, Science, Commerce, and Vocational streams in Buxar, Bihar.',
-        'foundingDate'        => '1958-06-11',
+        'description'         => sprintf('%s — Constituent Institution of %s. %s.', $college_name, $parent_univ, $accred_text),
+        'foundingDate'        => $founding_date,
         'parentOrganization'  => array(
             '@type' => 'CollegeOrUniversity',
-            'name'  => 'Veer Kunwar Singh University (VKSU), Ara',
-            'url'   => 'https://vksu.ac.in/'
+            'name'  => $parent_univ,
+            'url'   => $parent_univ_url,
         ),
         'address'             => array(
             '@type'           => 'PostalAddress',
-            'streetAddress'   => 'Charitravan, River Ganga Front',
-            'addressLocality' => 'Buxar',
-            'addressRegion'   => 'Bihar',
-            'postalCode'      => '802101',
+            'streetAddress'   => $street_addr,
+            'addressLocality' => $city,
+            'addressRegion'   => $state,
+            'postalCode'      => $postal_code,
             'addressCountry'  => 'IN'
         ),
         'geo'                 => array(
             '@type'     => 'GeoCoordinates',
-            'latitude'  => 25.5684,
-            'longitude' => 83.9777
+            'latitude'  => $geo_lat,
+            'longitude' => $geo_lng,
         ),
         'telephone'           => $phone,
         'email'               => $email,
-        'sameAs'              => array(
-            'https://www.facebook.com/mvcollegebuxar',
-            'https://twitter.com/mvcollegebuxar',
-            'https://www.youtube.com/@mvcollegebuxar'
-        ),
+        'sameAs'              => $same_as,
         'hasCredential'       => array(
-            'UGC Recognized & AICTE Approved Institution',
-            'UGC Section 2(f) and 12(B) Recognition',
-            'AISHE Institutional Code C-27158',
-            'Constituent Unit of VKSU Ara'
+            $accred_text,
+            'AISHE Institutional Code ' . $aishe_code,
+            'Constituent Unit of ' . $parent_univ,
         )
     );
 

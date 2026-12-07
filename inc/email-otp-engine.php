@@ -53,8 +53,10 @@ function mvc_send_smtp_fallback_email($recipient_email, $subject, $message, $rep
  * 3. Send Official Institutional OTP Email via wp_mail() with Automatic SMTP Fallback
  */
 function mvc_send_otp_email($recipient_email, $otp_code) {
-    $college_name = mvc_get_global_setting('college_name', 'Maharshi Vishwamitra Mahavidyalaya, Buxar');
-    $subject = sprintf('[%s] Your 6-Digit Verification Code: %s', 'M.V. College, Buxar', $otp_code);
+    $college_name    = mvc_get_global_setting('college_name');
+    $short_name      = mvc_get_global_setting('college_short_name', $college_name);
+    $college_tagline = mvc_get_global_setting('college_tagline');
+    $subject         = sprintf('[%s] Your 6-Digit Verification Code: %s', $short_name, $otp_code);
 
     $smtp_cfg   = function_exists('mvc_get_centralized_smtp_config') ? mvc_get_centralized_smtp_config() : array();
     $reply_to   = mvc_get_principal_email();
@@ -90,7 +92,7 @@ function mvc_send_otp_email($recipient_email, $otp_code) {
         <div class="card">
             <div class="header">
                 <h1>🏛️ ' . esc_html($college_name) . '</h1>
-                <p>Constituent Unit of Veer Kunwar Singh University, Ara &bull; Estd. 1958</p>
+                <p>' . esc_html($college_tagline) . '</p>
             </div>
             <div class="content">
                 <p><strong>Official Identity Verification Request</strong><br>
@@ -104,8 +106,8 @@ function mvc_send_otp_email($recipient_email, $otp_code) {
                 </div>
             </div>
             <div class="footer">
-                Automated System Notification &bull; Maharshi Vishwamitra Mahavidyalaya, Buxar<br>
-                &copy; ' . date('Y') . ' M.V. College, Buxar. All Rights Reserved.
+                Automated System Notification &bull; ' . esc_html($college_name) . '<br>
+                &copy; ' . date('Y') . ' ' . esc_html($short_name) . '. All Rights Reserved.
             </div>
         </div>
     </body>

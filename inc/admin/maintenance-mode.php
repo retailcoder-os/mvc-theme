@@ -23,12 +23,16 @@ if (!defined('ABSPATH')) {
  * @return array
  */
 function mvc_get_maintenance_defaults() {
+    $def_phone = function_exists('mvc_get_global_setting') ? mvc_get_global_setting('contact_phone') : '';
+    $def_email = function_exists('mvc_get_global_setting') ? mvc_get_global_setting('college_email') : get_option('admin_email');
+    $def_name  = function_exists('mvc_get_global_setting') ? mvc_get_global_setting('college_name') : get_bloginfo('name');
+
     return array(
         'enabled'        => false,
         'notice_title'   => 'Scheduled Website Maintenance in Progress',
-        'notice_message' => 'Maharshi Vishwamitra Mahavidyalaya portal is currently undergoing scheduled system updates and maintenance. During this window, only the home page is available for public viewing. All academic departments, notices, student portal, and online services will resume shortly. We apologize for any inconvenience caused.',
-        'helpline_phone' => '06183-796317',
-        'helpline_email' => 'mvcollegebuxar@gmail.com',
+        'notice_message' => $def_name . ' portal is currently undergoing scheduled system updates and maintenance. During this window, only the home page is available for public viewing. All academic departments, notices, student portal, and online services will resume shortly. We apologize for any inconvenience caused.',
+        'helpline_phone' => $def_phone,
+        'helpline_email' => $def_email,
         'show_badge'     => true,
         'badge_text'     => 'Public Access Restricted',
         'updated_at'     => '',
@@ -225,10 +229,13 @@ function mvc_render_maintenance_notice_banner() {
     }
 
     $settings   = mvc_get_maintenance_settings();
+    $def_phone  = function_exists('mvc_get_global_setting') ? mvc_get_global_setting('contact_phone') : '';
+    $def_email  = function_exists('mvc_get_global_setting') ? mvc_get_global_setting('college_email') : get_option('admin_email');
+    $def_name   = function_exists('mvc_get_global_setting') ? mvc_get_global_setting('college_name') : get_bloginfo('name');
     $title      = !empty($settings['notice_title']) ? $settings['notice_title'] : 'Scheduled Website Maintenance in Progress';
-    $message    = !empty($settings['notice_message']) ? $settings['notice_message'] : 'Maharshi Vishwamitra Mahavidyalaya portal is currently undergoing scheduled updates. During this period, only the homepage is accessible for public viewing. All other sections and online services will resume shortly.';
-    $helpline   = !empty($settings['helpline_phone']) ? $settings['helpline_phone'] : '06183-796317';
-    $email      = !empty($settings['helpline_email']) ? $settings['helpline_email'] : 'mvcollegebuxar@gmail.com';
+    $message    = !empty($settings['notice_message']) ? $settings['notice_message'] : ($def_name . ' portal is currently undergoing scheduled updates. During this period, only the homepage is accessible for public viewing. All other sections and online services will resume shortly.');
+    $helpline   = !empty($settings['helpline_phone']) ? $settings['helpline_phone'] : $def_phone;
+    $email      = !empty($settings['helpline_email']) ? $settings['helpline_email'] : $def_email;
     $show_badge = !empty($settings['show_badge']);
     $badge_text = !empty($settings['badge_text']) ? $settings['badge_text'] : 'Public Access Restricted';
     $is_admin   = current_user_can('manage_options');
@@ -698,13 +705,13 @@ function mvc_render_maintenance_admin_page() {
                             <label for="mvc_helpline_phone" style="display:block; font-weight:700; font-size:12.5px; color:#1E293B; margin-bottom:5px;">
                                 Campus Helpline Phone
                             </label>
-                            <input type="text" name="mvc_helpline_phone" id="mvc_helpline_phone" value="<?php echo esc_attr($settings['helpline_phone']); ?>" style="width:100%; border-radius:6px; padding:7px 10px; font-size:13px;" placeholder="06183-796317">
+                            <input type="text" name="mvc_helpline_phone" id="mvc_helpline_phone" value="<?php echo esc_attr($settings['helpline_phone']); ?>" style="width:100%; border-radius:6px; padding:7px 10px; font-size:13px;" placeholder="<?php echo esc_attr(mvc_get_global_setting('contact_phone')); ?>">
                         </div>
                         <div>
                             <label for="mvc_helpline_email" style="display:block; font-weight:700; font-size:12.5px; color:#1E293B; margin-bottom:5px;">
                                 Support Email
                             </label>
-                            <input type="email" name="mvc_helpline_email" id="mvc_helpline_email" value="<?php echo esc_attr($settings['helpline_email']); ?>" style="width:100%; border-radius:6px; padding:7px 10px; font-size:13px;" placeholder="mvcollegebuxar@gmail.com">
+                            <input type="email" name="mvc_helpline_email" id="mvc_helpline_email" value="<?php echo esc_attr($settings['helpline_email']); ?>" style="width:100%; border-radius:6px; padding:7px 10px; font-size:13px;" placeholder="<?php echo esc_attr(mvc_get_global_setting('college_email')); ?>">
                         </div>
                     </div>
 
@@ -825,12 +832,12 @@ function mvc_render_maintenance_admin_page() {
                 }
                 if (phoneIn && prevHelpline) {
                     phoneIn.addEventListener('input', function() {
-                        prevHelpline.textContent = '📞 Helpline: ' + (this.value || '06183-796317');
+                        prevHelpline.textContent = '📞 Helpline: ' + (this.value || <?php echo wp_json_encode(mvc_get_global_setting('contact_phone')); ?>);
                     });
                 }
                 if (emailIn && prevEmail) {
                     emailIn.addEventListener('input', function() {
-                        prevEmail.textContent = '✉️ ' + (this.value || 'mvcollegebuxar@gmail.com');
+                        prevEmail.textContent = '✉️ ' + (this.value || <?php echo wp_json_encode(mvc_get_global_setting('college_email')); ?>);
                     });
                 }
                 if (badgeIn && prevBadge) {

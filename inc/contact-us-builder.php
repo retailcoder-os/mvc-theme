@@ -712,10 +712,10 @@ function mvc_render_contact_hero() {
     $hero_title = mvc_get_page_meta($post_id, 'contact_hero_title', 'Contact Us & Institutional Helpdesk');
     $hero_hindi = mvc_get_page_meta($post_id, 'contact_hero_hindi', 'महर्षि विश्वामित्र महाविद्यालय संपर्क सूत्र एवं सहायता केंद्र');
     $hero_desc = mvc_get_page_meta($post_id, 'contact_hero_desc', 'Connect directly with the Office of the Principal, Academic Departments, Admission Counseling Cell, Examination Wing, and Student Welfare Support at Maharshi Vishwamitra Mahavidyalaya, Buxar.');
-    $campus_addr = mvc_get_global_setting('campus_address', 'Charitravan, Buxar - 802101 (Bihar)');
-    $contact_phone = mvc_get_global_setting('contact_phone', '+91 6183 796317');
-    $contact_email = mvc_get_global_setting('contact_email', 'mvcollegebuxar@gmail.com');
-    $office_hours = mvc_get_global_setting('office_hours', 'Mon - Sat: 10:00 AM - 05:30 PM');
+    $campus_addr   = mvc_get_global_setting('campus_address');
+    $contact_phone = mvc_get_global_setting('contact_phone');
+    $contact_email = mvc_get_global_setting('contact_email');
+    $office_hours  = mvc_get_global_setting('office_hours');
     ?>
     <header class="mvc-contact-hero">
         <div class="mvc-contact-breadcrumb">
@@ -751,13 +751,13 @@ function mvc_render_contact_hero() {
  */
 function mvc_render_contact_primary_cards() {
     $post_id = get_the_ID() ?: 292;
-    $campus_addr = mvc_get_global_setting('campus_address', 'Charitravan, Buxar – 802101');
-    $contact_phone = mvc_get_global_setting('contact_phone', '+91 6183 796317');
-    $alt_phone = mvc_get_global_setting('alt_phone', '06183-222035');
-    $contact_email = mvc_get_global_setting('contact_email', get_option('admin_email'));
-    $principal_email = mvc_get_global_setting('principal_email', get_option('admin_email'));
-    $office_hours = mvc_get_global_setting('office_hours', 'Mon – Sat: 10:00 AM – 05:30 PM');
-    $counter_hours = mvc_get_global_setting('counter_hours', '10:30 AM – 03:30 PM');
+    $campus_addr     = mvc_get_global_setting('campus_address');
+    $contact_phone   = mvc_get_global_setting('contact_phone');
+    $alt_phone       = mvc_get_global_setting('alt_phone');
+    $contact_email   = mvc_get_global_setting('contact_email');
+    $principal_email = mvc_get_global_setting('principal_email');
+    $office_hours    = mvc_get_global_setting('office_hours');
+    $counter_hours   = mvc_get_global_setting('counter_hours');
     ?>
     <section class="mvc-contact-primary-grid" aria-label="Essential Contact Details">
         <!-- 1. Campus Address -->
@@ -992,9 +992,15 @@ function mvc_render_contact_form_and_helpdesk() {
                 <p>
                     For urgent administrative clearance, student document verification, or emergency inquiries, reach the Principal’s Secretariat directly.
                 </p>
-                <a href="tel:06183796317" class="mvc-btn mvc-btn-gold" style="width: 100%;">
+                <?php
+                $cu_phone = mvc_get_global_setting('contact_phone');
+                $cu_phone_href = function_exists('mvc_tel_href') ? mvc_tel_href($cu_phone) : ('tel:' . preg_replace('/[^0-9\+]/', '', $cu_phone));
+                $cu_ar_phone = mvc_get_global_setting('anti_ragging_phone');
+                $cu_pio_email = mvc_get_global_setting('pio_email');
+                ?>
+                <a href="<?php echo esc_attr($cu_phone_href); ?>" class="mvc-btn mvc-btn-gold" style="width: 100%;">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
-                    <span>Direct Call: 06183-796317</span>
+                    <span>Direct Call: <?php echo esc_html($cu_phone); ?></span>
                 </a>
             </div>
 
@@ -1010,7 +1016,7 @@ function mvc_render_contact_form_and_helpdesk() {
                     </div>
                     <div class="mvc-support-text">
                         <strong>Anti-Ragging 24×7 Toll Free</strong>
-                        <span>1800-180-5522 (National UGC Hotline)</span>
+                        <span><?php echo esc_html($cu_ar_phone); ?> (National UGC Hotline)</span>
                     </div>
                 </div>
 
@@ -1050,7 +1056,7 @@ function mvc_render_contact_form_and_helpdesk() {
                     Under the Right to Information Act 2005, citizens can request institutional documentation from the Public Information Officer (PIO).
                 </p>
                 <div style="font-size: 13px; font-weight: 700; color: var(--mvc-navy);">
-                    <span>PIO Contact: mvcollegebuxar@gmail.com</span>
+                    <span>PIO Contact: <a href="mailto:<?php echo esc_attr($cu_pio_email); ?>" style="color:inherit; text-decoration:underline;"><?php echo esc_html($cu_pio_email); ?></a></span>
                 </div>
             </div>
         </aside>

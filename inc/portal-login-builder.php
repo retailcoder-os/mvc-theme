@@ -705,21 +705,27 @@ function mvc_render_portal_login_page() {
                                     </div>
 
                                     <!-- IT Help Desk & Examination Support Dialer -->
+                                    <?php
+                                    $pl_phone       = function_exists('mvc_get_global_setting') ? mvc_get_global_setting('contact_phone') : '';
+                                    $pl_phone_href  = function_exists('mvc_tel_href') ? mvc_tel_href($pl_phone) : ('tel:' . preg_replace('/[^0-9\+]/', '', $pl_phone));
+                                    $pl_email       = function_exists('mvc_get_global_setting') ? mvc_get_global_setting('college_email') : get_option('admin_email');
+                                    $pl_hours       = function_exists('mvc_get_global_setting') ? mvc_get_global_setting('office_hours') : '';
+                                    ?>
                                     <div class="mvc-wing-helpdesk-box">
                                         <span class="mvc-wing-sec-title">EXAMINATION &amp; IT HELP DESK</span>
                                         <div class="mvc-wing-contact-list">
-                                            <a href="tel:06183796317" class="mvc-wing-contact-chip">
+                                            <a href="<?php echo esc_attr($pl_phone_href); ?>" class="mvc-wing-contact-chip">
                                                 <span class="mvc-w-icon">📞</span>
                                                 <div class="mvc-w-chip-info">
-                                                    <span class="mvc-w-chip-sub">Helpline (Mon–Sat 10am–4pm)</span>
-                                                    <span class="mvc-w-chip-val">06183-796317</span>
+                                                    <span class="mvc-w-chip-sub">Helpline (<?php echo esc_html($pl_hours); ?>)</span>
+                                                    <span class="mvc-w-chip-val"><?php echo esc_html($pl_phone); ?></span>
                                                 </div>
                                             </a>
-                                            <a href="mailto:mvcollegebuxar@gmail.com" class="mvc-wing-contact-chip">
+                                            <a href="mailto:<?php echo esc_attr($pl_email); ?>" class="mvc-wing-contact-chip">
                                                 <span class="mvc-w-icon">✉️</span>
                                                 <div class="mvc-w-chip-info">
                                                     <span class="mvc-w-chip-sub">Official Support Email</span>
-                                                    <span class="mvc-w-chip-val">mvcollegebuxar@gmail.com</span>
+                                                    <span class="mvc-w-chip-val"><?php echo esc_html($pl_email); ?></span>
                                                 </div>
                                             </a>
                                         </div>

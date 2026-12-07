@@ -849,28 +849,28 @@ function mvc_render_library_page() {
                                     <td data-label="Member"><strong>Prof. (Dr.) Krishna Kant Singh</strong></td>
                                     <td data-label="Designation">Principal, M.V. College, Buxar</td>
                                     <!-- <td data-label="Role"><span class="mvc-util-badge" style="background:#ecfdf5; color:#065f46;">Chairman</span></td> -->
-                                    <td data-label="Contact">principalmvcbuxar@gmail.com</td>
+                                    <td data-label="Contact"><?php echo esc_html(mvc_get_global_setting('principal_email')); ?></td>
                                 </tr>
                                 <tr>
                                     <td data-label="Sr. No.">2</td>
                                     <td data-label="Member"><strong>Dr. Yogershi Rajpoot</strong></td>
                                     <td data-label="Designation">Assistant Professor (Pol. Science)</td>
                                     <!-- <td data-label="Role">Convener</td> -->
-                                    <td data-label="Contact">yogirshi@gmail.com</td>
+                                    <td data-label="Contact"><?php echo esc_html(mvc_get_global_setting('library_email')); ?></td>
                                 </tr>
                                 <tr>
                                     <td data-label="Sr. No.">3</td>
                                     <td data-label="Member"><strong>Senior Faculty Nominees</strong></td>
-                                    <td data-label="Designation">Arts, Science & Commerce Heads</td>
+                                    <td data-label="Designation">Arts, Science &amp; Commerce Heads</td>
                                     <!-- <td data-label="Role">Members</td> -->
-                                    <td data-label="Contact"><?php echo esc_html(mvc_get_global_setting('library_email', 'mvcollegebuxar@gmail.com')); ?></td>
+                                    <td data-label="Contact"><?php echo esc_html(mvc_get_global_setting('library_email')); ?></td>
                                 </tr>
                                 <tr>
                                     <td data-label="Sr. No.">4</td>
                                     <td data-label="Member"><strong>Library In-Charge / Assistant</strong></td>
                                     <td data-label="Designation">Library Staff</td>
                                     <!-- <td data-label="Role">Member Secretary</td> -->
-                                    <td data-label="Contact">mvcollegebuxar@gmail.com</td>
+                                    <td data-label="Contact"><?php echo esc_html(mvc_get_global_setting('college_email')); ?></td>
                                 </tr>
                             </tbody>
                         </table>
@@ -1097,22 +1097,22 @@ function mvc_render_anti_ragging_page() {
     $hero_title = mvc_get_page_meta($post_id, 'anti_ragging_hero_title', 'Statutory Anti-Ragging Cell & Zero Tolerance Monitoring');
     $hero_subtitle = mvc_get_page_meta($post_id, 'anti_ragging_hero_subtitle', 'रैगिंग निरोधक प्रकोष्ठ एवं वैधानिक सतर्कता समिति');
     $hero_desc = mvc_get_page_meta($post_id, 'anti_ragging_hero_desc', 'Maharshi Vishwamitra Mahavidyalaya enforces a strict Zero Tolerance Policy against any form of ragging or harassment, in full compliance with University Grants Commission (UGC) Regulations, 2009 and the Supreme Court of India directives.');
-    $helpline = mvc_get_page_meta($post_id, 'anti_ragging_helpline', '1800-180-5522');
+    $helpline = mvc_get_page_meta($post_id, 'anti_ragging_helpline', mvc_get_global_setting('anti_ragging_phone'));
     $portal_url = mvc_get_page_meta($post_id, 'anti_ragging_portal_url', 'https://www.antiragging.in/');
     
     $convener_name = mvc_get_page_meta($post_id, 'anti_ragging_convener_name', 'Dr. Ras Bihari Sharma');
     $convener_role = mvc_get_page_meta($post_id, 'anti_ragging_convener_role', 'Convener & Member, Anti-Ragging Cell & Vigilance Squad');
-    $convener_email = mvc_get_page_meta($post_id, 'anti_ragging_convener_email', mvc_get_global_setting('antiragging_email', 'mvcollegebuxar@gmail.com'));
+    $convener_email = mvc_get_page_meta($post_id, 'anti_ragging_convener_email', mvc_get_global_setting('antiragging_email'));
     $convener_chamber = mvc_get_page_meta($post_id, 'anti_ragging_convener_chamber', 'Anti-Ragging Cell, Ground Floor');
     $convener_dept = mvc_get_page_meta($post_id, 'anti_ragging_convener_dept', 'Department of History, Maharshi Vishwamitra Mahavidyalaya, Buxar');
 
     $default_committee = [
-        ['member' => 'Prof. (Dr.) Krishna Kant Singh', 'capacity' => 'Principal, M.V. College, Buxar', 'role' => 'Chairman', 'helpline' => '06183-796317'],
+        ['member' => 'Prof. (Dr.) Krishna Kant Singh', 'capacity' => 'Principal, ' . mvc_get_global_setting('college_short_name'), 'role' => 'Chairman', 'helpline' => mvc_get_global_setting('contact_phone')],
         ['member' => 'Dr. Ras Bihari Sharma', 'capacity' => 'Assistant Professor, History Department', 'role' => 'Convener', 'helpline' => $convener_email],
         ['member' => 'Nominee of District Administration', 'capacity' => 'Sub-Divisional Magistrate (SDM), Buxar', 'role' => 'Civil Authority', 'helpline' => 'sdm-buxar-bih@nic.in'],
         ['member' => 'Station House Officer (SHO)', 'capacity' => 'Town Police Station, Buxar', 'role' => 'Police Liaison', 'helpline' => 'sho-buxar-bih@nic.in'],
-        ['member' => 'Senior Faculty Nominees', 'capacity' => 'Proctorial Board & Women Cell', 'role' => 'Vigilance Squad', 'helpline' => mvc_get_global_setting('proctor_email', 'mvcollegebuxar@gmail.com')],
-        ['member' => 'Elected / Nominated Student Representatives', 'capacity' => 'Meritorious Fresher & Senior Scholars', 'role' => 'Student Monitors', 'helpline' => mvc_get_global_setting('studentrep_email', mvc_get_principal_email())]
+        ['member' => 'Senior Faculty Nominees', 'capacity' => 'Proctorial Board & Women Cell', 'role' => 'Vigilance Squad', 'helpline' => mvc_get_global_setting('proctor_email')],
+        ['member' => 'Elected / Nominated Student Representatives', 'capacity' => 'Meritorious Fresher & Senior Scholars', 'role' => 'Student Monitors', 'helpline' => mvc_get_global_setting('studentrep_email')]
     ];
     $committee = mvc_get_page_array($post_id, 'anti_ragging_committee', $default_committee);
     ?>
@@ -1715,8 +1715,10 @@ function mvc_render_help_desk_page($override_form_id = null) {
     mvc_render_utility_suite_styles();
     $post_id = get_the_ID() ?: 850;
     $hero_title = 'Central Institutional Help Desk';
-    $hotline_phone = mvc_get_global_setting('contact_phone', '06183-796317');
-    $secretariat_email = mvc_get_global_setting('principal_email', 'principalmvcbuxar@gmail.com');
+    $hotline_phone     = mvc_get_global_setting('contact_phone');
+    $office_landline   = mvc_get_global_setting('college_phone');
+    $ar_phone          = mvc_get_global_setting('anti_ragging_phone');
+    $secretariat_email = mvc_get_global_setting('principal_email');
 
     $desks = [
         [
@@ -1726,8 +1728,8 @@ function mvc_render_help_desk_page($override_form_id = null) {
             'wing'     => 'Central Admissions & Enrolment Cell',
             'scope'    => 'Four-Year Undergraduate (FYUGP NEP) & PG admission counseling, subject combination verification, and quota allocations.',
             'incharge' => 'Convener, Admission Committee',
-            'phone'    => '06183-222035',
-            'email'    => mvc_get_global_setting('admission_email', 'mvcollegebuxar@gmail.com'),
+            'phone'    => $office_landline,
+            'email'    => mvc_get_global_setting('admission_email'),
             'chamber'  => 'Room 102, Academic Wing',
             'link'     => '/admission-procedure/',
             'icon'     => '🎓'
@@ -1739,8 +1741,8 @@ function mvc_render_help_desk_page($override_form_id = null) {
             'wing'     => 'University Examination & Tabulation Wing',
             'scope'    => 'VKSU semester exams, Continuous Internal Assessment (CIA), admit card resolution, and provisional marksheet tabulation.',
             'incharge' => 'Controller of Examinations',
-            'phone'    => '06183-796317',
-            'email'    => mvc_get_global_setting('examination_email', 'mvcollegebuxar@gmail.com'),
+            'phone'    => $hotline_phone,
+            'email'    => mvc_get_global_setting('examination_email'),
             'chamber'  => 'Room 105, Confidential Exam Wing',
             'link'     => '/result/',
             'icon'     => '📝'
@@ -1751,9 +1753,9 @@ function mvc_render_help_desk_page($override_form_id = null) {
             'cat_name' => 'Academic & Admissions',
             'wing'     => 'Central Library & e-Learning Help Desk',
             'scope'    => 'AutoLib library cards, digital catalog OPAC, book renewals, INFLIBNET N-LIST proxy access, and reading room support.',
-            'incharge' => 'Dr. Yogershi Rajpoot (Convener)',
-            'phone'    => '06183-222035',
-            'email'    => mvc_get_global_setting('library_email', 'mvcollegebuxar@gmail.com'),
+            'incharge' => 'Convener, Library Advisory Board',
+            'phone'    => $office_landline,
+            'email'    => mvc_get_global_setting('library_email'),
             'chamber'  => 'Central Library Stacks Desk',
             'link'     => '/library/',
             'icon'     => '📖'
@@ -1765,8 +1767,8 @@ function mvc_render_help_desk_page($override_form_id = null) {
             'wing'     => 'Scholarships & Accounts Counter',
             'scope'    => 'National Scholarship Portal (NSP), Bihar Post-Matric Scholarship (PMS), Medhasoft disbursement, fee receipts, and refunds.',
             'incharge' => 'Accounts Officer & Bursar',
-            'phone'    => '06183-222035',
-            'email'    => mvc_get_global_setting('accounts_email', 'mvcollegebuxar@gmail.com'),
+            'phone'    => $office_landline,
+            'email'    => mvc_get_global_setting('accounts_email'),
             'chamber'  => 'Counters 1 to 4, Main Office Hall',
             'link'     => '/contact-us/',
             'icon'     => '💳'
@@ -1777,9 +1779,9 @@ function mvc_render_help_desk_page($override_form_id = null) {
             'cat_name' => 'Finance & Welfare',
             'wing'     => 'Statutory Student Grievance & Ombudsman',
             'scope'    => 'UGC-compliant confidential grievance resolution for admissions, continuous evaluations, student amenities, and campus discipline.',
-            'incharge' => 'Dr. Saikat Debnath (Convener)',
-            'phone'    => '06183-796317',
-            'email'    => mvc_get_global_setting('grievance_email', 'mvcollegebuxar@gmail.com'),
+            'incharge' => 'Convener, Grievance Redressal Cell',
+            'phone'    => $hotline_phone,
+            'email'    => mvc_get_global_setting('grievance_email'),
             'chamber'  => 'Grievance Cell Chamber',
             'link'     => '/student-grievance/',
             'icon'     => '⚖️'
@@ -1790,9 +1792,9 @@ function mvc_render_help_desk_page($override_form_id = null) {
             'cat_name' => 'Finance & Welfare',
             'wing'     => 'Anti-Ragging Vigilance Cell',
             'scope'    => 'Zero-tolerance student protection against ragging, harassment, or intimidation; mandatory anti-ragging affidavit submission.',
-            'incharge' => 'Dr. Ras Bihari Sharma (Convener)',
-            'phone'    => '1800-180-5522',
-            'email'    => mvc_get_global_setting('antiragging_email', 'antiraggingmvcbuxar@gmail.com'),
+            'incharge' => 'Convener, Anti-Ragging Squad',
+            'phone'    => $ar_phone,
+            'email'    => mvc_get_global_setting('antiragging_email'),
             'chamber'  => 'Anti-Ragging Cell Room',
             'link'     => '/anti-ragging-cell/',
             'icon'     => '🚨'
@@ -1804,7 +1806,7 @@ function mvc_render_help_desk_page($override_form_id = null) {
             'wing'     => 'Office of the Principal & Central Secretariat',
             'scope'    => 'Executive collegiate governance, bonafide certificates, official character verification, institutional clearances, and VC liaison.',
             'incharge' => 'Principal’s Secretariat Desk',
-            'phone'    => '06183-796317',
+            'phone'    => $hotline_phone,
             'email'    => $secretariat_email,
             'chamber'  => 'Ground Floor, Administrative Block',
             'link'     => '/principal-desk/',
@@ -1817,8 +1819,8 @@ function mvc_render_help_desk_page($override_form_id = null) {
             'wing'     => 'Internal Complaints Committee (ICC & Women Desk)',
             'scope'    => 'Prevention of sexual harassment of women, gender equity assistance, Girls Common Room support, and female scholar safety.',
             'incharge' => 'Presiding Officer, ICC',
-            'phone'    => '06183-796317',
-            'email'    => mvc_get_global_setting('icc_email', 'mvcollegebuxar@gmail.com'),
+            'phone'    => $hotline_phone,
+            'email'    => mvc_get_global_setting('icc_email'),
             'chamber'  => 'Girls Common Room Complex',
             'link'     => '/committees-cells/',
             'icon'     => '🛡️'
@@ -1830,8 +1832,8 @@ function mvc_render_help_desk_page($override_form_id = null) {
             'wing'     => 'Public Information Office (Right to Information)',
             'scope'    => 'RTI Act 2005 statutory documentation requests, proactive disclosures, and public institutional records processing.',
             'incharge' => 'Public Information Officer (PIO)',
-            'phone'    => '06183-222035',
-            'email'    => mvc_get_global_setting('pio_email', 'mvcollegebuxar@gmail.com'),
+            'phone'    => $office_landline,
+            'email'    => mvc_get_global_setting('pio_email'),
             'chamber'  => 'Administrative Secretariat',
             'link'     => '/contact-us/',
             'icon'     => '📄'

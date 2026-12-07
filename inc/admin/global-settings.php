@@ -61,14 +61,31 @@ function mvc_handle_global_settings_save() {
 
     $text_fields = array(
         'college_name'               => 'sanitize_text_field',
+        'college_short_name'         => 'sanitize_text_field',
         'college_name_hi'            => 'sanitize_text_field',
         'college_tagline'            => 'sanitize_text_field',
+        'estd_year'                  => 'sanitize_text_field',
+        'founding_date'              => 'sanitize_text_field',
+        'aishe_code'                 => 'sanitize_text_field',
+        'accreditation_text'         => 'sanitize_text_field',
+        'parent_university'          => 'sanitize_text_field',
+        'parent_university_url'      => 'esc_url_raw',
+        'college_logo_url'           => 'esc_url_raw',
         'campus_address'             => 'sanitize_textarea_field',
+        'street_address'             => 'sanitize_text_field',
+        'city'                       => 'sanitize_text_field',
+        'state'                      => 'sanitize_text_field',
+        'postal_code'                => 'sanitize_text_field',
+        'geo_lat'                    => 'sanitize_text_field',
+        'geo_lng'                    => 'sanitize_text_field',
         'office_hours'               => 'sanitize_text_field',
         'counter_hours'              => 'sanitize_text_field',
+        'default_event_venue'        => 'sanitize_text_field',
         'contact_phone'              => 'sanitize_text_field',
         'college_phone'              => 'sanitize_text_field',
         'alt_phone'                  => 'sanitize_text_field',
+        'principal_phone'            => 'sanitize_text_field',
+        'anti_ragging_phone'         => 'sanitize_text_field',
         'college_email'              => 'sanitize_email',
         'contact_email'              => 'sanitize_email',
         'principal_email'            => 'sanitize_email',
@@ -83,6 +100,18 @@ function mvc_handle_global_settings_save() {
         'proctor_email'              => 'sanitize_email',
         'studentrep_email'           => 'sanitize_email',
         'alumni_email'               => 'sanitize_email',
+        'fb_url'                     => 'esc_url_raw',
+        'tw_url'                     => 'esc_url_raw',
+        'ig_url'                     => 'esc_url_raw',
+        'yt_url'                     => 'esc_url_raw',
+        'li_url'                     => 'esc_url_raw',
+        'designed_by_name'           => 'sanitize_text_field',
+        'designed_by_url'            => 'esc_url_raw',
+        'managed_by_name'            => 'sanitize_text_field',
+        'managed_by_url'             => 'esc_url_raw',
+        'grievance_form_id'          => 'absint',
+        'alumni_form_id'             => 'absint',
+        'grievance_sla_days'         => 'absint',
         'canonical_site_url'         => 'esc_url_raw',
         'production_site_url'        => 'esc_url_raw',
         'maintenance_notice_title'   => 'sanitize_text_field',
@@ -103,6 +132,10 @@ function mvc_handle_global_settings_save() {
             update_option('options_' . $field_key, $clean_val);
             update_option('mvc_' . $field_key, $clean_val);
         }
+    }
+    if (isset($settings['campus_address'])) {
+        $settings['college_address'] = $settings['campus_address'];
+        update_option('mvc_college_address', $settings['campus_address']);
     }
 
     // Maintenance Mode & Zoho SMTP are infrastructure controls (manage_options / mvc_manage_settings)
@@ -730,7 +763,15 @@ function mvc_render_global_settings_page() {
                                 Institution Name (English)
                                 <span class="desc">Shown in site mastheads, circulars, and SEO title metadata.</span>
                             </label>
-                            <input type="text" id="college_name" name="college_name" class="mvc-gs-input" value="<?php echo esc_attr($val('college_name', 'Maharshi Vishwamitra Mahavidyalaya (M.V. College, Buxar)')); ?>" required>
+                            <input type="text" id="college_name" name="college_name" class="mvc-gs-input" value="<?php echo esc_attr($val('college_name')); ?>" required>
+                        </div>
+
+                        <div class="mvc-gs-field-group">
+                            <label class="mvc-gs-label" for="college_short_name">
+                                Short / Header Display Name
+                                <span class="desc">Compact name used in email subject lines and mobile headers.</span>
+                            </label>
+                            <input type="text" id="college_short_name" name="college_short_name" class="mvc-gs-input" value="<?php echo esc_attr($val('college_short_name')); ?>">
                         </div>
 
                         <div class="mvc-gs-field-group">
@@ -738,16 +779,60 @@ function mvc_render_global_settings_page() {
                                 Institution Name (Hindi / Devanagari)
                                 <span class="desc">Used in bilingual headers and statutory documents.</span>
                             </label>
-                            <input type="text" id="college_name_hi" name="college_name_hi" class="mvc-gs-input" value="<?php echo esc_attr($val('college_name_hi', 'महर्षि विश्वामित्र महाविद्यालय, बक्सर')); ?>">
+                            <input type="text" id="college_name_hi" name="college_name_hi" class="mvc-gs-input" value="<?php echo esc_attr($val('college_name_hi')); ?>">
+                        </div>
+
+                        <div class="mvc-gs-field-group">
+                            <label class="mvc-gs-label" for="college_logo_url">
+                                Institutional Logo URL (Override)
+                                <span class="desc">Optional override URL for portal header, footer, and print banners.</span>
+                            </label>
+                            <input type="url" id="college_logo_url" name="college_logo_url" class="mvc-gs-input" value="<?php echo esc_attr($val('college_logo_url')); ?>" placeholder="Leave blank to use Front Page / Customizer logo">
                         </div>
                     </div>
 
-                    <div class="mvc-gs-field-group" style="margin-top: 16px;">
-                        <label class="mvc-gs-label" for="college_tagline">
-                            Affiliation &amp; Establishment Subtitle
-                            <span class="desc">Constituent university status and founding year line.</span>
-                        </label>
-                        <input type="text" id="college_tagline" name="college_tagline" class="mvc-gs-input" value="<?php echo esc_attr($val('college_tagline', 'A Premier Constituent Unit of Veer Kunwar Singh University, Ara • Estd. 1958')); ?>">
+                    <div class="mvc-gs-grid-2" style="margin-top: 16px;">
+                        <div class="mvc-gs-field-group">
+                            <label class="mvc-gs-label" for="college_tagline">
+                                Affiliation &amp; Establishment Subtitle
+                                <span class="desc">Constituent university status and founding year line.</span>
+                            </label>
+                            <input type="text" id="college_tagline" name="college_tagline" class="mvc-gs-input" value="<?php echo esc_attr($val('college_tagline')); ?>">
+                        </div>
+
+                        <div class="mvc-gs-field-group">
+                            <label class="mvc-gs-label" for="accreditation_text">
+                                Accreditation &amp; Statutory Recognition Line
+                                <span class="desc">Published in hero trust bar and Schema.org credentials.</span>
+                            </label>
+                            <input type="text" id="accreditation_text" name="accreditation_text" class="mvc-gs-input" value="<?php echo esc_attr($val('accreditation_text')); ?>">
+                        </div>
+                    </div>
+
+                    <div class="mvc-gs-grid-3" style="margin-top: 16px;">
+                        <div class="mvc-gs-field-group">
+                            <label class="mvc-gs-label" for="aishe_code">AISHE Code</label>
+                            <input type="text" id="aishe_code" name="aishe_code" class="mvc-gs-input" value="<?php echo esc_attr($val('aishe_code')); ?>">
+                        </div>
+                        <div class="mvc-gs-field-group">
+                            <label class="mvc-gs-label" for="estd_year">Establishment Year</label>
+                            <input type="text" id="estd_year" name="estd_year" class="mvc-gs-input" value="<?php echo esc_attr($val('estd_year')); ?>">
+                        </div>
+                        <div class="mvc-gs-field-group">
+                            <label class="mvc-gs-label" for="founding_date">Founding Date (YYYY-MM-DD)</label>
+                            <input type="text" id="founding_date" name="founding_date" class="mvc-gs-input" value="<?php echo esc_attr($val('founding_date')); ?>">
+                        </div>
+                    </div>
+
+                    <div class="mvc-gs-grid-2" style="margin-top: 16px;">
+                        <div class="mvc-gs-field-group">
+                            <label class="mvc-gs-label" for="parent_university">Affiliating / Parent University</label>
+                            <input type="text" id="parent_university" name="parent_university" class="mvc-gs-input" value="<?php echo esc_attr($val('parent_university')); ?>">
+                        </div>
+                        <div class="mvc-gs-field-group">
+                            <label class="mvc-gs-label" for="parent_university_url">Parent University Website URL</label>
+                            <input type="url" id="parent_university_url" name="parent_university_url" class="mvc-gs-input" value="<?php echo esc_attr($val('parent_university_url')); ?>">
+                        </div>
                     </div>
 
                     <h3 class="mvc-gs-subhead mvc-gs-section-spacer">Campus Location &amp; Working Hours</h3>
@@ -757,7 +842,7 @@ function mvc_render_global_settings_page() {
                                 Campus Postal Address
                                 <span class="desc">Official street address with district, state, and PIN code.</span>
                             </label>
-                            <textarea id="campus_address" name="campus_address" class="mvc-gs-textarea"><?php echo esc_textarea($val('campus_address', 'Charitravan, Buxar – 802101 (Bihar)')); ?></textarea>
+                            <textarea id="campus_address" name="campus_address" class="mvc-gs-textarea"><?php echo esc_textarea($val('campus_address')); ?></textarea>
                         </div>
 
                         <div style="display:flex; flex-direction:column; gap:16px;">
@@ -766,7 +851,7 @@ function mvc_render_global_settings_page() {
                                     Administrative Office Hours
                                     <span class="desc">Standard working hours for general college administration.</span>
                                 </label>
-                                <input type="text" id="office_hours" name="office_hours" class="mvc-gs-input" value="<?php echo esc_attr($val('office_hours', 'Mon – Sat: 10:00 AM – 05:30 PM')); ?>">
+                                <input type="text" id="office_hours" name="office_hours" class="mvc-gs-input" value="<?php echo esc_attr($val('office_hours')); ?>">
                             </div>
 
                             <div class="mvc-gs-field-group">
@@ -774,9 +859,44 @@ function mvc_render_global_settings_page() {
                                     Student Fee &amp; Certificate Counter Hours
                                     <span class="desc">Window for student fee collection, marksheets, and forms.</span>
                                 </label>
-                                <input type="text" id="counter_hours" name="counter_hours" class="mvc-gs-input" value="<?php echo esc_attr($val('counter_hours', '10:30 AM – 03:30 PM')); ?>">
+                                <input type="text" id="counter_hours" name="counter_hours" class="mvc-gs-input" value="<?php echo esc_attr($val('counter_hours')); ?>">
                             </div>
                         </div>
+                    </div>
+
+                    <div class="mvc-gs-grid-3" style="margin-top: 16px;">
+                        <div class="mvc-gs-field-group">
+                            <label class="mvc-gs-label" for="street_address">Street / Campus Locality (Schema)</label>
+                            <input type="text" id="street_address" name="street_address" class="mvc-gs-input" value="<?php echo esc_attr($val('street_address')); ?>">
+                        </div>
+                        <div class="mvc-gs-field-group">
+                            <label class="mvc-gs-label" for="city">City / District</label>
+                            <input type="text" id="city" name="city" class="mvc-gs-input" value="<?php echo esc_attr($val('city')); ?>">
+                        </div>
+                        <div class="mvc-gs-field-group">
+                            <label class="mvc-gs-label" for="state">State</label>
+                            <input type="text" id="state" name="state" class="mvc-gs-input" value="<?php echo esc_attr($val('state')); ?>">
+                        </div>
+                        <div class="mvc-gs-field-group">
+                            <label class="mvc-gs-label" for="postal_code">Postal PIN Code</label>
+                            <input type="text" id="postal_code" name="postal_code" class="mvc-gs-input" value="<?php echo esc_attr($val('postal_code')); ?>">
+                        </div>
+                        <div class="mvc-gs-field-group">
+                            <label class="mvc-gs-label" for="geo_lat">Campus Latitude</label>
+                            <input type="text" id="geo_lat" name="geo_lat" class="mvc-gs-input" value="<?php echo esc_attr($val('geo_lat')); ?>">
+                        </div>
+                        <div class="mvc-gs-field-group">
+                            <label class="mvc-gs-label" for="geo_lng">Campus Longitude</label>
+                            <input type="text" id="geo_lng" name="geo_lng" class="mvc-gs-input" value="<?php echo esc_attr($val('geo_lng')); ?>">
+                        </div>
+                    </div>
+
+                    <div class="mvc-gs-field-group" style="margin-top: 16px;">
+                        <label class="mvc-gs-label" for="default_event_venue">
+                            Default Campus Event Venue
+                            <span class="desc">Pre-filled default venue for campus events &amp; seminars when none is specified.</span>
+                        </label>
+                        <input type="text" id="default_event_venue" name="default_event_venue" class="mvc-gs-input" value="<?php echo esc_attr($val('default_event_venue')); ?>">
                     </div>
                 </div>
             </div>
@@ -797,7 +917,7 @@ function mvc_render_global_settings_page() {
                                 Public Enquiry Helpline
                                 <span class="desc">Primary phone number displayed on Contact Us and helpline widgets.</span>
                             </label>
-                            <input type="text" id="contact_phone" name="contact_phone" class="mvc-gs-input" value="<?php echo esc_attr($val('contact_phone', '06183-796317')); ?>">
+                            <input type="text" id="contact_phone" name="contact_phone" class="mvc-gs-input" value="<?php echo esc_attr($val('contact_phone')); ?>">
                         </div>
 
                         <div class="mvc-gs-field-group">
@@ -805,7 +925,7 @@ function mvc_render_global_settings_page() {
                                 Administrative Office Landline
                                 <span class="desc">Main campus telephone listed in directory metadata and footer.</span>
                             </label>
-                            <input type="text" id="college_phone" name="college_phone" class="mvc-gs-input" value="<?php echo esc_attr($val('college_phone', '06183-222035')); ?>">
+                            <input type="text" id="college_phone" name="college_phone" class="mvc-gs-input" value="<?php echo esc_attr($val('college_phone')); ?>">
                         </div>
 
                         <div class="mvc-gs-field-group">
@@ -813,7 +933,23 @@ function mvc_render_global_settings_page() {
                                 Alternate / Urgent Helpline
                                 <span class="desc">Secondary telephone number for urgent student assistance.</span>
                             </label>
-                            <input type="text" id="alt_phone" name="alt_phone" class="mvc-gs-input" value="<?php echo esc_attr($val('alt_phone', '+91 6183 796317')); ?>">
+                            <input type="text" id="alt_phone" name="alt_phone" class="mvc-gs-input" value="<?php echo esc_attr($val('alt_phone')); ?>">
+                        </div>
+
+                        <div class="mvc-gs-field-group">
+                            <label class="mvc-gs-label" for="principal_phone">
+                                Principal's Secretariat Telephone
+                                <span class="desc">Default telephone number displayed on the Principal's Desk.</span>
+                            </label>
+                            <input type="text" id="principal_phone" name="principal_phone" class="mvc-gs-input" value="<?php echo esc_attr($val('principal_phone')); ?>">
+                        </div>
+
+                        <div class="mvc-gs-field-group">
+                            <label class="mvc-gs-label" for="anti_ragging_phone">
+                                Anti-Ragging Toll-Free Helpline
+                                <span class="desc">National / UGC toll-free anti-ragging telephone number.</span>
+                            </label>
+                            <input type="text" id="anti_ragging_phone" name="anti_ragging_phone" class="mvc-gs-input" value="<?php echo esc_attr($val('anti_ragging_phone')); ?>">
                         </div>
                     </div>
 
@@ -824,7 +960,7 @@ function mvc_render_global_settings_page() {
                                 General Information Email
                                 <span class="desc">Primary institutional address used across departments, committees, and structured metadata.</span>
                             </label>
-                            <input type="email" id="college_email" name="college_email" class="mvc-gs-input" value="<?php echo esc_attr($val('college_email', 'mvcollegebuxar@gmail.com')); ?>">
+                            <input type="email" id="college_email" name="college_email" class="mvc-gs-input" value="<?php echo esc_attr($val('college_email')); ?>">
                         </div>
 
                         <div class="mvc-gs-field-group">
@@ -832,7 +968,7 @@ function mvc_render_global_settings_page() {
                                 Public Contact Us Email
                                 <span class="desc">Displayed prominently on the Contact Us action card and campus inquiry links.</span>
                             </label>
-                            <input type="email" id="contact_email" name="contact_email" class="mvc-gs-input" value="<?php echo esc_attr($val('contact_email', $val('college_email', 'mvcollegebuxar@gmail.com'))); ?>">
+                            <input type="email" id="contact_email" name="contact_email" class="mvc-gs-input" value="<?php echo esc_attr($val('contact_email')); ?>">
                         </div>
 
                         <div class="mvc-gs-field-group">
@@ -840,7 +976,7 @@ function mvc_render_global_settings_page() {
                                 Principal's Secretariat Email
                                 <span class="desc">Published on the Principal's Desk and administrative escalation notices.</span>
                             </label>
-                            <input type="email" id="principal_email" name="principal_email" class="mvc-gs-input" value="<?php echo esc_attr($val('principal_email', 'principal@mvcollege.ac.in')); ?>">
+                            <input type="email" id="principal_email" name="principal_email" class="mvc-gs-input" value="<?php echo esc_attr($val('principal_email')); ?>">
                         </div>
 
                         <div class="mvc-gs-field-group">
@@ -848,7 +984,7 @@ function mvc_render_global_settings_page() {
                                 Admission Cell (UG / PG Counselling)
                                 <span class="desc">Listed on Admissions Helpdesk and prospective student portals.</span>
                             </label>
-                            <input type="email" id="admission_email" name="admission_email" class="mvc-gs-input" value="<?php echo esc_attr($val('admission_email', 'mvcollegebuxar@gmail.com')); ?>">
+                            <input type="email" id="admission_email" name="admission_email" class="mvc-gs-input" value="<?php echo esc_attr($val('admission_email')); ?>">
                         </div>
 
                         <div class="mvc-gs-field-group">
@@ -856,7 +992,7 @@ function mvc_render_global_settings_page() {
                                 Examination &amp; Marksheet Desk
                                 <span class="desc">Student queries regarding exam forms, admit cards, and results.</span>
                             </label>
-                            <input type="email" id="examination_email" name="examination_email" class="mvc-gs-input" value="<?php echo esc_attr($val('examination_email', 'mvcollegebuxar@gmail.com')); ?>">
+                            <input type="email" id="examination_email" name="examination_email" class="mvc-gs-input" value="<?php echo esc_attr($val('examination_email')); ?>">
                         </div>
 
                         <div class="mvc-gs-field-group">
@@ -864,7 +1000,7 @@ function mvc_render_global_settings_page() {
                                 Accounts, Bursar &amp; Finance Wing
                                 <span class="desc">Fee receipts, scholarships, and institutional accounts desk.</span>
                             </label>
-                            <input type="email" id="accounts_email" name="accounts_email" class="mvc-gs-input" value="<?php echo esc_attr($val('accounts_email', 'mvcollegebuxar@gmail.com')); ?>">
+                            <input type="email" id="accounts_email" name="accounts_email" class="mvc-gs-input" value="<?php echo esc_attr($val('accounts_email')); ?>">
                         </div>
 
                         <div class="mvc-gs-field-group">
@@ -872,7 +1008,7 @@ function mvc_render_global_settings_page() {
                                 Central Library &amp; ONOS Desk
                                 <span class="desc">Book bank, digital library access, and institutional journal support.</span>
                             </label>
-                            <input type="email" id="library_email" name="library_email" class="mvc-gs-input" value="<?php echo esc_attr($val('library_email', 'mvcollegebuxar@gmail.com')); ?>">
+                            <input type="email" id="library_email" name="library_email" class="mvc-gs-input" value="<?php echo esc_attr($val('library_email')); ?>">
                         </div>
 
                         <div class="mvc-gs-field-group">
@@ -880,7 +1016,7 @@ function mvc_render_global_settings_page() {
                                 Alumni Relations Email
                                 <span class="desc">Alumni association registration and outreach desk.</span>
                             </label>
-                            <input type="email" id="alumni_email" name="alumni_email" class="mvc-gs-input" value="<?php echo esc_attr($val('alumni_email', 'mvcollegebuxar@gmail.com')); ?>">
+                            <input type="email" id="alumni_email" name="alumni_email" class="mvc-gs-input" value="<?php echo esc_attr($val('alumni_email')); ?>">
                         </div>
                     </div>
 
@@ -891,7 +1027,7 @@ function mvc_render_global_settings_page() {
                                 Student Grievance Redressal Cell
                                 <span class="desc">Displayed on the Grievance Portal &amp; Helpdesk Directory.</span>
                             </label>
-                            <input type="email" id="grievance_email" name="grievance_email" class="mvc-gs-input" value="<?php echo esc_attr($val('grievance_email', 'mvcollegebuxar@gmail.com')); ?>">
+                            <input type="email" id="grievance_email" name="grievance_email" class="mvc-gs-input" value="<?php echo esc_attr($val('grievance_email')); ?>">
                         </div>
 
                         <div class="mvc-gs-field-group">
@@ -899,7 +1035,7 @@ function mvc_render_global_settings_page() {
                                 Anti-Ragging Committee &amp; Squad
                                 <span class="desc">Primary convener email listed on the Anti-Ragging page.</span>
                             </label>
-                            <input type="email" id="antiragging_email" name="antiragging_email" class="mvc-gs-input" value="<?php echo esc_attr($val('antiragging_email', 'antiraggingmvcbuxar@gmail.com')); ?>">
+                            <input type="email" id="antiragging_email" name="antiragging_email" class="mvc-gs-input" value="<?php echo esc_attr($val('antiragging_email')); ?>">
                         </div>
 
                         <div class="mvc-gs-field-group">
@@ -907,7 +1043,7 @@ function mvc_render_global_settings_page() {
                                 Internal Complaints Committee (ICC / Women Cell)
                                 <span class="desc">Statutory women's cell contact listed in Helpdesk Directory.</span>
                             </label>
-                            <input type="email" id="icc_email" name="icc_email" class="mvc-gs-input" value="<?php echo esc_attr($val('icc_email', 'mvcollegebuxar@gmail.com')); ?>">
+                            <input type="email" id="icc_email" name="icc_email" class="mvc-gs-input" value="<?php echo esc_attr($val('icc_email')); ?>">
                         </div>
 
                         <div class="mvc-gs-field-group">
@@ -915,7 +1051,7 @@ function mvc_render_global_settings_page() {
                                 Right to Information (RTI / PIO Desk)
                                 <span class="desc">Public Information Officer statutory desk email.</span>
                             </label>
-                            <input type="email" id="pio_email" name="pio_email" class="mvc-gs-input" value="<?php echo esc_attr($val('pio_email', 'mvcollegebuxar@gmail.com')); ?>">
+                            <input type="email" id="pio_email" name="pio_email" class="mvc-gs-input" value="<?php echo esc_attr($val('pio_email')); ?>">
                         </div>
 
                         <div class="mvc-gs-field-group">
@@ -923,7 +1059,7 @@ function mvc_render_global_settings_page() {
                                 Proctorial Board (Campus Vigilance)
                                 <span class="desc">Vigilance squad email shown in Anti-Ragging roster.</span>
                             </label>
-                            <input type="email" id="proctor_email" name="proctor_email" class="mvc-gs-input" value="<?php echo esc_attr($val('proctor_email', 'mvcollegebuxar@gmail.com')); ?>">
+                            <input type="email" id="proctor_email" name="proctor_email" class="mvc-gs-input" value="<?php echo esc_attr($val('proctor_email')); ?>">
                         </div>
 
                         <div class="mvc-gs-field-group">
@@ -931,7 +1067,65 @@ function mvc_render_global_settings_page() {
                                 Student Representative Monitor Desk
                                 <span class="desc">Contact published for student monitors on the Anti-Ragging committee.</span>
                             </label>
-                            <input type="email" id="studentrep_email" name="studentrep_email" class="mvc-gs-input" value="<?php echo esc_attr($val('studentrep_email', $val('principal_email', 'principal@mvcollege.ac.in'))); ?>">
+                            <input type="email" id="studentrep_email" name="studentrep_email" class="mvc-gs-input" value="<?php echo esc_attr($val('studentrep_email')); ?>">
+                        </div>
+                    </div>
+
+                    <h3 class="mvc-gs-subhead mvc-gs-section-spacer">Official Social Channels &amp; Portal Workflow Parameters</h3>
+                    <div class="mvc-gs-grid-3">
+                        <div class="mvc-gs-field-group">
+                            <label class="mvc-gs-label" for="fb_url">Facebook Page URL</label>
+                            <input type="url" id="fb_url" name="fb_url" class="mvc-gs-input" value="<?php echo esc_attr($val('fb_url')); ?>">
+                        </div>
+                        <div class="mvc-gs-field-group">
+                            <label class="mvc-gs-label" for="tw_url">X / Twitter Profile URL</label>
+                            <input type="url" id="tw_url" name="tw_url" class="mvc-gs-input" value="<?php echo esc_attr($val('tw_url')); ?>">
+                        </div>
+                        <div class="mvc-gs-field-group">
+                            <label class="mvc-gs-label" for="ig_url">Instagram Profile URL</label>
+                            <input type="url" id="ig_url" name="ig_url" class="mvc-gs-input" value="<?php echo esc_attr($val('ig_url')); ?>">
+                        </div>
+                        <div class="mvc-gs-field-group">
+                            <label class="mvc-gs-label" for="yt_url">YouTube Channel URL</label>
+                            <input type="url" id="yt_url" name="yt_url" class="mvc-gs-input" value="<?php echo esc_attr($val('yt_url')); ?>">
+                        </div>
+                        <div class="mvc-gs-field-group">
+                            <label class="mvc-gs-label" for="li_url">LinkedIn Institution URL</label>
+                            <input type="url" id="li_url" name="li_url" class="mvc-gs-input" value="<?php echo esc_attr($val('li_url')); ?>">
+                        </div>
+                    </div>
+
+                    <div class="mvc-gs-grid-3" style="margin-top: 16px;">
+                        <div class="mvc-gs-field-group">
+                            <label class="mvc-gs-label" for="grievance_form_id">WPForms Grievance Form ID</label>
+                            <input type="number" id="grievance_form_id" name="grievance_form_id" class="mvc-gs-input" value="<?php echo esc_attr($val('grievance_form_id')); ?>">
+                        </div>
+                        <div class="mvc-gs-field-group">
+                            <label class="mvc-gs-label" for="alumni_form_id">WPForms Alumni Form ID</label>
+                            <input type="number" id="alumni_form_id" name="alumni_form_id" class="mvc-gs-input" value="<?php echo esc_attr($val('alumni_form_id')); ?>">
+                        </div>
+                        <div class="mvc-gs-field-group">
+                            <label class="mvc-gs-label" for="grievance_sla_days">Grievance SLA Window (Days)</label>
+                            <input type="number" id="grievance_sla_days" name="grievance_sla_days" class="mvc-gs-input" value="<?php echo esc_attr($val('grievance_sla_days')); ?>" min="1" max="365">
+                        </div>
+                    </div>
+
+                    <div class="mvc-gs-grid-2" style="margin-top: 16px;">
+                        <div class="mvc-gs-field-group">
+                            <label class="mvc-gs-label" for="designed_by_name">Footer Technical Partner Name</label>
+                            <input type="text" id="designed_by_name" name="designed_by_name" class="mvc-gs-input" value="<?php echo esc_attr($val('designed_by_name')); ?>">
+                        </div>
+                        <div class="mvc-gs-field-group">
+                            <label class="mvc-gs-label" for="designed_by_url">Footer Technical Partner URL</label>
+                            <input type="url" id="designed_by_url" name="designed_by_url" class="mvc-gs-input" value="<?php echo esc_attr($val('designed_by_url')); ?>">
+                        </div>
+                        <div class="mvc-gs-field-group">
+                            <label class="mvc-gs-label" for="managed_by_name">Hosting / Operations Partner Name</label>
+                            <input type="text" id="managed_by_name" name="managed_by_name" class="mvc-gs-input" value="<?php echo esc_attr($val('managed_by_name')); ?>">
+                        </div>
+                        <div class="mvc-gs-field-group">
+                            <label class="mvc-gs-label" for="managed_by_url">Hosting / Operations Partner URL</label>
+                            <input type="url" id="managed_by_url" name="managed_by_url" class="mvc-gs-input" value="<?php echo esc_attr($val('managed_by_url')); ?>">
                         </div>
                     </div>
                 </div>
@@ -953,7 +1147,7 @@ function mvc_render_global_settings_page() {
                         </h2>
                         <p class="mvc-gs-card-subtitle">Controls authenticated delivery for OTP verifications, form acknowledgements, grievance notifications, and backup alerts.</p>
                     </div>
-                    <button type="button" id="mvcGsApplyZohoPresetBtn" class="button">Apply Zoho Production Preset (principal@mvcollege.ac.in)</button>
+                    <button type="button" id="mvcGsApplyZohoPresetBtn" class="button">Apply Zoho Preset (<?php echo esc_html($val('principal_email')); ?>)</button>
                 </div>
                 <div class="mvc-gs-card-body">
                     <div class="mvc-gs-switch-box <?php echo $smtp_active ? 'is-enabled' : ''; ?>">
@@ -1211,13 +1405,13 @@ function mvc_render_global_settings_page() {
                     if (forceCb) forceCb.checked = true;
 
                     setVal('mvc_smtp_mode', 'smtp');
-                    setVal('mvc_smtp_host', 'smtp.zoho.in');
-                    setVal('mvc_smtp_encryption', 'tls');
-                    setVal('mvc_smtp_port', '587');
-                    setVal('mvc_smtp_username', 'principal@mvcollege.ac.in');
-                    setVal('mvc_smtp_from_email', 'principal@mvcollege.ac.in');
-                    setVal('mvc_smtp_from_name', 'M.V. College, Buxar');
-                    setVal('mvc_smtp_reply_to', 'principal@mvcollege.ac.in');
+                    setVal('mvc_smtp_host', <?php echo wp_json_encode($val('smtp_host')); ?>);
+                    setVal('mvc_smtp_encryption', <?php echo wp_json_encode($val('smtp_encryption')); ?>);
+                    setVal('mvc_smtp_port', <?php echo wp_json_encode((string) $val('smtp_port')); ?>);
+                    setVal('mvc_smtp_username', <?php echo wp_json_encode($val('principal_email')); ?>);
+                    setVal('mvc_smtp_from_email', <?php echo wp_json_encode($val('principal_email')); ?>);
+                    setVal('mvc_smtp_from_name', <?php echo wp_json_encode($val('college_short_name')); ?>);
+                    setVal('mvc_smtp_reply_to', <?php echo wp_json_encode($val('principal_email')); ?>);
 
                     var passEl = document.getElementById('mvc_smtp_password');
                     if (passEl) passEl.focus();

@@ -27,32 +27,19 @@ if (!defined('ABSPATH')) {
  * @return string
  */
 function mvc_get_preloader_logo_url() {
-    $logo_url = '';
-
-    if (function_exists('get_field')) {
-        $cf_logo = get_field('college_logo', 209);
-        if (!empty($cf_logo)) {
-            $logo_url = is_array($cf_logo) ? ($cf_logo['url'] ?? '') : $cf_logo;
+    if (function_exists('mvc_get_college_logo')) {
+        $resolved = mvc_get_college_logo();
+        if (!empty($resolved)) {
+            return $resolved;
         }
     }
 
-    if (empty($logo_url)) {
-        $custom_logo_id = get_theme_mod('custom_logo');
-        if ($custom_logo_id) {
-            $logo_url = wp_get_attachment_image_url($custom_logo_id, 'full');
-        }
+    $local_settings = ABSPATH . 'wp-content/uploads/settings/website-logo.png';
+    if (file_exists($local_settings)) {
+        return home_url('/wp-content/uploads/settings/website-logo.png');
     }
 
-    if (empty($logo_url)) {
-        $local_settings = ABSPATH . 'wp-content/uploads/settings/website-logo.png';
-        if (file_exists($local_settings)) {
-            $logo_url = home_url('/wp-content/uploads/settings/website-logo.png');
-        } else {
-            $logo_url = home_url('/wp-content/uploads/2026/10/mv-college-website-logo.png');
-        }
-    }
-
-    return $logo_url;
+    return '';
 }
 
 /**
