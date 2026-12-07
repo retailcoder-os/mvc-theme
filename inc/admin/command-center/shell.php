@@ -581,6 +581,11 @@ if (function_exists('mvc_render_command_center_preloader')) {
                         <?php endif; ?>
                     </a>
 
+                    <div class="mvc-cc-nav-item" data-section="backups">
+                        <span class="mvc-nav-icon dashicons dashicons-backup"></span>
+                        <span class="mvc-nav-text">Backups &amp; Recovery</span>
+                    </div>
+
                     <div class="mvc-cc-nav-item" data-section="settings">
                         <span class="mvc-nav-icon dashicons dashicons-admin-generic"></span>
                         <span class="mvc-nav-text">Command Center Settings</span>
@@ -1527,33 +1532,67 @@ if (function_exists('mvc_render_command_center_preloader')) {
                                         'order'      => 'ASC'
                                     ));
 
+                                    $hod_user_accounts = get_users(array(
+                                        'role'    => 'department_head',
+                                        'orderby' => 'display_name',
+                                        'order'   => 'ASC',
+                                    ));
+
                                     if (!empty($dept_terms) && !is_wp_error($dept_terms)):
                                         foreach ($dept_terms as $dterm):
-                                            $hod_users = get_users(array(
-                                                'meta_key'   => 'mvc_department_term_id',
-                                                'meta_value' => $dterm->term_id,
-                                                'number'     => 1,
-                                            ));
-                                            $hod_name = (!empty($hod_users) && is_array($hod_users)) ? esc_html($hod_users[0]->display_name) : '<span style="color:var(--mvc-text-muted); font-style:italic;">Unassigned</span>';
-                                            $hod_email = (!empty($hod_users) && is_array($hod_users)) ? esc_html($hod_users[0]->user_email) : '';
+                                            $hod_data = function_exists('mvc_get_department_hod_data')
+                                                ? mvc_get_department_hod_data($dterm->term_id, $dterm->slug)
+                                                : null;
 
-                                            $fac_count = $dterm->count;
-                                            $dept_url = home_url('/department/' . $dterm->slug . '/');
+                                            $dept_fac_list = get_posts(array(
+                                                'post_type'      => 'faculty',
+                                                'post_status'    => 'publish',
+                                                'posts_per_page' => -1,
+                                                'orderby'        => 'title',
+                                                'order'          => 'ASC',
+                                                'tax_query'      => array(
+                                                    array(
+                                                        'taxonomy' => 'dept_link',
+                                                        'field'    => 'term_id',
+                                                        'terms'    => $dterm->term_id,
+                                                    ),
+                                                ),
+                                            ));
+                                            $fac_options = array();
+                                            foreach ($dept_fac_list as $df) {
+                                                $fac_options[] = array('id' => $df->ID, 'name' => $df->post_title);
+                                            }
+
+                                            $fac_count = !empty($dept_fac_list) ? count($dept_fac_list) : (int) $dterm->count;
+                                            $dept_post_match = get_page_by_path($dterm->slug, OBJECT, 'department');
+                                            $dept_url = $dept_post_match ? get_permalink($dept_post_match->ID) : home_url('/department/' . $dterm->slug . '/');
                                             ?>
                                             <tr>
                                                 <td>
                                                     <strong><?php echo esc_html($dterm->name); ?></strong>
                                                     <?php 
-                                                    $hi_name = get_term_meta($dterm->term_id, 'hindi_name', true);
+                                                    $hi_name = get_term_meta($dterm->term_id, 'hindi_name', true) ?: (function_exists('mvc_get_department_hindi_name') ? mvc_get_department_hindi_name($dterm->slug) : '');
                                                     if ($hi_name): 
                                                     ?>
                                                         <span style="color:var(--mvc-text-muted); font-size:12px; margin-left:6px;">(<?php echo esc_html($hi_name); ?>)</span>
                                                     <?php endif; ?>
                                                 </td>
                                                 <td>
-                                                    <div style="font-weight:600;"><?php echo $hod_name; ?></div>
-                                                    <?php if ($hod_email): ?>
-                                                        <div style="font-size:12px; color:var(--mvc-text-muted);"><?php echo $hod_email; ?></div>
+                                                    <?php if ($hod_data): ?>
+                                                        <div style="display:flex; align-items:center; gap:8px;">
+                                                            <span style="background:#FEF3C7; color:#92400E; font-size:11px; font-weight:700; padding:2px 7px; border-radius:999px;">👑 HOD</span>
+                                                            <div>
+                                                                <div style="font-weight:700; color:var(--mvc-text);"><?php echo esc_html($hod_data['name']); ?></div>
+                                                                <div style="font-size:12px; color:var(--mvc-text-muted);">
+                                                                    <?php echo esc_html($hod_data['designation']); ?>
+                                                                    <?php if (!empty($hod_data['email'])): ?>
+                                                                        &bull; <?php echo esc_html($hod_data['email']); ?>
+                                                                    <?php endif; ?>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    <?php else: ?>
+                                                        <span style="color:var(--mvc-text-muted); font-style:italic;">Unassigned</span>
                                                     <?php endif; ?>
                                                 </td>
                                                 <td>
@@ -1563,8 +1602,18 @@ if (function_exists('mvc_render_command_center_preloader')) {
                                                     <span class="mvc-badge mvc-badge-publish"><?php echo (int) $fac_count; ?> Records</span>
                                                 </td>
                                                 <td style="text-align:right;">
-                                                    <div style="display:inline-flex; gap:6px;">
-                                                        <button type="button" class="mvc-btn mvc-btn-outline" style="font-size:12px; padding:4px 8px;" onclick="if(window.mvcOpenContentDesk){window.mvcOpenContentDesk('faculty', 1, '<?php echo esc_js($dterm->slug); ?>');}">
+                                                    <div style="display:inline-flex; gap:6px; flex-wrap:wrap; justify-content:flex-end;">
+                                                        <button type="button"
+                                                                class="mvc-btn mvc-btn-outline mvc-open-assign-hod-btn"
+                                                                style="font-size:12px; padding:4px 8px;"
+                                                                data-term-id="<?php echo (int) $dterm->term_id; ?>"
+                                                                data-dept-name="<?php echo esc_attr($dterm->name); ?>"
+                                                                data-faculty-json="<?php echo esc_attr(wp_json_encode($fac_options)); ?>"
+                                                                data-current-fac-id="<?php echo (int) ($hod_data['faculty_id'] ?? 0); ?>"
+                                                                data-current-user-id="<?php echo (int) ($hod_data['user_id'] ?? 0); ?>">
+                                                            👑 <?php echo $hod_data ? 'Change HOD' : 'Assign HOD'; ?>
+                                                        </button>
+                                                        <button type="button" class="mvc-btn mvc-btn-outline" style="font-size:12px; padding:4px 8px;" onclick="if(window.mvcOpenContentDesk){window.mvcOpenContentDesk('faculty', 1, '', 'all', '<?php echo esc_js($dterm->slug); ?>');}">
                                                             👨‍🏫 Faculty Desk
                                                         </button>
                                                         <a href="<?php echo esc_url($dept_url); ?>" target="_blank" class="mvc-btn mvc-btn-outline" style="font-size:12px; padding:4px 8px;" title="View public department portal">
@@ -1585,6 +1634,38 @@ if (function_exists('mvc_render_command_center_preloader')) {
                                     <?php endif; ?>
                                 </tbody>
                             </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Assign / Change Department Head Modal -->
+                <div id="mvcAssignHodModal" style="display:none; position:fixed; inset:0; background:rgba(15,23,42,0.55); z-index:9999; align-items:center; justify-content:center; padding:16px;">
+                    <div style="background:#ffffff; border-radius:12px; max-width:480px; width:100%; padding:24px; box-shadow:0 20px 50px rgba(0,0,0,0.25);">
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+                            <h3 style="margin:0; font-size:17px; color:#002147;">👑 Assign Head of Department</h3>
+                            <button type="button" id="mvcAssignHodCloseBtn" style="background:none; border:none; font-size:20px; cursor:pointer; color:#64748B;">&times;</button>
+                        </div>
+                        <p id="mvcAssignHodDeptTitle" style="margin:0 0 16px; font-size:13.5px; font-weight:700; color:#800000;"></p>
+
+                        <div style="margin-bottom:16px;">
+                            <label style="display:block; font-size:12.5px; font-weight:700; margin-bottom:5px;">Option 1: Designate Existing Faculty Profile as Public HOD</label>
+                            <select id="mvcAssignHodFacultySelect" class="mvc-input" style="width:100%;"></select>
+                            <div style="font-size:11.5px; color:#64748B; margin-top:4px;">Marks the selected professor with the 👑 HOD badge on all department, faculty, and directory pages.</div>
+                        </div>
+
+                        <div style="margin-bottom:18px; padding-top:14px; border-top:1px dashed #E2E8F0;">
+                            <label style="display:block; font-size:12.5px; font-weight:700; margin-bottom:5px;">Option 2: Assign WordPress HOD Account (Scoped Portal Access)</label>
+                            <select id="mvcAssignHodUserSelect" class="mvc-input" style="width:100%;">
+                                <option value="">— Keep / Do not change WP account —</option>
+                                <?php foreach ($hod_user_accounts as $hu): ?>
+                                    <option value="<?php echo (int) $hu->ID; ?>"><?php echo esc_html($hu->display_name . ' (' . $hu->user_email . ')'); ?></option>
+                                <?php endforeach; ?>
+                            </select>
+                        </div>
+
+                        <div style="display:flex; justify-content:flex-end; gap:10px;">
+                            <button type="button" id="mvcAssignHodCancelBtn" class="mvc-btn mvc-btn-outline">Cancel</button>
+                            <button type="button" id="mvcAssignHodSaveBtn" class="mvc-btn mvc-btn-primary">Save HOD Assignment</button>
                         </div>
                     </div>
                 </div>
@@ -1928,7 +2009,9 @@ if (function_exists('mvc_render_command_center_preloader')) {
                                         $f_id = $fac_item->ID;
                                         $desig = get_field('designation', $f_id) ?: get_post_meta($f_id, 'designation', true) ?: 'Faculty Scholar';
                                         $qual  = get_field('qualifications', $f_id) ?: get_post_meta($f_id, 'qualifications', true) ?: 'Academic Scholar';
-                                        $is_head = get_field('is_department_head', $f_id) || get_post_meta($f_id, 'is_department_head', true);
+                                        $is_head = function_exists('mvc_is_faculty_post_hod')
+                                            ? mvc_is_faculty_post_hod($f_id, $hod_dept_term_id)
+                                            : (get_field('is_department_head', $f_id) || get_post_meta($f_id, 'is_department_head', true));
                                         $f_thumb = get_the_post_thumbnail_url($f_id, 'thumbnail');
                                         $monogram = function_exists('mvc_get_faculty_monogram') ? mvc_get_faculty_monogram($fac_item->post_title) : 'DR';
                                         $edit_fac_url = admin_url('post.php?post=' . $f_id . '&action=edit');
@@ -2283,96 +2366,175 @@ if (function_exists('mvc_render_command_center_preloader')) {
                         </div>
                     </div>
 
-                    <!-- Card 3: Institutional Email & SMTP Gateway Configuration (Zoho Optimized) -->
+                    <!-- Card 3: Institutional Email & SMTP Gateway Configuration (Zoho Optimized & Admin Configurable) -->
                     <?php
-                    $is_zoho_active = function_exists('is_plugin_active') && is_plugin_active('zoho-mail/zohoMail.php');
-                    $is_smtp_active = function_exists('is_plugin_active') && is_plugin_active('wp-mail-smtp/wp_mail_smtp.php');
+                    $smtp_diag = function_exists('mvc_get_smtp_diagnostics') ? mvc_get_smtp_diagnostics() : array(
+                        'enabled' => true, 'mode' => 'smtp', 'host' => 'smtp.zoho.in', 'port' => 587,
+                        'encryption' => 'tls', 'username' => 'notification@retailcoder.com',
+                        'has_password' => false, 'password_source' => 'missing',
+                        'from_email' => 'notification@retailcoder.com', 'from_name' => 'RC:Echo Via MV College',
+                        'reply_to' => get_option('admin_email'), 'force_from' => true,
+                        'zoho_plugin_active' => false, 'zoho_oauth_ready' => false,
+                        'last_error' => '', 'last_success' => '',
+                    );
                     ?>
                     <div class="mvc-card" style="padding:24px; border-left:4px solid var(--mvc-gold, #D4AF37);">
-                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; padding-bottom:14px; border-bottom:1px solid var(--mvc-border);">
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; padding-bottom:14px; border-bottom:1px solid var(--mvc-border); flex-wrap:wrap; gap:10px;">
                             <div style="display:flex; align-items:center; gap:12px;">
                                 <div style="width:38px; height:38px; border-radius:8px; background:linear-gradient(135deg, #002147 0%, #800000 100%); color:#ffffff; display:flex; align-items:center; justify-content:center; font-size:18px;">
                                     ✉️
                                 </div>
                                 <div>
-                                    <h3 style="margin:0; font-size:16px; color:var(--mvc-navy); font-weight:700;">Institutional Email &amp; Zoho Gateway</h3>
+                                    <h3 style="margin:0; font-size:16px; color:var(--mvc-navy); font-weight:700;">Institutional Email &amp; Zoho SMTP Gateway</h3>
                                     <div style="font-size:12px; color:var(--mvc-text-muted); margin-top:2px;">
-                                        Outgoing Mail Gateway &bull; Delivers OTP Verification, Grievance Alerts &amp; Contact Notices
+                                        Configurable Zoho Mail SMTP &bull; Delivers OTPs, Grievance Alerts, Form Acknowledgements &amp; Backup Alerts
                                     </div>
                                 </div>
                             </div>
-                            <span class="mvc-badge <?php echo ($is_zoho_active || $is_smtp_active) ? 'mvc-badge-publish' : 'mvc-badge-warning'; ?>" style="font-size:11.5px; font-weight:700;">
-                                <?php 
-                                    if ($is_zoho_active) {
-                                        echo '⚡ Zoho Mail Official API Active';
-                                    } elseif ($is_smtp_active) {
-                                        echo '⚡ WP Mail SMTP (Zoho Mode) Active';
+                            <span id="mvcSmtpStatusBadge" class="mvc-badge <?php echo (!empty($smtp_diag['enabled']) && !empty($smtp_diag['has_password'])) ? 'mvc-badge-publish' : 'mvc-badge-warning'; ?>" style="font-size:11.5px; font-weight:700;">
+                                <?php
+                                    if ($smtp_diag['mode'] === 'zoho_api' && !empty($smtp_diag['zoho_oauth_ready'])) {
+                                        echo '⚡ Zoho Mail OAuth API Active';
+                                    } elseif (!empty($smtp_diag['enabled']) && !empty($smtp_diag['has_password'])) {
+                                        echo '⚡ Zoho SMTP Active (' . esc_html($smtp_diag['host']) . ':' . (int) $smtp_diag['port'] . ')';
                                     } else {
-                                        echo 'Native PHP Mail';
+                                        echo '⚠️ SMTP Password Needed';
                                     }
                                 ?>
                             </span>
                         </div>
 
                         <div style="background:var(--mvc-bg-subtle, #F8FAFC); border:1px solid var(--mvc-border); border-radius:10px; padding:18px; margin-bottom:16px;">
-                            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:12px; margin-bottom:16px; font-size:12.5px;">
+                            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(190px, 1fr)); gap:12px; margin-bottom:16px; font-size:12.5px;">
                                 <div>
-                                    <div style="color:#64748B; font-size:11px; text-transform:uppercase; font-weight:700;">Active From Address</div>
-                                    <div style="font-weight:700; color:var(--mvc-navy); margin-top:2px;">
-                                        <?php echo esc_html(mvc_get_principal_email()); ?>
+                                    <div style="color:#64748B; font-size:11px; text-transform:uppercase; font-weight:700;">Active Sender (From)</div>
+                                    <div id="mvcSmtpSummaryFrom" style="font-weight:700; color:var(--mvc-navy); margin-top:2px;">
+                                        <?php echo esc_html($smtp_diag['from_email']); ?>
                                     </div>
                                 </div>
                                 <div>
-                                    <div style="color:#64748B; font-size:11px; text-transform:uppercase; font-weight:700;">Active Outgoing Engine</div>
-                                    <div style="font-weight:700; color:var(--mvc-text); margin-top:2px;">
-                                        <?php 
-                                            if ($is_zoho_active) {
-                                                echo 'Zoho Mail REST API (HTTPS)';
-                                            } elseif ($is_smtp_active) {
-                                                $smtp_opt = get_option('wp_mail_smtp', array());
-                                                $mailer = $smtp_opt['mail']['mailer'] ?? 'Default / SMTP';
-                                                echo 'Zoho SMTP (' . esc_html(ucfirst($mailer)) . ')';
-                                            } else {
-                                                echo 'Default PHP Mail';
-                                            }
-                                        ?>
+                                    <div style="color:#64748B; font-size:11px; text-transform:uppercase; font-weight:700;">SMTP Gateway &amp; Auth</div>
+                                    <div id="mvcSmtpSummaryHost" style="font-weight:700; color:var(--mvc-text); margin-top:2px;">
+                                        <?php echo esc_html($smtp_diag['host'] . ':' . $smtp_diag['port'] . ' (' . strtoupper($smtp_diag['encryption']) . ')'); ?>
                                     </div>
                                     <div style="font-size:11px; color:#166534; font-weight:600; margin-top:3px;">
-                                        ⚡ Fallback: smtp.zoho.in:587 (RC:Echo Via MV College)
+                                        User: <?php echo esc_html($smtp_diag['username']); ?>
                                     </div>
                                 </div>
                                 <div>
-                                    <div style="color:#64748B; font-size:11px; text-transform:uppercase; font-weight:700;">Deliverability Status</div>
-                                    <div style="font-weight:700; color:#166534; margin-top:2px;">
-                                        ✓ Operational (Ready for Live Dispatch)
+                                    <div style="color:#64748B; font-size:11px; text-transform:uppercase; font-weight:700;">Credentials &amp; Hook</div>
+                                    <div style="font-weight:700; color:<?php echo !empty($smtp_diag['has_password']) ? '#166534' : '#B45309'; ?>; margin-top:2px;">
+                                        <?php echo !empty($smtp_diag['has_password']) ? '✓ Password Set (' . esc_html($smtp_diag['password_source']) . ')' : '✗ App Password Missing'; ?>
+                                    </div>
+                                    <div style="font-size:11px; color:#475569; margin-top:3px;">
+                                        phpmailer_init: <?php echo !empty($smtp_diag['enabled']) ? 'Enabled' : 'Fallback only'; ?>
                                     </div>
                                 </div>
                             </div>
 
-                            <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
-                                <?php if ($is_zoho_active): ?>
-                                    <a href="<?php echo esc_url(admin_url('admin.php?page=zmail-integ-settings')); ?>" class="mvc-btn mvc-btn-primary" style="display:inline-flex; align-items:center; gap:6px; padding:9px 18px; font-size:13px; font-weight:700; text-decoration:none; border-radius:6px; background:#002147; color:#ffffff;">
-                                        ⚙️ Configure Zoho Mail Account (OAuth/API) &rarr;
-                                    </a>
-                                    <a href="<?php echo esc_url(admin_url('admin.php?page=zmail-send-mail')); ?>" class="mvc-btn" style="display:inline-flex; align-items:center; gap:6px; padding:9px 16px; font-size:13px; font-weight:600; text-decoration:none; border-radius:6px; background:#ffffff; color:#002147; border:1px solid #CBD5E1;">
-                                        🧪 Zoho Mail Test Tool &rarr;
-                                    </a>
-                                <?php else: ?>
-                                    <a href="<?php echo esc_url(admin_url('admin.php?page=wp-mail-smtp')); ?>" class="mvc-btn mvc-btn-primary" style="display:inline-flex; align-items:center; gap:6px; padding:9px 18px; font-size:13px; font-weight:700; text-decoration:none; border-radius:6px; background:#002147; color:#ffffff;">
-                                        ⚙️ Configure Zoho SMTP Settings &rarr;
-                                    </a>
-                                    <a href="<?php echo esc_url(admin_url('admin.php?page=wp-mail-smtp&tab=test')); ?>" class="mvc-btn" style="display:inline-flex; align-items:center; gap:6px; padding:9px 16px; font-size:13px; font-weight:600; text-decoration:none; border-radius:6px; background:#ffffff; color:#002147; border:1px solid #CBD5E1;">
-                                        🧪 Send Official Test Email &rarr;
-                                    </a>
-                                <?php endif; ?>
-                            </div>
+                            <!-- Inline Admin UI Zoho SMTP Config Form -->
+                            <form id="mvcSmtpConfigForm" style="border-top:1px solid var(--mvc-border); padding-top:16px; display:flex; flex-direction:column; gap:12px;">
+                                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+                                    <strong style="font-size:13.5px; color:var(--mvc-navy);">⚙️ Configure Zoho Mail SMTP Credentials</strong>
+                                    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                                        <button type="button" id="mvcSmtpCutoverPrincipalBtn" class="mvc-btn mvc-btn-outline" style="font-size:11.5px; padding:5px 10px;">
+                                            🏛️ Fill Cutover: principal@mvcollege.ac.in
+                                        </button>
+                                        <?php if (!empty($smtp_diag['zoho_plugin_active'])): ?>
+                                            <a href="<?php echo esc_url(admin_url('admin.php?page=zmail-integ-settings')); ?>" class="mvc-btn mvc-btn-outline" style="font-size:11.5px; padding:5px 10px; text-decoration:none;">
+                                                Zoho OAuth Plugin ↗
+                                            </a>
+                                        <?php endif; ?>
+                                    </div>
+                                </div>
+
+                                <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:12px;">
+                                    <div>
+                                        <label style="display:block; font-size:11.5px; font-weight:700; margin-bottom:4px;">Transport Mode</label>
+                                        <select id="mvcCcSmtpMode" class="mvc-input" style="font-size:12.5px;">
+                                            <option value="smtp" <?php selected($smtp_diag['mode'], 'smtp'); ?>>Built-in Zoho SMTP (Recommended)</option>
+                                            <option value="zoho_api" <?php selected($smtp_diag['mode'], 'zoho_api'); ?>>Zoho Mail Plugin (OAuth API)</option>
+                                            <option value="fallback_only" <?php selected($smtp_diag['mode'], 'fallback_only'); ?>>Fallback Only on wp_mail_failed</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label style="display:block; font-size:11.5px; font-weight:700; margin-bottom:4px;">SMTP Host</label>
+                                        <input type="text" id="mvcCcSmtpHost" class="mvc-input" value="<?php echo esc_attr($smtp_diag['host']); ?>" placeholder="smtp.zoho.in" style="font-size:12.5px;">
+                                    </div>
+                                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+                                        <div>
+                                            <label style="display:block; font-size:11.5px; font-weight:700; margin-bottom:4px;">Port</label>
+                                            <input type="number" id="mvcCcSmtpPort" class="mvc-input" value="<?php echo esc_attr((string) $smtp_diag['port']); ?>" style="font-size:12.5px;">
+                                        </div>
+                                        <div>
+                                            <label style="display:block; font-size:11.5px; font-weight:700; margin-bottom:4px;">Security</label>
+                                            <select id="mvcCcSmtpEncryption" class="mvc-input" style="font-size:12.5px;">
+                                                <option value="tls" <?php selected($smtp_diag['encryption'], 'tls'); ?>>TLS (587)</option>
+                                                <option value="ssl" <?php selected($smtp_diag['encryption'], 'ssl'); ?>>SSL (465)</option>
+                                                <option value="none" <?php selected($smtp_diag['encryption'], 'none'); ?>>None</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:12px;">
+                                    <div>
+                                        <label style="display:block; font-size:11.5px; font-weight:700; margin-bottom:4px;">Zoho SMTP Username</label>
+                                        <input type="text" id="mvcCcSmtpUser" class="mvc-input" value="<?php echo esc_attr($smtp_diag['username']); ?>" placeholder="principal@mvcollege.ac.in" style="font-size:12.5px;">
+                                    </div>
+                                    <div>
+                                        <label style="display:block; font-size:11.5px; font-weight:700; margin-bottom:4px;">Zoho App Password <span style="font-weight:500; color:#64748B;">(blank = keep current)</span></label>
+                                        <input type="password" id="mvcCcSmtpPass" class="mvc-input" value="" autocomplete="new-password" placeholder="Enter new Zoho App Password to change" style="font-size:12.5px;">
+                                    </div>
+                                    <div>
+                                        <label style="display:block; font-size:11.5px; font-weight:700; margin-bottom:4px;">Sender From Email</label>
+                                        <input type="email" id="mvcCcSmtpFromEmail" class="mvc-input" value="<?php echo esc_attr($smtp_diag['from_email']); ?>" placeholder="principal@mvcollege.ac.in" style="font-size:12.5px;">
+                                    </div>
+                                    <div>
+                                        <label style="display:block; font-size:11.5px; font-weight:700; margin-bottom:4px;">Sender Display Name</label>
+                                        <input type="text" id="mvcCcSmtpFromName" class="mvc-input" value="<?php echo esc_attr($smtp_diag['from_name']); ?>" style="font-size:12.5px;">
+                                    </div>
+                                    <div>
+                                        <label style="display:block; font-size:11.5px; font-weight:700; margin-bottom:4px;">Default Reply-To Email</label>
+                                        <input type="email" id="mvcCcSmtpReplyTo" class="mvc-input" value="<?php echo esc_attr($smtp_diag['reply_to']); ?>" style="font-size:12.5px;">
+                                    </div>
+                                    <div style="display:flex; flex-direction:column; justify-content:flex-end; gap:6px; font-size:12px;">
+                                        <label style="display:flex; align-items:center; gap:6px; cursor:pointer; font-weight:600;">
+                                            <input type="checkbox" id="mvcCcSmtpEnabled" <?php checked(!empty($smtp_diag['enabled'])); ?>>
+                                            Enable Global wp_mail() SMTP
+                                        </label>
+                                        <label style="display:flex; align-items:center; gap:6px; cursor:pointer; font-weight:600;">
+                                            <input type="checkbox" id="mvcCcSmtpForceFrom" <?php checked(!empty($smtp_diag['force_from'])); ?>>
+                                            Force Sender From Header
+                                        </label>
+                                    </div>
+                                </div>
+
+                                <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin-top:4px;">
+                                    <button type="submit" id="mvcSaveSmtpBtn" class="mvc-btn mvc-btn-primary" style="font-size:12.5px; padding:8px 18px;">
+                                        💾 Save Zoho SMTP Settings
+                                    </button>
+                                    <span id="mvcSmtpSaveFeedback" style="font-size:12.5px; font-weight:600;"></span>
+                                </div>
+                            </form>
+
+                            <?php if (!empty($smtp_diag['last_success']) || !empty($smtp_diag['last_error'])): ?>
+                                <div style="margin-top:12px; padding:10px 12px; border-radius:8px; background:#ffffff; border:1px solid var(--mvc-border); font-size:12px;">
+                                    <?php if (!empty($smtp_diag['last_success'])): ?>
+                                        <div style="color:#166534; font-weight:600;">✓ Last Successful Dispatch: <?php echo esc_html($smtp_diag['last_success']); ?></div>
+                                    <?php endif; ?>
+                                    <?php if (!empty($smtp_diag['last_error'])): ?>
+                                        <div style="color:#b91c1c; font-weight:600; margin-top:4px;">⚠ Last SMTP Error: <?php echo esc_html($smtp_diag['last_error']); ?></div>
+                                    <?php endif; ?>
+                                </div>
+                            <?php endif; ?>
 
                             <!-- Zoho Mail Reference Strip -->
                             <div style="margin-top:14px; background:#EFF6FF; border:1px solid #BFDBFE; border-radius:8px; padding:12px 14px; font-size:12px; color:#1E40AF; line-height:1.55;">
-                                <strong>ℹ️ Zoho Mail Outgoing Configuration Reference:</strong><br>
-                                &bull; <strong>Zoho India (<code>.in</code>):</strong> Host: <code>smtppro.zoho.in</code> (Workplace) or <code>smtp.zoho.in</code> | Port: <code>465</code> (SSL) or <code>587</code> (TLS)<br>
-                                &bull; <strong>Zoho Global (<code>.com</code>):</strong> Host: <code>smtppro.zoho.com</code> (Workplace) or <code>smtp.zoho.com</code> | Port: <code>465</code> (SSL) or <code>587</code> (TLS)<br>
-                                &bull; <strong>Password:</strong> Generate a dedicated <strong>Zoho App Password</strong> from <a href="https://accounts.zoho.com" target="_blank" rel="noopener" style="color:#1D4ED8; font-weight:600; text-decoration:underline;">accounts.zoho.com</a> (Security &rarr; App Passwords).
+                                <strong>ℹ️ Zoho Mail Cutover Checklist (<code>notification@retailcoder.com</code> &rarr; <code>principal@mvcollege.ac.in</code>):</strong><br>
+                                &bull; <strong>Zoho India (<code>.in</code>):</strong> <code>smtp.zoho.in</code> (Personal/Free) or <code>smtppro.zoho.in</code> (Zoho Workplace / Custom Domain) | Port <code>587</code> (TLS) or <code>465</code> (SSL)<br>
+                                &bull; <strong>Zoho Global (<code>.com</code>):</strong> <code>smtp.zoho.com</code> or <code>smtppro.zoho.com</code> | Port <code>587</code> (TLS) or <code>465</code> (SSL)<br>
+                                &bull; <strong>Password:</strong> Generate a dedicated <strong>App Password</strong> in Zoho Accounts &rarr; Security &rarr; App Passwords (do not use your normal login password if 2FA is enabled).
                             </div>
                         </div>
 
@@ -2382,7 +2544,7 @@ if (function_exists('mvc_render_command_center_preloader')) {
                                 🚀 Instant Email Deliverability Test
                             </div>
                             <div style="font-size:12px; color:var(--mvc-text-muted); margin-bottom:12px;">
-                                Enter any destination inbox (e.g. <code><?php echo esc_html(mvc_get_principal_email()); ?></code>) to test end-to-end email transmission instantly:
+                                Enter any destination inbox (e.g. <code><?php echo esc_html(mvc_get_principal_email()); ?></code>) to test end-to-end Zoho SMTP transmission instantly:
                             </div>
                             <form id="mvc_admin_test_mail_form" style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
                                 <input type="email" id="mvc_test_mail_recipient" class="mvc-input" value="<?php echo esc_attr(mvc_get_principal_email()); ?>" placeholder="admin@domain.com" style="min-width:260px; height:38px; padding:0 12px; font-size:13px; border:1px solid #CBD5E1; border-radius:6px;" required>
@@ -2392,6 +2554,335 @@ if (function_exists('mvc_render_command_center_preloader')) {
                                 <span id="mvc_test_mail_feedback" style="font-size:12.5px; font-weight:600;"></span>
                             </form>
                         </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PANE 10B: DAILY, WEEKLY & MONTHLY BACKUPS & RECOVERY -->
+            <?php
+            $backup_status = function_exists('mvc_get_backup_status_summary') ? mvc_get_backup_status_summary() : array('settings' => array(), 'tiers' => array(), 'storage_path' => '', 'runner_path' => '');
+            $b_set   = $backup_status['settings'] ?? array();
+            $b_tiers = $backup_status['tiers'] ?? array();
+            ?>
+            <div id="mvc-section-backups" class="mvc-section-pane" style="display:none;">
+                <div class="mvc-cc-header">
+                    <div>
+                        <h2 class="mvc-cc-heading">💾 Website &amp; Database Backups (Daily, Weekly &amp; Monthly)</h2>
+                        <div class="mvc-cc-desc">Automated full-site files + MySQL database snapshots stored in protected private vaults with rolling retention.</div>
+                    </div>
+                    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                        <button type="button" class="mvc-btn mvc-btn-primary mvc-run-backup-btn" data-tier="daily" data-scope="full">▶ Run Daily Backup</button>
+                        <button type="button" class="mvc-btn mvc-btn-outline mvc-run-backup-btn" data-tier="weekly" data-scope="full">▶ Run Weekly</button>
+                        <button type="button" class="mvc-btn mvc-btn-outline mvc-run-backup-btn" data-tier="monthly" data-scope="full">▶ Run Monthly</button>
+                        <button type="button" class="mvc-btn mvc-btn-outline mvc-run-backup-btn" data-tier="daily" data-scope="db_only">🗄️ DB Only</button>
+                    </div>
+                </div>
+
+                <div id="mvcBackupActionFeedback" style="display:none; margin-bottom:16px; padding:12px 16px; border-radius:8px; font-size:13px; font-weight:600;"></div>
+
+                <!-- 3 Tier Summary Cards -->
+                <div class="mvc-metric-grid" style="grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); margin-bottom:20px;">
+                    <?php foreach (array('daily' => '📅 Daily Backups', 'weekly' => '🗓️ Weekly Backups', 'monthly' => '🏛️ Monthly Archives') as $t_key => $t_label) :
+                        $t_info = $b_tiers[$t_key] ?? array('enabled' => true, 'retention' => 7, 'next_run' => '—', 'count' => 0, 'disk_usage' => '0 B', 'last_backup_at' => 'Never', 'last_size' => '—');
+                    ?>
+                        <div class="mvc-metric-card" id="mvcBackupTierCard_<?php echo esc_attr($t_key); ?>">
+                            <div class="mvc-metric-top">
+                                <span class="mvc-metric-label"><?php echo esc_html($t_label); ?></span>
+                                <span class="mvc-badge <?php echo !empty($t_info['enabled']) ? 'mvc-badge-publish' : 'mvc-badge-draft'; ?>" style="font-size:11px;">
+                                    <?php echo !empty($t_info['enabled']) ? 'Active • Keep ' . (int) $t_info['retention'] : 'Disabled'; ?>
+                                </span>
+                            </div>
+                            <div class="mvc-metric-val" id="mvcBackupTierCount_<?php echo esc_attr($t_key); ?>"><?php echo (int) $t_info['count']; ?> <span style="font-size:14px; font-weight:600; color:var(--mvc-text-muted);">/ <?php echo esc_html($t_info['disk_usage']); ?></span></div>
+                            <div class="mvc-metric-foot" style="flex-direction:column; align-items:flex-start; gap:3px;">
+                                <span style="font-size:11.5px; color:var(--mvc-text-muted);">Last: <strong id="mvcBackupTierLast_<?php echo esc_attr($t_key); ?>"><?php echo esc_html($t_info['last_backup_at']); ?></strong></span>
+                                <span style="font-size:11.5px; color:var(--mvc-text-muted);">Next WP-Cron: <strong id="mvcBackupTierNext_<?php echo esc_attr($t_key); ?>"><?php echo esc_html($t_info['next_run']); ?></strong></span>
+                            </div>
+                        </div>
+                    <?php endforeach; ?>
+                </div>
+
+                <!-- Schedule & Retention Settings -->
+                <div class="mvc-card" style="padding:22px; margin-bottom:20px;">
+                    <h3 style="margin:0 0 14px; font-size:15.5px; color:var(--mvc-navy); font-weight:700;">⚙️ Retention, Schedule &amp; Email Alert Settings</h3>
+                    <form id="mvcBackupSettingsForm" style="display:flex; flex-direction:column; gap:14px;">
+                        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:14px;">
+                            <div style="background:var(--mvc-bg-subtle, #F8FAFC); border:1px solid var(--mvc-border); border-radius:8px; padding:12px;">
+                                <label style="display:flex; align-items:center; gap:8px; font-weight:700; font-size:13px; margin-bottom:8px;">
+                                    <input type="checkbox" id="mvcBackupDailyEnabled" <?php checked(!empty($b_set['daily_enabled'])); ?>>
+                                    Enable Daily Backup
+                                </label>
+                                <label style="font-size:11.5px; color:var(--mvc-text-muted); display:block; margin-bottom:4px;">Keep last N daily snapshots</label>
+                                <input type="number" id="mvcBackupDailyRetention" min="1" max="60" value="<?php echo (int) ($b_set['daily_retention'] ?? 7); ?>" class="mvc-input" style="font-size:13px;">
+                            </div>
+
+                            <div style="background:var(--mvc-bg-subtle, #F8FAFC); border:1px solid var(--mvc-border); border-radius:8px; padding:12px;">
+                                <label style="display:flex; align-items:center; gap:8px; font-weight:700; font-size:13px; margin-bottom:8px;">
+                                    <input type="checkbox" id="mvcBackupWeeklyEnabled" <?php checked(!empty($b_set['weekly_enabled'])); ?>>
+                                    Enable Weekly Backup
+                                </label>
+                                <label style="font-size:11.5px; color:var(--mvc-text-muted); display:block; margin-bottom:4px;">Keep last N weekly snapshots</label>
+                                <input type="number" id="mvcBackupWeeklyRetention" min="1" max="52" value="<?php echo (int) ($b_set['weekly_retention'] ?? 4); ?>" class="mvc-input" style="font-size:13px;">
+                            </div>
+
+                            <div style="background:var(--mvc-bg-subtle, #F8FAFC); border:1px solid var(--mvc-border); border-radius:8px; padding:12px;">
+                                <label style="display:flex; align-items:center; gap:8px; font-weight:700; font-size:13px; margin-bottom:8px;">
+                                    <input type="checkbox" id="mvcBackupMonthlyEnabled" <?php checked(!empty($b_set['monthly_enabled'])); ?>>
+                                    Enable Monthly Backup
+                                </label>
+                                <label style="font-size:11.5px; color:var(--mvc-text-muted); display:block; margin-bottom:4px;">Keep last N monthly snapshots</label>
+                                <input type="number" id="mvcBackupMonthlyRetention" min="1" max="36" value="<?php echo (int) ($b_set['monthly_retention'] ?? 12); ?>" class="mvc-input" style="font-size:13px;">
+                            </div>
+                        </div>
+
+                        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); gap:14px; align-items:center;">
+                            <div>
+                                <label style="display:block; font-size:12px; font-weight:700; margin-bottom:4px;">Backup Alert Email (defaults to Admin Email)</label>
+                                <input type="email" id="mvcBackupNotifyEmail" class="mvc-input" value="<?php echo esc_attr($b_set['notify_email'] ?? ''); ?>" placeholder="<?php echo esc_attr(get_option('admin_email')); ?>" style="font-size:13px;">
+                            </div>
+                            <div style="display:flex; flex-direction:column; gap:6px; font-size:12.5px;">
+                                <label style="display:flex; align-items:center; gap:6px; font-weight:600;">
+                                    <input type="checkbox" id="mvcBackupNotifyFail" <?php checked(!empty($b_set['notify_on_failure'])); ?>>
+                                    Email alert on backup failure
+                                </label>
+                                <label style="display:flex; align-items:center; gap:6px; font-weight:600;">
+                                    <input type="checkbox" id="mvcBackupNotifySuccess" <?php checked(!empty($b_set['notify_on_success'])); ?>>
+                                    Email summary on backup success
+                                </label>
+                                <label style="display:flex; align-items:center; gap:6px; font-weight:600;">
+                                    <input type="checkbox" id="mvcBackupExcludeCache" <?php checked(!empty($b_set['exclude_cache'])); ?>>
+                                    Exclude page cache folders (recommended)
+                                </label>
+                            </div>
+                        </div>
+
+                        <div style="display:flex; align-items:center; gap:12px;">
+                            <button type="submit" id="mvcSaveBackupSettingsBtn" class="mvc-btn mvc-btn-primary" style="font-size:13px; padding:8px 18px;">
+                                💾 Save Backup Policy
+                            </button>
+                            <span id="mvcBackupSettingsFeedback" style="font-size:12.5px; font-weight:600;"></span>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Off-Site / Remote Server Backup Configuration -->
+                <?php
+                $remote_cfg = isset($backup_status['remote']) && is_array($backup_status['remote']) ? $backup_status['remote'] : array();
+                $remote_enabled = !empty($remote_cfg['remote_enabled']);
+                $remote_type = $remote_cfg['remote_type'] ?? 'none';
+                $remote_tiers = isset($remote_cfg['remote_tiers']) && is_array($remote_cfg['remote_tiers']) ? $remote_cfg['remote_tiers'] : array('daily', 'weekly', 'monthly');
+                ?>
+                <div class="mvc-card" style="padding:20px; margin-bottom:20px;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+                        <div>
+                            <h3 class="mvc-card-title" style="margin:0;">☁️ Off-Site / Remote Server Replication (Disaster Recovery)</h3>
+                            <p style="font-size:12.5px; color:var(--mvc-text-muted); margin:4px 0 0;">Automatically push every local backup bundle (DB + Website Archive + Manifest) to a secondary server or object storage so a primary server crash never costs your data.</p>
+                        </div>
+                        <span id="mvcRemoteStatusPill" class="mvc-badge" style="font-size:11.5px; padding:4px 10px;">
+                            <?php echo $remote_enabled && $remote_type !== 'none' ? 'Configured: ' . esc_html(strtoupper($remote_type)) : 'Local Only'; ?>
+                        </span>
+                    </div>
+
+                    <form id="mvcRemoteConfigForm">
+                        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:14px; align-items:end;">
+                            <div>
+                                <label style="display:flex; align-items:center; gap:8px; font-size:13px; font-weight:600; cursor:pointer; padding:8px 0;">
+                                    <input type="checkbox" id="mvcRemoteEnabled" <?php checked($remote_enabled); ?>>
+                                    <span>Enable Automatic Off-Site Sync</span>
+                                </label>
+                            </div>
+                            <div>
+                                <label style="display:block; font-size:12px; font-weight:600; margin-bottom:4px;">Remote Destination Protocol</label>
+                                <select id="mvcRemoteType" class="mvc-input" style="width:100%;">
+                                    <option value="none" <?php selected($remote_type, 'none'); ?>>Disabled (Local Storage Only)</option>
+                                    <option value="ssh_rsync" <?php selected($remote_type, 'ssh_rsync'); ?>>SSH / Rsync (Linux Backup Server / VPS)</option>
+                                    <option value="sftp" <?php selected($remote_type, 'sftp'); ?>>SFTP (SSH File Transfer - Password or Key)</option>
+                                    <option value="ftp" <?php selected($remote_type, 'ftp'); ?>>FTP / FTPS (Storage Box / Shared Host)</option>
+                                    <option value="s3" <?php selected($remote_type, 's3'); ?>>S3-Compatible Storage (AWS S3 / Cloudflare R2 / Spaces / B2 / MinIO)</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label style="display:block; font-size:12px; font-weight:600; margin-bottom:6px;">Sync Tiers Off-Site</label>
+                                <div style="display:flex; gap:14px; flex-wrap:wrap; padding:6px 0;">
+                                    <label style="font-size:12.5px; display:flex; align-items:center; gap:5px; cursor:pointer;">
+                                        <input type="checkbox" class="mvc-remote-tier-cb" value="daily" <?php checked(in_array('daily', $remote_tiers, true)); ?>> Daily
+                                    </label>
+                                    <label style="font-size:12.5px; display:flex; align-items:center; gap:5px; cursor:pointer;">
+                                        <input type="checkbox" class="mvc-remote-tier-cb" value="weekly" <?php checked(in_array('weekly', $remote_tiers, true)); ?>> Weekly
+                                    </label>
+                                    <label style="font-size:12.5px; display:flex; align-items:center; gap:5px; cursor:pointer;">
+                                        <input type="checkbox" class="mvc-remote-tier-cb" value="monthly" <?php checked(in_array('monthly', $remote_tiers, true)); ?>> Monthly
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- SSH / Rsync & SFTP Fields -->
+                        <div id="mvcRemoteFields_ssh" class="mvc-remote-proto-panel" style="display:<?php echo in_array($remote_type, array('ssh_rsync', 'sftp'), true) ? 'block' : 'none'; ?>; margin-top:16px; padding:14px; background:#F8FAFC; border:1px solid #E2E8F0; border-radius:8px;">
+                            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:12px;">
+                                <div>
+                                    <label style="display:block; font-size:12px; font-weight:600; margin-bottom:4px;">Remote Host / IP</label>
+                                    <input type="text" id="mvcRemoteSshHost" class="mvc-input" style="width:100%;" placeholder="backup.example.com" value="<?php echo esc_attr($remote_cfg['ssh_host'] ?? ''); ?>">
+                                </div>
+                                <div>
+                                    <label style="display:block; font-size:12px; font-weight:600; margin-bottom:4px;">SSH Port</label>
+                                    <input type="number" id="mvcRemoteSshPort" class="mvc-input" style="width:100%;" min="1" max="65535" value="<?php echo esc_attr($remote_cfg['ssh_port'] ?? 22); ?>">
+                                </div>
+                                <div>
+                                    <label style="display:block; font-size:12px; font-weight:600; margin-bottom:4px;">SSH Username</label>
+                                    <input type="text" id="mvcRemoteSshUser" class="mvc-input" style="width:100%;" placeholder="backupuser" value="<?php echo esc_attr($remote_cfg['ssh_user'] ?? ''); ?>">
+                                </div>
+                                <div>
+                                    <label style="display:block; font-size:12px; font-weight:600; margin-bottom:4px;">Remote Destination Path</label>
+                                    <input type="text" id="mvcRemoteSshPath" class="mvc-input" style="width:100%;" placeholder="/backups/mvcollege" value="<?php echo esc_attr($remote_cfg['ssh_remote_path'] ?? '/backups/mvcollege'); ?>">
+                                </div>
+                                <div>
+                                    <label style="display:block; font-size:12px; font-weight:600; margin-bottom:4px;">Auth Method</label>
+                                    <select id="mvcRemoteSshAuthType" class="mvc-input" style="width:100%;">
+                                        <option value="key" <?php selected($remote_cfg['ssh_auth_type'] ?? 'key', 'key'); ?>>SSH Private Key (Required for Rsync)</option>
+                                        <option value="password" <?php selected($remote_cfg['ssh_auth_type'] ?? 'key', 'password'); ?>>Password (SFTP Only)</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label style="display:block; font-size:12px; font-weight:600; margin-bottom:4px;">Server Key Path (Optional)</label>
+                                    <input type="text" id="mvcRemoteSshKeyPath" class="mvc-input" style="width:100%;" placeholder="/home/user/.ssh/id_ed25519" value="<?php echo esc_attr($remote_cfg['ssh_key_path'] ?? ''); ?>">
+                                </div>
+                                <div>
+                                    <label style="display:block; font-size:12px; font-weight:600; margin-bottom:4px;">SSH Password <span id="mvcSshPassSavedHint" style="font-weight:400; color:#15803D;"><?php echo !empty($remote_cfg['has_ssh_password']) ? '(Saved)' : ''; ?></span></label>
+                                    <input type="password" id="mvcRemoteSshPassword" class="mvc-input" style="width:100%;" autocomplete="new-password" placeholder="Leave blank to keep saved password">
+                                </div>
+                            </div>
+                            <div style="margin-top:12px;">
+                                <label style="display:block; font-size:12px; font-weight:600; margin-bottom:4px;">Or Paste SSH Private Key (Stored chmod 0600 outside webroot) <span id="mvcSshKeySavedHint" style="font-weight:400; color:#15803D;"><?php echo !empty($remote_cfg['has_ssh_key']) ? '(Key saved on server)' : ''; ?></span></label>
+                                <textarea id="mvcRemoteSshPrivateKey" class="mvc-input" rows="3" style="width:100%; font-family:monospace; font-size:11.5px;" placeholder="-----BEGIN OPENSSH PRIVATE KEY----- (leave blank to keep existing saved key)"></textarea>
+                            </div>
+                        </div>
+
+                        <!-- FTP / FTPS Fields -->
+                        <div id="mvcRemoteFields_ftp" class="mvc-remote-proto-panel" style="display:<?php echo $remote_type === 'ftp' ? 'block' : 'none'; ?>; margin-top:16px; padding:14px; background:#F8FAFC; border:1px solid #E2E8F0; border-radius:8px;">
+                            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:12px;">
+                                <div>
+                                    <label style="display:block; font-size:12px; font-weight:600; margin-bottom:4px;">FTP Host</label>
+                                    <input type="text" id="mvcRemoteFtpHost" class="mvc-input" style="width:100%;" placeholder="ftp.example.com" value="<?php echo esc_attr($remote_cfg['ftp_host'] ?? ''); ?>">
+                                </div>
+                                <div>
+                                    <label style="display:block; font-size:12px; font-weight:600; margin-bottom:4px;">FTP Port</label>
+                                    <input type="number" id="mvcRemoteFtpPort" class="mvc-input" style="width:100%;" min="1" max="65535" value="<?php echo esc_attr($remote_cfg['ftp_port'] ?? 21); ?>">
+                                </div>
+                                <div>
+                                    <label style="display:block; font-size:12px; font-weight:600; margin-bottom:4px;">FTP Username</label>
+                                    <input type="text" id="mvcRemoteFtpUser" class="mvc-input" style="width:100%;" value="<?php echo esc_attr($remote_cfg['ftp_user'] ?? ''); ?>">
+                                </div>
+                                <div>
+                                    <label style="display:block; font-size:12px; font-weight:600; margin-bottom:4px;">FTP Password <span id="mvcFtpPassSavedHint" style="font-weight:400; color:#15803D;"><?php echo !empty($remote_cfg['has_ftp_password']) ? '(Saved)' : ''; ?></span></label>
+                                    <input type="password" id="mvcRemoteFtpPassword" class="mvc-input" style="width:100%;" autocomplete="new-password" placeholder="Leave blank to keep saved password">
+                                </div>
+                                <div>
+                                    <label style="display:block; font-size:12px; font-weight:600; margin-bottom:4px;">Remote Folder</label>
+                                    <input type="text" id="mvcRemoteFtpPath" class="mvc-input" style="width:100%;" placeholder="/backups/mvcollege" value="<?php echo esc_attr($remote_cfg['ftp_remote_path'] ?? '/backups/mvcollege'); ?>">
+                                </div>
+                                <div style="display:flex; gap:14px; align-items:center; padding-top:20px;">
+                                    <label style="font-size:12.5px; display:flex; align-items:center; gap:5px; cursor:pointer;">
+                                        <input type="checkbox" id="mvcRemoteFtpSsl" <?php checked(!empty($remote_cfg['ftp_ssl'])); ?>> Use FTPS (TLS)
+                                    </label>
+                                    <label style="font-size:12.5px; display:flex; align-items:center; gap:5px; cursor:pointer;">
+                                        <input type="checkbox" id="mvcRemoteFtpPassive" <?php checked(!isset($remote_cfg['ftp_passive']) || !empty($remote_cfg['ftp_passive'])); ?>> Passive Mode
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- S3-Compatible Fields -->
+                        <div id="mvcRemoteFields_s3" class="mvc-remote-proto-panel" style="display:<?php echo $remote_type === 's3' ? 'block' : 'none'; ?>; margin-top:16px; padding:14px; background:#F8FAFC; border:1px solid #E2E8F0; border-radius:8px;">
+                            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:12px;">
+                                <div>
+                                    <label style="display:block; font-size:12px; font-weight:600; margin-bottom:4px;">Endpoint URL</label>
+                                    <input type="url" id="mvcRemoteS3Endpoint" class="mvc-input" style="width:100%;" placeholder="https://s3.ap-south-1.amazonaws.com" value="<?php echo esc_attr($remote_cfg['s3_endpoint'] ?? ''); ?>">
+                                </div>
+                                <div>
+                                    <label style="display:block; font-size:12px; font-weight:600; margin-bottom:4px;">Region</label>
+                                    <input type="text" id="mvcRemoteS3Region" class="mvc-input" style="width:100%;" placeholder="ap-south-1 (or auto for R2)" value="<?php echo esc_attr($remote_cfg['s3_region'] ?? 'us-east-1'); ?>">
+                                </div>
+                                <div>
+                                    <label style="display:block; font-size:12px; font-weight:600; margin-bottom:4px;">Bucket Name</label>
+                                    <input type="text" id="mvcRemoteS3Bucket" class="mvc-input" style="width:100%;" placeholder="mvcollege-backups" value="<?php echo esc_attr($remote_cfg['s3_bucket'] ?? ''); ?>">
+                                </div>
+                                <div>
+                                    <label style="display:block; font-size:12px; font-weight:600; margin-bottom:4px;">Object Key Prefix</label>
+                                    <input type="text" id="mvcRemoteS3Prefix" class="mvc-input" style="width:100%;" placeholder="mvcollege-prod" value="<?php echo esc_attr($remote_cfg['s3_prefix'] ?? 'mvcollege'); ?>">
+                                </div>
+                                <div>
+                                    <label style="display:block; font-size:12px; font-weight:600; margin-bottom:4px;">Access Key ID</label>
+                                    <input type="text" id="mvcRemoteS3AccessKey" class="mvc-input" style="width:100%;" value="<?php echo esc_attr($remote_cfg['s3_access_key'] ?? ''); ?>">
+                                </div>
+                                <div>
+                                    <label style="display:block; font-size:12px; font-weight:600; margin-bottom:4px;">Secret Access Key <span id="mvcS3SecretSavedHint" style="font-weight:400; color:#15803D;"><?php echo !empty($remote_cfg['has_s3_secret']) ? '(Saved)' : ''; ?></span></label>
+                                    <input type="password" id="mvcRemoteS3SecretKey" class="mvc-input" style="width:100%;" autocomplete="new-password" placeholder="Leave blank to keep saved secret">
+                                </div>
+                                <div style="display:flex; align-items:center; padding-top:20px;">
+                                    <label style="font-size:12.5px; display:flex; align-items:center; gap:5px; cursor:pointer;">
+                                        <input type="checkbox" id="mvcRemoteS3PathStyle" <?php checked(!isset($remote_cfg['s3_path_style']) || !empty($remote_cfg['s3_path_style'])); ?>> Path-Style Addressing (R2 / MinIO / B2)
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-top:16px;">
+                            <div id="mvcRemoteTestResult" style="font-size:12.5px; color:var(--mvc-text-muted);">
+                                <?php
+                                $last_remote = $backup_status['last_remote'] ?? null;
+                                if (is_array($last_remote) && !empty($last_remote['checked_at'])) {
+                                    $ok_r = !empty($last_remote['success']);
+                                    echo '<span style="color:' . ($ok_r ? '#15803D' : '#B91C1C') . '; font-weight:600;">Last off-site sync (' . esc_html($last_remote['checked_at']) . '): ' . ($ok_r ? '✅ ' . esc_html($last_remote['target'] ?? 'Synced') : '❌ ' . esc_html($last_remote['error'] ?? 'Failed')) . '</span>';
+                                } else {
+                                    echo 'Local backups always complete even if remote sync fails; failed transfers can be retried below.';
+                                }
+                                ?>
+                            </div>
+                            <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                                <button type="button" id="mvcTestRemoteBackupBtn" class="mvc-btn mvc-btn-outline">🧪 Test Remote Connection</button>
+                                <button type="submit" id="mvcSaveRemoteBackupBtn" class="mvc-btn mvc-btn-primary">💾 Save Remote Server Settings</button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Backup Archives Table -->
+                <div class="mvc-card" style="margin-bottom:20px;">
+                    <div class="mvc-card-header">
+                        <h3 class="mvc-card-title">📦 Stored Backup Archives</h3>
+                        <button type="button" id="mvcRefreshBackupsBtn" class="mvc-btn mvc-btn-outline" style="font-size:12px; padding:5px 12px;">↻ Refresh List</button>
+                    </div>
+                    <div class="mvc-table-responsive">
+                        <table class="mvc-table">
+                            <thead>
+                                <tr>
+                                    <th>Tier</th>
+                                    <th>Bundle ID &amp; Date</th>
+                                    <th>Trigger / Method</th>
+                                    <th>DB Size</th>
+                                    <th>Website Files</th>
+                                    <th>Remote Sync</th>
+                                    <th style="text-align:right;">Secure Downloads &amp; Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="mvcBackupsTableBody">
+                                <tr><td colspan="7" style="text-align:center; padding:30px;">Loading backup archives...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Linux Crontab Info -->
+                <div class="mvc-card" style="padding:20px; border-left:4px solid #002147;">
+                    <h3 style="margin:0 0 8px; font-size:14.5px; color:var(--mvc-navy); font-weight:700;">🕒 Server Crontab Commands (Zero-Timeout Production Scheduling)</h3>
+                    <p style="font-size:12.5px; color:var(--mvc-text-muted); margin:0 0 10px;">
+                        WP-Cron schedules are already active, and for guaranteed exact-time execution without HTTP timeouts on full ~1.3 GB archives, add these 3 lines to your server <code>crontab -e</code>:
+                    </p>
+                    <pre style="background:#0f172a; color:#e2e8f0; padding:14px; border-radius:8px; font-size:12px; overflow-x:auto; margin:0;">0 2 * * * php <?php echo esc_html($backup_status['runner_path']); ?> --tier=daily >/dev/null 2>&amp;1
+0 3 * * 0 php <?php echo esc_html($backup_status['runner_path']); ?> --tier=weekly >/dev/null 2>&amp;1
+0 4 1 * * php <?php echo esc_html($backup_status['runner_path']); ?> --tier=monthly >/dev/null 2>&amp;1</pre>
+                    <div style="font-size:11.5px; color:var(--mvc-text-muted); margin-top:8px;">
+                        Protected vault path: <code><?php echo esc_html($backup_status['storage_path']); ?></code> (HTTP access blocked via <code>.htaccess</code>; downloads require Administrator authentication).
                     </div>
                 </div>
             </div>

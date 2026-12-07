@@ -173,6 +173,41 @@ if (defined('WP_CLI') && WP_CLI) {
                 WP_CLI::error('Capability verification failed for one or more roles.');
             }
         }
+
+        /**
+         * Run a complete website & database backup for daily, weekly, or monthly tier.
+         *
+         * ## OPTIONS
+         *
+         * [--tier=<tier>]
+         * : Backup tier (daily, weekly, monthly). Default: daily.
+         *
+         * [--scope=<scope>]
+         * : Backup scope (full, db_only). Default: full.
+         *
+         * ## EXAMPLES
+         *
+         *     wp mvc backup --tier=daily
+         */
+        public function backup($args, $assoc_args) {
+            $tier  = isset($assoc_args['tier']) ? strtolower($assoc_args['tier']) : 'daily';
+            $scope = isset($assoc_args['scope']) ? strtolower($assoc_args['scope']) : 'full';
+            if (!function_exists('mvc_run_backup')) {
+                WP_CLI::error('Backup engine is not loaded.');
+            }
+            $res = mvc_run_backup($tier, $scope, 'wp_cli');
+            if (is_wp_error($res)) {
+                WP_CLI::error($res->get_error_message());
+            }
+            WP_CLI::success(sprintf(
+                '%s backup complete (%s): DB %s + Files %s in %ss',
+                ucfirst($tier),
+                $res['id'],
+                size_format($res['db_size']),
+                size_format($res['files_size']),
+                $res['duration_sec']
+            ));
+        }
     }
 
     WP_CLI::add_command('mvc', 'MVC_CLI_Command');

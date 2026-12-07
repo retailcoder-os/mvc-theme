@@ -52,8 +52,10 @@ function mvc_render_department_details_page() {
                 }
                 $dept_faculty_map[$slug][] = $f;
 
-                $is_hod = (int) get_field('is_department_head', $f->ID);
-                if ($is_hod === 1 && !isset($dept_hod_map[$slug])) {
+                $is_hod = function_exists('mvc_is_faculty_post_hod')
+                    ? mvc_is_faculty_post_hod($f->ID, $t->term_id)
+                    : ((int) get_field('is_department_head', $f->ID) === 1);
+                if ($is_hod && !isset($dept_hod_map[$slug])) {
                     $dept_hod_map[$slug] = $f;
                 }
             }
@@ -1290,14 +1292,28 @@ function mvc_render_department_details_page() {
                         $about = get_field('about_text', $d_id);
                         $short_desc = !empty($about) ? wp_trim_words(wp_strip_all_tags($about), 22) : 'Cultivating academic excellence, scholarly depth, and intellectual inquiry under NEP 2020.';
 
-                        $hod_post = isset($dept_hod_map[$d_slug]) ? $dept_hod_map[$d_slug] : null;
-                        $faculty_list = isset($dept_faculty_map[$d_slug]) ? $dept_faculty_map[$d_slug] : array();
+                        $d_links = wp_get_object_terms($d_id, 'dept_link');
+                        $match_slug = (!empty($d_links) && !is_wp_error($d_links)) ? $d_links[0]->slug : $d_slug;
+
+                        $hod_post = isset($dept_hod_map[$match_slug]) ? $dept_hod_map[$match_slug] : (isset($dept_hod_map[$d_slug]) ? $dept_hod_map[$d_slug] : null);
+                        $hod_info = null;
+                        if ($hod_post) {
+                            $hod_info = array(
+                                'name'     => $hod_post->post_title,
+                                'photo'    => get_the_post_thumbnail_url($hod_post->ID, 'thumbnail') ?: '',
+                                'monogram' => mvc_get_faculty_monogram($hod_post->post_title),
+                            );
+                        } elseif (function_exists('mvc_get_department_hod_data')) {
+                            $hod_info = mvc_get_department_hod_data($d_id, $match_slug ?: $d_slug);
+                        }
+
+                        $faculty_list = isset($dept_faculty_map[$match_slug]) ? $dept_faculty_map[$match_slug] : (isset($dept_faculty_map[$d_slug]) ? $dept_faculty_map[$d_slug] : array());
                         $f_count = count($faculty_list);
                     ?>
                         <article class="mvc-hub-dept-card" 
                                  data-faculty-group="<?php echo esc_attr($fg_slug); ?>"
                                  data-title="<?php echo esc_attr(strtolower($d_title . ' ' . $d_hi)); ?>"
-                                 data-hod="<?php echo esc_attr(strtolower($hod_post ? $hod_post->post_title : '')); ?>">
+                                 data-hod="<?php echo esc_attr(strtolower($hod_info ? $hod_info['name'] : '')); ?>">
                             
                             <div>
                                 <div class="mvc-hub-card-header">
@@ -1326,21 +1342,18 @@ function mvc_render_department_details_page() {
                                     <span class="mvc-hub-metric-chip">👨‍🏫 <?php echo esc_html($f_count); ?> Faculty</span>
                                 </div>
 
-                                <?php if ($hod_post) : 
-                                    $hod_photo = get_the_post_thumbnail_url($hod_post->ID, 'thumbnail');
-                                    $hod_mono = mvc_get_faculty_monogram($hod_post->post_title);
-                                ?>
+                                <?php if ($hod_info) : ?>
                                     <div class="mvc-hub-hod-spotlight">
                                         <div class="mvc-hub-hod-avatar" aria-hidden="true">
-                                            <?php if (!empty($hod_photo)) : ?>
-                                                <img src="<?php echo esc_url($hod_photo); ?>" alt="<?php echo esc_attr($hod_post->post_title); ?>" loading="lazy">
+                                            <?php if (!empty($hod_info['photo'])) : ?>
+                                                <img src="<?php echo esc_url($hod_info['photo']); ?>" alt="<?php echo esc_attr($hod_info['name']); ?>" loading="lazy">
                                             <?php else : ?>
-                                                <span><?php echo esc_html($hod_mono); ?></span>
+                                                <span><?php echo esc_html($hod_info['monogram']); ?></span>
                                             <?php endif; ?>
                                         </div>
                                         <div class="mvc-hub-hod-info">
                                             <span class="mvc-hub-hod-role">👑 Head of Department</span>
-                                            <span class="mvc-hub-hod-name"><?php echo esc_html($hod_post->post_title); ?></span>
+                                            <span class="mvc-hub-hod-name"><?php echo esc_html($hod_info['name']); ?></span>
                                         </div>
                                     </div>
                                 <?php endif; ?>

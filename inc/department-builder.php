@@ -271,22 +271,28 @@ function mvc_render_department_page($post_or_slug = null) {
     ));
     $faculty_posts = $faculty_query->posts;
 
+    $dept_term_id = (!empty($dept_terms) && !is_wp_error($dept_terms)) ? (int) $dept_terms[0]->term_id : 0;
+
     // Sort: HOD first
     $hod_post = null;
     if (!empty($faculty_posts)) {
-        usort($faculty_posts, function($a, $b) {
-            $hod_a = (int) get_field('is_department_head', $a->ID);
-            $hod_b = (int) get_field('is_department_head', $b->ID);
+        usort($faculty_posts, function($a, $b) use ($dept_term_id) {
+            $hod_a = function_exists('mvc_is_faculty_post_hod') ? (mvc_is_faculty_post_hod($a->ID, $dept_term_id) ? 1 : 0) : (int) get_field('is_department_head', $a->ID);
+            $hod_b = function_exists('mvc_is_faculty_post_hod') ? (mvc_is_faculty_post_hod($b->ID, $dept_term_id) ? 1 : 0) : (int) get_field('is_department_head', $b->ID);
             if ($hod_a !== $hod_b) {
                 return $hod_b <=> $hod_a;
             }
             return strcmp($a->post_title, $b->post_title);
         });
 
-        if ((int) get_field('is_department_head', $faculty_posts[0]->ID) === 1) {
+        $first_is_hod = function_exists('mvc_is_faculty_post_hod')
+            ? mvc_is_faculty_post_hod($faculty_posts[0]->ID, $dept_term_id)
+            : ((int) get_field('is_department_head', $faculty_posts[0]->ID) === 1);
+        if ($first_is_hod) {
             $hod_post = $faculty_posts[0];
         }
     }
+    $resolved_hod_data = function_exists('mvc_get_department_hod_data') ? mvc_get_department_hod_data($dept_id, $dept_term_slug) : null;
     $faculty_count = count($faculty_posts);
 
     // 3. Query Real Departmental Notices
@@ -1446,16 +1452,30 @@ function mvc_render_department_page($post_or_slug = null) {
                     </div>
 
 
+                    <?php if (!empty($resolved_hod_data)) : ?>
+                        <div class="mvc-advisory-note-bar" style="background:#FFFBEB; border:1px solid #FDE68A; color:#78350F; margin-bottom:18px; display:flex; align-items:center; gap:12px;">
+                            <span style="font-size:20px;">👑</span>
+                            <div>
+                                <strong>Head of Department (HOD):</strong> <?php echo esc_html($resolved_hod_data['name']); ?>
+                                <?php if (!empty($resolved_hod_data['email'])) : ?>
+                                    &bull; <a href="mailto:<?php echo esc_attr($resolved_hod_data['email']); ?>" style="color:#002147; font-weight:700; text-decoration:underline;"><?php echo esc_html($resolved_hod_data['email']); ?></a>
+                                <?php endif; ?>
+                            </div>
+                        </div>
+                    <?php endif; ?>
+
                     <?php if (!empty($faculty_posts)) : ?>
                         <div class="mvc-faculty-cards-flow">
                             <?php
                             foreach ($faculty_posts as $fp) :
                                 $f_id = $fp->ID;
                                 $f_name = $fp->post_title;
-                                $f_desig = get_field('designation', $f_id) ?: 'Assistant Professor';
-                                $f_qual = get_field('qualification', $f_id) ?: 'M.A., Ph.D.';
-                                $f_email = get_field('email', $f_id) ?: '';
-                                $is_hod = (bool) get_field('is_department_head', $f_id);
+                                $f_desig = get_field('designation', $f_id) ?: get_post_meta($f_id, 'designation', true) ?: 'Assistant Professor';
+                                $f_qual = get_field('qualification', $f_id) ?: get_post_meta($f_id, 'qualification', true) ?: 'M.A., Ph.D.';
+                                $f_email = get_field('email', $f_id) ?: get_post_meta($f_id, 'email', true) ?: '';
+                                $is_hod = function_exists('mvc_is_faculty_post_hod')
+                                    ? mvc_is_faculty_post_hod($f_id, $dept_term_id)
+                                    : (bool) get_field('is_department_head', $f_id);
                                 $f_photo = get_the_post_thumbnail_url($f_id, 'medium');
                                 $f_mono = mvc_get_faculty_monogram($f_name);
                                 ?>

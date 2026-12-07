@@ -54,7 +54,7 @@ function mvc_enqueue_command_center_assets($hook) {
     // Enqueue native WP media modal for document & file attachments
     wp_enqueue_media();
 
-    $ver = '2.2.1';
+    $ver = '2.3.2';
     $base_url = get_stylesheet_directory_uri() . '/inc/admin/command-center/assets';
 
     // Google Fonts for 10/10 Executive Typography
@@ -214,7 +214,10 @@ function mvc_ajax_handle_admin_test_email() {
     }
 
     $college_name = mvc_get_global_setting('college_name', 'Maharshi Vishwamitra Mahavidyalaya, Buxar');
-    $subject = sprintf('⚡ [%s] Outgoing SMTP Deliverability Test Successful', 'M.V. College');
+    $smtp_cfg     = function_exists('mvc_get_centralized_smtp_config') ? mvc_get_centralized_smtp_config() : array();
+    $from_email   = !empty($smtp_cfg['from_email']) ? $smtp_cfg['from_email'] : 'notification@retailcoder.com';
+    $smtp_host    = !empty($smtp_cfg['host']) ? $smtp_cfg['host'] . ':' . ($smtp_cfg['port'] ?? 587) : 'smtp.zoho.in:587';
+    $subject      = sprintf('⚡ [%s] Outgoing SMTP Deliverability Test Successful', 'M.V. College');
 
     $message = '
     <!DOCTYPE html>
@@ -241,13 +244,14 @@ function mvc_ajax_handle_admin_test_email() {
                 <div class="badge">✓ OUTGOING SMTP PIPELINE OPERATIONAL</div>
                 <h3 style="margin:0 0 10px 0; color:#002147; font-size:17px;">Email Transport Verification Confirmed</h3>
                 <p style="font-size:14px; color:#475569; line-height:1.5; margin:0 0 16px 0;">
-                    This transmission confirms that your collegiate SMTP gateway is communicating properly with the mail server.
-                    Transactional messages (One-Time Password codes, student grievance resolution notices, and admissions alerts) are successfully delivering to external inboxes.
+                    This transmission confirms that your collegiate Zoho SMTP gateway is communicating properly with the mail server.
+                    Transactional messages (One-Time Password codes, student grievance resolution notices, backup alerts, and admissions alerts) are delivering normally.
                 </p>
                 <div class="meta">
                     <strong>Transmission Details:</strong><br>
+                    &bull; Sender Identity: <code>' . esc_html($from_email) . '</code><br>
                     &bull; Recipient Destination: <code>' . esc_html($email) . '</code><br>
-                    &bull; Outgoing Mailer Engine: <code>' . esc_html(ucfirst(get_option('wp_mail_smtp')['mail']['mailer'] ?? 'WP Mail SMTP')) . '</code><br>
+                    &bull; Outgoing SMTP Gateway: <code>' . esc_html($smtp_host) . '</code><br>
                     &bull; Timestamp: <code>' . current_time('mysql') . ' (IST)</code>
                 </div>
             </div>
@@ -274,13 +278,14 @@ function mvc_ajax_handle_admin_test_email() {
     }
 
     if ($sent) {
-        $provider_label = $via_fallback ? ' (via Zoho SMTP Fallback - RC:Echo Via MV College)' : '';
+        $provider_label = $via_fallback ? ' via Zoho SMTP Fallback (' . esc_html($from_email) . ')' : ' via ' . esc_html($from_email) . ' (' . esc_html($smtp_host) . ')';
         wp_send_json_success(array(
-            'message' => '✓ Live test email dispatched successfully to ' . esc_html($email) . $provider_label . '! Check your inbox.'
+            'message' => '✓ Live test email dispatched successfully to ' . esc_html($email) . $provider_label . '!'
         ));
     } else {
+        $last_err = get_option('mvc_last_smtp_error', '');
         wp_send_json_error(array(
-            'message' => 'Failed to dispatch email. Please click "Configure SMTP Server Settings" to verify your SMTP host, port, or password.'
+            'message' => 'Failed to dispatch email.' . ($last_err ? ' Detail: ' . esc_html($last_err) : ' Please verify Zoho SMTP host, port, username, and App Password above.')
         ));
     }
 }

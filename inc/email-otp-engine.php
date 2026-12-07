@@ -56,12 +56,15 @@ function mvc_send_otp_email($recipient_email, $otp_code) {
     $college_name = mvc_get_global_setting('college_name', 'Maharshi Vishwamitra Mahavidyalaya, Buxar');
     $subject = sprintf('[%s] Your 6-Digit Verification Code: %s', 'M.V. College, Buxar', $otp_code);
 
-    $from_email = mvc_get_principal_email();
+    $smtp_cfg   = function_exists('mvc_get_centralized_smtp_config') ? mvc_get_centralized_smtp_config() : array();
+    $reply_to   = mvc_get_principal_email();
+    $from_email = !empty($smtp_cfg['from_email']) ? $smtp_cfg['from_email'] : $reply_to;
+    $from_name  = !empty($smtp_cfg['from_name']) ? $smtp_cfg['from_name'] : $college_name;
 
     $headers = array(
         'Content-Type: text/html; charset=UTF-8',
-        'From: ' . esc_html($college_name) . ' <' . sanitize_email($from_email) . '>',
-        'Reply-To: ' . sanitize_email($from_email)
+        'From: ' . esc_html($from_name) . ' <' . sanitize_email($from_email) . '>',
+        'Reply-To: ' . sanitize_email($reply_to)
     );
 
     $message = '

@@ -56,16 +56,20 @@ add_action('acf/init', function() {
 
 // Add Email & SMTP Gateway Shortcut Submenu (Zoho Compatible)
 add_action('admin_menu', function() {
-    $target_page = 'admin.php?page=wp-mail-smtp';
-    if (function_exists('is_plugin_active') && is_plugin_active('zoho-mail/zohoMail.php')) {
-        $target_page = 'admin.php?page=zmail-integ-settings';
-    }
+    $target_page = 'admin.php?page=college-global-settings#mvc-smtp-settings';
     add_submenu_page(
         'college-global-settings',
         __('Institutional Email & Zoho SMTP Gateway', 'mvc-child'),
         __('📧 Email & Zoho SMTP Gateway', 'mvc-child'),
         'manage_options',
         $target_page
+    );
+    add_submenu_page(
+        'college-global-settings',
+        __('Website & Database Backups', 'mvc-child'),
+        __('💾 Daily/Weekly/Monthly Backups', 'mvc-child'),
+        'manage_options',
+        'admin.php?page=mvc-command-center&section=backups'
     );
 }, 99);
 

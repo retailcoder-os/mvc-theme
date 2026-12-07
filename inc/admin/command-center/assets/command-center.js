@@ -99,6 +99,7 @@
         per_page: 20,
         search: '',
         status: 'all',
+        dept: '',
         totalPages: 1,
         totalRecords: 0,
         isLoading: false
@@ -137,10 +138,13 @@
         initGlobalListeners();
         initUpdateLockToggle();
         initMaintenanceModeToggle();
+        initSmtpConfigForm();
+        initBackupsDesk();
         initGrievanceDeskEvents();
         initQuickNoticeForm();
         initQuickEventForm();
         initQuickTenderForm();
+        initDepartmentsHodDesk();
 
         // Expose global navigation helpers for robust DOM calls
         window.mvcSwitchSection = switchSection;
@@ -726,6 +730,8 @@
             loadMyDepartmentData();
         } else if (sectionId === 'content-desk') {
             loadContentDeskData();
+        } else if (sectionId === 'backups') {
+            loadBackupsData();
         }
     }
 
@@ -1547,6 +1553,8 @@
             { title: 'Scholar Accounts Desk', type: 'Section', icon: '👥', action: () => switchSection('accounts') },
             { title: 'Academic Departments & HODs', type: 'Section', icon: '🏛️', action: () => switchSection('departments') },
             { title: 'Institutional Audit Log', type: 'Section', icon: '📜', action: () => switchSection('audit-log') },
+            { title: 'Backups & Recovery (Daily/Weekly/Monthly)', type: 'Section', icon: '💾', action: () => switchSection('backups') },
+            { title: 'Command Center & SMTP Settings', type: 'Section', icon: '⚙️', action: () => switchSection('settings') },
             { title: 'NAAC Quality Suite', type: 'Link', icon: '🏆', url: state.urls.naac_suite },
             { title: 'Add New Institutional Notice', type: 'Action', icon: '📢', url: state.urls.notices_add },
             { title: 'Add New Campus Event', type: 'Action', icon: '📅', url: state.urls.events_add },
@@ -1714,11 +1722,12 @@
     // =========================================================================
     // UNIVERSAL CONTENT DESK CONTROLLERS & ENGINE
     // =========================================================================
-    function openContentDesk(cpt, page = 1, search = '', status = 'all') {
+    function openContentDesk(cpt, page = 1, search = '', status = 'all', dept = '') {
         deskState.cpt = cpt || 'notice';
         deskState.page = page;
         deskState.search = search;
         deskState.status = status;
+        deskState.dept = dept || '';
 
         const meta = cptMeta[deskState.cpt] || {
             title: `📋 ${deskState.cpt.toUpperCase()} Desk`,
@@ -1791,7 +1800,8 @@
                 type: deskState.cpt,
                 paged: deskState.page,
                 search: deskState.search,
-                status: deskState.status
+                status: deskState.status,
+                dept: deskState.dept || ''
             });
 
             const res = await mvcApi(`/content-list?${queryParams.toString()}`);
@@ -1848,6 +1858,9 @@
                 }
 
                 let metaDetails = [];
+                if (item.is_hod) {
+                    metaDetails.push(`<span class="mvc-badge" style="background:#FEF3C7; color:#92400E; font-weight:700; font-size:11px;">👑 HOD</span>`);
+                }
                 if (item.memo_no) {
                     metaDetails.push(`<span class="mvc-memo-badge">Memo: ${escapeHtml(item.memo_no)}</span>`);
                 }
@@ -1862,6 +1875,10 @@
                 if (item.thumb) {
                     thumbHtml = `<img src="${escapeHtml(item.thumb)}" alt="" style="width: 44px; height: 44px; min-width: 44px; object-fit: cover; border-radius: 6px; border: 1px solid var(--mvc-border); box-shadow: 0 1px 3px rgba(0,0,0,0.08);">`;
                 }
+
+                const hodActionBtn = (item.post_type === 'faculty')
+                    ? `<button type="button" class="mvc-desk-btn-sm mvc-toggle-faculty-hod-btn" data-id="${item.id}" data-next-hod="${item.is_hod ? '0' : '1'}" style="background:${item.is_hod ? '#FEF3C7' : '#F8FAFC'}; color:${item.is_hod ? '#92400E' : '#334155'}; border:1px solid #CBD5E1; cursor:pointer;">${item.is_hod ? '👑 HOD' : '☆ Set HOD'}</button>`
+                    : '';
 
                 html += `
                     <tr>
@@ -1885,6 +1902,7 @@
                         </td>
                         <td data-col="Actions" style="text-align: right;">
                             <div class="mvc-desk-actions">
+                                ${hodActionBtn}
                                 <a href="${escapeHtml(item.view_url)}" target="_blank" rel="noopener" class="mvc-desk-btn-sm mvc-desk-btn-view" title="Open Public Page in New Tab">
                                     <span class="dashicons dashicons-external" style="font-size:12px; width:12px; height:12px;"></span>
                                     <span>View</span>
@@ -1900,6 +1918,22 @@
             });
 
             tableBody.innerHTML = html;
+
+            tableBody.querySelectorAll('.mvc-toggle-faculty-hod-btn').forEach(btn => {
+                btn.addEventListener('click', async () => {
+                    const id = btn.getAttribute('data-id');
+                    const nextHod = btn.getAttribute('data-next-hod') === '1';
+                    btn.disabled = true;
+                    try {
+                        const r = await mvcApi(`/faculty/${id}/hod`, { method: 'POST', body: { is_hod: nextHod } });
+                        showToast(r.message || 'Updated HOD designation');
+                        loadContentDeskData();
+                    } catch (err) {
+                        showToast(err.message || 'Failed to update HOD designation', 'danger');
+                        btn.disabled = false;
+                    }
+                });
+            });
 
         } catch (err) {
             console.error('[MVC Content Desk Load Error]', err);
@@ -2058,6 +2092,480 @@
         });
     }
 
+    function initSmtpConfigForm() {
+        const form = document.getElementById('mvcSmtpConfigForm');
+        const cutoverBtn = document.getElementById('mvcSmtpCutoverPrincipalBtn');
+
+        if (cutoverBtn) {
+            cutoverBtn.addEventListener('click', () => {
+                const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
+                setVal('mvcCcSmtpMode', 'smtp');
+                setVal('mvcCcSmtpHost', 'smtp.zoho.in');
+                setVal('mvcCcSmtpPort', '587');
+                setVal('mvcCcSmtpEncryption', 'tls');
+                setVal('mvcCcSmtpUser', 'principal@mvcollege.ac.in');
+                setVal('mvcCcSmtpFromEmail', 'principal@mvcollege.ac.in');
+                setVal('mvcCcSmtpFromName', 'M.V. College, Buxar');
+                setVal('mvcCcSmtpReplyTo', 'principal@mvcollege.ac.in');
+                const testRecipient = document.getElementById('mvc_test_mail_recipient');
+                if (testRecipient) testRecipient.value = 'principal@mvcollege.ac.in';
+                showToast('Filled Zoho Mail defaults for principal@mvcollege.ac.in — enter App Password and click Save.');
+            });
+        }
+
+        if (!form) return;
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('mvcSaveSmtpBtn');
+            const feedback = document.getElementById('mvcSmtpSaveFeedback');
+            if (btn) {
+                btn.disabled = true;
+                btn.innerText = 'Saving SMTP...';
+            }
+            if (feedback) {
+                feedback.innerText = '';
+            }
+
+            try {
+                const payload = {
+                    enabled: !!document.getElementById('mvcCcSmtpEnabled')?.checked,
+                    mode: document.getElementById('mvcCcSmtpMode')?.value || 'smtp',
+                    host: (document.getElementById('mvcCcSmtpHost')?.value || '').trim(),
+                    port: parseInt(document.getElementById('mvcCcSmtpPort')?.value || '587', 10),
+                    encryption: document.getElementById('mvcCcSmtpEncryption')?.value || 'tls',
+                    username: (document.getElementById('mvcCcSmtpUser')?.value || '').trim(),
+                    password: document.getElementById('mvcCcSmtpPass')?.value || '',
+                    from_email: (document.getElementById('mvcCcSmtpFromEmail')?.value || '').trim(),
+                    from_name: (document.getElementById('mvcCcSmtpFromName')?.value || '').trim(),
+                    reply_to: (document.getElementById('mvcCcSmtpReplyTo')?.value || '').trim(),
+                    force_from: !!document.getElementById('mvcCcSmtpForceFrom')?.checked
+                };
+
+                const res = await mvcApi('/settings/smtp', { method: 'POST', body: payload });
+                if (res && res.success) {
+                    const cfg = res.config || {};
+                    const fromEl = document.getElementById('mvcSmtpSummaryFrom');
+                    const hostEl = document.getElementById('mvcSmtpSummaryHost');
+                    const badgeEl = document.getElementById('mvcSmtpStatusBadge');
+                    if (fromEl && cfg.from_email) fromEl.innerText = cfg.from_email;
+                    if (hostEl && cfg.host) hostEl.innerText = `${cfg.host}:${cfg.port} (${String(cfg.encryption || 'tls').toUpperCase()})`;
+                    if (badgeEl) {
+                        badgeEl.className = (cfg.enabled && cfg.has_password) ? 'mvc-badge mvc-badge-publish' : 'mvc-badge mvc-badge-warning';
+                        badgeEl.innerText = (cfg.enabled && cfg.has_password) ? `⚡ Zoho SMTP Active (${cfg.host}:${cfg.port})` : '⚠️ SMTP Password Needed';
+                    }
+                    const passEl = document.getElementById('mvcCcSmtpPass');
+                    if (passEl) passEl.value = '';
+                    if (feedback) {
+                        feedback.style.color = '#166534';
+                        feedback.innerText = '✓ ' + (res.message || 'Zoho SMTP settings saved.');
+                    }
+                    showToast(res.message || 'Zoho SMTP settings saved.');
+                }
+            } catch (err) {
+                if (feedback) {
+                    feedback.style.color = '#B91C1C';
+                    feedback.innerText = '⚠️ ' + (err.message || 'Failed to save SMTP settings.');
+                }
+                showToast(err.message || 'Failed to save SMTP settings', 'danger');
+            } finally {
+                if (btn) {
+                    btn.disabled = false;
+                    btn.innerText = '💾 Save Zoho SMTP Settings';
+                }
+            }
+        });
+    }
+
+    function initBackupsDesk() {
+        const settingsForm = document.getElementById('mvcBackupSettingsForm');
+        const refreshBtn = document.getElementById('mvcRefreshBackupsBtn');
+
+        if (refreshBtn) {
+            refreshBtn.addEventListener('click', () => loadBackupsData());
+        }
+
+        document.querySelectorAll('.mvc-run-backup-btn').forEach(btn => {
+            btn.addEventListener('click', async () => {
+                const tier = btn.getAttribute('data-tier') || 'daily';
+                const scope = btn.getAttribute('data-scope') || 'full';
+                const fb = document.getElementById('mvcBackupActionFeedback');
+                const origText = btn.innerText;
+
+                document.querySelectorAll('.mvc-run-backup-btn').forEach(b => { b.disabled = true; });
+                btn.innerText = '⏳ Running...';
+
+                if (fb) {
+                    fb.style.display = 'block';
+                    fb.style.background = '#EFF6FF';
+                    fb.style.color = '#1E40AF';
+                    fb.style.border = '1px solid #BFDBFE';
+                    fb.innerText = `⏳ Creating ${tier} ${scope === 'db_only' ? 'database' : 'complete website + database'} backup... This may take a minute for ~1.3 GB.`;
+                }
+
+                try {
+                    const res = await mvcApi('/backups/run', { method: 'POST', body: { tier, scope } });
+                    if (fb) {
+                        fb.style.background = '#ECFDF5';
+                        fb.style.color = '#065F46';
+                        fb.style.border = '1px solid #6EE7B7';
+                        fb.innerText = '✅ ' + (res.message || 'Backup completed successfully.');
+                    }
+                    showToast(res.message || 'Backup completed.');
+                    loadBackupsData();
+                } catch (err) {
+                    if (fb) {
+                        fb.style.background = '#FEF2F2';
+                        fb.style.color = '#991B1B';
+                        fb.style.border = '1px solid #F87171';
+                        fb.innerText = '⚠️ Backup Error: ' + (err.message || 'Backup failed');
+                    }
+                    showToast(err.message || 'Backup failed', 'danger');
+                } finally {
+                    document.querySelectorAll('.mvc-run-backup-btn').forEach(b => { b.disabled = false; });
+                    btn.innerText = origText;
+                }
+            });
+        });
+
+        if (settingsForm) {
+            settingsForm.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const btn = document.getElementById('mvcSaveBackupSettingsBtn');
+                const fb = document.getElementById('mvcBackupSettingsFeedback');
+                if (btn) {
+                    btn.disabled = true;
+                    btn.innerText = 'Saving...';
+                }
+
+                try {
+                    const payload = {
+                        daily_enabled: !!document.getElementById('mvcBackupDailyEnabled')?.checked,
+                        daily_retention: parseInt(document.getElementById('mvcBackupDailyRetention')?.value || '7', 10),
+                        weekly_enabled: !!document.getElementById('mvcBackupWeeklyEnabled')?.checked,
+                        weekly_retention: parseInt(document.getElementById('mvcBackupWeeklyRetention')?.value || '4', 10),
+                        monthly_enabled: !!document.getElementById('mvcBackupMonthlyEnabled')?.checked,
+                        monthly_retention: parseInt(document.getElementById('mvcBackupMonthlyRetention')?.value || '12', 10),
+                        notify_email: (document.getElementById('mvcBackupNotifyEmail')?.value || '').trim(),
+                        notify_on_failure: !!document.getElementById('mvcBackupNotifyFail')?.checked,
+                        notify_on_success: !!document.getElementById('mvcBackupNotifySuccess')?.checked,
+                        exclude_cache: !!document.getElementById('mvcBackupExcludeCache')?.checked
+                    };
+                    const res = await mvcApi('/backups/settings', { method: 'POST', body: payload });
+                    if (fb) {
+                        fb.style.color = '#166534';
+                        fb.innerText = '✓ ' + (res.message || 'Backup policy saved.');
+                    }
+                    showToast(res.message || 'Backup policy saved.');
+                    loadBackupsData();
+                } catch (err) {
+                    if (fb) {
+                        fb.style.color = '#B91C1C';
+                        fb.innerText = '⚠️ ' + (err.message || 'Failed to save policy.');
+                    }
+                    showToast(err.message || 'Failed to save policy', 'danger');
+                } finally {
+                    if (btn) {
+                        btn.disabled = false;
+                        btn.innerText = '💾 Save Backup Policy';
+                    }
+                }
+            });
+        }
+
+        const remoteTypeSelect = document.getElementById('mvcRemoteType');
+        function toggleRemoteProtoPanels() {
+            const proto = remoteTypeSelect ? remoteTypeSelect.value : 'none';
+            const sshPanel = document.getElementById('mvcRemoteFields_ssh');
+            const ftpPanel = document.getElementById('mvcRemoteFields_ftp');
+            const s3Panel = document.getElementById('mvcRemoteFields_s3');
+            if (sshPanel) sshPanel.style.display = (proto === 'ssh_rsync' || proto === 'sftp') ? 'block' : 'none';
+            if (ftpPanel) ftpPanel.style.display = proto === 'ftp' ? 'block' : 'none';
+            if (s3Panel) s3Panel.style.display = proto === 's3' ? 'block' : 'none';
+        }
+        if (remoteTypeSelect) {
+            remoteTypeSelect.addEventListener('change', toggleRemoteProtoPanels);
+            toggleRemoteProtoPanels();
+        }
+
+        function collectRemoteConfigPayload() {
+            const tiers = [];
+            document.querySelectorAll('.mvc-remote-tier-cb:checked').forEach(cb => {
+                tiers.push(cb.value);
+            });
+            return {
+                remote_enabled: !!document.getElementById('mvcRemoteEnabled')?.checked,
+                remote_type: document.getElementById('mvcRemoteType')?.value || 'none',
+                remote_tiers: tiers,
+                ssh_host: document.getElementById('mvcRemoteSshHost')?.value.trim() || '',
+                ssh_port: parseInt(document.getElementById('mvcRemoteSshPort')?.value || '22', 10),
+                ssh_user: document.getElementById('mvcRemoteSshUser')?.value.trim() || '',
+                ssh_remote_path: document.getElementById('mvcRemoteSshPath')?.value.trim() || '/backups/mvcollege',
+                ssh_auth_type: document.getElementById('mvcRemoteSshAuthType')?.value || 'key',
+                ssh_key_path: document.getElementById('mvcRemoteSshKeyPath')?.value.trim() || '',
+                ssh_password: document.getElementById('mvcRemoteSshPassword')?.value || '',
+                ssh_private_key: document.getElementById('mvcRemoteSshPrivateKey')?.value || '',
+                ftp_host: document.getElementById('mvcRemoteFtpHost')?.value.trim() || '',
+                ftp_port: parseInt(document.getElementById('mvcRemoteFtpPort')?.value || '21', 10),
+                ftp_user: document.getElementById('mvcRemoteFtpUser')?.value.trim() || '',
+                ftp_password: document.getElementById('mvcRemoteFtpPassword')?.value || '',
+                ftp_remote_path: document.getElementById('mvcRemoteFtpPath')?.value.trim() || '/backups/mvcollege',
+                ftp_ssl: !!document.getElementById('mvcRemoteFtpSsl')?.checked,
+                ftp_passive: !!document.getElementById('mvcRemoteFtpPassive')?.checked,
+                s3_endpoint: document.getElementById('mvcRemoteS3Endpoint')?.value.trim() || '',
+                s3_region: document.getElementById('mvcRemoteS3Region')?.value.trim() || 'us-east-1',
+                s3_bucket: document.getElementById('mvcRemoteS3Bucket')?.value.trim() || '',
+                s3_prefix: document.getElementById('mvcRemoteS3Prefix')?.value.trim() || 'mvcollege',
+                s3_access_key: document.getElementById('mvcRemoteS3AccessKey')?.value.trim() || '',
+                s3_secret_key: document.getElementById('mvcRemoteS3SecretKey')?.value || '',
+                s3_path_style: !!document.getElementById('mvcRemoteS3PathStyle')?.checked,
+            };
+        }
+
+        const remoteForm = document.getElementById('mvcRemoteConfigForm');
+        if (remoteForm) {
+            remoteForm.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const btn = document.getElementById('mvcSaveRemoteBackupBtn');
+                const resultBox = document.getElementById('mvcRemoteTestResult');
+                if (btn) {
+                    btn.disabled = true;
+                    btn.innerText = 'Saving...';
+                }
+                try {
+                    const res = await mvcApi('/backups/remote', {
+                        method: 'POST',
+                        body: JSON.stringify(collectRemoteConfigPayload()),
+                    });
+                    showToast(res.message || 'Off-site remote backup settings saved!');
+                    if (resultBox) {
+                        resultBox.innerHTML = '<span style="color:#15803D; font-weight:600;">✅ Settings saved. You can test the connection before running a backup.</span>';
+                    }
+                    ['mvcRemoteSshPassword', 'mvcRemoteSshPrivateKey', 'mvcRemoteFtpPassword', 'mvcRemoteS3SecretKey'].forEach(id => {
+                        const el = document.getElementById(id);
+                        if (el) el.value = '';
+                    });
+                    loadBackupsData();
+                } catch (err) {
+                    showToast(err.message || 'Failed to save remote settings', 'danger');
+                    if (resultBox) {
+                        resultBox.innerHTML = `<span style="color:#B91C1C; font-weight:600;">❌ ${escapeHtml(err.message || 'Save failed')}</span>`;
+                    }
+                } finally {
+                    if (btn) {
+                        btn.disabled = false;
+                        btn.innerText = '💾 Save Remote Server Settings';
+                    }
+                }
+            });
+        }
+
+        const testRemoteBtn = document.getElementById('mvcTestRemoteBackupBtn');
+        if (testRemoteBtn) {
+            testRemoteBtn.addEventListener('click', async () => {
+                const resultBox = document.getElementById('mvcRemoteTestResult');
+                testRemoteBtn.disabled = true;
+                testRemoteBtn.innerText = '⏳ Testing...';
+                if (resultBox) {
+                    resultBox.innerHTML = '<span style="color:var(--mvc-text-muted);">Connecting to off-site server...</span>';
+                }
+                try {
+                    const res = await mvcApi('/backups/remote/test', {
+                        method: 'POST',
+                        body: JSON.stringify(collectRemoteConfigPayload()),
+                    });
+                    showToast(res.message || 'Remote connection succeeded!');
+                    if (resultBox) {
+                        resultBox.innerHTML = `<span style="color:#15803D; font-weight:600;">✅ ${escapeHtml(res.message || 'Connection verified.')}</span>`;
+                    }
+                } catch (err) {
+                    showToast(err.message || 'Remote connection test failed', 'danger');
+                    if (resultBox) {
+                        resultBox.innerHTML = `<span style="color:#B91C1C; font-weight:600;">❌ ${escapeHtml(err.message || 'Connection test failed')}</span>`;
+                    }
+                } finally {
+                    testRemoteBtn.disabled = false;
+                    testRemoteBtn.innerText = '🧪 Test Remote Connection';
+                }
+            });
+        }
+    }
+
+    function applyRemoteSummaryToForm(remote) {
+        if (!remote) return;
+        const setVal = (id, val) => {
+            const el = document.getElementById(id);
+            if (el && val !== undefined && val !== null) el.value = val;
+        };
+        const setChk = (id, val) => {
+            const el = document.getElementById(id);
+            if (el) el.checked = !!val;
+        };
+        setChk('mvcRemoteEnabled', remote.remote_enabled);
+        setVal('mvcRemoteType', remote.remote_type || 'none');
+        const activeTiers = Array.isArray(remote.remote_tiers) ? remote.remote_tiers : ['daily', 'weekly', 'monthly'];
+        document.querySelectorAll('.mvc-remote-tier-cb').forEach(cb => {
+            cb.checked = activeTiers.includes(cb.value);
+        });
+        setVal('mvcRemoteSshHost', remote.ssh_host || '');
+        setVal('mvcRemoteSshPort', remote.ssh_port || 22);
+        setVal('mvcRemoteSshUser', remote.ssh_user || '');
+        setVal('mvcRemoteSshPath', remote.ssh_remote_path || '/backups/mvcollege');
+        setVal('mvcRemoteSshAuthType', remote.ssh_auth_type || 'key');
+        setVal('mvcRemoteSshKeyPath', remote.ssh_key_path || '');
+        setVal('mvcRemoteFtpHost', remote.ftp_host || '');
+        setVal('mvcRemoteFtpPort', remote.ftp_port || 21);
+        setVal('mvcRemoteFtpUser', remote.ftp_user || '');
+        setVal('mvcRemoteFtpPath', remote.ftp_remote_path || '/backups/mvcollege');
+        setChk('mvcRemoteFtpSsl', remote.ftp_ssl);
+        setChk('mvcRemoteFtpPassive', remote.ftp_passive !== false);
+        setVal('mvcRemoteS3Endpoint', remote.s3_endpoint || '');
+        setVal('mvcRemoteS3Region', remote.s3_region || 'us-east-1');
+        setVal('mvcRemoteS3Bucket', remote.s3_bucket || '');
+        setVal('mvcRemoteS3Prefix', remote.s3_prefix || 'mvcollege');
+        setVal('mvcRemoteS3AccessKey', remote.s3_access_key || '');
+        setChk('mvcRemoteS3PathStyle', remote.s3_path_style !== false);
+
+        const sshPassHint = document.getElementById('mvcSshPassSavedHint');
+        if (sshPassHint) sshPassHint.textContent = remote.has_ssh_password ? '(Saved)' : '';
+        const sshKeyHint = document.getElementById('mvcSshKeySavedHint');
+        if (sshKeyHint) sshKeyHint.textContent = remote.has_ssh_key ? '(Key saved on server)' : '';
+        const ftpPassHint = document.getElementById('mvcFtpPassSavedHint');
+        if (ftpPassHint) ftpPassHint.textContent = remote.has_ftp_password ? '(Saved)' : '';
+        const s3SecretHint = document.getElementById('mvcS3SecretSavedHint');
+        if (s3SecretHint) s3SecretHint.textContent = remote.has_s3_secret ? '(Saved)' : '';
+
+        const statusPill = document.getElementById('mvcRemoteStatusPill');
+        if (statusPill) {
+            const active = !!remote.remote_enabled && remote.remote_type && remote.remote_type !== 'none';
+            statusPill.textContent = active ? `Configured: ${String(remote.remote_type).toUpperCase()}` : 'Local Only';
+        }
+
+        const sshPanel = document.getElementById('mvcRemoteFields_ssh');
+        const ftpPanel = document.getElementById('mvcRemoteFields_ftp');
+        const s3Panel = document.getElementById('mvcRemoteFields_s3');
+        const proto = remote.remote_type || 'none';
+        if (sshPanel) sshPanel.style.display = (proto === 'ssh_rsync' || proto === 'sftp') ? 'block' : 'none';
+        if (ftpPanel) ftpPanel.style.display = proto === 'ftp' ? 'block' : 'none';
+        if (s3Panel) s3Panel.style.display = proto === 's3' ? 'block' : 'none';
+    }
+
+    async function loadBackupsData() {
+        const tbody = document.getElementById('mvcBackupsTableBody');
+        if (!tbody) return;
+
+        tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; padding:30px; color:var(--mvc-text-muted);">Loading stored backups...</td></tr>';
+
+        try {
+            const res = await mvcApi('/backups');
+            const summary = res.summary || {};
+            if (summary.remote) {
+                applyRemoteSummaryToForm(summary.remote);
+            }
+            const tiers = summary.tiers || {};
+            ['daily', 'weekly', 'monthly'].forEach(t => {
+                const info = tiers[t];
+                if (!info) return;
+                const cEl = document.getElementById(`mvcBackupTierCount_${t}`);
+                const lEl = document.getElementById(`mvcBackupTierLast_${t}`);
+                const nEl = document.getElementById(`mvcBackupTierNext_${t}`);
+                if (cEl) cEl.innerHTML = `${info.count} <span style="font-size:14px; font-weight:600; color:var(--mvc-text-muted);">/ ${escapeHtml(info.disk_usage)}</span>`;
+                if (lEl) lEl.innerText = info.last_backup_at || 'Never';
+                if (nEl) nEl.innerText = info.next_run || 'Not scheduled';
+            });
+
+            const items = res.items || [];
+            if (items.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; padding:40px; color:var(--mvc-text-muted);">No backup snapshots created yet. Click <strong>Run Daily Backup</strong> above to create your first complete archive.</td></tr>';
+                return;
+            }
+
+            const remoteActive = !!(summary.remote && summary.remote.remote_enabled && summary.remote.remote_type !== 'none');
+            let html = '';
+            items.forEach(item => {
+                const tierBadge = `<span class="mvc-badge mvc-badge-publish" style="text-transform:uppercase; font-size:11px;">${escapeHtml(item.tier)}</span>`;
+                const dbBtn = item.download_db_url
+                    ? `<a href="${escapeHtml(item.download_db_url)}" class="mvc-desk-btn-sm mvc-desk-btn-view" style="text-decoration:none;">🗄️ DB</a>`
+                    : '';
+                const filesBtn = item.download_files_url
+                    ? `<a href="${escapeHtml(item.download_files_url)}" class="mvc-desk-btn-sm mvc-desk-btn-edit" style="text-decoration:none;">📦 Files</a>`
+                    : '';
+
+                const rStatus = item.remote_status || 'local_only';
+                let remoteCell = '<span style="font-size:11.5px; color:var(--mvc-text-muted);">Local only</span>';
+                if (rStatus === 'synced') {
+                    remoteCell = `<span class="mvc-badge" style="background:#DCFCE7; color:#166534; font-size:11px;">☁️ Synced</span><div style="font-size:11px; color:var(--mvc-text-muted); margin-top:2px;">${escapeHtml(item.remote_target || '')}</div>`;
+                } else if (rStatus === 'failed') {
+                    remoteCell = `<span class="mvc-badge" style="background:#FEE2E2; color:#991B1B; font-size:11px;" title="${escapeHtml(item.remote_error || '')}">⚠️ Sync Failed</span><div style="font-size:11px; color:#B91C1C; margin-top:2px;">${escapeHtml((item.remote_error || '').slice(0, 60))}</div>`;
+                }
+
+                const syncBtn = (remoteActive || rStatus === 'failed')
+                    ? `<button type="button" class="mvc-desk-btn-sm mvc-sync-backup-btn" data-tier="${escapeHtml(item.tier)}" data-id="${escapeHtml(item.id)}" style="background:#EFF6FF; color:#1D4ED8; border:1px solid #BFDBFE; cursor:pointer;">${rStatus === 'failed' ? '↻ Retry Sync' : '☁️ Sync Off-Site'}</button>`
+                    : '';
+
+                html += `
+                    <tr>
+                        <td>${tierBadge}</td>
+                        <td>
+                            <strong style="font-size:13px; color:var(--mvc-navy);">${escapeHtml(item.id)}</strong>
+                            <div style="font-size:11.5px; color:var(--mvc-text-muted);">${escapeHtml(item.created_at)} (${escapeHtml(item.duration_sec)}s)</div>
+                        </td>
+                        <td><span style="font-size:12px;">${escapeHtml(item.trigger)} &bull; ${escapeHtml(item.db_method)}/${escapeHtml(item.files_method)}</span></td>
+                        <td><strong>${escapeHtml(item.db_size_human || '—')}</strong></td>
+                        <td><strong>${item.files_file ? escapeHtml(item.files_size_human) : 'DB Only'}</strong></td>
+                        <td>${remoteCell}</td>
+                        <td style="text-align:right;">
+                            <div style="display:inline-flex; gap:6px; flex-wrap:wrap; justify-content:flex-end;">
+                                ${dbBtn}
+                                ${filesBtn}
+                                ${syncBtn}
+                                <button type="button" class="mvc-desk-btn-sm mvc-delete-backup-btn" data-tier="${escapeHtml(item.tier)}" data-id="${escapeHtml(item.id)}" style="background:#FEF2F2; color:#B91C1C; border:1px solid #FECACA; cursor:pointer;">🗑️ Delete</button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            });
+            tbody.innerHTML = html;
+
+            tbody.querySelectorAll('.mvc-sync-backup-btn').forEach(btn => {
+                btn.addEventListener('click', async () => {
+                    const t = btn.getAttribute('data-tier');
+                    const id = btn.getAttribute('data-id');
+                    btn.disabled = true;
+                    const origText = btn.innerText;
+                    btn.innerText = '☁️ Syncing...';
+                    try {
+                        const r = await mvcApi(`/backups/${encodeURIComponent(t)}/${encodeURIComponent(id)}/sync`, { method: 'POST' });
+                        showToast(r.message || `Synced backup ${id} to off-site server.`);
+                        loadBackupsData();
+                    } catch (err) {
+                        showToast(err.message || 'Off-site sync failed', 'danger');
+                        btn.disabled = false;
+                        btn.innerText = origText;
+                    }
+                });
+            });
+
+            tbody.querySelectorAll('.mvc-delete-backup-btn').forEach(btn => {
+                btn.addEventListener('click', async () => {
+                    const t = btn.getAttribute('data-tier');
+                    const id = btn.getAttribute('data-id');
+                    if (!confirm(`Delete backup archive ${id}?`)) return;
+                    try {
+                        await mvcApi(`/backups/${encodeURIComponent(t)}/${encodeURIComponent(id)}`, { method: 'DELETE' });
+                        showToast(`Deleted backup ${id}`);
+                        loadBackupsData();
+                    } catch (err) {
+                        showToast(err.message || 'Failed to delete backup', 'danger');
+                    }
+                });
+            });
+        } catch (err) {
+            console.error('[MVC Backups Load Error]', err);
+            tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; padding:30px; color:#EF4444;">Failed to load backups list.</td></tr>';
+        }
+    }
+
     function initGlobalListeners() {
         const testMailForm = document.getElementById('mvc_admin_test_mail_form');
         if (testMailForm) {
@@ -2105,6 +2613,111 @@
                     feedback.style.color = '#B91C1C';
                     feedback.innerText = 'Network error contacting test server.';
                 });
+            });
+        }
+    }
+
+    function initDepartmentsHodDesk() {
+        const modal = document.getElementById('mvcAssignHodModal');
+        if (!modal) return;
+
+        const deptTitleEl = document.getElementById('mvcAssignHodDeptTitle');
+        const facSelect = document.getElementById('mvcAssignHodFacultySelect');
+        const userSelect = document.getElementById('mvcAssignHodUserSelect');
+        const saveBtn = document.getElementById('mvcAssignHodSaveBtn');
+        const closeBtn = document.getElementById('mvcAssignHodCloseBtn');
+        const cancelBtn = document.getElementById('mvcAssignHodCancelBtn');
+
+        let activeTermId = 0;
+        let origFacId = 0;
+
+        const closeModal = () => {
+            modal.style.display = 'none';
+            activeTermId = 0;
+        };
+
+        if (closeBtn) closeBtn.addEventListener('click', closeModal);
+        if (cancelBtn) cancelBtn.addEventListener('click', closeModal);
+        modal.addEventListener('click', (e) => {
+            if (e.target === modal) closeModal();
+        });
+
+        document.querySelectorAll('.mvc-open-assign-hod-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                activeTermId = parseInt(btn.getAttribute('data-term-id') || '0', 10);
+                const deptName = btn.getAttribute('data-dept-name') || 'Department';
+                origFacId = parseInt(btn.getAttribute('data-current-fac-id') || '0', 10);
+                const curUserId = parseInt(btn.getAttribute('data-current-user-id') || '0', 10);
+
+                let facList = [];
+                try {
+                    facList = JSON.parse(btn.getAttribute('data-faculty-json') || '[]');
+                } catch (e) {
+                    facList = [];
+                }
+
+                if (deptTitleEl) deptTitleEl.textContent = deptName;
+                if (facSelect) {
+                    facSelect.innerHTML = '<option value="">— No Faculty Profile Selected —</option>';
+                    facList.forEach(f => {
+                        const opt = document.createElement('option');
+                        opt.value = String(f.id);
+                        opt.textContent = f.name;
+                        if (parseInt(f.id, 10) === origFacId) opt.selected = true;
+                        facSelect.appendChild(opt);
+                    });
+                }
+                if (userSelect) {
+                    userSelect.value = curUserId > 0 ? String(curUserId) : '';
+                }
+
+                modal.style.display = 'flex';
+            });
+        });
+
+        if (saveBtn) {
+            saveBtn.addEventListener('click', async () => {
+                if (!activeTermId) return;
+                const chosenFacId = facSelect ? parseInt(facSelect.value || '0', 10) : 0;
+                const chosenUserId = userSelect ? parseInt(userSelect.value || '0', 10) : 0;
+
+                if (!chosenFacId && !chosenUserId && !origFacId) {
+                    showToast('Select a Faculty Profile or WordPress HOD account to assign.', 'danger');
+                    return;
+                }
+
+                saveBtn.disabled = true;
+                saveBtn.textContent = 'Saving...';
+
+                try {
+                    if (chosenFacId > 0 && chosenFacId !== origFacId) {
+                        await mvcApi(`/faculty/${chosenFacId}/hod`, {
+                            method: 'POST',
+                            body: { is_hod: true }
+                        });
+                    } else if (chosenFacId === 0 && origFacId > 0) {
+                        await mvcApi(`/faculty/${origFacId}/hod`, {
+                            method: 'POST',
+                            body: { is_hod: false }
+                        });
+                    }
+
+                    if (chosenUserId > 0) {
+                        await mvcApi(`/departments/${activeTermId}/head`, {
+                            method: 'POST',
+                            body: { user_id: chosenUserId, replace: true }
+                        });
+                    }
+
+                    showToast('Head of Department assignment updated! Reloading...');
+                    closeModal();
+                    setTimeout(() => window.location.reload(), 650);
+                } catch (err) {
+                    showToast(err.message || 'Failed to assign HOD', 'danger');
+                } finally {
+                    saveBtn.disabled = false;
+                    saveBtn.textContent = 'Save HOD Assignment';
+                }
             });
         }
     }

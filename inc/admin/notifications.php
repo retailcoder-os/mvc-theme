@@ -62,9 +62,15 @@ function mvc_send_notification($to, $subject, $body, $event = 'notification') {
     </body>
     </html>';
 
+    $smtp_cfg   = function_exists('mvc_get_centralized_smtp_config') ? mvc_get_centralized_smtp_config() : array();
+    $from_email = !empty($smtp_cfg['from_email']) ? $smtp_cfg['from_email'] : (get_option('admin_email') ?: 'mvcollegebuxar@gmail.com');
+    $from_name  = !empty($smtp_cfg['from_name']) ? $smtp_cfg['from_name'] : $site_name;
+    $reply_to   = function_exists('mvc_get_principal_email') ? mvc_get_principal_email() : $from_email;
+
     $headers = array(
         'Content-Type: text/html; charset=UTF-8',
-        'From: ' . $site_name . ' <noreply@' . (isset($_SERVER['SERVER_NAME']) ? sanitize_text_field(wp_unslash($_SERVER['SERVER_NAME'])) : 'mvcollegebuxar.ac.in') . '>',
+        'From: ' . sanitize_text_field($from_name) . ' <' . sanitize_email($from_email) . '>',
+        'Reply-To: ' . sanitize_email($reply_to),
     );
 
     $sent = wp_mail($to, $subject, $html_message, $headers);

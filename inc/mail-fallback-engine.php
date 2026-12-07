@@ -18,27 +18,219 @@ if (!defined('ABSPATH')) {
 }
 
 /**
+ * 0. Admin-Configurable SMTP Settings Storage & Diagnostics
+ */
+function mvc_get_smtp_settings() {
+    $saved = get_option('mvc_smtp_settings', array());
+    return is_array($saved) ? $saved : array();
+}
+
+function mvc_save_smtp_settings($input) {
+    $current = mvc_get_smtp_settings();
+
+    $mode = isset($input['mode']) ? sanitize_key($input['mode']) : ($current['mode'] ?? 'smtp');
+    if (!in_array($mode, array('smtp', 'zoho_api', 'fallback_only'), true)) {
+        $mode = 'smtp';
+    }
+
+    $encryption = isset($input['encryption']) ? sanitize_key($input['encryption']) : ($current['encryption'] ?? 'tls');
+    if (!in_array($encryption, array('tls', 'ssl', 'none'), true)) {
+        $encryption = 'tls';
+    }
+
+    $port = isset($input['port']) ? (int) $input['port'] : (int) ($current['port'] ?? ($encryption === 'ssl' ? 465 : 587));
+    if ($port <= 0 || $port > 65535) {
+        $port = ($encryption === 'ssl') ? 465 : 587;
+    }
+
+    $updated = array(
+        'enabled'    => isset($input['enabled']) ? (bool) $input['enabled'] : ($current['enabled'] ?? true),
+        'mode'       => $mode,
+        'host'       => !empty($input['host']) ? sanitize_text_field(trim($input['host'])) : ($current['host'] ?? 'smtp.zoho.in'),
+        'port'       => $port,
+        'encryption' => $encryption,
+        'username'   => isset($input['username']) ? sanitize_text_field(trim($input['username'])) : ($current['username'] ?? ''),
+        'password'   => $current['password'] ?? '',
+        'from_email' => isset($input['from_email']) ? sanitize_email(trim($input['from_email'])) : ($current['from_email'] ?? ''),
+        'from_name'  => isset($input['from_name']) ? sanitize_text_field(trim($input['from_name'])) : ($current['from_name'] ?? ''),
+        'reply_to'   => isset($input['reply_to']) ? sanitize_email(trim($input['reply_to'])) : ($current['reply_to'] ?? ''),
+        'force_from' => isset($input['force_from']) ? (bool) $input['force_from'] : ($current['force_from'] ?? true),
+        'updated_at' => current_time('mysql'),
+    );
+
+    if (isset($input['password']) && trim((string) $input['password']) !== '') {
+        $clean_pass = trim((string) wp_unslash($input['password']));
+        $updated['password'] = $clean_pass;
+        update_option('mvc_smtp_pass', $clean_pass, false);
+    }
+
+    update_option('mvc_smtp_settings', $updated, false);
+
+    if (function_exists('mvc_audit')) {
+        mvc_audit('smtp_settings_updated', 'settings', 0, array(
+            'mode'       => $updated['mode'],
+            'host'       => $updated['host'],
+            'port'       => $updated['port'],
+            'username'   => $updated['username'],
+            'from_email' => $updated['from_email'],
+            'actor'      => function_exists('wp_get_current_user') ? wp_get_current_user()->user_login : 'system',
+        ));
+    }
+
+    return $updated;
+}
+
+/**
  * 1. Centralized Outgoing SMTP Configuration
- * Updating credentials here automatically updates OTP engine, authority notifications,
- * raiser acknowledgements, and command center dispatches across the entire system.
+ * Resolution Priority per field:
+ *   1. Saved Admin UI Option (`mvc_smtp_settings` / `mvc_smtp_pass`)
+ *   2. wp-config.php Constant (`MVC_SMTP_*`)
+ *   3. Authentic Default (Zoho India TLS)
  */
 function mvc_get_centralized_smtp_config() {
+    $saved = mvc_get_smtp_settings();
+
     $admin_email = get_option('admin_email');
     if (empty($admin_email) || !is_email($admin_email)) {
         $admin_email = function_exists('mvc_get_principal_email') ? mvc_get_principal_email() : 'mvcollegebuxar@gmail.com';
     }
 
+    $host = !empty($saved['host'])
+        ? $saved['host']
+        : (defined('MVC_SMTP_HOST') ? MVC_SMTP_HOST : 'smtp.zoho.in');
+
+    $encryption = !empty($saved['encryption'])
+        ? $saved['encryption']
+        : (defined('MVC_SMTP_ENCRYPTION') ? strtolower((string) MVC_SMTP_ENCRYPTION) : 'tls');
+
+    $port = !empty($saved['port'])
+        ? (int) $saved['port']
+        : (defined('MVC_SMTP_PORT') ? (int) MVC_SMTP_PORT : ($encryption === 'ssl' ? 465 : 587));
+
+    $username = !empty($saved['username'])
+        ? $saved['username']
+        : (defined('MVC_SMTP_USER') ? MVC_SMTP_USER : 'notification@retailcoder.com');
+
+    $saved_pass = !empty($saved['password']) ? $saved['password'] : get_option('mvc_smtp_pass', '');
+    $password = !empty($saved_pass)
+        ? $saved_pass
+        : (defined('MVC_SMTP_PASS') ? MVC_SMTP_PASS : '');
+
+    $from_email = !empty($saved['from_email'])
+        ? $saved['from_email']
+        : (defined('MVC_SMTP_FROM_EMAIL') ? MVC_SMTP_FROM_EMAIL : $username);
+
+    $from_name = !empty($saved['from_name'])
+        ? $saved['from_name']
+        : (defined('MVC_SMTP_FROM_NAME') ? MVC_SMTP_FROM_NAME : 'RC:Echo Via MV College');
+
+    $reply_to = (!empty($saved['reply_to']) && is_email($saved['reply_to']))
+        ? $saved['reply_to']
+        : $admin_email;
+
+    $mode = !empty($saved['mode']) ? $saved['mode'] : 'smtp';
+    $enabled = array_key_exists('enabled', $saved) ? (bool) $saved['enabled'] : true;
+    $force_from = array_key_exists('force_from', $saved) ? (bool) $saved['force_from'] : true;
+
     return array(
-        'host'       => defined('MVC_SMTP_HOST') ? MVC_SMTP_HOST : 'smtp.zoho.in',
-        'port'       => defined('MVC_SMTP_PORT') ? (int) MVC_SMTP_PORT : 587,
-        'encryption' => 'tls', // STARTTLS
-        'username'   => defined('MVC_SMTP_USER') ? MVC_SMTP_USER : 'notification@retailcoder.com',
-        'password'   => defined('MVC_SMTP_PASS') ? MVC_SMTP_PASS : get_option('mvc_smtp_pass', ''),
-        'from_email' => defined('MVC_SMTP_FROM_EMAIL') ? MVC_SMTP_FROM_EMAIL : 'notification@retailcoder.com',
-        'from_name'  => defined('MVC_SMTP_FROM_NAME') ? MVC_SMTP_FROM_NAME : 'RC:Echo Via MV College',
-        'reply_to'   => $admin_email,
-        'reply_name' => 'M.V. College Administration',
+        'enabled'         => $enabled,
+        'mode'            => $mode,
+        'host'            => $host,
+        'port'            => $port,
+        'encryption'      => $encryption,
+        'username'        => $username,
+        'password'        => $password,
+        'password_source' => !empty($saved_pass) ? 'admin_ui' : (defined('MVC_SMTP_PASS') && MVC_SMTP_PASS ? 'wp_config' : 'missing'),
+        'from_email'      => $from_email,
+        'from_name'       => $from_name,
+        'reply_to'        => $reply_to,
+        'reply_name'      => 'M.V. College Administration',
+        'force_from'      => $force_from,
     );
+}
+
+function mvc_get_smtp_diagnostics() {
+    $cfg = mvc_get_centralized_smtp_config();
+    $is_zoho_plugin = function_exists('is_plugin_active') && is_plugin_active('zoho-mail/zohoMail.php');
+    $zoho_token     = get_option('zmail_integ_access_token', '');
+
+    return array(
+        'enabled'             => $cfg['enabled'],
+        'mode'                => $cfg['mode'],
+        'host'                => $cfg['host'],
+        'port'                => $cfg['port'],
+        'encryption'          => $cfg['encryption'],
+        'username'            => $cfg['username'],
+        'has_password'        => !empty($cfg['password']),
+        'password_source'     => $cfg['password_source'],
+        'from_email'          => $cfg['from_email'],
+        'from_name'           => $cfg['from_name'],
+        'reply_to'            => $cfg['reply_to'],
+        'force_from'          => $cfg['force_from'],
+        'zoho_plugin_active'  => $is_zoho_plugin,
+        'zoho_oauth_ready'    => !empty($zoho_token),
+        'last_error'          => get_option('mvc_last_smtp_error', ''),
+        'last_success'        => get_option('mvc_last_smtp_success', ''),
+    );
+}
+
+/**
+ * 1B. Hook WordPress wp_mail() via PHPMailer so ALL outgoing site emails
+ * route directly through the Admin-configured Zoho SMTP gateway.
+ */
+add_action('wp_mail_succeeded', 'mvc_record_wp_mail_succeeded', 10, 1);
+function mvc_record_wp_mail_succeeded($mail_data) {
+    $config = mvc_get_centralized_smtp_config();
+    $from   = !empty($config['from_email']) ? $config['from_email'] : ($config['username'] ?? '');
+    $via    = !empty($config['host']) ? ($config['host'] . ':' . $config['port']) : 'default mailer';
+    update_option('mvc_last_smtp_success', current_time('mysql') . ' (' . $from . ' via ' . $via . ')', false);
+    delete_option('mvc_last_smtp_error');
+}
+
+add_action('phpmailer_init', 'mvc_configure_phpmailer_smtp', 999);
+function mvc_configure_phpmailer_smtp($phpmailer) {
+    $config = mvc_get_centralized_smtp_config();
+    if (!$config['enabled'] || $config['mode'] === 'fallback_only') {
+        return;
+    }
+
+    // If admin explicitly chose Zoho Mail OAuth API plugin and it has an active token, let it handle wp_mail()
+    if ($config['mode'] === 'zoho_api') {
+        $zoho_token = get_option('zmail_integ_access_token', '');
+        if (!empty($zoho_token)) {
+            return;
+        }
+    }
+
+    if (empty($config['host']) || empty($config['username']) || empty($config['password'])) {
+        return;
+    }
+
+    $phpmailer->isSMTP();
+    $phpmailer->Host       = $config['host'];
+    $phpmailer->SMTPAuth   = true;
+    $phpmailer->Username   = $config['username'];
+    $phpmailer->Password   = $config['password'];
+    $phpmailer->Port       = (int) $config['port'];
+    $phpmailer->Timeout    = 15;
+    $phpmailer->CharSet    = 'UTF-8';
+
+    if ($config['encryption'] === 'ssl') {
+        $phpmailer->SMTPSecure = 'ssl';
+    } elseif ($config['encryption'] === 'tls') {
+        $phpmailer->SMTPSecure = 'tls';
+    } else {
+        $phpmailer->SMTPSecure  = '';
+        $phpmailer->SMTPAutoTLS = false;
+    }
+
+    if ($config['force_from'] && is_email($config['from_email'])) {
+        try {
+            $phpmailer->setFrom($config['from_email'], $config['from_name'], false);
+        } catch (\Throwable $e) {
+            error_log('[SMTP setFrom Warning] ' . $e->getMessage());
+        }
+    }
 }
 
 /**
@@ -69,7 +261,14 @@ function mvc_dispatch_smtp_email($to, $subject, $message_html, $headers = array(
         $mail->SMTPAuth   = true;
         $mail->Username   = $config['username'];
         $mail->Password   = $config['password'];
-        $mail->SMTPSecure = \PHPMailer\PHPMailer\PHPMailer::ENCRYPTION_STARTTLS;
+        if ($config['encryption'] === 'ssl') {
+            $mail->SMTPSecure = \PHPMailer\PHPMailer\PHPMailer::ENCRYPTION_SMTPS;
+        } elseif ($config['encryption'] === 'tls') {
+            $mail->SMTPSecure = \PHPMailer\PHPMailer\PHPMailer::ENCRYPTION_STARTTLS;
+        } else {
+            $mail->SMTPSecure  = '';
+            $mail->SMTPAutoTLS = false;
+        }
         $mail->Port       = $config['port'];
         $mail->Timeout    = 15;
         $mail->CharSet    = 'UTF-8';
@@ -103,6 +302,8 @@ function mvc_dispatch_smtp_email($to, $subject, $message_html, $headers = array(
         }
 
         if ($valid_recipient_count === 0) {
+            $err_msg = 'No valid recipient addresses found.';
+            update_option('mvc_last_smtp_error', current_time('mysql') . ' — ' . $err_msg, false);
             error_log('[SMTP DISPATCH ERROR] No valid recipient addresses found in: ' . print_r($to, true));
             return false;
         }
@@ -133,6 +334,8 @@ function mvc_dispatch_smtp_email($to, $subject, $message_html, $headers = array(
         $mail->AltBody = strip_tags(str_replace(array('<br>', '<br/>', '<br />', '</p>'), "\n", $message_html));
 
         $mail->send();
+        update_option('mvc_last_smtp_success', current_time('mysql') . ' (' . $config['from_email'] . ' via ' . $config['host'] . ':' . $config['port'] . ')', false);
+        delete_option('mvc_last_smtp_error');
         error_log(sprintf(
             '[SMTP DISPATCH SUCCESS] Dispatched to %d recipient(s) [%s] via %s:%d (Sender: %s, Reply-To: %s)',
             $valid_recipient_count,
@@ -144,6 +347,7 @@ function mvc_dispatch_smtp_email($to, $subject, $message_html, $headers = array(
         ));
         return true;
     } catch (\Throwable $e) {
+        update_option('mvc_last_smtp_error', current_time('mysql') . ' — ' . $e->getMessage(), false);
         error_log('[SMTP DISPATCH ERROR] Failed sending to ' . print_r($to, true) . ': ' . $e->getMessage());
         return false;
     }
@@ -165,6 +369,8 @@ function mvc_global_mail_fallback_handler($wp_error) {
     if (!is_wp_error($wp_error)) {
         return;
     }
+
+    update_option('mvc_last_smtp_error', current_time('mysql') . ' — wp_mail(): ' . $wp_error->get_error_message(), false);
 
     $mail_data = $wp_error->get_error_data('wp_mail_failed');
     if (empty($mail_data) || empty($mail_data['to'])) {

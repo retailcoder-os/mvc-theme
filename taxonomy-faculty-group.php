@@ -307,6 +307,49 @@ $dept_glyphs = array(
             line-height: 1.6;
             margin: 0 0 18px;
         }
+        .mvc-fg-hod-box {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 9px 12px;
+            margin-bottom: 14px;
+            background: #FFFBEB;
+            border: 1px solid #FDE68A;
+            border-radius: 10px;
+        }
+        .mvc-fg-hod-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: #002147;
+            color: #D4AF37;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 13px;
+            font-weight: 800;
+            overflow: hidden;
+            flex-shrink: 0;
+        }
+        .mvc-fg-hod-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .mvc-fg-hod-role {
+            display: block;
+            font-size: 10.5px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            color: #92400E;
+        }
+        .mvc-fg-hod-name {
+            display: block;
+            font-size: 13.5px;
+            font-weight: 700;
+            color: #002147;
+        }
 
         .mvc-fg-card-actions {
             display: flex;
@@ -422,6 +465,14 @@ $dept_glyphs = array(
                             $seats = function_exists('mvc_clean_sanctioned_seats') ? mvc_clean_sanctioned_seats(get_field('sanctioned_seats', $d_id)) : get_field('sanctioned_seats', $d_id);
                             $about = get_field('about_text', $d_id);
                             $short_desc = !empty($about) ? wp_trim_words(wp_strip_all_tags($about), 22) : 'Committed to academic excellence, research depth, and student mentorship under NEP 2020.';
+                            $hod_data = function_exists('mvc_get_department_hod_data') ? mvc_get_department_hod_data($d_id, $d_slug) : null;
+                            $f_count = ($hod_data && isset($hod_data['faculty_count'])) ? (int) $hod_data['faculty_count'] : 0;
+                            if ($f_count === 0) {
+                                $d_tax_terms = wp_get_object_terms($d_id, 'dept_link');
+                                if (!empty($d_tax_terms) && !is_wp_error($d_tax_terms)) {
+                                    $f_count = (int) $d_tax_terms[0]->count;
+                                }
+                            }
                             ?>
                             <article class="mvc-fg-dept-card">
                                 <div>
@@ -445,7 +496,24 @@ $dept_glyphs = array(
                                         <?php if (!empty($seats)) : ?>
                                             <span class="mvc-fg-spec-chip">🎓 <?php echo esc_html($seats); ?></span>
                                         <?php endif; ?>
+                                        <span class="mvc-fg-spec-chip">👨‍🏫 <?php echo esc_html($f_count); ?> Faculty</span>
                                     </div>
+
+                                    <?php if ($hod_data) : ?>
+                                        <div class="mvc-fg-hod-box">
+                                            <div class="mvc-fg-hod-avatar" aria-hidden="true">
+                                                <?php if (!empty($hod_data['photo'])) : ?>
+                                                    <img src="<?php echo esc_url($hod_data['photo']); ?>" alt="<?php echo esc_attr($hod_data['name']); ?>" loading="lazy">
+                                                <?php else : ?>
+                                                    <span><?php echo esc_html($hod_data['monogram']); ?></span>
+                                                <?php endif; ?>
+                                            </div>
+                                            <div>
+                                                <span class="mvc-fg-hod-role">👑 Head of Department</span>
+                                                <span class="mvc-fg-hod-name"><?php echo esc_html($hod_data['name']); ?></span>
+                                            </div>
+                                        </div>
+                                    <?php endif; ?>
 
                                     <p class="mvc-fg-card-desc"><?php echo esc_html($short_desc); ?></p>
                                 </div>

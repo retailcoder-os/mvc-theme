@@ -1,13 +1,13 @@
 <?php
 /**
  * Maharshi Vishwamitra Mahavidyalaya (M.V. College, Buxar)
- * Institutional Global Settings & Configuration Engine
+ * Institutional Global Settings & Configuration Suite
  *
- * Ensures /wp-admin/admin.php?page=college-global-settings is 100% accessible,
- * fully functional, and synchronizes all institutional identity, contact, email,
- * telecommunication, and maintenance settings across the entire portal.
+ * Manages institutional identity, campus directory contacts, outgoing Zoho SMTP,
+ * canonical domain routing, and site availability / maintenance controls across
+ * /wp-admin/admin.php?page=college-global-settings.
  *
- * Fully compatible with ACF (Free & Pro), native WordPress options, and theme builders.
+ * Synchronizes values across mvc_global_settings, mvc_{key}, and options_{key}.
  *
  * @package Astra_Child
  */
@@ -22,23 +22,21 @@ if (!defined('ABSPATH')) {
 function mvc_register_global_settings_menu() {
     global $admin_page_hooks;
 
-    // Register top-level menu page if not already registered
     if (empty($admin_page_hooks['college-global-settings'])) {
         add_menu_page(
             __('College Global Settings', 'mvc-child'),
             __('Global Settings', 'mvc-child'),
-            'edit_posts', // Accessible to Administrators, Content Managers, and authorized staff
+            'edit_posts',
             'college-global-settings',
             'mvc_render_global_settings_page',
             'dashicons-admin-site-alt3',
             30
         );
 
-        // Ensure the primary sub-item reads clearly
         add_submenu_page(
             'college-global-settings',
-            __('Institutional Global Settings', 'mvc-child'),
-            __('🏛️ Identity & Contacts', 'mvc-child'),
+            __('College Global Settings', 'mvc-child'),
+            __('Institutional Settings', 'mvc-child'),
             'edit_posts',
             'college-global-settings',
             'mvc_render_global_settings_page'
@@ -98,34 +96,48 @@ function mvc_handle_global_settings_save() {
 
     foreach ($text_fields as $field_key => $sanitizer) {
         if (isset($_POST[$field_key])) {
-            $raw_val = wp_unslash($_POST[$field_key]);
+            $raw_val   = wp_unslash($_POST[$field_key]);
             $clean_val = call_user_func($sanitizer, $raw_val);
             $settings[$field_key] = $clean_val;
 
-            // 1. Update ACF Option format (options_{field})
             update_option('options_' . $field_key, $clean_val);
-            // 2. Update Direct individual option (mvc_{field})
             update_option('mvc_' . $field_key, $clean_val);
         }
     }
 
-    // Maintenance Mode Toggle
-    $maint_enabled = !empty($_POST['maintenance_mode_enabled']) ? 1 : 0;
-    $settings['maintenance_mode_enabled'] = $maint_enabled;
-    update_option('options_maintenance_mode_enabled', $maint_enabled);
-    update_option('mvc_maintenance_mode_enabled', $maint_enabled);
+    // Maintenance Mode & Zoho SMTP are infrastructure controls (manage_options / mvc_manage_settings)
+    if (current_user_can('manage_options') || current_user_can('mvc_manage_settings')) {
+        $maint_enabled = !empty($_POST['maintenance_mode_enabled']) ? 1 : 0;
+        $settings['maintenance_mode_enabled'] = $maint_enabled;
+        update_option('options_maintenance_mode_enabled', $maint_enabled);
+        update_option('mvc_maintenance_mode_enabled', $maint_enabled);
 
-    if (function_exists('mvc_set_maintenance_mode')) {
-        mvc_set_maintenance_mode((bool) $maint_enabled, array(
-            'notice_title'   => $settings['maintenance_notice_title'] ?? '',
-            'notice_message' => $settings['maintenance_notice_message'] ?? '',
-        ));
+        if (function_exists('mvc_set_maintenance_mode')) {
+            mvc_set_maintenance_mode((bool) $maint_enabled, array(
+                'notice_title'   => $settings['maintenance_notice_title'] ?? '',
+                'notice_message' => $settings['maintenance_notice_message'] ?? '',
+            ));
+        }
+
+        if (function_exists('mvc_save_smtp_settings') && isset($_POST['mvc_smtp_host'])) {
+            mvc_save_smtp_settings(array(
+                'enabled'    => !empty($_POST['mvc_smtp_enabled']),
+                'mode'       => isset($_POST['mvc_smtp_mode']) ? wp_unslash($_POST['mvc_smtp_mode']) : 'smtp',
+                'host'       => wp_unslash($_POST['mvc_smtp_host']),
+                'port'       => isset($_POST['mvc_smtp_port']) ? (int) $_POST['mvc_smtp_port'] : 587,
+                'encryption' => isset($_POST['mvc_smtp_encryption']) ? wp_unslash($_POST['mvc_smtp_encryption']) : 'tls',
+                'username'   => isset($_POST['mvc_smtp_username']) ? wp_unslash($_POST['mvc_smtp_username']) : '',
+                'password'   => isset($_POST['mvc_smtp_password']) ? wp_unslash($_POST['mvc_smtp_password']) : '',
+                'from_email' => isset($_POST['mvc_smtp_from_email']) ? wp_unslash($_POST['mvc_smtp_from_email']) : '',
+                'from_name'  => isset($_POST['mvc_smtp_from_name']) ? wp_unslash($_POST['mvc_smtp_from_name']) : '',
+                'reply_to'   => isset($_POST['mvc_smtp_reply_to']) ? wp_unslash($_POST['mvc_smtp_reply_to']) : '',
+                'force_from' => !empty($_POST['mvc_smtp_force_from']),
+            ));
+        }
     }
 
-    // Consolidated global settings array
     update_option('mvc_global_settings', $settings);
 
-    // Audit Logging
     if (function_exists('mvc_audit')) {
         mvc_audit('global_settings_updated', 'settings', 0, array(
             'updated_by' => wp_get_current_user()->user_login,
@@ -133,7 +145,6 @@ function mvc_handle_global_settings_save() {
         ));
     }
 
-    // Redirect back with success message
     $redirect_url = add_query_arg(array('page' => 'college-global-settings', 'updated' => '1'), admin_url('admin.php'));
     wp_safe_redirect($redirect_url);
     exit;
@@ -141,16 +152,76 @@ function mvc_handle_global_settings_save() {
 add_action('admin_init', 'mvc_handle_global_settings_save');
 
 /**
- * 3. Render Prestigious 10/10 Institutional Global Settings Page
+ * 2B. Inline AJAX Test Email Dispatch for Outgoing Mail Gateway
+ */
+function mvc_ajax_gs_test_smtp() {
+    if (!current_user_can('manage_options') && !current_user_can('mvc_manage_settings')) {
+        wp_send_json_error(array('message' => __('Insufficient permissions to run mail diagnostics.', 'mvc-child')), 403);
+    }
+
+    check_ajax_referer('mvc_gs_test_smtp_nonce', 'nonce');
+
+    $to = isset($_POST['to']) ? sanitize_email(wp_unslash($_POST['to'])) : '';
+    if (empty($to) || !is_email($to)) {
+        wp_send_json_error(array('message' => __('Please enter a valid recipient email address.', 'mvc-child')), 400);
+    }
+
+    $site_name = function_exists('mvc_get_global_setting')
+        ? mvc_get_global_setting('college_name', get_bloginfo('name'))
+        : get_bloginfo('name');
+
+    $subject = sprintf('[%s] SMTP Mail Gateway Verification', $site_name);
+    $body    = sprintf(
+        "This is an automated verification email from the College Global Settings portal (%s).\n\nTimestamp (UTC): %s\nStatus: Outgoing SMTP transport is active and accepting messages.",
+        home_url('/'),
+        gmdate('Y-m-d H:i:s')
+    );
+
+    $captured_error = '';
+    $capture_cb = function($wp_error) use (&$captured_error) {
+        if (is_wp_error($wp_error)) {
+            $captured_error = $wp_error->get_error_message();
+        }
+    };
+
+    // Guard against stray PHP warnings or PHPMailer debug output corrupting JSON
+    while (ob_get_level() > 0) {
+        @ob_end_clean();
+    }
+    ob_start();
+    add_action('wp_mail_failed', $capture_cb);
+    $sent = wp_mail($to, $subject, $body);
+    remove_action('wp_mail_failed', $capture_cb);
+    @ob_end_clean();
+
+    if (!$sent) {
+        $fallback_err = get_option('mvc_last_smtp_error', '');
+        $err_msg      = $captured_error ?: ($fallback_err ?: __('Mail delivery failed. Verify SMTP host, port, and App Password.', 'mvc-child'));
+        wp_send_json_error(array('message' => $err_msg), 500);
+    }
+
+    if (function_exists('mvc_record_wp_mail_succeeded')) {
+        mvc_record_wp_mail_succeeded(array('to' => array($to), 'subject' => $subject));
+    }
+
+    wp_send_json_success(array(
+        'message'      => sprintf(__('Verification email dispatched to %s.', 'mvc-child'), $to),
+        'last_success' => get_option('mvc_last_smtp_success', ''),
+    ));
+}
+add_action('wp_ajax_mvc_gs_test_smtp', 'mvc_ajax_gs_test_smtp');
+
+/**
+ * 3. Render Institutional Global Settings Page
  */
 function mvc_render_global_settings_page() {
     if (!current_user_can('edit_posts') && !current_user_can('manage_options')) {
         wp_die(__('You do not have permission to access College Global Settings.', 'mvc-child'));
     }
 
-    $is_saved = !empty($_GET['updated']) && $_GET['updated'] === '1';
+    $is_saved        = !empty($_GET['updated']) && $_GET['updated'] === '1';
+    $can_manage_infra = current_user_can('manage_options') || current_user_can('mvc_manage_settings');
 
-    // Helper to get current setting value
     $val = function($key, $default = '') {
         if (function_exists('mvc_get_global_setting')) {
             return mvc_get_global_setting($key, $default);
@@ -163,36 +234,56 @@ function mvc_render_global_settings_page() {
     };
 
     $maint_enabled = (bool) $val('maintenance_mode_enabled', false);
+
+    $smtp_diag = function_exists('mvc_get_smtp_diagnostics') ? mvc_get_smtp_diagnostics() : array(
+        'enabled'         => true,
+        'mode'            => 'smtp',
+        'host'            => 'smtp.zoho.in',
+        'port'            => 587,
+        'encryption'      => 'tls',
+        'username'        => '',
+        'has_password'    => false,
+        'password_source' => 'missing',
+        'from_email'      => '',
+        'from_name'       => 'M.V. College, Buxar',
+        'reply_to'        => get_option('admin_email'),
+        'force_from'      => true,
+        'last_error'      => '',
+        'last_success'    => '',
+    );
+
+    $smtp_active = !empty($smtp_diag['enabled']);
+    $test_nonce  = wp_create_nonce('mvc_gs_test_smtp_nonce');
+    $current_user_email = wp_get_current_user() ? wp_get_current_user()->user_email : '';
     ?>
     <div class="wrap mvc-gs-wrap">
         <style>
             :root {
                 --mvc-gs-navy: #002147;
                 --mvc-gs-navy-dark: #001229;
-                --mvc-gs-gold: #D4AF37;
-                --mvc-gs-gold-light: #fef08a;
+                --mvc-gs-gold: #d4af37;
                 --mvc-gs-maroon: #800000;
-                --mvc-gs-slate-50: #f8fafc;
-                --mvc-gs-slate-100: #f1f5f9;
-                --mvc-gs-slate-200: #e2e8f0;
-                --mvc-gs-slate-600: #475569;
-                --mvc-gs-slate-700: #334155;
-                --mvc-gs-slate-800: #1e293b;
+                --mvc-gs-bg: #f8fafc;
+                --mvc-gs-border: #e2e8f0;
+                --mvc-gs-text: #0f172a;
+                --mvc-gs-muted: #475569;
+                --mvc-gs-subtle: #64748b;
             }
 
             .mvc-gs-wrap {
-                font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-                margin: 20px 20px 40px 2px;
-                color: var(--mvc-gs-slate-800);
+                font-family: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+                margin: 20px 20px 48px 2px;
+                color: var(--mvc-gs-text);
+                max-width: 1220px;
             }
 
             .mvc-gs-header {
-                background: linear-gradient(135deg, var(--mvc-gs-navy-dark) 0%, var(--mvc-gs-navy) 65%, #052c5c 100%);
+                background: linear-gradient(135deg, var(--mvc-gs-navy-dark) 0%, var(--mvc-gs-navy) 70%, #0a3466 100%);
                 color: #ffffff;
-                padding: 28px 32px;
+                padding: 24px 28px;
                 border-radius: 12px;
-                margin-bottom: 24px;
-                box-shadow: 0 10px 25px rgba(0, 33, 71, 0.12);
+                margin-bottom: 16px;
+                box-shadow: 0 8px 24px rgba(0, 33, 71, 0.12);
                 border-left: 5px solid var(--mvc-gs-gold);
                 display: flex;
                 align-items: center;
@@ -203,25 +294,22 @@ function mvc_render_global_settings_page() {
 
             .mvc-gs-title-area h1 {
                 color: #ffffff;
-                font-size: 24px;
+                font-size: 22px;
                 font-weight: 800;
-                margin: 0 0 6px;
-                letter-spacing: -0.3px;
-                display: flex;
-                align-items: center;
-                gap: 10px;
+                margin: 0 0 4px;
+                letter-spacing: -0.25px;
             }
 
             .mvc-gs-title-area p {
                 color: #cbd5e1;
-                font-size: 13.5px;
+                font-size: 13px;
                 margin: 0;
                 line-height: 1.5;
             }
 
             .mvc-gs-quick-links {
                 display: flex;
-                gap: 10px;
+                gap: 8px;
                 flex-wrap: wrap;
             }
 
@@ -229,184 +317,341 @@ function mvc_render_global_settings_page() {
                 display: inline-flex;
                 align-items: center;
                 gap: 6px;
-                padding: 8px 14px;
+                padding: 8px 13px;
                 border-radius: 6px;
-                font-size: 12.5px;
-                font-weight: 700;
+                font-size: 12px;
+                font-weight: 600;
                 text-decoration: none;
-                transition: all 0.2s ease;
-                border: 1px solid rgba(255, 255, 255, 0.2);
+                transition: all 0.15s ease;
+                border: 1px solid rgba(255, 255, 255, 0.22);
                 color: #ffffff;
                 background: rgba(255, 255, 255, 0.08);
             }
 
-            .mvc-gs-quick-btn:hover {
+            .mvc-gs-quick-btn:hover,
+            .mvc-gs-quick-btn:focus {
                 background: var(--mvc-gs-gold);
                 color: var(--mvc-gs-navy-dark);
                 border-color: var(--mvc-gs-gold);
+                box-shadow: none;
+            }
+
+            .mvc-gs-nav {
+                display: flex;
+                gap: 8px;
+                flex-wrap: wrap;
+                padding: 10px 14px;
+                background: #ffffff;
+                border: 1px solid var(--mvc-gs-border);
+                border-radius: 10px;
+                margin-bottom: 20px;
+                box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+            }
+
+            .mvc-gs-nav a {
+                display: inline-flex;
+                align-items: center;
+                gap: 6px;
+                padding: 6px 12px;
+                border-radius: 6px;
+                font-size: 12.5px;
+                font-weight: 600;
+                color: var(--mvc-gs-muted);
+                text-decoration: none;
+                background: var(--mvc-gs-bg);
+                border: 1px solid transparent;
+                transition: all 0.15s ease;
+            }
+
+            .mvc-gs-nav a:hover {
+                color: var(--mvc-gs-navy);
+                border-color: #cbd5e1;
+                background: #f1f5f9;
+            }
+
+            .mvc-gs-nav-num {
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                width: 18px;
+                height: 18px;
+                border-radius: 4px;
+                background: var(--mvc-gs-navy);
+                color: #ffffff;
+                font-size: 10.5px;
+                font-weight: 700;
             }
 
             .mvc-gs-alert-success {
-                background: #dcfce7;
-                border: 1.5px solid #86efac;
-                color: #14532d;
-                padding: 14px 20px;
+                background: #f0fdf4;
+                border: 1px solid #86efac;
+                color: #166534;
+                padding: 12px 18px;
                 border-radius: 8px;
-                margin-bottom: 24px;
-                font-size: 14px;
-                font-weight: 700;
+                margin-bottom: 20px;
+                font-size: 13.5px;
+                font-weight: 600;
                 display: flex;
                 align-items: center;
                 gap: 10px;
-                box-shadow: 0 4px 12px rgba(22, 101, 52, 0.08);
             }
 
             .mvc-gs-card {
                 background: #ffffff;
-                border: 1px solid var(--mvc-gs-slate-200);
+                border: 1px solid var(--mvc-gs-border);
                 border-radius: 12px;
-                box-shadow: 0 4px 14px rgba(0, 33, 71, 0.04);
-                margin-bottom: 24px;
+                box-shadow: 0 2px 10px rgba(15, 23, 42, 0.03);
+                margin-bottom: 22px;
                 overflow: hidden;
+                scroll-margin-top: 48px;
             }
 
             .mvc-gs-card-header {
-                padding: 16px 24px;
+                padding: 15px 24px;
                 background: #f8fafc;
-                border-bottom: 1px solid var(--mvc-gs-slate-200);
+                border-bottom: 1px solid var(--mvc-gs-border);
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                flex-wrap: wrap;
+                gap: 12px;
+            }
+
+            .mvc-gs-card-title-group {
+                display: flex;
+                flex-direction: column;
+                gap: 2px;
+            }
+
+            .mvc-gs-card-header h2 {
+                margin: 0;
+                font-size: 15.5px;
+                font-weight: 700;
+                color: var(--mvc-gs-navy);
                 display: flex;
                 align-items: center;
                 gap: 10px;
             }
 
-            .mvc-gs-card-header h2 {
-                margin: 0;
-                font-size: 16px;
-                font-weight: 800;
-                color: var(--mvc-gs-navy);
-                display: flex;
+            .mvc-gs-sec-badge {
+                display: inline-flex;
                 align-items: center;
-                gap: 8px;
+                justify-content: center;
+                padding: 2px 8px;
+                border-radius: 5px;
+                background: var(--mvc-gs-navy);
+                color: #ffffff;
+                font-size: 11px;
+                font-weight: 700;
+                letter-spacing: 0.4px;
+            }
+
+            .mvc-gs-card-subtitle {
+                margin: 0;
+                font-size: 12.5px;
+                color: var(--mvc-gs-muted);
             }
 
             .mvc-gs-card-body {
-                padding: 24px;
+                padding: 22px 24px;
+            }
+
+            .mvc-gs-subhead {
+                font-size: 11.5px;
+                font-weight: 700;
+                text-transform: uppercase;
+                letter-spacing: 0.65px;
+                color: var(--mvc-gs-subtle);
+                margin: 0 0 14px;
+                padding-bottom: 6px;
+                border-bottom: 1px dashed var(--mvc-gs-border);
+            }
+
+            .mvc-gs-section-spacer {
+                margin-top: 24px;
             }
 
             .mvc-gs-grid-2 {
                 display: grid;
-                grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
-                gap: 20px;
+                grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+                gap: 16px 22px;
             }
 
             .mvc-gs-grid-3 {
                 display: grid;
-                grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-                gap: 20px;
+                grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+                gap: 16px 20px;
             }
 
             .mvc-gs-field-group {
-                margin-bottom: 18px;
-            }
-
-            .mvc-gs-field-group:last-child {
                 margin-bottom: 0;
             }
 
             .mvc-gs-label {
                 display: block;
                 font-size: 13px;
-                font-weight: 700;
-                color: var(--mvc-gs-slate-800);
-                margin-bottom: 6px;
+                font-weight: 600;
+                color: var(--mvc-gs-text);
+                margin-bottom: 5px;
             }
 
             .mvc-gs-label .desc {
-                font-weight: 400;
-                color: var(--mvc-gs-slate-600);
-                font-size: 11.5px;
                 display: block;
+                font-weight: 400;
+                color: var(--mvc-gs-subtle);
+                font-size: 11.5px;
                 margin-top: 2px;
+                line-height: 1.4;
             }
 
-            .mvc-gs-input, .mvc-gs-textarea {
+            .mvc-gs-input,
+            .mvc-gs-textarea,
+            select.mvc-gs-input {
                 width: 100%;
                 max-width: 100%;
                 box-sizing: border-box;
-                padding: 10px 14px;
+                padding: 9px 12px;
                 font-size: 13.5px;
-                border: 1.5px solid var(--mvc-gs-slate-200);
+                line-height: 1.4;
+                border: 1px solid #cbd5e1;
                 border-radius: 6px;
                 background: #ffffff;
-                color: var(--mvc-gs-slate-800);
+                color: var(--mvc-gs-text);
                 outline: none;
-                transition: border-color 0.2s, box-shadow 0.2s;
+                transition: border-color 0.15s, box-shadow 0.15s;
             }
 
-            .mvc-gs-input:focus, .mvc-gs-textarea:focus {
+            select.mvc-gs-input {
+                height: 39px;
+            }
+
+            .mvc-gs-input:focus,
+            .mvc-gs-textarea:focus,
+            select.mvc-gs-input:focus {
                 border-color: var(--mvc-gs-navy);
-                box-shadow: 0 0 0 3px rgba(0, 33, 71, 0.12);
+                box-shadow: 0 0 0 3px rgba(0, 33, 71, 0.1);
             }
 
             .mvc-gs-textarea {
-                min-height: 80px;
-                line-height: 1.5;
+                min-height: 92px;
+                resize: vertical;
+            }
+
+            .mvc-gs-pill {
+                display: inline-flex;
+                align-items: center;
+                gap: 6px;
+                padding: 4px 10px;
+                border-radius: 999px;
+                font-size: 11.5px;
+                font-weight: 700;
+            }
+
+            .mvc-gs-pill-ok {
+                background: #dcfce7;
+                color: #166534;
+                border: 1px solid #bbf7d0;
+            }
+
+            .mvc-gs-pill-muted {
+                background: #f1f5f9;
+                color: #475569;
+                border: 1px solid #cbd5e1;
+            }
+
+            .mvc-gs-pill-warn {
+                background: #fee2e2;
+                color: #991b1b;
+                border: 1px solid #fecaca;
             }
 
             .mvc-gs-switch-box {
                 display: flex;
                 align-items: flex-start;
-                gap: 14px;
-                background: #fffbeb;
-                border: 1.5px solid #fde68a;
-                padding: 18px 20px;
+                gap: 12px;
+                background: #f8fafc;
+                border: 1px solid var(--mvc-gs-border);
+                padding: 15px 18px;
                 border-radius: 8px;
-                margin-bottom: 20px;
+                margin-bottom: 18px;
             }
 
-            .mvc-gs-switch-box.is-active {
+            .mvc-gs-switch-box.is-enabled {
+                background: #f0fdf4;
+                border-color: #86efac;
+            }
+
+            .mvc-gs-switch-box.is-danger {
                 background: #fef2f2;
                 border-color: #fca5a5;
             }
 
             .mvc-gs-switch-box input[type="checkbox"] {
-                width: 20px;
-                height: 20px;
+                width: 18px;
+                height: 18px;
                 margin-top: 2px;
                 cursor: pointer;
+                flex-shrink: 0;
             }
 
             .mvc-gs-switch-label {
-                font-size: 14px;
-                font-weight: 800;
-                color: #92400e;
+                font-size: 13.5px;
+                font-weight: 700;
+                color: var(--mvc-gs-text);
                 cursor: pointer;
+                display: block;
             }
 
-            .mvc-gs-switch-box.is-active .mvc-gs-switch-label {
+            .mvc-gs-switch-box.is-enabled .mvc-gs-switch-label {
+                color: #166534;
+            }
+
+            .mvc-gs-switch-box.is-danger .mvc-gs-switch-label {
                 color: #991b1b;
             }
 
             .mvc-gs-switch-desc {
-                font-size: 12.5px;
-                color: var(--mvc-gs-slate-600);
-                margin-top: 4px;
-                line-height: 1.5;
+                font-size: 12px;
+                color: var(--mvc-gs-muted);
+                margin-top: 3px;
+                line-height: 1.45;
+            }
+
+            .mvc-gs-diag-bar {
+                margin-top: 18px;
+                padding: 14px 16px;
+                border-radius: 8px;
+                background: #f8fafc;
+                border: 1px solid var(--mvc-gs-border);
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                flex-wrap: wrap;
+                gap: 14px;
+            }
+
+            .mvc-gs-test-row {
+                display: flex;
+                align-items: center;
+                gap: 8px;
+                flex-wrap: wrap;
             }
 
             .mvc-gs-footer-bar {
                 position: sticky;
-                bottom: 20px;
+                bottom: 18px;
                 background: #ffffff;
-                border: 1px solid var(--mvc-gs-slate-200);
-                padding: 16px 24px;
+                border: 1px solid var(--mvc-gs-border);
+                padding: 14px 22px;
                 border-radius: 10px;
                 display: flex;
                 align-items: center;
                 justify-content: space-between;
-                box-shadow: 0 10px 30px rgba(0, 33, 71, 0.1);
+                flex-wrap: wrap;
+                gap: 12px;
+                box-shadow: 0 10px 28px rgba(0, 33, 71, 0.12);
                 z-index: 99;
-                margin-top: 30px;
+                margin-top: 24px;
             }
 
             .mvc-gs-save-btn {
@@ -415,14 +660,14 @@ function mvc_render_global_settings_page() {
                 gap: 8px;
                 background: linear-gradient(135deg, var(--mvc-gs-navy) 0%, #0d3868 100%);
                 color: #ffffff;
-                font-size: 14px;
-                font-weight: 800;
-                padding: 12px 28px;
+                font-size: 13.5px;
+                font-weight: 700;
+                padding: 11px 24px;
                 border-radius: 6px;
                 border: 1px solid var(--mvc-gs-gold);
                 cursor: pointer;
-                transition: all 0.2s ease;
-                box-shadow: 0 4px 12px rgba(0, 33, 71, 0.2);
+                transition: all 0.15s ease;
+                box-shadow: 0 4px 12px rgba(0, 33, 71, 0.18);
             }
 
             .mvc-gs-save-btn:hover {
@@ -431,34 +676,37 @@ function mvc_render_global_settings_page() {
             }
         </style>
 
-        <!-- Header -->
+        <!-- Page Header -->
         <div class="mvc-gs-header">
             <div class="mvc-gs-title-area">
-                <h1>
-                    <span>🏛️</span>
-                    <span>College Global Settings</span>
-                </h1>
-                <p>
-                    Institutional master identity, communications directory, academic helplines, and maintenance controls.
-                </p>
+                <h1>College Global Settings</h1>
+                <p>Master institutional configuration for college identity, official contact channels, outgoing email delivery, domain routing, and site availability.</p>
             </div>
             <div class="mvc-gs-quick-links">
-                <a href="<?php echo esc_url(admin_url('admin.php?page=mvc-command-center')); ?>" class="mvc-gs-quick-btn">
-                    <span>⚡</span> Command Center
-                </a>
-                <a href="<?php echo esc_url(admin_url('admin.php?page=mvc-maintenance-mode')); ?>" class="mvc-gs-quick-btn">
-                    <span>🛠️</span> Maintenance Mode Desk
-                </a>
-                <a href="<?php echo esc_url(admin_url('admin.php?page=zmail-integ-settings')); ?>" class="mvc-gs-quick-btn">
-                    <span>📧</span> Zoho SMTP Gateway
-                </a>
+                <a href="<?php echo esc_url(admin_url('admin.php?page=mvc-command-center')); ?>" class="mvc-gs-quick-btn">Command Center</a>
+                <?php if ($can_manage_infra): ?>
+                    <a href="<?php echo esc_url(admin_url('admin.php?page=mvc-command-center&section=backups')); ?>" class="mvc-gs-quick-btn">Backups &amp; Recovery</a>
+                    <a href="<?php echo esc_url(admin_url('admin.php?page=mvc-maintenance-mode')); ?>" class="mvc-gs-quick-btn">Maintenance Desk</a>
+                <?php endif; ?>
             </div>
         </div>
 
+        <!-- Section Jump Navigation -->
+        <nav class="mvc-gs-nav" aria-label="<?php esc_attr_e('Settings Sections', 'mvc-child'); ?>">
+            <a href="#sec-identity"><span class="mvc-gs-nav-num">1</span> Institution &amp; Campus</a>
+            <a href="#sec-communications"><span class="mvc-gs-nav-num">2</span> Helplines &amp; Email Directory</a>
+            <?php if ($can_manage_infra): ?>
+                <a href="#mvc-smtp-settings"><span class="mvc-gs-nav-num">3</span> Outgoing Mail (Zoho SMTP)</a>
+            <?php endif; ?>
+            <a href="#sec-domains"><span class="mvc-gs-nav-num"><?php echo $can_manage_infra ? '4' : '3'; ?></span> Domain &amp; SEO Routing</a>
+            <?php if ($can_manage_infra): ?>
+                <a href="#sec-maintenance"><span class="mvc-gs-nav-num">5</span> Site Availability</a>
+            <?php endif; ?>
+        </nav>
+
         <?php if ($is_saved): ?>
             <div class="mvc-gs-alert-success">
-                <span>✅</span>
-                <span>Institutional Global Settings saved successfully. Changes are synchronized across all public builders, headers, footers, and API endpoints.</span>
+                <span>All Global Settings have been saved and synchronized across the website.</span>
             </div>
         <?php endif; ?>
 
@@ -466,25 +714,29 @@ function mvc_render_global_settings_page() {
             <?php wp_nonce_field('mvc_save_global_settings_action', 'mvc_global_settings_nonce'); ?>
             <input type="hidden" name="mvc_save_global_settings" value="1">
 
-            <!-- 1. Institutional Identity -->
-            <div class="mvc-gs-card">
+            <!-- SECTION 1: INSTITUTIONAL IDENTITY & CAMPUS OPERATIONS -->
+            <div class="mvc-gs-card" id="sec-identity">
                 <div class="mvc-gs-card-header">
-                    <h2><span>🏛️</span> 1. Institutional Identity &amp; Campus Accreditation</h2>
+                    <div class="mvc-gs-card-title-group">
+                        <h2><span class="mvc-gs-sec-badge">01</span> Institutional Identity &amp; Campus Operations</h2>
+                        <p class="mvc-gs-card-subtitle">Core college name, university affiliation, campus address, and office timings displayed in headers, footers, and public portals.</p>
+                    </div>
                 </div>
                 <div class="mvc-gs-card-body">
+                    <h3 class="mvc-gs-subhead">Official Institution Details</h3>
                     <div class="mvc-gs-grid-2">
                         <div class="mvc-gs-field-group">
                             <label class="mvc-gs-label" for="college_name">
-                                Official College Name (English)
-                                <span class="desc">Displayed across header mastheads, official letters, and SEO metatags.</span>
+                                Institution Name (English)
+                                <span class="desc">Shown in site mastheads, circulars, and SEO title metadata.</span>
                             </label>
                             <input type="text" id="college_name" name="college_name" class="mvc-gs-input" value="<?php echo esc_attr($val('college_name', 'Maharshi Vishwamitra Mahavidyalaya (M.V. College, Buxar)')); ?>" required>
                         </div>
 
                         <div class="mvc-gs-field-group">
                             <label class="mvc-gs-label" for="college_name_hi">
-                                Official College Name (Hindi / Devnagari)
-                                <span class="desc">Displayed in bilingual banners and state university documentation.</span>
+                                Institution Name (Hindi / Devanagari)
+                                <span class="desc">Used in bilingual headers and statutory documents.</span>
                             </label>
                             <input type="text" id="college_name_hi" name="college_name_hi" class="mvc-gs-input" value="<?php echo esc_attr($val('college_name_hi', 'महर्षि विश्वामित्र महाविद्यालय, बक्सर')); ?>">
                         </div>
@@ -492,34 +744,35 @@ function mvc_render_global_settings_page() {
 
                     <div class="mvc-gs-field-group" style="margin-top: 16px;">
                         <label class="mvc-gs-label" for="college_tagline">
-                            Statutory Affiliation &amp; Establishment Subtitle
-                            <span class="desc">Constituent status, university affiliation, and founding year.</span>
+                            Affiliation &amp; Establishment Subtitle
+                            <span class="desc">Constituent university status and founding year line.</span>
                         </label>
                         <input type="text" id="college_tagline" name="college_tagline" class="mvc-gs-input" value="<?php echo esc_attr($val('college_tagline', 'A Premier Constituent Unit of Veer Kunwar Singh University, Ara • Estd. 1958')); ?>">
                     </div>
 
-                    <div class="mvc-gs-grid-2" style="margin-top: 16px;">
+                    <h3 class="mvc-gs-subhead mvc-gs-section-spacer">Campus Location &amp; Working Hours</h3>
+                    <div class="mvc-gs-grid-2">
                         <div class="mvc-gs-field-group">
                             <label class="mvc-gs-label" for="campus_address">
-                                Official Campus Address
-                                <span class="desc">Statutory postal address including district and PIN code.</span>
+                                Campus Postal Address
+                                <span class="desc">Official street address with district, state, and PIN code.</span>
                             </label>
                             <textarea id="campus_address" name="campus_address" class="mvc-gs-textarea"><?php echo esc_textarea($val('campus_address', 'Charitravan, Buxar – 802101 (Bihar)')); ?></textarea>
                         </div>
 
-                        <div>
+                        <div style="display:flex; flex-direction:column; gap:16px;">
                             <div class="mvc-gs-field-group">
                                 <label class="mvc-gs-label" for="office_hours">
-                                    Administrative Working Hours
-                                    <span class="desc">Standard college secretariat operational timings.</span>
+                                    Administrative Office Hours
+                                    <span class="desc">Standard working hours for general college administration.</span>
                                 </label>
                                 <input type="text" id="office_hours" name="office_hours" class="mvc-gs-input" value="<?php echo esc_attr($val('office_hours', 'Mon – Sat: 10:00 AM – 05:30 PM')); ?>">
                             </div>
 
-                            <div class="mvc-gs-field-group" style="margin-top: 14px;">
+                            <div class="mvc-gs-field-group">
                                 <label class="mvc-gs-label" for="counter_hours">
-                                    Student Fee &amp; Document Counter Timings
-                                    <span class="desc">Operational window for student fees, marksheets, and certifications.</span>
+                                    Student Fee &amp; Certificate Counter Hours
+                                    <span class="desc">Window for student fee collection, marksheets, and forms.</span>
                                 </label>
                                 <input type="text" id="counter_hours" name="counter_hours" class="mvc-gs-input" value="<?php echo esc_attr($val('counter_hours', '10:30 AM – 03:30 PM')); ?>">
                             </div>
@@ -528,17 +781,21 @@ function mvc_render_global_settings_page() {
                 </div>
             </div>
 
-            <!-- 2. Telecommunications & Phone Helplines -->
-            <div class="mvc-gs-card">
+            <!-- SECTION 2: TELECOMMUNICATIONS & OFFICIAL EMAIL DIRECTORY -->
+            <div class="mvc-gs-card" id="sec-communications">
                 <div class="mvc-gs-card-header">
-                    <h2><span>📞</span> 2. Telecommunications &amp; Campus Helplines</h2>
+                    <div class="mvc-gs-card-title-group">
+                        <h2><span class="mvc-gs-sec-badge">02</span> Campus Helplines &amp; Official Email Directory</h2>
+                        <p class="mvc-gs-card-subtitle">Phone numbers and department email addresses published on the Contact Us page, Helpdesk Directory, and Statutory Cells.</p>
+                    </div>
                 </div>
                 <div class="mvc-gs-card-body">
+                    <h3 class="mvc-gs-subhead">Telephone &amp; Helpline Numbers</h3>
                     <div class="mvc-gs-grid-3">
                         <div class="mvc-gs-field-group">
                             <label class="mvc-gs-label" for="contact_phone">
-                                Primary Campus Contact Number
-                                <span class="desc">Published on homepage header &amp; Contact Us suite.</span>
+                                Public Enquiry Helpline
+                                <span class="desc">Primary phone number displayed on Contact Us and helpline widgets.</span>
                             </label>
                             <input type="text" id="contact_phone" name="contact_phone" class="mvc-gs-input" value="<?php echo esc_attr($val('contact_phone', '06183-796317')); ?>">
                         </div>
@@ -546,145 +803,321 @@ function mvc_render_global_settings_page() {
                         <div class="mvc-gs-field-group">
                             <label class="mvc-gs-label" for="college_phone">
                                 Administrative Office Landline
-                                <span class="desc">Official landline telephone for general inquiries.</span>
+                                <span class="desc">Main campus telephone listed in directory metadata and footer.</span>
                             </label>
                             <input type="text" id="college_phone" name="college_phone" class="mvc-gs-input" value="<?php echo esc_attr($val('college_phone', '06183-222035')); ?>">
                         </div>
 
                         <div class="mvc-gs-field-group">
                             <label class="mvc-gs-label" for="alt_phone">
-                                Alternative / Urgent Helpline
-                                <span class="desc">Secondary line for emergency or student assistance.</span>
+                                Alternate / Urgent Helpline
+                                <span class="desc">Secondary telephone number for urgent student assistance.</span>
                             </label>
                             <input type="text" id="alt_phone" name="alt_phone" class="mvc-gs-input" value="<?php echo esc_attr($val('alt_phone', '+91 6183 796317')); ?>">
                         </div>
                     </div>
-                </div>
-            </div>
 
-            <!-- 3. Official Email Directory -->
-            <div class="mvc-gs-card">
-                <div class="mvc-gs-card-header">
-                    <h2><span>📧</span> 3. Official Institutional Email Directory</h2>
-                </div>
-                <div class="mvc-gs-card-body">
-                    <p style="font-size: 13px; color: var(--mvc-gs-slate-600); margin: 0 0 20px;">
-                        These emails are dynamically referenced across the Contact Us page, Helpdesk Directory, Department details, and notification dispatchers.
-                    </p>
-
+                    <h3 class="mvc-gs-subhead mvc-gs-section-spacer">General, Academic &amp; Administrative Desks</h3>
                     <div class="mvc-gs-grid-2">
                         <div class="mvc-gs-field-group">
-                            <label class="mvc-gs-label" for="college_email">General Campus Inquiries Email</label>
+                            <label class="mvc-gs-label" for="college_email">
+                                General Information Email
+                                <span class="desc">Primary institutional address used across departments, committees, and structured metadata.</span>
+                            </label>
                             <input type="email" id="college_email" name="college_email" class="mvc-gs-input" value="<?php echo esc_attr($val('college_email', 'mvcollegebuxar@gmail.com')); ?>">
                         </div>
 
                         <div class="mvc-gs-field-group">
-                            <label class="mvc-gs-label" for="principal_email">Office of the Principal (Secretariat)</label>
-                            <input type="email" id="principal_email" name="principal_email" class="mvc-gs-input" value="<?php echo esc_attr($val('principal_email', 'principalmvcbuxar@gmail.com')); ?>">
+                            <label class="mvc-gs-label" for="contact_email">
+                                Public Contact Us Email
+                                <span class="desc">Displayed prominently on the Contact Us action card and campus inquiry links.</span>
+                            </label>
+                            <input type="email" id="contact_email" name="contact_email" class="mvc-gs-input" value="<?php echo esc_attr($val('contact_email', $val('college_email', 'mvcollegebuxar@gmail.com'))); ?>">
                         </div>
 
                         <div class="mvc-gs-field-group">
-                            <label class="mvc-gs-label" for="admission_email">Admission Cell (UG/PG Counseling)</label>
+                            <label class="mvc-gs-label" for="principal_email">
+                                Principal's Secretariat Email
+                                <span class="desc">Published on the Principal's Desk and administrative escalation notices.</span>
+                            </label>
+                            <input type="email" id="principal_email" name="principal_email" class="mvc-gs-input" value="<?php echo esc_attr($val('principal_email', 'principal@mvcollege.ac.in')); ?>">
+                        </div>
+
+                        <div class="mvc-gs-field-group">
+                            <label class="mvc-gs-label" for="admission_email">
+                                Admission Cell (UG / PG Counselling)
+                                <span class="desc">Listed on Admissions Helpdesk and prospective student portals.</span>
+                            </label>
                             <input type="email" id="admission_email" name="admission_email" class="mvc-gs-input" value="<?php echo esc_attr($val('admission_email', 'mvcollegebuxar@gmail.com')); ?>">
                         </div>
 
                         <div class="mvc-gs-field-group">
-                            <label class="mvc-gs-label" for="examination_email">Examination &amp; Marksheet Tabulation</label>
+                            <label class="mvc-gs-label" for="examination_email">
+                                Examination &amp; Marksheet Desk
+                                <span class="desc">Student queries regarding exam forms, admit cards, and results.</span>
+                            </label>
                             <input type="email" id="examination_email" name="examination_email" class="mvc-gs-input" value="<?php echo esc_attr($val('examination_email', 'mvcollegebuxar@gmail.com')); ?>">
                         </div>
 
                         <div class="mvc-gs-field-group">
-                            <label class="mvc-gs-label" for="library_email">Central Library &amp; ONOS Desk</label>
-                            <input type="email" id="library_email" name="library_email" class="mvc-gs-input" value="<?php echo esc_attr($val('library_email', 'mvcollegebuxar@gmail.com')); ?>">
-                        </div>
-
-                        <div class="mvc-gs-field-group">
-                            <label class="mvc-gs-label" for="accounts_email">Accounts, Bursar &amp; Finance Wing</label>
+                            <label class="mvc-gs-label" for="accounts_email">
+                                Accounts, Bursar &amp; Finance Wing
+                                <span class="desc">Fee receipts, scholarships, and institutional accounts desk.</span>
+                            </label>
                             <input type="email" id="accounts_email" name="accounts_email" class="mvc-gs-input" value="<?php echo esc_attr($val('accounts_email', 'mvcollegebuxar@gmail.com')); ?>">
                         </div>
 
                         <div class="mvc-gs-field-group">
-                            <label class="mvc-gs-label" for="grievance_email">Student Grievance Redressal Cell</label>
+                            <label class="mvc-gs-label" for="library_email">
+                                Central Library &amp; ONOS Desk
+                                <span class="desc">Book bank, digital library access, and institutional journal support.</span>
+                            </label>
+                            <input type="email" id="library_email" name="library_email" class="mvc-gs-input" value="<?php echo esc_attr($val('library_email', 'mvcollegebuxar@gmail.com')); ?>">
+                        </div>
+
+                        <div class="mvc-gs-field-group">
+                            <label class="mvc-gs-label" for="alumni_email">
+                                Alumni Relations Email
+                                <span class="desc">Alumni association registration and outreach desk.</span>
+                            </label>
+                            <input type="email" id="alumni_email" name="alumni_email" class="mvc-gs-input" value="<?php echo esc_attr($val('alumni_email', 'mvcollegebuxar@gmail.com')); ?>">
+                        </div>
+                    </div>
+
+                    <h3 class="mvc-gs-subhead mvc-gs-section-spacer">Statutory Cells &amp; Campus Vigilance Desks</h3>
+                    <div class="mvc-gs-grid-2">
+                        <div class="mvc-gs-field-group">
+                            <label class="mvc-gs-label" for="grievance_email">
+                                Student Grievance Redressal Cell
+                                <span class="desc">Displayed on the Grievance Portal &amp; Helpdesk Directory.</span>
+                            </label>
                             <input type="email" id="grievance_email" name="grievance_email" class="mvc-gs-input" value="<?php echo esc_attr($val('grievance_email', 'mvcollegebuxar@gmail.com')); ?>">
                         </div>
 
                         <div class="mvc-gs-field-group">
-                            <label class="mvc-gs-label" for="antiragging_email">Anti-Ragging Committee &amp; Squad</label>
+                            <label class="mvc-gs-label" for="antiragging_email">
+                                Anti-Ragging Committee &amp; Squad
+                                <span class="desc">Primary convener email listed on the Anti-Ragging page.</span>
+                            </label>
                             <input type="email" id="antiragging_email" name="antiragging_email" class="mvc-gs-input" value="<?php echo esc_attr($val('antiragging_email', 'antiraggingmvcbuxar@gmail.com')); ?>">
                         </div>
 
                         <div class="mvc-gs-field-group">
-                            <label class="mvc-gs-label" for="icc_email">Internal Complaint Committee (ICC Women Cell)</label>
+                            <label class="mvc-gs-label" for="icc_email">
+                                Internal Complaints Committee (ICC / Women Cell)
+                                <span class="desc">Statutory women's cell contact listed in Helpdesk Directory.</span>
+                            </label>
                             <input type="email" id="icc_email" name="icc_email" class="mvc-gs-input" value="<?php echo esc_attr($val('icc_email', 'mvcollegebuxar@gmail.com')); ?>">
                         </div>
 
                         <div class="mvc-gs-field-group">
-                            <label class="mvc-gs-label" for="pio_email">Right to Information (RTI / PIO Desk)</label>
+                            <label class="mvc-gs-label" for="pio_email">
+                                Right to Information (RTI / PIO Desk)
+                                <span class="desc">Public Information Officer statutory desk email.</span>
+                            </label>
                             <input type="email" id="pio_email" name="pio_email" class="mvc-gs-input" value="<?php echo esc_attr($val('pio_email', 'mvcollegebuxar@gmail.com')); ?>">
                         </div>
 
                         <div class="mvc-gs-field-group">
-                            <label class="mvc-gs-label" for="proctor_email">Proctorial Board (Campus Vigilance)</label>
+                            <label class="mvc-gs-label" for="proctor_email">
+                                Proctorial Board (Campus Vigilance)
+                                <span class="desc">Vigilance squad email shown in Anti-Ragging roster.</span>
+                            </label>
                             <input type="email" id="proctor_email" name="proctor_email" class="mvc-gs-input" value="<?php echo esc_attr($val('proctor_email', 'mvcollegebuxar@gmail.com')); ?>">
                         </div>
 
                         <div class="mvc-gs-field-group">
-                            <label class="mvc-gs-label" for="alumni_email">Alumni Association &amp; Relations</label>
-                            <input type="email" id="alumni_email" name="alumni_email" class="mvc-gs-input" value="<?php echo esc_attr($val('alumni_email', 'mvcollegebuxar@gmail.com')); ?>">
+                            <label class="mvc-gs-label" for="studentrep_email">
+                                Student Representative Monitor Desk
+                                <span class="desc">Contact published for student monitors on the Anti-Ragging committee.</span>
+                            </label>
+                            <input type="email" id="studentrep_email" name="studentrep_email" class="mvc-gs-input" value="<?php echo esc_attr($val('studentrep_email', $val('principal_email', 'principal@mvcollege.ac.in'))); ?>">
                         </div>
                     </div>
                 </div>
             </div>
 
-            <!-- 4. System Maintenance & Online Status -->
-            <div class="mvc-gs-card">
+            <?php if ($can_manage_infra): ?>
+            <!-- SECTION 3: OUTGOING EMAIL GATEWAY (ZOHO MAIL SMTP) -->
+            <div class="mvc-gs-card" id="mvc-smtp-settings">
                 <div class="mvc-gs-card-header">
-                    <h2><span>🛠️</span> 4. System Maintenance Mode &amp; Safety Guard</h2>
+                    <div class="mvc-gs-card-title-group">
+                        <h2>
+                            <span class="mvc-gs-sec-badge">03</span>
+                            Outgoing Email Gateway (Zoho Mail SMTP)
+                            <?php if ($smtp_active): ?>
+                                <span class="mvc-gs-pill mvc-gs-pill-ok">Active &bull; <?php echo esc_html($smtp_diag['from_email'] ?: $smtp_diag['username']); ?></span>
+                            <?php else: ?>
+                                <span class="mvc-gs-pill mvc-gs-pill-muted">Inactive</span>
+                            <?php endif; ?>
+                        </h2>
+                        <p class="mvc-gs-card-subtitle">Controls authenticated delivery for OTP verifications, form acknowledgements, grievance notifications, and backup alerts.</p>
+                    </div>
+                    <button type="button" id="mvcGsApplyZohoPresetBtn" class="button">Apply Zoho Production Preset (principal@mvcollege.ac.in)</button>
                 </div>
                 <div class="mvc-gs-card-body">
-                    <div class="mvc-gs-switch-box <?php echo $maint_enabled ? 'is-active' : ''; ?>">
-                        <input type="checkbox" id="maintenance_mode_enabled" name="maintenance_mode_enabled" value="1" <?php checked($maint_enabled); ?>>
+                    <div class="mvc-gs-switch-box <?php echo $smtp_active ? 'is-enabled' : ''; ?>">
+                        <input type="checkbox" id="mvc_smtp_enabled" name="mvc_smtp_enabled" value="1" <?php checked($smtp_active); ?>>
                         <div>
-                            <label for="maintenance_mode_enabled" class="mvc-gs-switch-label">
-                                <?php echo $maint_enabled ? '⚠️ Maintenance Mode is Currently ACTIVE' : 'Enable Scheduled Institutional Maintenance Mode'; ?>
+                            <label for="mvc_smtp_enabled" class="mvc-gs-switch-label">
+                                Route All Outgoing Website Emails Through Zoho SMTP
                             </label>
                             <div class="mvc-gs-switch-desc">
-                                When active, all non-administrative visitors will see an official maintenance notice across all secondary pages, preserving the homepage. Administrators, Content Managers, and HODs maintain full authenticated access.
+                                Recommended for production delivery. Authenticates every system and form notification through your Zoho Mail account instead of unauthenticated server PHP mail.
                             </div>
                         </div>
                     </div>
 
-                    <div class="mvc-gs-field-group">
-                        <label class="mvc-gs-label" for="maintenance_notice_title">Maintenance Notice Heading</label>
-                        <input type="text" id="maintenance_notice_title" name="maintenance_notice_title" class="mvc-gs-input" value="<?php echo esc_attr($val('maintenance_notice_title', 'Scheduled Website Maintenance in Progress')); ?>">
+                    <h3 class="mvc-gs-subhead">Mail Server Connection</h3>
+                    <div class="mvc-gs-grid-3">
+                        <div class="mvc-gs-field-group">
+                            <label class="mvc-gs-label" for="mvc_smtp_mode">
+                                Transport Strategy
+                                <span class="desc">Choose direct Zoho SMTP or plugin OAuth mode.</span>
+                            </label>
+                            <select id="mvc_smtp_mode" name="mvc_smtp_mode" class="mvc-gs-input">
+                                <option value="smtp" <?php selected($smtp_diag['mode'], 'smtp'); ?>>Direct Zoho SMTP (Recommended)</option>
+                                <option value="zoho_api" <?php selected($smtp_diag['mode'], 'zoho_api'); ?>>Zoho Mail Plugin (OAuth API)</option>
+                                <option value="fallback_only" <?php selected($smtp_diag['mode'], 'fallback_only'); ?>>Failover Only (If Default Mailer Fails)</option>
+                            </select>
+                        </div>
+
+                        <div class="mvc-gs-field-group">
+                            <label class="mvc-gs-label" for="mvc_smtp_host">
+                                SMTP Server Host
+                                <span class="desc">Zoho India: <code>smtp.zoho.in</code> &bull; Pro: <code>smtppro.zoho.in</code></span>
+                            </label>
+                            <input type="text" id="mvc_smtp_host" name="mvc_smtp_host" class="mvc-gs-input" value="<?php echo esc_attr($smtp_diag['host']); ?>" placeholder="smtp.zoho.in">
+                        </div>
+
+                        <div class="mvc-gs-grid-2" style="gap: 12px;">
+                            <div class="mvc-gs-field-group">
+                                <label class="mvc-gs-label" for="mvc_smtp_encryption">
+                                    Security
+                                    <span class="desc">TLS recommended</span>
+                                </label>
+                                <select id="mvc_smtp_encryption" name="mvc_smtp_encryption" class="mvc-gs-input">
+                                    <option value="tls" <?php selected($smtp_diag['encryption'], 'tls'); ?>>STARTTLS (587)</option>
+                                    <option value="ssl" <?php selected($smtp_diag['encryption'], 'ssl'); ?>>SSL/TLS (465)</option>
+                                    <option value="none" <?php selected($smtp_diag['encryption'], 'none'); ?>>None (25)</option>
+                                </select>
+                            </div>
+
+                            <div class="mvc-gs-field-group">
+                                <label class="mvc-gs-label" for="mvc_smtp_port">
+                                    Port
+                                    <span class="desc">587 or 465</span>
+                                </label>
+                                <input type="number" id="mvc_smtp_port" name="mvc_smtp_port" class="mvc-gs-input" value="<?php echo esc_attr((string) $smtp_diag['port']); ?>" min="1" max="65535">
+                            </div>
+                        </div>
                     </div>
 
-                    <div class="mvc-gs-field-group" style="margin-top: 14px;">
-                        <label class="mvc-gs-label" for="maintenance_notice_message">Maintenance Public Message</label>
-                        <textarea id="maintenance_notice_message" name="maintenance_notice_message" class="mvc-gs-textarea"><?php echo esc_textarea($val('maintenance_notice_message', 'Maharshi Vishwamitra Mahavidyalaya portal is currently undergoing scheduled system updates and maintenance. During this window, only the home page is available for public viewing. All academic departments, notices, student portal, and online services will resume shortly. We apologize for any inconvenience caused.')); ?></textarea>
+                    <h3 class="mvc-gs-subhead mvc-gs-section-spacer">Authentication &amp; Sender Identity</h3>
+                    <div class="mvc-gs-grid-2">
+                        <div class="mvc-gs-field-group">
+                            <label class="mvc-gs-label" for="mvc_smtp_username">
+                                SMTP Account Username
+                                <span class="desc">Full Zoho mailbox address (e.g. <code>principal@mvcollege.ac.in</code>).</span>
+                            </label>
+                            <input type="text" id="mvc_smtp_username" name="mvc_smtp_username" class="mvc-gs-input" value="<?php echo esc_attr($smtp_diag['username']); ?>" placeholder="principal@mvcollege.ac.in">
+                        </div>
+
+                        <div class="mvc-gs-field-group">
+                            <label class="mvc-gs-label" for="mvc_smtp_password">
+                                Zoho App Password
+                                <span class="desc">
+                                    <?php if (!empty($smtp_diag['has_password'])): ?>
+                                        Password saved (source: <?php echo esc_html($smtp_diag['password_source']); ?>). Leave blank to keep current password.
+                                    <?php else: ?>
+                                        Generate an Application-Specific Password in Zoho Mail Security settings.
+                                    <?php endif; ?>
+                                </span>
+                            </label>
+                            <input type="password" id="mvc_smtp_password" name="mvc_smtp_password" class="mvc-gs-input" value="" autocomplete="new-password" placeholder="Leave blank to keep existing App Password">
+                        </div>
+
+                        <div class="mvc-gs-field-group">
+                            <label class="mvc-gs-label" for="mvc_smtp_from_email">
+                                Default "From" Email Address
+                                <span class="desc">Must match the authenticated Zoho account or a verified alias.</span>
+                            </label>
+                            <input type="email" id="mvc_smtp_from_email" name="mvc_smtp_from_email" class="mvc-gs-input" value="<?php echo esc_attr($smtp_diag['from_email']); ?>" placeholder="principal@mvcollege.ac.in">
+                        </div>
+
+                        <div class="mvc-gs-field-group">
+                            <label class="mvc-gs-label" for="mvc_smtp_from_name">
+                                Default "From" Display Name
+                                <span class="desc">Shown to students and staff as the email sender name.</span>
+                            </label>
+                            <input type="text" id="mvc_smtp_from_name" name="mvc_smtp_from_name" class="mvc-gs-input" value="<?php echo esc_attr($smtp_diag['from_name']); ?>" placeholder="M.V. College, Buxar">
+                        </div>
+
+                        <div class="mvc-gs-field-group">
+                            <label class="mvc-gs-label" for="mvc_smtp_reply_to">
+                                Default "Reply-To" Email
+                                <span class="desc">Destination inbox when recipients reply to automated notices.</span>
+                            </label>
+                            <input type="email" id="mvc_smtp_reply_to" name="mvc_smtp_reply_to" class="mvc-gs-input" value="<?php echo esc_attr($smtp_diag['reply_to']); ?>" placeholder="principal@mvcollege.ac.in">
+                        </div>
+
+                        <div class="mvc-gs-field-group" style="display:flex; align-items:center; padding-top:18px;">
+                            <label style="display:flex; align-items:flex-start; gap:8px; font-weight:600; font-size:13px; cursor:pointer;">
+                                <input type="checkbox" id="mvc_smtp_force_from" name="mvc_smtp_force_from" value="1" <?php checked(!empty($smtp_diag['force_from'])); ?> style="margin-top:2px;">
+                                <span>
+                                    Enforce Sender Address Across All Forms &amp; Plugins
+                                    <span style="display:block; font-weight:400; color:var(--mvc-gs-subtle); font-size:11.5px; margin-top:2px;">Prevents Zoho 553 Relay Denied errors when third-party plugins specify an unverified From email.</span>
+                                </span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Delivery Health & Live Test Dispatch -->
+                    <div class="mvc-gs-diag-bar">
+                        <div style="font-size:12.5px; line-height:1.5;">
+                            <div><strong>Mail Delivery Telemetry</strong></div>
+                            <?php if (!empty($smtp_diag['last_success'])): ?>
+                                <div id="mvc_gs_telemetry_status" style="color:#166534; font-weight:600;">Last Successful Send: <?php echo esc_html($smtp_diag['last_success']); ?></div>
+                            <?php else: ?>
+                                <div id="mvc_gs_telemetry_status" style="color:var(--mvc-gs-subtle);">No outgoing email recorded yet on this configuration.</div>
+                            <?php endif; ?>
+                            <?php if (!empty($smtp_diag['last_error'])): ?>
+                                <div id="mvc_gs_telemetry_error" style="color:#b91c1c; font-weight:600;">Last Error: <?php echo esc_html($smtp_diag['last_error']); ?></div>
+                            <?php endif; ?>
+                        </div>
+
+                        <div class="mvc-gs-test-row">
+                            <input type="email" id="mvc_gs_test_email_to" class="mvc-gs-input" style="width:240px;" value="<?php echo esc_attr($current_user_email); ?>" placeholder="recipient@domain.com">
+                            <button type="button" id="mvc_gs_send_test_btn" class="button button-secondary">Send Test Email</button>
+                            <span id="mvc_gs_test_status" style="font-size:12.5px; font-weight:600;"></span>
+                        </div>
                     </div>
                 </div>
             </div>
+            <?php endif; ?>
 
-            <!-- 5. SEO & Canonical Routing -->
-            <div class="mvc-gs-card">
+            <!-- SECTION 4: PRODUCTION DOMAIN & CANONICAL SEO ROUTING -->
+            <div class="mvc-gs-card" id="sec-domains">
                 <div class="mvc-gs-card-header">
-                    <h2><span>🌐</span> 5. Production URL &amp; Canonical SEO Routing</h2>
+                    <div class="mvc-gs-card-title-group">
+                        <h2><span class="mvc-gs-sec-badge"><?php echo $can_manage_infra ? '04' : '03'; ?></span> Production Domain &amp; Canonical SEO Routing</h2>
+                        <p class="mvc-gs-card-subtitle">Controls authoritative production domain references used in canonical tags, sitemaps, and search engine schemas.</p>
+                    </div>
                 </div>
                 <div class="mvc-gs-card-body">
                     <div class="mvc-gs-grid-2">
                         <div class="mvc-gs-field-group">
                             <label class="mvc-gs-label" for="production_site_url">
-                                Production Domain URL
-                                <span class="desc">The authoritative live production URL (e.g. https://mvcollegebuxar.ac.in).</span>
+                                Primary Live Website URL
+                                <span class="desc">Authoritative HTTPS URL for the live college domain (e.g. <code>https://mvcollege.ac.in</code>).</span>
                             </label>
                             <input type="url" id="production_site_url" name="production_site_url" class="mvc-gs-input" value="<?php echo esc_attr($val('production_site_url', home_url())); ?>">
                         </div>
 
                         <div class="mvc-gs-field-group">
                             <label class="mvc-gs-label" for="canonical_site_url">
-                                Canonical Base URL
-                                <span class="desc">Base URL output in SEO canonical headers and Schema.org graphs.</span>
+                                Canonical Base URL for SEO &amp; Schemas
+                                <span class="desc">Preferred base URL used in XML sitemaps, JSON-LD graphs, and canonical headers.</span>
                             </label>
                             <input type="url" id="canonical_site_url" name="canonical_site_url" class="mvc-gs-input" value="<?php echo esc_attr($val('canonical_site_url', home_url())); ?>">
                         </div>
@@ -692,17 +1125,186 @@ function mvc_render_global_settings_page() {
                 </div>
             </div>
 
-            <!-- Sticky Save Bar -->
-            <div class="mvc-gs-footer-bar">
-                <div style="font-size: 13px; color: var(--mvc-gs-slate-600); font-weight: 600;">
-                    🏛️ Maharshi Vishwamitra Mahavidyalaya &bull; Centralized Institutional Configuration
+            <?php if ($can_manage_infra): ?>
+            <!-- SECTION 5: SITE AVAILABILITY & MAINTENANCE MODE -->
+            <div class="mvc-gs-card" id="sec-maintenance">
+                <div class="mvc-gs-card-header">
+                    <div class="mvc-gs-card-title-group">
+                        <h2>
+                            <span class="mvc-gs-sec-badge">05</span>
+                            Site Availability &amp; Maintenance Mode
+                            <?php if ($maint_enabled): ?>
+                                <span class="mvc-gs-pill mvc-gs-pill-warn">Maintenance Active</span>
+                            <?php else: ?>
+                                <span class="mvc-gs-pill mvc-gs-pill-ok">Website Live</span>
+                            <?php endif; ?>
+                        </h2>
+                        <p class="mvc-gs-card-subtitle">Temporarily restrict public browsing to the homepage notice during major portal upgrades while staff retain full backend access.</p>
+                    </div>
                 </div>
-                <button type="submit" class="mvc-gs-save-btn">
-                    <span>💾</span>
-                    <span>Save Institutional Settings</span>
-                </button>
+                <div class="mvc-gs-card-body">
+                    <div class="mvc-gs-switch-box <?php echo $maint_enabled ? 'is-danger' : ''; ?>">
+                        <input type="checkbox" id="maintenance_mode_enabled" name="maintenance_mode_enabled" value="1" <?php checked($maint_enabled); ?>>
+                        <div>
+                            <label for="maintenance_mode_enabled" class="mvc-gs-switch-label">
+                                <?php echo $maint_enabled ? 'Maintenance Mode is ACTIVE (Public Restricted to Homepage)' : 'Enable Scheduled Maintenance Mode'; ?>
+                            </label>
+                            <div class="mvc-gs-switch-desc">
+                                When enabled, public visitors attempting to open inner pages see the maintenance notice below and stay on the homepage. Signed-in administrators and staff retain full access.
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mvc-gs-field-group" style="margin-bottom: 16px;">
+                        <label class="mvc-gs-label" for="maintenance_notice_title">
+                            Maintenance Banner Heading
+                            <span class="desc">Short headline shown above the maintenance notice on the homepage.</span>
+                        </label>
+                        <input type="text" id="maintenance_notice_title" name="maintenance_notice_title" class="mvc-gs-input" value="<?php echo esc_attr($val('maintenance_notice_title', 'Scheduled Website Maintenance in Progress')); ?>">
+                    </div>
+
+                    <div class="mvc-gs-field-group">
+                        <label class="mvc-gs-label" for="maintenance_notice_message">
+                            Public Maintenance Notice Text
+                            <span class="desc">Informational message explaining service resumption timelines to students and visitors.</span>
+                        </label>
+                        <textarea id="maintenance_notice_message" name="maintenance_notice_message" class="mvc-gs-textarea"><?php echo esc_textarea($val('maintenance_notice_message', 'Maharshi Vishwamitra Mahavidyalaya portal is currently undergoing scheduled system updates and maintenance. During this window, only the home page is available for public viewing. All academic departments, notices, student portal, and online services will resume shortly. We apologize for any inconvenience caused.')); ?></textarea>
+                    </div>
+                </div>
+            </div>
+            <?php endif; ?>
+
+            <!-- Sticky Save Action Bar -->
+            <div class="mvc-gs-footer-bar">
+                <div style="font-size: 13px; color: var(--mvc-gs-muted); font-weight: 600;">
+                    Maharshi Vishwamitra Mahavidyalaya &bull; Changes sync across headers, directory pages, and site mailers upon saving.
+                </div>
+                <button type="submit" class="mvc-gs-save-btn">Save All Global Settings</button>
             </div>
         </form>
+
+        <script>
+        (function() {
+            var presetBtn = document.getElementById('mvcGsApplyZohoPresetBtn');
+            var encSel    = document.getElementById('mvc_smtp_encryption');
+            var portInput = document.getElementById('mvc_smtp_port');
+
+            if (encSel && portInput) {
+                encSel.addEventListener('change', function() {
+                    if (this.value === 'ssl' && (portInput.value === '587' || portInput.value === '25' || !portInput.value)) {
+                        portInput.value = '465';
+                    } else if (this.value === 'tls' && (portInput.value === '465' || portInput.value === '25' || !portInput.value)) {
+                        portInput.value = '587';
+                    }
+                });
+            }
+
+            if (presetBtn) {
+                presetBtn.addEventListener('click', function() {
+                    var setVal = function(id, val) {
+                        var el = document.getElementById(id);
+                        if (el) el.value = val;
+                    };
+                    var enabledCb = document.getElementById('mvc_smtp_enabled');
+                    if (enabledCb) enabledCb.checked = true;
+                    var forceCb = document.getElementById('mvc_smtp_force_from');
+                    if (forceCb) forceCb.checked = true;
+
+                    setVal('mvc_smtp_mode', 'smtp');
+                    setVal('mvc_smtp_host', 'smtp.zoho.in');
+                    setVal('mvc_smtp_encryption', 'tls');
+                    setVal('mvc_smtp_port', '587');
+                    setVal('mvc_smtp_username', 'principal@mvcollege.ac.in');
+                    setVal('mvc_smtp_from_email', 'principal@mvcollege.ac.in');
+                    setVal('mvc_smtp_from_name', 'M.V. College, Buxar');
+                    setVal('mvc_smtp_reply_to', 'principal@mvcollege.ac.in');
+
+                    var passEl = document.getElementById('mvc_smtp_password');
+                    if (passEl) passEl.focus();
+                });
+            }
+
+            var testBtn    = document.getElementById('mvc_gs_send_test_btn');
+            var testTo     = document.getElementById('mvc_gs_test_email_to');
+            var testStatus = document.getElementById('mvc_gs_test_status');
+
+            if (testBtn && testTo && testStatus) {
+                testBtn.addEventListener('click', function() {
+                    var recipient = (testTo.value || '').trim();
+                    if (!recipient) {
+                        testStatus.style.color = '#b91c1c';
+                        testStatus.textContent = 'Enter a recipient email first.';
+                        return;
+                    }
+
+                    testBtn.disabled = true;
+                    testStatus.style.color = '#475569';
+                    testStatus.textContent = 'Sending test email using currently saved SMTP settings...';
+
+                    var body = new URLSearchParams();
+                    body.append('action', 'mvc_gs_test_smtp');
+                    body.append('nonce', <?php echo wp_json_encode($test_nonce); ?>);
+                    body.append('to', recipient);
+
+                    fetch(<?php echo wp_json_encode(admin_url('admin-ajax.php')); ?>, {
+                        method: 'POST',
+                        credentials: 'same-origin',
+                        headers: { 'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8' },
+                        body: body.toString()
+                    })
+                    .then(function(res) {
+                        return res.text().then(function(raw) {
+                            var parsed = null;
+                            try {
+                                parsed = JSON.parse(raw);
+                            } catch (e) {
+                                // Recover JSON object if a third-party plugin emitted leading notices before wp_send_json
+                                var start = raw.indexOf('{');
+                                var end   = raw.lastIndexOf('}');
+                                if (start !== -1 && end > start) {
+                                    try {
+                                        parsed = JSON.parse(raw.slice(start, end + 1));
+                                    } catch (e2) {}
+                                }
+                            }
+                            return { ok: res.ok, status: res.status, raw: raw, data: parsed };
+                        });
+                    })
+                    .then(function(result) {
+                        var data = result.data;
+                        if (data && data.success) {
+                            testStatus.style.color = '#166534';
+                            testStatus.textContent = (data.data && data.data.message) ? data.data.message : 'Test email dispatched.';
+                            var tel = document.getElementById('mvc_gs_telemetry_status');
+                            if (tel && data.data && data.data.last_success) {
+                                tel.style.color = '#166534';
+                                tel.style.fontWeight = '600';
+                                tel.textContent = 'Last Successful Send: ' + data.data.last_success;
+                            }
+                            var telErr = document.getElementById('mvc_gs_telemetry_error');
+                            if (telErr) telErr.style.display = 'none';
+                        } else if (data && data.data && data.data.message) {
+                            testStatus.style.color = '#b91c1c';
+                            testStatus.textContent = data.data.message;
+                        } else if (!result.ok) {
+                            testStatus.style.color = '#b91c1c';
+                            testStatus.textContent = 'HTTP ' + result.status + ': Unable to complete test mail request.';
+                        } else {
+                            testStatus.style.color = '#b91c1c';
+                            testStatus.textContent = 'Unexpected server response (' + (result.raw ? result.raw.slice(0, 100) : 'empty') + ').';
+                        }
+                    })
+                    .catch(function(err) {
+                        testStatus.style.color = '#b91c1c';
+                        testStatus.textContent = 'Network error: ' + ((err && err.message) ? err.message : 'Check connectivity or admin session.');
+                    })
+                    .finally(function() {
+                        testBtn.disabled = false;
+                    });
+                });
+            }
+        })();
+        </script>
     </div>
     <?php
 }

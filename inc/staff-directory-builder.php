@@ -1136,7 +1136,8 @@ function mvc_render_teaching_staff_page() {
 
     foreach ($faculty_posts as $f) {
         $fid = $f->ID;
-        if (get_field('is_department_head', $fid)) {
+        $is_f_hod = function_exists('mvc_is_faculty_post_hod') ? mvc_is_faculty_post_hod($fid) : (bool) get_field('is_department_head', $fid);
+        if ($is_f_hod) {
             $hod_count++;
         }
         $qual = get_field('qualification', $fid) ?: '';
@@ -1346,7 +1347,7 @@ function mvc_render_teaching_staff_page() {
                     if (!empty($f_email) && strpos($f_email, '@mvcollegebuxar.ac.in') !== false) {
                         $f_email = '';
                     }
-                    $is_hod = (bool) get_field('is_department_head', $f_id);
+                    $is_hod = function_exists('mvc_is_faculty_post_hod') ? mvc_is_faculty_post_hod($f_id) : (bool) get_field('is_department_head', $f_id);
                     $f_photo = get_the_post_thumbnail_url($f_id, 'medium');
                     $f_mono = mvc_get_faculty_monogram($f_name);
 
@@ -1455,7 +1456,7 @@ function mvc_render_teaching_staff_page() {
                     if (!empty($f_email) && strpos($f_email, '@mvcollegebuxar.ac.in') !== false) {
                         $f_email = '';
                     }
-                                $is_hod = (bool) get_field('is_department_head', $f_id);
+                                $is_hod = function_exists('mvc_is_faculty_post_hod') ? mvc_is_faculty_post_hod($f_id) : (bool) get_field('is_department_head', $f_id);
                                 $f_photo = get_the_post_thumbnail_url($f_id, 'thumbnail');
                                 $f_mono = mvc_get_faculty_monogram($f_name);
 

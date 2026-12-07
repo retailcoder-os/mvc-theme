@@ -534,6 +534,98 @@ function mvc_register_all_rest_routes() {
             return current_user_can('mvc_manage_settings') || current_user_can('manage_options');
         },
     ));
+
+    // 21d. /settings/smtp - Admin-Configurable Zoho Mail & SMTP Gateway
+    register_rest_route($namespace, '/settings/smtp', array(
+        array(
+            'methods'             => WP_REST_Server::READABLE,
+            'callback'            => 'mvc_rest_get_smtp_settings',
+            'permission_callback' => function() {
+                return current_user_can('mvc_manage_settings') || current_user_can('manage_options');
+            },
+        ),
+        array(
+            'methods'             => WP_REST_Server::CREATABLE,
+            'callback'            => 'mvc_rest_update_smtp_settings',
+            'permission_callback' => function() {
+                return current_user_can('mvc_manage_settings') || current_user_can('manage_options');
+            },
+        ),
+    ));
+
+    // 25. /backups - Automated Daily, Weekly & Monthly Complete Backups
+    register_rest_route($namespace, '/backups', array(
+        'methods'             => WP_REST_Server::READABLE,
+        'callback'            => 'mvc_rest_list_backups',
+        'permission_callback' => function() {
+            return current_user_can('mvc_manage_settings') || current_user_can('manage_options');
+        },
+    ));
+
+    register_rest_route($namespace, '/backups/settings', array(
+        'methods'             => WP_REST_Server::CREATABLE,
+        'callback'            => 'mvc_rest_update_backup_settings',
+        'permission_callback' => function() {
+            return current_user_can('mvc_manage_settings') || current_user_can('manage_options');
+        },
+    ));
+
+    register_rest_route($namespace, '/backups/run', array(
+        'methods'             => WP_REST_Server::CREATABLE,
+        'callback'            => 'mvc_rest_run_backup',
+        'permission_callback' => function() {
+            return current_user_can('mvc_manage_settings') || current_user_can('manage_options');
+        },
+    ));
+
+    register_rest_route($namespace, '/backups/(?P<tier>daily|weekly|monthly)/(?P<id>[a-zA-Z0-9_]+)', array(
+        'methods'             => WP_REST_Server::DELETABLE,
+        'callback'            => 'mvc_rest_delete_backup',
+        'permission_callback' => function() {
+            return current_user_can('mvc_manage_settings') || current_user_can('manage_options');
+        },
+    ));
+
+    register_rest_route($namespace, '/backups/remote', array(
+        array(
+            'methods'             => WP_REST_Server::READABLE,
+            'callback'            => 'mvc_rest_get_remote_backup_settings',
+            'permission_callback' => function() {
+                return current_user_can('mvc_manage_settings') || current_user_can('manage_options');
+            },
+        ),
+        array(
+            'methods'             => WP_REST_Server::CREATABLE,
+            'callback'            => 'mvc_rest_update_remote_backup_settings',
+            'permission_callback' => function() {
+                return current_user_can('mvc_manage_settings') || current_user_can('manage_options');
+            },
+        ),
+    ));
+
+    register_rest_route($namespace, '/backups/remote/test', array(
+        'methods'             => WP_REST_Server::CREATABLE,
+        'callback'            => 'mvc_rest_test_remote_backup',
+        'permission_callback' => function() {
+            return current_user_can('mvc_manage_settings') || current_user_can('manage_options');
+        },
+    ));
+
+    register_rest_route($namespace, '/backups/(?P<tier>daily|weekly|monthly)/(?P<id>[a-zA-Z0-9_]+)/sync', array(
+        'methods'             => WP_REST_Server::CREATABLE,
+        'callback'            => 'mvc_rest_sync_backup_remote',
+        'permission_callback' => function() {
+            return current_user_can('mvc_manage_settings') || current_user_can('manage_options');
+        },
+    ));
+
+    register_rest_route($namespace, '/faculty/(?P<id>\d+)/hod', array(
+        'methods'             => WP_REST_Server::CREATABLE,
+        'callback'            => 'mvc_rest_toggle_faculty_hod',
+        'permission_callback' => function() {
+            return current_user_can('manage_options') || current_user_can('mvc_manage_settings') || current_user_can('edit_faculties');
+        },
+    ));
 }
 
 function mvc_rest_get_notifications($request) {
@@ -1985,6 +2077,7 @@ function mvc_rest_get_content_list($request) {
     $search    = sanitize_text_field($request->get_param('search') ?: '');
     $paged     = max(1, (int) $request->get_param('paged'));
     $status    = sanitize_key($request->get_param('status') ?: 'any');
+    $dept_slug = sanitize_title($request->get_param('dept') ?: '');
 
     // Canonicalize press_media alias to registered CPT press-media
     if ($post_type === 'press_media') {
@@ -2029,7 +2122,7 @@ function mvc_rest_get_content_list($request) {
         $args['s'] = $search;
     }
 
-    // Role-based scope for department heads
+    // Role-based scope for department heads, or optional department filter
     if (mvc_is_user_dept_scoped()) {
         $dept_term_id = (int) get_user_meta(get_current_user_id(), 'mvc_dept_term_id', true);
         if ($dept_term_id && in_array($post_type, array('notice', 'event', 'faculty', 'study_material', 'research', 'department'), true)) {
@@ -2041,6 +2134,14 @@ function mvc_rest_get_content_list($request) {
                 ),
             );
         }
+    } elseif (!empty($dept_slug)) {
+        $args['tax_query'] = array(
+            array(
+                'taxonomy' => 'dept_link',
+                'field'    => 'slug',
+                'terms'    => $dept_slug,
+            ),
+        );
     }
 
     $q = new WP_Query($args);
@@ -2102,6 +2203,10 @@ function mvc_rest_get_content_list($request) {
             }
         }
 
+        $is_hod = ($p->post_type === 'faculty' && function_exists('mvc_is_faculty_post_hod'))
+            ? mvc_is_faculty_post_hod($p->ID)
+            : false;
+
         $items[] = array(
             'id'          => $p->ID,
             'title'       => $p->post_title ?: '(Untitled)',
@@ -2114,6 +2219,7 @@ function mvc_rest_get_content_list($request) {
             'department'  => $dept_name,
             'author'      => $author_name,
             'has_pdf'     => $has_pdf,
+            'is_hod'      => $is_hod,
             'view_url'    => get_permalink($p->ID),
             'edit_url'    => get_edit_post_link($p->ID, 'raw'),
             'thumb'       => get_the_post_thumbnail_url($p->ID, 'thumbnail') ?: '',
@@ -2137,6 +2243,234 @@ function mvc_rest_get_content_list($request) {
         'post_type'        => $post_type,
         'post_type_label'  => $labels_map[$post_type] ?? ucfirst($post_type),
         'counts'           => $counts_arr,
+    ));
+}
+
+// 21d. /settings/smtp Controllers
+function mvc_rest_get_smtp_settings($request) {
+    if (!function_exists('mvc_get_smtp_diagnostics')) {
+        return new WP_Error('unavailable', 'Mail engine not loaded.', array('status' => 500));
+    }
+    return rest_ensure_response(mvc_get_smtp_diagnostics());
+}
+
+function mvc_rest_update_smtp_settings($request) {
+    if (!function_exists('mvc_save_smtp_settings')) {
+        return new WP_Error('unavailable', 'Mail engine not loaded.', array('status' => 500));
+    }
+
+    $params = $request->get_json_params();
+    if (!is_array($params)) {
+        $params = $request->get_params();
+    }
+
+    mvc_save_smtp_settings($params);
+    $diag = mvc_get_smtp_diagnostics();
+
+    return rest_ensure_response(array(
+        'success' => true,
+        'message' => sprintf('Zoho SMTP settings saved (%s via %s:%d).', $diag['from_email'], $diag['host'], $diag['port']),
+        'config'  => $diag,
+    ));
+}
+
+// 25. /backups Controllers
+function mvc_rest_list_backups($request) {
+    if (!function_exists('mvc_get_backup_status_summary')) {
+        return new WP_Error('unavailable', 'Backup engine not loaded.', array('status' => 500));
+    }
+
+    $summary = mvc_get_backup_status_summary();
+    $bundles = mvc_list_backups();
+
+    foreach ($bundles as &$b) {
+        $nonce = wp_create_nonce('mvc_download_backup_' . $b['tier'] . '_' . $b['id']);
+        $base_dl = admin_url('admin-post.php?action=mvc_download_backup&tier=' . rawurlencode($b['tier']) . '&id=' . rawurlencode($b['id']) . '&_wpnonce=' . $nonce);
+        $b['download_db_url']    = !empty($b['db_file']) ? ($base_dl . '&part=db') : '';
+        $b['download_files_url'] = !empty($b['files_file']) ? ($base_dl . '&part=files') : '';
+    }
+    unset($b);
+
+    return rest_ensure_response(array(
+        'summary' => $summary,
+        'items'   => $bundles,
+    ));
+}
+
+function mvc_rest_update_backup_settings($request) {
+    if (!function_exists('mvc_save_backup_settings')) {
+        return new WP_Error('unavailable', 'Backup engine not loaded.', array('status' => 500));
+    }
+    $params = $request->get_json_params();
+    if (!is_array($params)) {
+        $params = $request->get_params();
+    }
+
+    $saved = mvc_save_backup_settings($params);
+    return rest_ensure_response(array(
+        'success' => true,
+        'message' => 'Daily, Weekly & Monthly backup schedule and retention policy updated.',
+        'summary' => mvc_get_backup_status_summary(),
+        'settings'=> $saved,
+    ));
+}
+
+function mvc_rest_run_backup($request) {
+    if (!function_exists('mvc_run_backup')) {
+        return new WP_Error('unavailable', 'Backup engine not loaded.', array('status' => 500));
+    }
+    $tier  = sanitize_key($request->get_param('tier') ?: 'daily');
+    $scope = sanitize_key($request->get_param('scope') ?: 'full');
+
+    $res = mvc_run_backup($tier, $scope, 'manual_ui');
+    if (is_wp_error($res)) {
+        return new WP_Error($res->get_error_code(), $res->get_error_message(), array('status' => 422));
+    }
+
+    return rest_ensure_response(array(
+        'success' => true,
+        'message' => sprintf(
+            '%s %s backup completed (%s: DB %s, Files %s in %ss).',
+            ucfirst($tier),
+            ($scope === 'db_only' ? 'database' : 'complete'),
+            $res['id'],
+            size_format((int) $res['db_size']),
+            size_format((int) $res['files_size']),
+            $res['duration_sec']
+        ),
+        'bundle'  => $res,
+    ));
+}
+
+function mvc_rest_delete_backup($request) {
+    if (!function_exists('mvc_delete_backup')) {
+        return new WP_Error('unavailable', 'Backup engine not loaded.', array('status' => 500));
+    }
+    $tier = sanitize_key($request['tier']);
+    $id   = sanitize_text_field($request['id']);
+
+    $ok = mvc_delete_backup($tier, $id);
+    if (!$ok) {
+        return new WP_Error('mvc_delete_failed', 'Could not delete backup bundle.', array('status' => 404));
+    }
+
+    return rest_ensure_response(array('success' => true, 'message' => 'Backup archive deleted.'));
+}
+
+function mvc_rest_get_remote_backup_settings($request) {
+    if (!function_exists('mvc_get_remote_backup_settings')) {
+        return new WP_Error('unavailable', 'Backup engine not loaded.', array('status' => 500));
+    }
+    return rest_ensure_response(array(
+        'success'     => true,
+        'remote'      => mvc_get_remote_backup_settings(true),
+        'last_remote' => get_option('mvc_last_remote_backup_status', null),
+    ));
+}
+
+function mvc_rest_update_remote_backup_settings($request) {
+    if (!function_exists('mvc_save_remote_backup_settings')) {
+        return new WP_Error('unavailable', 'Backup engine not loaded.', array('status' => 500));
+    }
+    $params = $request->get_json_params();
+    if (!is_array($params)) {
+        $params = $request->get_body_params();
+    }
+    $saved = mvc_save_remote_backup_settings(is_array($params) ? $params : array());
+    return rest_ensure_response(array(
+        'success' => true,
+        'message' => 'Off-site remote backup settings saved.',
+        'remote'  => $saved,
+    ));
+}
+
+function mvc_rest_test_remote_backup($request) {
+    if (!function_exists('mvc_test_remote_backup_connection')) {
+        return new WP_Error('unavailable', 'Backup engine not loaded.', array('status' => 500));
+    }
+    $params = $request->get_json_params();
+    $override = is_array($params) && !empty($params) ? $params : null;
+    $result = mvc_test_remote_backup_connection($override);
+    if (is_wp_error($result)) {
+        return new WP_Error($result->get_error_code(), $result->get_error_message(), array('status' => 400));
+    }
+    return rest_ensure_response($result);
+}
+
+function mvc_rest_sync_backup_remote($request) {
+    if (!function_exists('mvc_retry_remote_backup')) {
+        return new WP_Error('unavailable', 'Backup engine not loaded.', array('status' => 500));
+    }
+    $tier = sanitize_key($request['tier']);
+    $id   = sanitize_text_field($request['id']);
+
+    $result = mvc_retry_remote_backup($tier, $id);
+    if (is_wp_error($result)) {
+        return new WP_Error($result->get_error_code(), $result->get_error_message(), array('status' => 400));
+    }
+
+    return rest_ensure_response(array(
+        'success'  => true,
+        'message'  => 'Backup bundle synced to off-site server.',
+        'manifest' => $result,
+    ));
+}
+
+function mvc_rest_toggle_faculty_hod($request) {
+    $faculty_id = (int) $request['id'];
+    $post       = get_post($faculty_id);
+    if (!$post || $post->post_type !== 'faculty') {
+        return new WP_Error('not_found', 'Faculty record not found.', array('status' => 404));
+    }
+
+    $params = $request->get_json_params();
+    $make_hod = isset($params['is_hod']) ? (bool) $params['is_hod'] : true;
+
+    $terms = wp_get_object_terms($faculty_id, 'dept_link');
+    if ($make_hod && !empty($terms) && !is_wp_error($terms)) {
+        // Maintain clean 1-to-1 HOD designation per department on faculty CPTs
+        $siblings = get_posts(array(
+            'post_type'      => 'faculty',
+            'post_status'    => array('publish', 'draft', 'pending'),
+            'posts_per_page' => -1,
+            'exclude'        => array($faculty_id),
+            'tax_query'      => array(
+                array(
+                    'taxonomy' => 'dept_link',
+                    'field'    => 'term_id',
+                    'terms'    => (int) $terms[0]->term_id,
+                ),
+            ),
+        ));
+        foreach ($siblings as $sib) {
+            update_post_meta($sib->ID, 'is_department_head', 0);
+            update_post_meta($sib->ID, 'is_hod', 0);
+            if (function_exists('update_field')) {
+                @update_field('is_department_head', 0, $sib->ID);
+            }
+        }
+    }
+
+    $val = $make_hod ? 1 : 0;
+    update_post_meta($faculty_id, 'is_department_head', $val);
+    update_post_meta($faculty_id, 'is_hod', $val);
+    if (function_exists('update_field')) {
+        @update_field('is_department_head', $val, $faculty_id);
+    }
+
+    if (function_exists('mvc_audit')) {
+        mvc_audit($make_hod ? 'faculty_hod_assigned' : 'faculty_hod_removed', 'faculty', $faculty_id, array(
+            'faculty_name' => $post->post_title,
+        ));
+    }
+
+    return rest_ensure_response(array(
+        'success' => true,
+        'id'      => $faculty_id,
+        'is_hod'  => $make_hod,
+        'message' => $make_hod
+            ? sprintf('%s designated as Head of Department (HOD).', $post->post_title)
+            : sprintf('Removed HOD designation from %s.', $post->post_title),
     ));
 }
 
