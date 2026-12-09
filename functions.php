@@ -91,59 +91,66 @@ function mvc_mask_phone($phone) {
 function mvc_track_visitors() {
     if (is_admin()) return;
     
-    // 1. Track Total, Today, and Yesterday (via Cookies)
+    // 1. Track Total, Today, and Yesterday (once per browser per site-local day)
     $session_key = 'mvc_visited_today';
-    if (!isset($_COOKIE[$session_key])) {
-        $total = get_option('mvc_total_visitors', 166150);
+    $today_date = current_time('Y-m-d');
+    if (!isset($_COOKIE[$session_key]) || $_COOKIE[$session_key] !== $today_date) {
+        $total = (int) get_option('mvc_total_visitors', 166150);
         update_option('mvc_total_visitors', $total + 1);
         
-        $today_date = date('Y-m-d');
         $stored_date = get_option('mvc_counter_date', '');
         
         if ($today_date !== $stored_date) {
-            $yesterday = get_option('mvc_today_visitors', 0);
+            $yesterday = (int) get_option('mvc_today_visitors', 0);
             update_option('mvc_yesterday_visitors', $yesterday);
             update_option('mvc_today_visitors', 1);
             update_option('mvc_counter_date', $today_date);
         } else {
-            $today = get_option('mvc_today_visitors', 0);
+            $today = (int) get_option('mvc_today_visitors', 0);
             update_option('mvc_today_visitors', $today + 1);
         }
-        setcookie($session_key, '1', time() + 43200, '/');
+        setcookie($session_key, $today_date, time() + 86400, '/');
     }
 
-    // 2. Track Real Active Visitors (Throttled to 1 write per 3 minutes per visitor to eliminate DB thrashing)
+    // 2. Track active browsers without storing visitor IP addresses.
     $ping_key = 'mvc_active_ping';
-    if (!isset($_COOKIE[$ping_key])) {
-        $ip = !empty($_SERVER['REMOTE_ADDR']) ? $_SERVER['REMOTE_ADDR'] : '127.0.0.1';
+    $visitor_key = 'mvc_active_visitor_id';
+    $visitor_id = isset($_COOKIE[$visitor_key]) ? sanitize_text_field(wp_unslash($_COOKIE[$visitor_key])) : '';
+    $has_visitor_id = (bool) preg_match('/^[a-zA-Z0-9]{32}$/', $visitor_id);
+
+    if (!$has_visitor_id) {
+        $visitor_id = wp_generate_password(32, false, false);
+    }
+
+    // Refresh active status every 3 minutes; visitors expire after 5 minutes.
+    if (!$has_visitor_id || !isset($_COOKIE[$ping_key])) {
         $active_visitors = get_transient('mvc_real_active_visitors');
         if (!is_array($active_visitors)) {
             $active_visitors = array();
         }
         
         $current_time = time();
-        // Clean up visitors inactive for > 5 minutes (300 seconds)
-        foreach ($active_visitors as $visitor_ip => $timestamp) {
-            if ($current_time - $timestamp > 300) {
-                unset($active_visitors[$visitor_ip]);
+        foreach ($active_visitors as $active_visitor_id => $timestamp) {
+            if (!is_numeric($timestamp) || $current_time - (int) $timestamp > 300) {
+                unset($active_visitors[$active_visitor_id]);
             }
         }
-        // Log current visitor
-        $active_visitors[$ip] = $current_time;
+        $active_visitors[$visitor_id] = $current_time;
         set_transient('mvc_real_active_visitors', $active_visitors, 300);
+        setcookie($visitor_key, $visitor_id, $current_time + 300, '/');
         setcookie($ping_key, '1', time() + 180, '/');
     }
 }
 add_action('wp', 'mvc_track_visitors');
 
 function mvc_display_visitor_counter() {
-    $total = get_option('mvc_total_visitors', 166150);
-    $today = get_option('mvc_today_visitors', 1);
-    $yesterday = get_option('mvc_yesterday_visitors', 0);
+    $total = (int) get_option('mvc_total_visitors', 166150);
+    $today = (int) get_option('mvc_today_visitors', 0);
+    $yesterday = (int) get_option('mvc_yesterday_visitors', 0);
     
-    // Count real active IPs
+    // Count active browser IDs.
     $active_visitors = get_transient('mvc_real_active_visitors');
-    $active = is_array($active_visitors) ? count($active_visitors) : 1;
+    $active = is_array($active_visitors) ? count($active_visitors) : 0;
     
     echo "<ul class='mvc-visitor-stats'>";
     echo "<li>Total Visitors: <strong>{$total}</strong></li>";

@@ -49,10 +49,10 @@ $managed_by_url   = function_exists('mvc_get_global_setting') ? mvc_get_global_s
 
 // Real visitor stats from tracking engine
 $total_visitors     = (int) get_option('mvc_total_visitors', (int) (function_exists('mvc_get_global_setting') ? mvc_get_global_setting('total_visitors') : 0));
-$today_visitors     = (int) get_option('mvc_today_visitors', 1);
+$today_visitors     = (int) get_option('mvc_today_visitors', 0);
 $yesterday_visitors = (int) get_option('mvc_yesterday_visitors', 0);
 $active_transient   = get_transient('mvc_real_active_visitors');
-$active_count       = (is_array($active_transient) && count($active_transient) > 0) ? count($active_transient) : 1;
+$active_count       = is_array($active_transient) ? count($active_transient) : 0;
 ?>
 
 <footer class="mvc-grand-footer" id="mvcSiteFooter" itemscope itemtype="https://schema.org/CollegeOrUniversity">
@@ -369,7 +369,7 @@ $active_count       = (is_array($active_transient) && count($active_transient) >
                         </div>
                         <div class="mvc-metric-data">
                             <div class="mvc-metric-val"><?php echo number_format($active_count); ?></div>
-                            <div class="mvc-metric-label">Active Scholars Online Now</div>
+                            <div class="mvc-metric-label">Visitors Online Now</div>
                         </div>
                     </div>
                 </div>
