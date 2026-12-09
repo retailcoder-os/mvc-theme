@@ -194,6 +194,10 @@ function mvc_get_college_logo() {
             return $src;
         }
     }
+    $uploads_logo_path = trailingslashit(WP_CONTENT_DIR) . 'uploads/settings/website-logo.png';
+    if (file_exists($uploads_logo_path)) {
+        return content_url('/uploads/settings/website-logo.png');
+    }
     $fallback_path = get_stylesheet_directory() . '/assets/images/mv-college-logo.png';
     if (file_exists($fallback_path)) {
         return get_stylesheet_directory_uri() . '/assets/images/mv-college-logo.png';
