@@ -1013,17 +1013,14 @@ function mvc_render_glance_page() {
                                         <td class="mvc-gl-vital-label">Founders</td>
                                         <td class="mvc-gl-vital-value">Sri Khakhi Baba &amp; Sri Mauni Baba</td>
                                     </tr>
-                                    <tr>
-                                        <td class="mvc-gl-vital-label">Campus Land</td>
-                                        <td class="mvc-gl-vital-value"><strong>10 Bighas on Ganga Bank</strong> (Donated by Raja of Dumraon)</td>
-                                    </tr>
+                                   
                                     <tr>
                                         <td class="mvc-gl-vital-label">Affiliating University</td>
                                         <td class="mvc-gl-vital-value">Veer Kunwar Singh University (VKSU), Ara</td>
                                     </tr>
                                     <tr>
                                         <td class="mvc-gl-vital-label">Constituent Status</td>
-                                        <td class="mvc-gl-vital-value">1975 (Magadh University) / 1992 (VKSU)</td>
+                                        <td class="mvc-gl-vital-value">1975-92 (Magadh University) / 1992 (VKSU)</td>
                                     </tr>
                                     <tr>
                                         <td class="mvc-gl-vital-label">UGC Recognition</td>
@@ -1043,7 +1040,7 @@ function mvc_render_glance_page() {
                                     </tr>
                                     <tr>
                                         <td class="mvc-gl-vital-label">Student Co-Curricular</td>
-                                        <td class="mvc-gl-vital-value">Active N.S.S., N.C.C., Sports &amp; Debating Society</td>
+                                        <td class="mvc-gl-vital-value">Active N.S.S., N.C.C., Sports </td>
                                     </tr>
                                     <tr>
                                         <td class="mvc-gl-vital-label">Postal Location</td>
@@ -2472,7 +2469,7 @@ function mvc_render_master_plan_page() {
     $hero_beacon = 'Campus Master Plan & Infrastructure Layout';
     $hero_title  = get_post_meta($post_id, 'about_hero_title', true) ?: 'Master Plan';
     $heading_hi  = get_post_meta($post_id, 'about_heading_hi', true) ?: 'महाविद्यालय परिसर मास्टर प्लान एवं अवसंरचना खाका';
-    $hero_desc   = 'The physical layout of Maharshi Vishwamitra Mahavidyalaya across 10 bighas on the bank of Holy Ganga at Charitravan, Buxar, incorporating academic wings, Manas Bhawan auditorium, central library, and science laboratories.';
+    $hero_desc   = 'The physical layout of Maharshi Vishwamitra Mahavidyalaya on the bank of Holy Ganga at Charitravan, Buxar, incorporating academic wings, Manas Bhawan auditorium, central library, and science laboratories.';
 
     $kpi_1_val = get_post_meta($post_id, 'about_kpi_1_val', true) ?: '10 Bighas';
     $kpi_1_lbl = get_post_meta($post_id, 'about_kpi_1_lbl', true) ?: 'Ganga Riverfront Land Grant';
@@ -2568,7 +2565,7 @@ function mvc_render_master_plan_page() {
                             Campus Master Plan &amp; Spatial Infrastructure Layout
                         </h2>
                         <p style="margin:0; font-size:13.5px; color:#64748B;">
-                            Official 2D &amp; 3D architectural roadmap across 10 Bighas on Ganga Riverfront, Charitravan, Buxar
+                            Official 2D &amp; 3D architectural roadmap, Charitravan, Buxar
                         </p>
                     </div>
                     <div style="display:flex; gap:10px; flex-wrap:wrap;">
