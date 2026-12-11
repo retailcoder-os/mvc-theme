@@ -1716,63 +1716,7 @@ function mvc_render_department_page($post_or_slug = null) {
                             <span>ℹ️</span>
                             <div>No exclusive departmental circulars active at present for <?php echo esc_html($dept_title); ?>. Recent institutional notices from the Central Notice Board are displayed below.</div>
                         </div>
-                        <?php
-                        $college_notices = new WP_Query(array(
-                            'post_type'      => array('notice', 'notices'),
-                            'posts_per_page' => 4,
-                            'post_status'    => 'publish',
-                            'orderby'        => 'date',
-                            'order'          => 'DESC'
-                        ));
-                        if ($college_notices->have_posts()) :
-                        ?>
-                            <div class="mvc-notices-feed-stack">
-                                <?php
-                                while ($college_notices->have_posts()) : $college_notices->the_post();
-                                    $raw_d = get_field('date_picker');
-                                    $disp_d = $format_acf_date($raw_d, get_the_ID());
-                                    $pdf = get_field('pdf_file');
-                                    $pdf_url = '';
-                                    if (is_array($pdf) && !empty($pdf['url'])) $pdf_url = $pdf['url'];
-                                    elseif (is_numeric($pdf) && (int)$pdf > 0) $pdf_url = wp_get_attachment_url((int)$pdf);
-                                    elseif (is_string($pdf) && !empty($pdf) && $pdf !== '0') $pdf_url = $pdf;
-                                    if (empty($pdf_url)) $pdf_url = get_post_meta(get_the_ID(), '_pdf_url', true);
-                                    ?>
-                                    <div class="mvc-notice-feed-row">
-                                        <div>
-                                            <h3 style="font-size: 15px; font-weight: 700; color: var(--mvc-navy-royal); margin: 0 0 6px;">
-                                                <?php if ($pdf_url) : ?>
-                                                    <a href="<?php echo esc_url($pdf_url); ?>" target="_blank" rel="noopener" style="color: inherit; text-decoration: none;">
-                                                        <?php the_title(); ?>
-                                                    </a>
-                                                <?php else : ?>
-                                                    <a href="<?php the_permalink(); ?>" style="color: inherit; text-decoration: none;">
-                                                        <?php the_title(); ?>
-                                                    </a>
-                                                <?php endif; ?>
-                                            </h3>
-                                            <span style="font-size: 12px; color: #64748B;">📅 <?php echo esc_html($disp_d); ?></span>
-                                        </div>
-                                        <div style="display: flex; gap: 8px;">
-                                            <?php if ($pdf_url) : ?>
-                                                <a href="<?php echo esc_url($pdf_url); ?>" target="_blank" rel="noopener" class="mvc-btn-direct-dl">
-                                                    📄 Download PDF &rarr;
-                                                </a>
-                                            <?php endif; ?>
-                                            <a href="<?php the_permalink(); ?>" class="mvc-btn-direct-dl" style="background: var(--mvc-navy-royal);">
-                                                Details &rarr;
-                                            </a>
-                                        </div>
-                                    </div>
-                                <?php endwhile; wp_reset_postdata(); ?>
-                            </div>
-                        <?php endif; ?>
-                        <div style="margin-top: 20px; text-align: center;">
-                            <a href="<?php echo esc_url(home_url('/notices/')); ?>" class="mvc-btn-direct-dl" style="background: var(--mvc-navy-royal); padding: 10px 22px; font-size: 14px;">
-                                📢 View All Central Circulars &amp; Notices &rarr;
-                            </a>
-                        </div>
-                    <?php endif; ?>
+                        
                 </section>
 
                 <!-- 8. CAMPUS DESK -->
