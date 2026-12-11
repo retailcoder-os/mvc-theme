@@ -1717,6 +1717,7 @@ function mvc_render_department_page($post_or_slug = null) {
                             <div>No exclusive departmental circulars active at present for <?php echo esc_html($dept_title); ?>. Recent institutional notices from the Central Notice Board are displayed below.</div>
                         </div>
                         
+                    <?php endif; ?>
                 </section>
 
                 <!-- 8. CAMPUS DESK -->
