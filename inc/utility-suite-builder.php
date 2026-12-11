@@ -708,7 +708,7 @@ function mvc_render_library_page() {
                 </div> -->
 
                 <!-- Stats Grid -->
-                <div class="mvc-util-stats-grid">
+                <!-- <div class="mvc-util-stats-grid">
                     <?php foreach ($stats as $st): ?>
                         <div class="mvc-util-stat-box">
                             <div class="mvc-util-stat-num"><?php echo esc_html($st['num']); ?></div>
@@ -716,7 +716,7 @@ function mvc_render_library_page() {
                             <p class="mvc-util-stat-desc"><?php echo esc_html($st['desc']); ?></p>
                         </div>
                     <?php endforeach; ?>
-                </div>
+                </div> -->
 
                 <!-- In-Charge Profile Block -->
                 <div class="mvc-incharge-card">
