@@ -1279,7 +1279,7 @@ function mvc_get_ec_facilities_data() {
         [
             'sr_no' => 13,
             'name' => 'Gymnasium',
-            'quantity' => '01',
+            'quantity' => '02',
             'category' => 'Sports & Physical Fitness',
             'icon' => 'trophy',
         ],
