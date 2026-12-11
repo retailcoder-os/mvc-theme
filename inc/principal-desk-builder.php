@@ -1262,10 +1262,10 @@ function mvc_render_principal_desk_page() {
                 </nav>
 
                 <!-- Apex Authority Badge -->
-                <div class="mvc-pd-beacon-badge">
+                <!-- <div class="mvc-pd-beacon-badge">
                     <span class="mvc-pd-beacon-dot"></span>
                     <span><?php echo esc_html($hero_beacon); ?></span>
-                </div>
+                </div> -->
 
                 <!-- Single H1 Title -->
                 <h1 class="mvc-pd-hero-title" style="margin: 0 0 16px;"><?php echo esc_html($hero_title); ?></h1>
@@ -1464,175 +1464,7 @@ function mvc_render_principal_desk_page() {
                 </div>
             </section>
 
-            <!-- ==========================================
-                 4. MULTI-CHANNEL INSTITUTIONAL GAZETTE TABS
-                 ========================================== -->
-            <section class="mvc-pd-tabs-sec" aria-label="Official Gazette and Media Channels">
-                <div class="mvc-pd-tab-controls" role="tablist">
-                    <button type="button" class="mvc-pd-tab-btn active" data-tab="tab-directives" onclick="mvcSwitchPdTab('tab-directives', this)">
-                        <span>📢 Official Directives &amp; Circulars</span>
-                    </button>
-                    <button type="button" class="mvc-pd-tab-btn" data-tab="tab-photos" onclick="mvcSwitchPdTab('tab-photos', this)">
-                        <span>📷 Campus Photo Gazette</span>
-                    </button>
-                    <button type="button" class="mvc-pd-tab-btn" data-tab="tab-videos" onclick="mvcSwitchPdTab('tab-videos', this)">
-                        <span>🎥 Video Channel &amp; Events</span>
-                    </button>
-                    <button type="button" class="mvc-pd-tab-btn" data-tab="tab-credentials" onclick="mvcSwitchPdTab('tab-credentials', this)">
-                        <span>🏛️ Statutory Credentials</span>
-                    </button>
-                </div>
-
-                <!-- PANE 1: DIRECTIVES & CIRCULARS (DUAL ACTION PRINCIPLE) -->
-                <div class="mvc-pd-pane active" id="tab-directives">
-                    <div class="mvc-pd-notices-list">
-                        <?php if (!empty($directives)) : ?>
-                            <?php foreach ($directives as $d) : 
-                                $d_id = $d->ID;
-                                $d_title = $d->post_title;
-                                $d_date = get_the_date('Y-m-d', $d_id);
-                                $day = get_the_date('d', $d_id);
-                                $mon = get_the_date('M', $d_id);
-                                $pdf_url = get_post_meta($d_id, 'notice_pdf', true);
-                                if (empty($pdf_url) && function_exists('get_field')) {
-                                    $pdf_field = get_field('notice_pdf', $d_id);
-                                    if (is_array($pdf_field) && isset($pdf_field['url'])) {
-                                        $pdf_url = $pdf_field['url'];
-                                    } elseif (is_string($pdf_field)) {
-                                        $pdf_url = $pdf_field;
-                                    }
-                                }
-                                $detail_url = get_permalink($d_id);
-                            ?>
-                                <div class="mvc-pd-notice-row">
-                                    <div class="mvc-pd-notice-left">
-                                        <div class="mvc-pd-notice-date-badge">
-                                            <div class="mvc-pd-nd-day"><?php echo esc_html($day); ?></div>
-                                            <div class="mvc-pd-nd-mon"><?php echo esc_html($mon); ?></div>
-                                        </div>
-                                        <div class="mvc-pd-notice-title-wrap">
-                                            <h4 class="mvc-pd-notice-title">
-                                                <a href="<?php echo !empty($pdf_url) ? esc_url($pdf_url) : esc_url($detail_url); ?>" <?php echo !empty($pdf_url) ? 'target="_blank" rel="noopener"' : ''; ?>>
-                                                    <?php echo esc_html($d_title); ?>
-                                                </a>
-                                            </h4>
-                                            <div class="mvc-pd-notice-meta">
-                                                <span>🏛️ Issued by Principal's Office</span>
-                                                <span>&bull;</span>
-                                                <span>Verified Notification</span>
-                                            </div>
-                                        </div>
-                                    </div>
-
-                                    <!-- Dual Action Button Group -->
-                                    <div class="mvc-pd-notice-actions">
-                                        <?php if (!empty($pdf_url)) : ?>
-                                            <a href="<?php echo esc_url($pdf_url); ?>" target="_blank" rel="noopener" class="mvc-pd-btn-download" title="Open official scanned PDF in new tab">
-                                                <svg width="13" height="13" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
-                                                <span>PDF Direct &rarr;</span>
-                                            </a>
-                                        <?php endif; ?>
-                                        <a href="<?php echo esc_url($detail_url); ?>" class="mvc-pd-btn-detail" title="View details and institutional memo">
-                                            <span>View Details</span>
-                                        </a>
-                                    </div>
-                                </div>
-                            <?php endforeach; ?>
-                        <?php else : ?>
-                            <p style="text-align:center; color:#64748B; padding:30px;">No circulars published at this time.</p>
-                        <?php endif; ?>
-                    </div>
-                </div>
-
-                <!-- PANE 2: CAMPUS PHOTO GAZETTE -->
-                <div class="mvc-pd-pane" id="tab-photos">
-                    <div class="mvc-pd-media-grid">
-                        <?php if (!empty($galleries)) : ?>
-                            <?php foreach ($galleries as $g) : 
-                                $g_id = $g->ID;
-                                $g_title = $g->post_title;
-                                $g_thumb = get_the_post_thumbnail_url($g_id, 'medium_large');
-                                if (empty($g_thumb)) {
-                                    $g_thumb = $site_url . '/wp-content/uploads/live_imported/gal_cover_gallery_69231f97bac9c-768x576.jpg';
-                                }
-                            ?>
-                                <article class="mvc-pd-media-card">
-                                    <img src="<?php echo esc_url($g_thumb); ?>" alt="<?php echo esc_attr($g_title); ?>" class="mvc-pd-media-thumb" loading="lazy">
-                                    <div class="mvc-pd-media-body">
-                                        <h4 class="mvc-pd-media-title"><?php echo esc_html($g_title); ?></h4>
-                                        <p class="mvc-pd-media-subtitle">Official Campus Ceremony &bull; M.V. College</p>
-                                    </div>
-                                </article>
-                            <?php endforeach; ?>
-                        <?php else : ?>
-                            <p style="text-align:center; color:#64748B; padding:30px;">Photo albums will be published shortly.</p>
-                        <?php endif; ?>
-                    </div>
-                </div>
-
-                <!-- PANE 3: VIDEO CHANNEL -->
-                <div class="mvc-pd-pane" id="tab-videos">
-                    <div class="mvc-pd-media-grid">
-                        <?php if (!empty($videos)) : ?>
-                            <?php foreach ($videos as $v) : 
-                                $v_id = $v->ID;
-                                $v_title = $v->post_title;
-                                $yt_url = get_field('youtube_url', $v_id);
-                                $yt_id = '';
-                                if ($yt_url && preg_match('/(?:youtube\.com\/(?:[^\/]+\/.+\/|(?:v|e(?:mbed)?)\/|.*[?&]v=)|youtu\.be\/)([^"&?\/\s]{11})/', $yt_url, $m)) {
-                                    $yt_id = $m[1];
-                                }
-                            ?>
-                                <article class="mvc-pd-media-card">
-                                    <?php if (!empty($yt_id)) : ?>
-                                        <div style="position:relative; width:100%; padding-bottom:56.25%; height:0; overflow:hidden;">
-                                            <iframe src="https://www.youtube-nocookie.com/embed/<?php echo esc_attr($yt_id); ?>" title="<?php echo esc_attr($v_title); ?>" style="position:absolute; top:0; left:0; width:100%; height:100%; border:0;" allowfullscreen loading="lazy"></iframe>
-                                        </div>
-                                    <?php else : ?>
-                                        <div style="height:190px; background:#001228; display:flex; align-items:center; justify-content:center; color:#FDE047; font-size:32px;">▶</div>
-                                    <?php endif; ?>
-                                    <div class="mvc-pd-media-body">
-                                        <h4 class="mvc-pd-media-title"><?php echo esc_html($v_title); ?></h4>
-                                        <p class="mvc-pd-media-subtitle">Official College Broadcast &bull; YouTube</p>
-                                    </div>
-                                </article>
-                            <?php endforeach; ?>
-                        <?php else : ?>
-                            <p style="text-align:center; color:#64748B; padding:30px;">Video broadcasts will be published shortly.</p>
-                        <?php endif; ?>
-                    </div>
-                </div>
-
-                <!-- PANE 4: STATUTORY CREDENTIALS -->
-                <div class="mvc-pd-pane" id="tab-credentials">
-                    <div style="background:#FFFFFF; border:1px solid var(--mvc-pd-border); border-radius:14px; padding:24px; box-shadow:0 4px 14px rgba(0,0,0,0.03);">
-                        <table style="width:100%; border-collapse:collapse; font-size:13.5px;">
-                            <tbody>
-                                <tr style="border-bottom:1px solid #E2E8F0;">
-                                    <th style="text-align:left; padding:12px 14px; width:35%; color:var(--mvc-pd-navy); font-weight:800; background:#F8FAFC;">Governing University</th>
-                                    <td style="padding:12px 14px; color:#334155; font-weight:600;"><?php echo esc_html($statutory_univ); ?></td>
-                                </tr>
-                                <tr style="border-bottom:1px solid #E2E8F0;">
-                                    <th style="text-align:left; padding:12px 14px; color:var(--mvc-pd-navy); font-weight:800; background:#F8FAFC;">Constitutional Status</th>
-                                    <td style="padding:12px 14px; color:#334155; font-weight:600;"><?php echo esc_html($statutory_status); ?></td>
-                                </tr>
-                                <tr style="border-bottom:1px solid #E2E8F0;">
-                                    <th style="text-align:left; padding:12px 14px; color:var(--mvc-pd-navy); font-weight:800; background:#F8FAFC;">UGC Recognition</th>
-                                    <td style="padding:12px 14px; color:#334155; font-weight:600;"><?php echo esc_html($statutory_ugc); ?></td>
-                                </tr>
-                                <tr style="border-bottom:1px solid #E2E8F0;">
-                                    <th style="text-align:left; padding:12px 14px; color:var(--mvc-pd-navy); font-weight:800; background:#F8FAFC;">Statutory Curricula</th>
-                                    <td style="padding:12px 14px; color:#334155; font-weight:600;"><?php echo esc_html($statutory_curricula); ?></td>
-                                </tr>
-                                <tr>
-                                    <th style="text-align:left; padding:12px 14px; color:var(--mvc-pd-navy); font-weight:800; background:#F8FAFC;">RTI Compliance</th>
-                                    <td style="padding:12px 14px; color:#334155; font-weight:600;"><?php echo esc_html($statutory_rti); ?></td>
-                                </tr>
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-            </section>
+           
 
             <!-- ==========================================
                  5. GOVERNANCE GATEWAY STRIP

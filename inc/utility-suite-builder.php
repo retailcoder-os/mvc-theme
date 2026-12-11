@@ -780,7 +780,7 @@ function mvc_render_library_page() {
                                     <th>Stakeholder Category</th>
                                     <th>Max Books Issued</th>
                                     <th>Borrowing Period</th>
-                                    <th>Overdue Fine</th>
+                                    <!-- <th>Overdue Fine</th> -->
                                     <th>Renewal Policy</th>
                                 </tr>
                             </thead>
@@ -789,28 +789,28 @@ function mvc_render_library_page() {
                                     <td data-label="Category"><strong>Undergraduate Scholars (FYUGP NEP)</strong></td>
                                     <td data-label="Max Books">2 Books</td>
                                     <td data-label="Borrowing Period">14 Days</td>
-                                    <td data-label="Overdue Fine">₹1.00 / day / volume</td>
+                                    <!-- <td data-label="Overdue Fine">₹1.00 / day / volume</td> -->
                                     <td data-label="Renewal">1-Time Renewal if unreserved</td>
                                 </tr>
                                 <tr>
                                     <td data-label="Category"><strong>Postgraduate Scholars (M.A. CBCS)</strong></td>
                                     <td data-label="Max Books">3 Books</td>
                                     <td data-label="Borrowing Period">21 Days</td>
-                                    <td data-label="Overdue Fine">₹1.00 / day / volume</td>
+                                    <!-- <td data-label="Overdue Fine">₹1.00 / day / volume</td> -->
                                     <td data-label="Renewal">1-Time Renewal if unreserved</td>
                                 </tr>
                                 <tr>
                                     <td data-label="Category"><strong>Faculty & Teaching Staff</strong></td>
                                     <td data-label="Max Books">5 Books</td>
                                     <td data-label="Borrowing Period">30 Days</td>
-                                    <td data-label="Overdue Fine">Nil (Annual Return)</td>
+                                    <!-- <td data-label="Overdue Fine">Nil (Annual Return)</td> -->
                                     <td data-label="Renewal">Renewable upon verification</td>
                                 </tr>
                                 <tr>
                                     <td data-label="Category"><strong>Non-Teaching Staff Members</strong></td>
                                     <td data-label="Max Books">2 Books</td>
                                     <td data-label="Borrowing Period">14 Days</td>
-                                    <td data-label="Overdue Fine">₹1.00 / day / volume</td>
+                                    <!-- <td data-label="Overdue Fine">₹1.00 / day / volume</td> -->
                                     <td data-label="Renewal">Renewable upon request</td>
                                 </tr>
                             </tbody>
@@ -1740,7 +1740,7 @@ function mvc_render_help_desk_page($override_form_id = null) {
             'cat_name' => 'Academic & Admissions',
             'wing'     => 'University Examination & Tabulation Wing',
             'scope'    => 'VKSU semester exams, Continuous Internal Assessment (CIA), admit card resolution, and provisional marksheet tabulation.',
-            'incharge' => 'Controller of Examinations',
+            'incharge' => 'Controller of Examinations, VKSU, Ara',
             'phone'    => $hotline_phone,
             'email'    => mvc_get_global_setting('examination_email'),
             'chamber'  => 'Room 105, Confidential Exam Wing',
@@ -1764,9 +1764,9 @@ function mvc_render_help_desk_page($override_form_id = null) {
             'id'       => 'scholarships',
             'cat'      => 'welfare',
             'cat_name' => 'Finance & Welfare',
-            'wing'     => 'Scholarships & Accounts Counter',
+            'wing'     => 'Scholarships & Accounts Section',
             'scope'    => 'National Scholarship Portal (NSP), Bihar Post-Matric Scholarship (PMS), Medhasoft disbursement, fee receipts, and refunds.',
-            'incharge' => 'Accounts Officer & Bursar',
+            'incharge' => 'Convener & Accounts Officer',
             'phone'    => $office_landline,
             'email'    => mvc_get_global_setting('accounts_email'),
             'chamber'  => 'Counters 1 to 4, Main Office Hall',
@@ -1803,9 +1803,9 @@ function mvc_render_help_desk_page($override_form_id = null) {
             'id'       => 'principal',
             'cat'      => 'governance',
             'cat_name' => 'Governance & RTI',
-            'wing'     => 'Office of the Principal & Central Secretariat',
+            'wing'     => 'Office of the Principal & RTI',
             'scope'    => 'Executive collegiate governance, bonafide certificates, official character verification, institutional clearances, and VC liaison.',
-            'incharge' => 'Principal’s Secretariat Desk',
+            'incharge' => 'Principal & RTI Officer',
             'phone'    => $hotline_phone,
             'email'    => $secretariat_email,
             'chamber'  => 'Ground Floor, Administrative Block',
