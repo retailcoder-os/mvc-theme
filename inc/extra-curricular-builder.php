@@ -1228,7 +1228,7 @@ function mvc_get_ec_facilities_data() {
         ],
         [
             'sr_no' => 6,
-            'name' => 'Ramp Hand Rail',
+            'name' => 'Ramp',
             'quantity' => 'All Building',
             'category' => 'Safety & Campus Amenities',
             'icon' => 'shield-alt',
@@ -1247,106 +1247,93 @@ function mvc_get_ec_facilities_data() {
             'category' => 'Sports & Physical Fitness',
             'icon' => 'trophy',
         ],
+
         [
             'sr_no' => 9,
-            'name' => 'Canteen Cum Utlity Centre',
-            'quantity' => '01',
-            'category' => 'Institutional Infrastructure',
-            'icon' => 'university',
-        ],
-        [
-            'sr_no' => 10,
             'name' => 'Fire Extinguisher (BC & ABC Type)',
             'quantity' => 'All Building',
             'category' => 'Safety & Campus Amenities',
             'icon' => 'shield-alt',
         ],
         [
-            'sr_no' => 11,
+            'sr_no' => 10,
             'name' => 'IP CCTV Cammera Security System',
             'quantity' => 'Yes',
             'category' => 'Safety & Campus Amenities',
             'icon' => 'shield-alt',
         ],
         [
-            'sr_no' => 12,
+            'sr_no' => 11,
             'name' => 'Free Wifi Internet Facilities',
             'quantity' => 'up to 15 MBPS',
             'category' => 'ICT & Digital Infrastructure',
             'icon' => 'desktop',
         ],
         [
-            'sr_no' => 13,
+            'sr_no' => 12,
             'name' => 'R.O Water Plant with Chiller',
             'quantity' => '04',
             'category' => 'Safety & Campus Amenities',
             'icon' => 'shield-alt',
         ],
         [
-            'sr_no' => 14,
+            'sr_no' => 13,
             'name' => 'Gymnasium',
             'quantity' => '01',
             'category' => 'Sports & Physical Fitness',
             'icon' => 'trophy',
         ],
         [
-            'sr_no' => 15,
+            'sr_no' => 14,
             'name' => 'Soundless Power Generator (55kva)',
             'quantity' => '01',
             'category' => 'Safety & Campus Amenities',
             'icon' => 'shield-alt',
         ],
         [
-            'sr_no' => 16,
+            'sr_no' => 15,
             'name' => 'IQAC Cum NAAC Chamber',
             'quantity' => '01',
             'category' => 'Institutional Infrastructure',
             'icon' => 'university',
         ],
         [
-            'sr_no' => 17,
+            'sr_no' => 16,
             'name' => 'Girl\'s Common Room with Changing Cabin',
             'quantity' => '01',
             'category' => 'Institutional Infrastructure',
             'icon' => 'university',
         ],
         [
-            'sr_no' => 18,
+            'sr_no' => 17,
             'name' => 'Well Furnished Classroom - 15',
             'quantity' => 'N/A',
             'category' => 'Institutional Infrastructure',
             'icon' => 'university',
         ],
         [
-            'sr_no' => 19,
+            'sr_no' => 18,
             'name' => 'Fully Automated Central Library',
             'quantity' => '01',
             'category' => 'Library & Learning Resources',
             'icon' => 'book-reader',
         ],
         [
-            'sr_no' => 20,
+            'sr_no' => 19,
             'name' => 'Laboratory (Physics, Chemistry, Botany, Zoology, & Psychology)',
             'quantity' => '05',
             'category' => 'Laboratories & Research',
             'icon' => 'flask',
         ],
         [
-            'sr_no' => 21,
-            'name' => 'BCA Coumuter Lab',
+            'sr_no' => 20,
+            'name' => 'BCA Computer Lab',
             'quantity' => '01',
             'category' => 'Laboratories & Research',
             'icon' => 'flask',
         ],
         [
-            'sr_no' => 22,
-            'name' => 'Well Equipped Swayam Lab',
-            'quantity' => 'N/A',
-            'category' => 'ICT & Digital Infrastructure',
-            'icon' => 'desktop',
-        ],
-        [
-            'sr_no' => 23,
+            'sr_no' => 21,
             'name' => 'Language Lab 20+1 Console',
             'quantity' => '01',
             'category' => 'ICT & Digital Infrastructure',
@@ -1860,7 +1847,7 @@ function mvc_render_ec_facility() {
 
     <div class="mvc-fac-wrapper">
         <!-- 1. TOP METRICS RIBBON -->
-        <section class="mvc-fac-stats">
+        <!-- <section class="mvc-fac-stats">
             <div class="mvc-fac-stat-card">
                 <div class="mvc-fac-stat-num">3.068</div>
                 <div class="mvc-fac-stat-label">Acres Green Campus</div>
@@ -1877,7 +1864,7 @@ function mvc_render_ec_facility() {
                 <div class="mvc-fac-stat-num">100%</div>
                 <div class="mvc-fac-stat-label">CCTV &amp; ICT Enabled</div>
             </div>
-        </section>
+        </section> -->
 
         <!-- 2. FOUR CORNERSTONE PILLARS -->
         <section class="mvc-fac-pillars">
