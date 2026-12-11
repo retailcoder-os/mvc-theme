@@ -2616,16 +2616,16 @@ function mvc_render_help_desk_page($override_form_id = null) {
 
                             <p class="mvc-hd-card-desc"><?php echo esc_html($d['scope']); ?></p>
 
-                            <!-- <div class="mvc-hd-card-info-box">
+                            <div class="mvc-hd-card-info-box">
                                 <div class="mvc-hd-info-row">
-                                    <span class="mvc-hd-info-label">Officer In-Charge:</span>
+                                    <span class="mvc-hd-info-label">In-Charge:</span>
                                     <span style="font-weight: 700; color: var(--mvc-navy);"><?php echo esc_html($d['incharge']); ?></span>
                                 </div>
-                                <div class="mvc-hd-info-row">
+                                <!-- <div class="mvc-hd-info-row">
                                     <span class="mvc-hd-info-label">Desk / Chamber:</span>
                                     <span><?php echo esc_html($d['chamber']); ?></span>
-                                </div>
-                            </div> -->
+                                </div> -->
+                            </div>
                         </div>
 
                         <div class="mvc-hd-card-footer">
