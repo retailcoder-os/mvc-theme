@@ -64,7 +64,6 @@ get_header();
                         $result_type = ($post_type_object && isset($post_type_object->labels->singular_name))
                             ? $post_type_object->labels->singular_name
                             : get_post_type();
-                        $result_excerpt = trim(wp_trim_words(wp_strip_all_tags(get_the_excerpt()), 36));
                         ?>
                         <article <?php post_class('mvc-search-result'); ?>>
                             <div class="mvc-search-result-meta">
@@ -75,9 +74,6 @@ get_header();
                             <h3 class="mvc-search-result-title">
                                 <a href="<?php echo esc_url(get_permalink()); ?>"><?php echo esc_html(get_the_title()); ?></a>
                             </h3>
-                            <?php if ($result_excerpt !== '') : ?>
-                                <p class="mvc-search-result-excerpt"><?php echo esc_html($result_excerpt); ?></p>
-                            <?php endif; ?>
                             <a class="mvc-search-result-link" href="<?php echo esc_url(get_permalink()); ?>">
                                 Read more <span aria-hidden="true">&rarr;</span>
                             </a>

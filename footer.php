@@ -101,9 +101,9 @@ $active_count       = is_array($active_transient) ? count($active_transient) : 0
                         <?php if ($aishe_code) : ?>
                             <span class="mvc-accred-tag">📋 AISHE: <?php echo esc_html($aishe_code); ?></span>
                         <?php endif; ?>
-                        <?php if ($estd_year) : ?>
+                        <!-- <?php if ($estd_year) : ?>
                             <span class="mvc-accred-tag">📅 Estd. <?php echo esc_html($estd_year); ?></span>
-                        <?php endif; ?>
+                        <?php endif; ?> -->
                     </div>
                 </div>
 
