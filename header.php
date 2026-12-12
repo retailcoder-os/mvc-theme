@@ -105,7 +105,6 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
 				$mvc_hdr_estd        = function_exists('mvc_get_global_setting') ? mvc_get_global_setting('estd_year') : '';
 				$mvc_hdr_aishe       = function_exists('mvc_get_global_setting') ? mvc_get_global_setting('aishe_code') : '';
 				$mvc_hdr_parent_univ = function_exists('mvc_get_global_setting') ? mvc_get_global_setting('parent_university') : '';
-				$mvc_can_translate   = !is_user_logged_in() && !is_page_template(array('template-login.php', 'template-portal.php'));
 				?>
 				<div class="mvc-top-contacts">
 					<a href="<?php echo esc_attr($mvc_hdr_phone_href); ?>" class="mvc-top-contact-link mvc-utility-call-btn" title="<?php echo esc_attr('Campus Central Helpline: ' . $mvc_hdr_phone); ?>">
@@ -125,14 +124,6 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
 						<span><?php echo esc_html(trim($mvc_hdr_city . ($mvc_hdr_state ? ', ' . $mvc_hdr_state : ''))); ?></span>
 					</span>
 				</div>
-
-				<?php if ($mvc_can_translate) : ?>
-					<div class="mvc-language-switcher">
-						<button type="button" id="mvcLanguageToggle" aria-label="Switch to Hindi">हिन्दी</button>
-						<div id="google_translate_element" class="mvc-google-translate-host" aria-hidden="true"></div>
-						<span id="mvcLanguageStatus" class="mvc-language-status" role="status" aria-live="polite" hidden></span>
-					</div>
-				<?php endif; ?>
 
 				<!-- Right: Direct Access Utilities Suite & Golden Portal Login -->
 				<div class="mvc-utility">
@@ -220,11 +211,6 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
 				</div>
 			</div>
 		</div>
-		<?php
-		if ($mvc_can_translate && function_exists('mvc_render_translation_disclaimer')) {
-			mvc_render_translation_disclaimer();
-		}
-		?>
 
 		<!-- ==============================================================
 		     TIER 2: GRAND INSTITUTIONAL IDENTITY BAR (Official Crest & Badges)

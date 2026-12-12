@@ -25,37 +25,6 @@ function mvc_render_static_information_notice() {
     <?php
 }
 
-function mvc_render_translation_disclaimer() {
-    $phone = function_exists('mvc_get_global_setting')
-        ? trim((string) mvc_get_global_setting('contact_phone'))
-        : '';
-    $phone_href = $phone !== '' && function_exists('mvc_tel_href')
-        ? mvc_tel_href($phone)
-        : '';
-    ?>
-    <aside id="mvcTranslationDisclaimer" class="mvc-translation-disclaimer" role="note" aria-live="polite" translate="no" hidden>
-        <div class="mvc-container">
-            <p lang="en">
-                Hindi is machine-translated and may be inaccurate. The English version is official.
-                <?php if ($phone !== '') : ?>
-                    For concerns, call the college helpline: <a href="<?php echo esc_url($phone_href); ?>"><?php echo esc_html($phone); ?></a>.
-                <?php else : ?>
-                    For concerns, please call the college helpline.
-                <?php endif; ?>
-            </p>
-            <p lang="hi">
-                हिंदी अनुवाद में त्रुटियाँ हो सकती हैं। अंग्रेज़ी संस्करण आधिकारिक है।
-                <?php if ($phone !== '') : ?>
-                    किसी चिंता के लिए कॉलेज हेल्पलाइन पर कॉल करें: <a href="<?php echo esc_url($phone_href); ?>"><?php echo esc_html($phone); ?></a>।
-                <?php else : ?>
-                    किसी चिंता के लिए कॉलेज हेल्पलाइन पर कॉल करें।
-                <?php endif; ?>
-            </p>
-        </div>
-    </aside>
-    <?php
-}
-
 function mvc_render_email_response_notice() {
     $phone = function_exists('mvc_get_global_setting')
         ? trim((string) mvc_get_global_setting('contact_phone'))

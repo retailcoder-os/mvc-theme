@@ -24,18 +24,6 @@ function astra_child_enqueue_styles() {
     $scroll_ver = file_exists( $scroll_js_path ) ? filemtime( $scroll_js_path ) : '1.0.0';
     wp_enqueue_script( 'mvc-smooth-scroll', get_stylesheet_directory_uri() . '/assets/js/mvc-smooth-scroll.js', array(), $scroll_ver, true );
 
-    if ( ! is_user_logged_in() && ! is_page_template( array( 'template-login.php', 'template-portal.php' ) ) ) {
-        $language_js_path = get_stylesheet_directory() . '/assets/js/mvc-language-switcher.js';
-        if ( file_exists( $language_js_path ) ) {
-            wp_enqueue_script(
-                'mvc-language-switcher',
-                get_stylesheet_directory_uri() . '/assets/js/mvc-language-switcher.js',
-                array(),
-                filemtime( $language_js_path ),
-                true
-            );
-        }
-    }
 }
 add_action( 'wp_enqueue_scripts', 'astra_child_enqueue_styles', 15 );
 

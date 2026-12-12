@@ -29,7 +29,7 @@ function mvc_render_contact_us_page() {
     mvc_render_contact_primary_cards();
     // mvc_render_contact_directory();
     mvc_render_contact_transit_and_map();
-    mvc_render_contact_protocol_notice();
+    // mvc_render_contact_protocol_notice();
     echo '</main>';
 
     echo '</div>'; // .mvc-contact-root
@@ -655,7 +655,7 @@ function mvc_render_contact_shared_styles() {
  */
 function mvc_render_contact_hero() {
     $post_id = get_the_ID() ?: 292;
-    $hero_title = mvc_get_page_meta($post_id, 'contact_hero_title', 'Contact M.V. College');
+    $hero_title = mvc_get_page_meta($post_id, 'contact_hero_title', 'Contact MAHARSHI VISHWAMITRA MAHAVIDYALAYA, BUXAR');
     $hero_desc = mvc_get_page_meta($post_id, 'contact_hero_desc', 'Find contact details for admissions, examinations, student support, and other enquiries.');
     $campus_addr = mvc_get_global_setting('campus_address');
     $contact_phone = mvc_get_global_setting('contact_phone');
