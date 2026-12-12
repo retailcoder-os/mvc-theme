@@ -198,14 +198,13 @@ function mvc_get_registered_shortcodes() {
             'atts'        => array()
         ),
         'mvc_contact_us' => array(
-            'title'       => 'Contact Us & Public Helpdesk',
-            'desc'        => 'Contact directory, interactive campus map, official email channels, and digital public inquiry submission.',
+            'title'       => 'Contact the College',
+            'desc'        => 'College contact details, office emails, campus map, and visitor information.',
             'function'    => 'mvc_render_contact_us_page',
             'file'        => 'inc/contact-us-builder.php',
             'template'    => 'template-contact-us.php',
-            'has_form'    => true,
-            'default_form'=> 843,
-            'atts'        => array('form_id' => '843')
+            'has_form'    => false,
+            'atts'        => array()
         ),
         'mvc_help_desk' => array(
             'title'       => 'Single Window Help Desk',
@@ -503,10 +502,7 @@ add_shortcode('mvc_naac_suite', function($atts = array()) {
 
 // 6. Utility & Contact Suite
 add_shortcode('mvc_contact_us', function($atts = array()) {
-    global $mvc_shortcode_context;
-    $parsed = shortcode_atts(array('form_id' => '843'), $atts);
-    $mvc_shortcode_context['form_id'] = intval($parsed['form_id']);
-    return mvc_execute_shortcode_renderer('mvc_render_contact_us_page', array($parsed['form_id']));
+    return mvc_execute_shortcode_renderer('mvc_render_contact_us_page');
 });
 
 add_shortcode('mvc_help_desk', function($atts = array()) {

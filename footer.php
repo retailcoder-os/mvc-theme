@@ -84,7 +84,7 @@ $active_count       = is_array($active_transient) ? count($active_transient) : 0
                     </div>
 
                     <p class="mvc-footer-heritage-text" itemprop="description">
-                        Established in 1958 in the historic Siddhashram of Buxar, Maharshi Vishwamitra Mahavidyalaya is a premier constituent college fostering multidisciplinary academic distinction, research mentorship, and holistic student growth under NEP-2020.
+                        Founded in 1958, Maharshi Vishwamitra Mahavidyalaya is a constituent college of Veer Kunwar Singh University. We support learning, research, and student development in line with NEP 2020.
                     </p>
 
                     <div class="mvc-footer-motto-badge">

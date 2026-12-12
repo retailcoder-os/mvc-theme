@@ -391,11 +391,11 @@ $logo_url = function_exists('mvc_get_college_logo') ? mvc_get_college_logo() : '
                     <div class="mvc-event-sidebar-header" style="background: linear-gradient(135deg, #800000 0%, #4D0008 100%);">
                         <h3>
                             <span aria-hidden="true">📄</span>
-                            <span>Official Document / Brochure</span>
+                            <span>Event Document or Brochure</span>
                         </h3>
                     </div>
                     <div class="mvc-event-sidebar-body" style="text-align: center;">
-                        <p style="font-size: 13px; color: #475569; margin: 0 0 14px 0; line-height: 1.5;">Official circular, schedule, or brochure document published by the organizing department.</p>
+                        <p style="font-size: 13px; color: #475569; margin: 0 0 14px 0; line-height: 1.5;">Event notice, schedule, or brochure.</p>
                         <a href="<?php echo esc_url($brochure_pdf); ?>" target="_blank" rel="noopener" style="display: flex; align-items: center; justify-content: center; gap: 8px; background: #002147; color: #ffffff; padding: 11px 16px; border-radius: 8px; font-weight: 700; font-size: 13.5px; text-decoration: none; box-shadow: 0 4px 12px rgba(0,33,71,0.2); transition: all 0.2s ease;">
                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
                             <span>Download Brochure PDF</span>
@@ -412,8 +412,8 @@ $logo_url = function_exists('mvc_get_college_logo') ? mvc_get_college_logo() : '
                         </h3>
                     </div>
                     <div class="mvc-event-sidebar-body" style="display:flex; flex-direction:column; gap:8px;">
-                        <a href="<?php echo esc_url(home_url('/photo-gallery/')); ?>" style="display:block; padding:10px 14px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; color:#002147; text-decoration:none; font-weight:600; font-size:13px;">📸 Photo Gallery Archives &rarr;</a>
-                        <a href="<?php echo esc_url(home_url('/notices/')); ?>" style="display:block; padding:10px 14px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; color:#002147; text-decoration:none; font-weight:600; font-size:13px;">📢 Official Circulars &rarr;</a>
+                        <a href="<?php echo esc_url(home_url('/photo-gallery/')); ?>" style="display:block; padding:10px 14px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; color:#002147; text-decoration:none; font-weight:600; font-size:13px;">📸 Photo Gallery &rarr;</a>
+                        <a href="<?php echo esc_url(home_url('/notices/')); ?>" style="display:block; padding:10px 14px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; color:#002147; text-decoration:none; font-weight:600; font-size:13px;">📢 Notices &rarr;</a>
                     </div>
                 </div>
             </aside>

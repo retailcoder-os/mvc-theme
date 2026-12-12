@@ -1998,12 +1998,12 @@ function mvc_render_photo_gallery_page() {
             <!-- CALL TO ACTION BANNER -->
             <aside class="mvc-media-cta-banner">
                 <div class="mvc-cta-content">
-                    <h3>Looking for Video Coverage or Press Clippings?</h3>
-                    <p>Maharshi Vishwamitra Mahavidyalaya maintains comprehensive audiovisual recordings and print newspaper archives for all collegiate milestones.</p>
+                    <h3>Looking for videos or press coverage?</h3>
+                    <p>Browse videos and newspaper clippings from college events.</p>
                 </div>
                 <div class="mvc-cta-btn-group">
-                    <a href="<?php echo esc_url(home_url('/video-gallery/')); ?>" class="mvc-cta-btn-gold">🎥 Explore Video Gallery</a>
-                    <a href="<?php echo esc_url(home_url('/media/')); ?>" class="mvc-cta-btn-gold" style="background: rgba(255,255,255,0.2); color: #ffffff;">📰 View Press Clippings</a>
+                    <a href="<?php echo esc_url(home_url('/video-gallery/')); ?>" class="mvc-cta-btn-gold">🎥 View Videos</a>
+                    <a href="<?php echo esc_url(home_url('/media/')); ?>" class="mvc-cta-btn-gold" style="background: rgba(255,255,255,0.2); color: #ffffff;">📰 View Press Coverage</a>
                 </div>
             </aside>
         </main>

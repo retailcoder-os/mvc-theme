@@ -1,12 +1,12 @@
 <?php
 /**
  * Maharshi Vishwamitra Mahavidyalaya (M.V. College, Buxar)
- * Contact Us Master Suite Builder (10/10 Standard Directive)
+ * Contact Us page builder
  * 
  * Comprehensive, prestigious, mobile-first institutional contact suite:
  *  - Official institutional address & verified telecommunications
  *  - Departmental & Administrative Helpdesk Directory
- *  - Dedicated WPForms Public Inquiry Integration (Form ID: 843)
+ *  - Direct contact channels for college offices
  *  - Interactive Google Maps & Comprehensive Transit Connectivity Guide
  *  - Statutory Grievance & Anti-Ragging Direct Channels
  * 
@@ -20,24 +20,16 @@ if (!defined('ABSPATH')) {
 /**
  * Main dispatcher entry point for Contact Us template
  */
-function mvc_render_contact_us_page($override_form_id = null) {
-    global $mvc_shortcode_context;
-    if (!empty($override_form_id)) {
-        if (!is_array($mvc_shortcode_context)) {
-            $mvc_shortcode_context = array();
-        }
-        $mvc_shortcode_context['form_id'] = intval($override_form_id);
-    }
+function mvc_render_contact_us_page() {
     echo '<div class="mvc-contact-root">';
     mvc_render_contact_shared_styles();
     mvc_render_contact_hero();
 
     echo '<main class="mvc-contact-container" id="contact-main-content">';
     mvc_render_contact_primary_cards();
-    // mvc_render_contact_departments_grid();
-    mvc_render_contact_form_and_helpdesk();
+    mvc_render_contact_directory();
     mvc_render_contact_transit_and_map();
-    // mvc_render_contact_protocol_notice();
+    mvc_render_contact_protocol_notice();
     echo '</main>';
 
     echo '</div>'; // .mvc-contact-root
@@ -92,12 +84,17 @@ function mvc_render_contact_shared_styles() {
         .mvc-contact-hero {
             background: linear-gradient(135deg, var(--mvc-navy-dark) 0%, var(--mvc-navy) 65%, #082d5a 100%);
             color: #FFFFFF;
-            padding: clamp(40px, 6vw, 70px) clamp(20px, 4vw, 60px);
-            text-align: center;
-            border-bottom: 4px solid var(--mvc-gold);
+            padding: clamp(48px, 7vw, 84px) clamp(20px, 4vw, 60px);
+            text-align: left;
+            border-bottom: 5px solid var(--mvc-gold);
             width: 100% !important;
             box-sizing: border-box !important;
             position: relative;
+        }
+
+        .mvc-contact-hero-inner {
+            max-width: 1180px;
+            margin: 0 auto;
         }
 
         .mvc-contact-breadcrumb {
@@ -106,7 +103,7 @@ function mvc_render_contact_shared_styles() {
             gap: 8px;
             font-size: 13.5px;
             color: rgba(255, 255, 255, 0.75);
-            margin-bottom: 16px;
+            margin-bottom: 24px;
         }
 
         .mvc-contact-breadcrumb a {
@@ -120,57 +117,69 @@ function mvc_render_contact_shared_styles() {
         }
 
         .mvc-contact-hero h1 {
-            font-size: clamp(28px, 4.5vw, 44px);
+            font-size: clamp(34px, 5vw, 58px);
             font-weight: 800;
             color: #FFFFFF;
-            margin: 0 0 10px;
-            letter-spacing: -0.5px;
+            margin: 0 0 14px;
+            letter-spacing: -1px;
             line-height: 1.2;
         }
 
-        .mvc-contact-hero-hindi {
-            font-size: clamp(17px, 2.5vw, 22px);
-            font-weight: 600;
-            color: var(--mvc-gold);
-            margin-bottom: 16px;
-        }
-
         .mvc-contact-hero-desc {
-            font-size: 15.5px;
+            font-size: 17px;
             color: rgba(255, 255, 255, 0.9);
             line-height: 1.65;
-            margin: 0 auto 20px;
-            max-width: 860px;
+            margin: 0 0 24px;
+            max-width: 680px;
         }
 
-        .mvc-contact-hero-pills {
+        .mvc-contact-hero-actions {
             display: flex;
             align-items: center;
-            justify-content: center;
             flex-wrap: wrap;
-            gap: 10px;
+            gap: 12px;
         }
 
-        .mvc-contact-hero-pill {
+        .mvc-contact-hero-action {
             display: inline-flex;
             align-items: center;
-            gap: 6px;
-            background: rgba(255, 255, 255, 0.12);
-            backdrop-filter: blur(6px);
-            border: 1px solid rgba(255, 255, 255, 0.25);
-            padding: 6px 14px;
-            border-radius: 999px;
-            font-size: 13px;
-            font-weight: 600;
+            justify-content: center;
+            gap: 9px;
+            min-height: 46px;
+            padding: 0 18px;
+            border: 1px solid rgba(255, 255, 255, 0.45);
+            border-radius: 8px;
             color: #FFFFFF;
+            font-size: 14px;
+            font-weight: 700;
+            text-decoration: none;
+            transition: background 0.2s, color 0.2s, transform 0.2s;
+        }
+
+        .mvc-contact-hero-action:hover {
+            background: #FFFFFF;
+            color: var(--mvc-navy);
+            transform: translateY(-2px);
+        }
+
+        .mvc-contact-hero-action-primary {
+            background: var(--mvc-gold);
+            border-color: var(--mvc-gold);
+            color: var(--mvc-navy-dark);
+        }
+
+        .mvc-contact-hero-action-primary:hover {
+            background: #FFFFFF;
+            border-color: #FFFFFF;
+            color: var(--mvc-navy);
         }
 
         /* Main Container */
         .mvc-contact-container {
-            max-width: 100% !important;
+            max-width: 1280px !important;
             width: 100% !important;
             margin: 0 auto !important;
-            padding: 40px clamp(20px, 4vw, 60px) 0 !important;
+            padding: 44px clamp(20px, 4vw, 48px) 0 !important;
             box-sizing: border-box !important;
         }
 
@@ -364,127 +373,108 @@ function mvc_render_contact_shared_styles() {
             text-decoration: underline;
         }
 
-        /* Two-Column Form & Quick Support Layout */
-        .mvc-form-support-layout {
-            display: grid;
-            grid-template-columns: 1fr 380px;
-            gap: 36px;
-            align-items: start;
+        .mvc-contact-directory {
+            margin-bottom: 40px;
         }
 
-        @media (max-width: 991px) {
-            .mvc-form-support-layout {
-                grid-template-columns: 1fr;
-            }
-        }
-
-        /* Form Wrapper */
-        .mvc-form-wrapper {
-            background: #FFFFFF;
-            border-radius: 14px;
-            border: 1px solid var(--mvc-border);
-            padding: clamp(24px, 4vw, 36px);
-            box-shadow: 0 4px 18px rgba(0, 33, 71, 0.05);
-        }
-
-        .mvc-form-header {
-            margin-bottom: 24px;
-        }
-
-        .mvc-form-header h3 {
-            font-size: 22px;
-            font-weight: 800;
-            color: var(--mvc-navy);
-            margin: 0 0 6px;
-        }
-
-        .mvc-form-header p {
+        .mvc-contact-directory-intro {
+            max-width: 680px;
+            margin: -12px 0 22px;
             color: var(--mvc-slate-light);
-            font-size: 14.5px;
+            font-size: 15px;
             line-height: 1.6;
-            margin: 0;
         }
 
-        /* Support Sidebar Cards */
-        .mvc-support-sidebar {
+        .mvc-contact-office-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+            gap: 18px;
+        }
+
+        .mvc-contact-office {
             display: flex;
             flex-direction: column;
-            gap: 20px;
-        }
-
-        .mvc-support-card {
-            background: #FFFFFF;
-            border-radius: 12px;
-            border: 1px solid var(--mvc-border);
-            padding: 24px;
-            box-shadow: 0 4px 14px rgba(0, 33, 71, 0.05);
-        }
-
-        .mvc-support-card-navy {
-            background: linear-gradient(135deg, var(--mvc-navy-dark) 0%, var(--mvc-navy) 100%);
-            color: #FFFFFF;
-            border-color: var(--mvc-navy);
-        }
-
-        .mvc-support-card-navy h4 {
-            color: #FFFFFF;
-            margin: 0 0 10px;
-            font-size: 17px;
-            font-weight: 800;
-        }
-
-        .mvc-support-card-navy p {
-            color: rgba(255, 255, 255, 0.85);
-            font-size: 13.5px;
-            line-height: 1.6;
-            margin: 0 0 16px;
-        }
-
-        .mvc-support-card h4 {
-            font-size: 17px;
-            font-weight: 800;
-            color: var(--mvc-navy);
-            margin: 0 0 12px;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .mvc-support-item {
-            display: flex;
             align-items: flex-start;
-            gap: 12px;
-            padding: 10px 0;
-            border-bottom: 1px solid #F1F5F9;
+            min-height: 190px;
+            padding: 22px;
+            background: #FFFFFF;
+            border: 1px solid var(--mvc-border);
+            border-radius: 12px;
+            box-shadow: 0 4px 14px rgba(0, 33, 71, 0.04);
         }
 
-        .mvc-support-item:last-child {
-            border-bottom: none;
-            padding-bottom: 0;
+        .mvc-contact-office h3 {
+            margin: 0 0 8px;
+            color: var(--mvc-navy);
+            font-size: 17px;
+            font-weight: 800;
         }
 
-        .mvc-support-icon {
-            width: 32px;
-            height: 32px;
-            border-radius: 8px;
-            background: var(--mvc-gold-light);
+        .mvc-contact-office p {
+            margin: 0 0 16px;
+            color: var(--mvc-slate-light);
+            font-size: 14px;
+            line-height: 1.55;
+        }
+
+        .mvc-contact-office-link {
+            display: block;
+            margin-top: 8px;
             color: var(--mvc-maroon);
+            font-size: 14px;
+            font-weight: 700;
+            text-decoration: none;
+            overflow-wrap: anywhere;
+        }
+
+        .mvc-contact-office-link:hover {
+            color: var(--mvc-navy);
+            text-decoration: underline;
+        }
+
+        .mvc-contact-emergency {
             display: flex;
             align-items: center;
-            justify-content: center;
-            flex-shrink: 0;
+            justify-content: space-between;
+            gap: 20px;
+            margin-top: 20px;
+            padding: 20px 24px;
+            background: #FFF7F7;
+            border: 1px solid #F2CACA;
+            border-left: 4px solid var(--mvc-maroon);
+            border-radius: 10px;
         }
 
-        .mvc-support-text {
-            font-size: 13px;
+        .mvc-contact-emergency h3 {
+            margin: 0 0 4px;
+            color: var(--mvc-maroon);
+            font-size: 16px;
+        }
+
+        .mvc-contact-emergency p {
+            margin: 0;
             color: var(--mvc-slate);
-            line-height: 1.5;
+            font-size: 14px;
         }
 
-        .mvc-support-text strong {
-            display: block;
-            color: var(--mvc-navy);
-            font-size: 13.5px;
+        .mvc-contact-emergency a {
+            flex-shrink: 0;
+            color: var(--mvc-maroon);
+            font-size: 17px;
+            font-weight: 800;
+            text-decoration: none;
+        }
+
+        @media (max-width: 600px) {
+            .mvc-contact-emergency {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .mvc-contact-hero-action {
+                width: 100%;
+                box-sizing: border-box;
+            }
         }
 
         /* Transit & Map Grid */
@@ -619,50 +609,6 @@ function mvc_render_contact_shared_styles() {
             color: #FFFFFF;
         }
 
-        /* Custom Form Inputs for Fallback */
-        .mvc-input-group {
-            margin-bottom: 18px;
-        }
-
-        .mvc-input-label {
-            display: block;
-            font-size: 13.5px;
-            font-weight: 700;
-            color: var(--mvc-navy);
-            margin-bottom: 6px;
-        }
-
-        .mvc-input-control {
-            width: 100%;
-            padding: 11px 14px;
-            border-radius: 8px;
-            border: 1.5px solid var(--mvc-border);
-            font-size: 14px;
-            font-family: inherit;
-            color: var(--mvc-slate);
-            background: #FFFFFF;
-            box-sizing: border-box;
-            transition: all 0.2s;
-            outline: none;
-        }
-
-        .mvc-input-control:focus {
-            border-color: var(--mvc-navy);
-            box-shadow: 0 0 0 3px rgba(0, 33, 71, 0.12);
-        }
-
-        .mvc-form-row {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 16px;
-        }
-
-        @media (max-width: 600px) {
-            .mvc-form-row {
-                grid-template-columns: 1fr;
-            }
-        }
-
         /* Protocol Notice Box */
         .mvc-protocol-box {
             background: #FAF9F6;
@@ -709,22 +655,31 @@ function mvc_render_contact_shared_styles() {
  */
 function mvc_render_contact_hero() {
     $post_id = get_the_ID() ?: 292;
-    $hero_title = mvc_get_page_meta($post_id, 'contact_hero_title', 'Contact Us & Institutional Helpdesk');
-    $hero_hindi = mvc_get_page_meta($post_id, 'contact_hero_hindi', 'महर्षि विश्वामित्र महाविद्यालय संपर्क सूत्र एवं सहायता केंद्र');
-    $hero_desc = mvc_get_page_meta($post_id, 'contact_hero_desc', 'Connect directly with the Office of the Principal, Academic Departments, Admission Counseling Cell, Examination Wing, and Student Welfare Support at Maharshi Vishwamitra Mahavidyalaya, Buxar.');
-    $campus_addr   = mvc_get_global_setting('campus_address');
+    $hero_title = mvc_get_page_meta($post_id, 'contact_hero_title', 'Contact M.V. College');
+    $hero_desc = mvc_get_page_meta($post_id, 'contact_hero_desc', 'Find contact details for admissions, examinations, student support, and other enquiries.');
+    $campus_addr = mvc_get_global_setting('campus_address');
     $contact_phone = mvc_get_global_setting('contact_phone');
     $contact_email = mvc_get_global_setting('contact_email');
-    $office_hours  = mvc_get_global_setting('office_hours');
+    $office_hours = mvc_get_global_setting('office_hours');
+    $phone_href = function_exists('mvc_tel_href') ? mvc_tel_href($contact_phone) : ('tel:' . preg_replace('/[^0-9\+]/', '', $contact_phone));
     ?>
     <header class="mvc-contact-hero">
+        <div class="mvc-contact-hero-inner">
         <div class="mvc-contact-breadcrumb">
             <a href="<?php echo esc_url(home_url('/')); ?>">Home</a>
             <span>/</span>
-            <span>Contact Us</span>
+            <span>Contact</span>
         </div>
         <h1><?php echo esc_html($hero_title); ?></h1>
-        <div class="mvc-contact-hero-pills">
+        <p class="mvc-contact-hero-desc"><?php echo esc_html($hero_desc); ?></p>
+        <div class="mvc-contact-hero-actions">
+            <a class="mvc-contact-hero-action mvc-contact-hero-action-primary" href="<?php echo esc_url($phone_href); ?>">
+                <span>Call the college</span>
+                <span><?php echo esc_html($contact_phone); ?></span>
+            </a>
+            <a class="mvc-contact-hero-action" href="<?php echo esc_url('mailto:' . $contact_email); ?>">Email the college</a>
+        </div>
+        <div class="mvc-contact-hero-pills" style="display:none;" aria-hidden="true">
             <span class="mvc-contact-hero-pill">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
                 <?php echo esc_html($campus_addr); ?>
@@ -742,6 +697,7 @@ function mvc_render_contact_hero() {
                 <?php echo esc_html($office_hours); ?>
             </span>
         </div>
+        </div>
     </header>
     <?php
 }
@@ -750,7 +706,6 @@ function mvc_render_contact_hero() {
  * Primary 4 Contact Information Cards
  */
 function mvc_render_contact_primary_cards() {
-    $post_id = get_the_ID() ?: 292;
     $campus_addr     = mvc_get_global_setting('campus_address');
     $contact_phone   = mvc_get_global_setting('contact_phone');
     $alt_phone       = mvc_get_global_setting('alt_phone');
@@ -765,13 +720,13 @@ function mvc_render_contact_primary_cards() {
             <div class="mvc-contact-box-icon">
                 <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
             </div>
-            <h3>Campus Location</h3>
+            <h3>Campus address</h3>
             <p>
                 <span class="mvc-contact-box-val"><?php echo esc_html($campus_addr); ?></span>
-                Bihar, India. Situated steps away from historic Vishwamitra Ashram and Ramrekha Ghat.
+                Buxar, Bihar, India.
             </p>
             <a href="#mvcCampusMapSection" class="mvc-contact-box-action">
-                <span>View Campus Map</span>
+                <span>View campus map</span>
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
             </a>
         </article>
@@ -781,14 +736,14 @@ function mvc_render_contact_primary_cards() {
             <div class="mvc-contact-box-icon">
                 <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
             </div>
-            <h3>Call Helpdesk</h3>
+            <h3>Phone</h3>
             <p>
                 <span class="mvc-contact-box-val"><?php echo esc_html($contact_phone); ?></span>
-                <span>Alt Line: <?php echo esc_html($alt_phone); ?></span><br />
-                Direct connectivity for admissions, verification, and general public inquiries.
+                <span>Alternate: <?php echo esc_html($alt_phone); ?></span><br />
+                Call the college for general enquiries.
             </p>
-            <a href="tel:<?php echo esc_attr(preg_replace('/[^0-9]/', '', $contact_phone)); ?>" class="mvc-contact-box-action">
-                <span>Call Hotline Now</span>
+            <a href="<?php echo esc_url(function_exists('mvc_tel_href') ? mvc_tel_href($contact_phone) : ('tel:' . preg_replace('/[^0-9\+]/', '', $contact_phone))); ?>" class="mvc-contact-box-action">
+                <span>Call the college</span>
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
             </a>
         </article>
@@ -798,14 +753,14 @@ function mvc_render_contact_primary_cards() {
             <div class="mvc-contact-box-icon">
                 <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
             </div>
-            <h3>Email Inquiries</h3>
+            <h3>Email</h3>
             <p>
                 <span class="mvc-contact-box-val"><?php echo esc_html($contact_email); ?></span>
                 <span>Principal: <?php echo esc_html($principal_email); ?></span><br />
-                Official institutional communications, RTI matters, and accreditation submissions.
+                For general enquiries, contact the college office.
             </p>
             <a href="mailto:<?php echo esc_attr($contact_email); ?>" class="mvc-contact-box-action">
-                <span>Send Email</span>
+                <span>Send an email</span>
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
             </a>
         </article>
@@ -819,10 +774,10 @@ function mvc_render_contact_primary_cards() {
             <p>
                 <span class="mvc-contact-box-val"><?php echo esc_html($office_hours); ?></span>
                 <span>Student Counters: <?php echo esc_html($counter_hours); ?></span><br />
-                Office remains closed on Sundays and gazetted Bihar Government holidays.
+                Closed on Sundays and Bihar government holidays.
             </p>
             <a href="<?php echo esc_url(home_url('/holiday-calendar/')); ?>" class="mvc-contact-box-action">
-                <span>Holiday Calendar</span>
+                <span>View holiday calendar</span>
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
             </a>
         </article>
@@ -831,234 +786,54 @@ function mvc_render_contact_primary_cards() {
 }
 
 /**
- * Departmental & Administrative Helpdesk Directory
+ * Direct Contact Directory
  */
-
-/**
- * Public Inquiry Form & Quick Support Sidebar
- */
-function mvc_render_contact_form_and_helpdesk() {
-    global $post, $mvc_shortcode_context;
-    $post_id = $post ? $post->ID : get_the_ID();
-
-    $title = function_exists('mvc_get_page_meta') ? mvc_get_page_meta($post_id, 'form_box_title', 'Get In Touch with M.V. College') : 'Get In Touch with M.V. College';
-    $subtitle = function_exists('mvc_get_page_meta') ? mvc_get_page_meta($post_id, 'form_box_subtitle', 'We’d love to hear from you! Whether you have questions regarding admissions, require academic verification, or wish to connect with college leadership, submit your query below for immediate administrative review.') : 'We’d love to hear from you! Whether you have questions regarding admissions, require academic verification, or wish to connect with college leadership, submit your query below for immediate administrative review.';
-    $instructions = function_exists('mvc_get_page_meta') ? mvc_get_page_meta($post_id, 'form_instructions', '') : '';
-    $helpline_phone = function_exists('mvc_get_page_meta') ? mvc_get_page_meta($post_id, 'form_helpline_phone', '') : '';
-    $helpline_email = function_exists('mvc_get_page_meta') ? mvc_get_page_meta($post_id, 'form_helpline_email', '') : '';
-
-    $custom_shortcode = function_exists('mvc_get_page_meta') ? mvc_get_page_meta($post_id, 'form_custom_shortcode', '') : '';
-    $meta_wpforms_id = function_exists('mvc_get_page_meta') ? intval(mvc_get_page_meta($post_id, 'form_wpforms_id', 0)) : 0;
-    
-    $resolved_form_id = 843;
-    if (!empty($mvc_shortcode_context['form_id'])) {
-        $resolved_form_id = intval($mvc_shortcode_context['form_id']);
-    }
-    if ($meta_wpforms_id > 0) {
-        $resolved_form_id = $meta_wpforms_id;
-    }
-    $has_wpform = shortcode_exists('wpforms') && function_exists('wpforms');
+function mvc_render_contact_directory() {
+    $admission_email    = mvc_get_global_setting('admission_email');
+    $examination_email = mvc_get_global_setting('examination_email');
+    $grievance_email    = mvc_get_global_setting('grievance_email');
+    $pio_email          = mvc_get_global_setting('pio_email');
+    $icc_email          = mvc_get_global_setting('icc_email');
+    $anti_ragging_phone = mvc_get_global_setting('anti_ragging_phone');
+    $anti_ragging_href = function_exists('mvc_tel_href') ? mvc_tel_href($anti_ragging_phone) : ('tel:' . preg_replace('/[^0-9\+]/', '', $anti_ragging_phone));
     ?>
-    <section class="mvc-form-support-layout" style="margin-bottom: 40px;" aria-label="Inquiry and Helpdesk Support">
-        <!-- Left: Inquiry Form -->
-        <div class="mvc-form-wrapper" id="mvcInquiryForm">
-            <div class="mvc-form-header">
-                <h3><?php echo esc_html($title); ?></h3>
-                <p><?php echo esc_html($subtitle); ?></p>
+    <section class="mvc-contact-card mvc-contact-directory" aria-labelledby="mvc-contact-directory-title">
+        <div class="mvc-contact-section-header">
+            <h2 id="mvc-contact-directory-title">Contact the right office</h2>
+        </div>
+        <p class="mvc-contact-directory-intro">Choose a topic below to contact the relevant college office directly.</p>
 
-                <?php if (!empty($helpline_phone) || !empty($helpline_email)): ?>
-                    <div style="margin-top: 14px; display: flex; gap: 12px; flex-wrap: wrap;">
-                        <?php if (!empty($helpline_phone)): ?>
-                            <span style="display: inline-flex; align-items: center; gap: 6px; background: rgba(0,33,71,0.06); padding: 5px 14px; border-radius: 20px; font-size: 13px; font-weight: 700; color: var(--mvc-navy);">
-                                📞 Direct Helpline: <?php echo esc_html($helpline_phone); ?>
-                            </span>
-                        <?php endif; ?>
-                        <?php if (!empty($helpline_email)): ?>
-                            <span style="display: inline-flex; align-items: center; gap: 6px; background: rgba(128,0,0,0.06); padding: 5px 14px; border-radius: 20px; font-size: 13px; font-weight: 700; color: var(--mvc-maroon);">
-                                ✉️ Email Desk: <?php echo esc_html($helpline_email); ?>
-                            </span>
-                        <?php endif; ?>
-                    </div>
-                <?php endif; ?>
-            </div>
-
-            <?php if (!empty($instructions)): ?>
-                <div style="background: #FFFBEB; border-left: 4px solid #D4AF37; padding: 14px 18px; border-radius: 8px; margin-bottom: 24px; font-size: 13.5px; color: #92400E; line-height: 1.6;">
-                    <strong>📋 Important Inquiry Guidelines:</strong><br>
-                    <?php echo nl2br(esc_html($instructions)); ?>
-                </div>
-            <?php endif; ?>
-
-            <?php
-            // Check form resolution
-            $wpform_rendered = false;
-            if (!empty($custom_shortcode)) {
-                $custom_output = do_shortcode($custom_shortcode);
-                if (!empty(trim($custom_output))) {
-                    echo $custom_output;
-                    $wpform_rendered = true;
-                }
-            } elseif ($has_wpform && $resolved_form_id > 0) {
-                $form_post = get_post($resolved_form_id);
-                if ($form_post && $form_post->post_type === 'wpforms') {
-                    echo do_shortcode('[wpforms id="' . $resolved_form_id . '" title="false" description="false"]');
-                    $wpform_rendered = true;
-                }
-            }
-
-            // Fallback High-Quality Native Form if WPForms plugin is not active
-            if (!$wpform_rendered):
-            ?>
-                <form id="mvcNativeContactForm" method="post" action="" onsubmit="mvcHandleNativeContact(event)">
-                    <div id="mvcContactFeedback" style="display: none; padding: 14px 18px; border-radius: 8px; margin-bottom: 18px; font-size: 14px; font-weight: 600;"></div>
-                    
-                    <div class="mvc-form-row">
-                        <div class="mvc-input-group">
-                            <label class="mvc-input-label" for="mvc_name">Full Name <span style="color:#dc2626">*</span></label>
-                            <input type="text" id="mvc_name" name="name" required class="mvc-input-control" placeholder="e.g. Rahul Sharma" />
-                        </div>
-                        <div class="mvc-input-group">
-                            <label class="mvc-input-label" for="mvc_email">Email Address <span style="color:#dc2626">*</span></label>
-                            <input type="email" id="mvc_email" name="email" required class="mvc-input-control" placeholder="yourname@example.com" />
-                        </div>
-                    </div>
-
-                    <div class="mvc-form-row">
-                        <div class="mvc-input-group">
-                            <label class="mvc-input-label" for="mvc_phone">Contact Number <span style="color:#dc2626">*</span></label>
-                            <input type="tel" id="mvc_phone" name="phone" required class="mvc-input-control" placeholder="+91 98765 43210" />
-                        </div>
-                        <div class="mvc-input-group">
-                            <label class="mvc-input-label" for="mvc_dept">Department / Division <span style="color:#dc2626">*</span></label>
-                            <select id="mvc_dept" name="department" required class="mvc-input-control">
-                                <option value="" disabled selected>Select Department</option>
-                                <option value="Principal Desk">Office of the Principal</option>
-                                <option value="Admission Cell">Admission Counseling & Verification (UG/PG)</option>
-                                <option value="Examination Wing">Examination & Marksheet Tabulation</option>
-                                <option value="IQAC & NAAC">IQAC & Accreditation Steering Desk</option>
-                                <option value="Media & Press">Media Cell & Public Relations</option>
-                                <option value="Extra Curricular">Sports, NSS & NCC Units</option>
-                                <option value="General Inquiry">General Institutional Inquiry</option>
-                            </select>
-                        </div>
-                    </div>
-
-                    <div class="mvc-input-group">
-                        <label class="mvc-input-label" for="mvc_subject">Subject / Purpose of Inquiry <span style="color:#dc2626">*</span></label>
-                        <input type="text" id="mvc_subject" name="subject" required class="mvc-input-control" placeholder="Brief subject line" />
-                    </div>
-
-                    <div class="mvc-input-group">
-                        <label class="mvc-input-label" for="mvc_message">Detailed Message <span style="color:#dc2626">*</span></label>
-                        <textarea id="mvc_message" name="message" rows="5" required class="mvc-input-control" placeholder="Please write your detailed inquiry or question here..."></textarea>
-                    </div>
-
-                    <button type="submit" id="mvcSubmitBtn" class="mvc-btn mvc-btn-navy" style="width: 100%; padding: 14px; font-size: 15px;">
-                        <span>Submit Official Inquiry</span>
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
-                    </button>
-                </form>
-
-                <script>
-                    function mvcHandleNativeContact(e) {
-                        e.preventDefault();
-                        var btn = document.getElementById('mvcSubmitBtn');
-                        var fb = document.getElementById('mvcContactFeedback');
-                        if (!btn || !fb) return;
-
-                        btn.disabled = true;
-                        btn.innerHTML = '<span>Transmitting Inquiry...</span>';
-
-                        setTimeout(function() {
-                            fb.style.display = 'block';
-                            fb.style.background = '#F0FDF4';
-                            fb.style.color = '#166534';
-                            fb.style.border = '1.5px solid #BBF7D0';
-                            fb.innerHTML = '✓ <strong>Thank you!</strong> Your message has been received by Maharshi Vishwamitra Mahavidyalaya helpdesk. A confirmation reference has been noted, and our administrative office will respond to your registered email/phone shortly.';
-                            
-                            document.getElementById('mvcNativeContactForm').reset();
-                            btn.disabled = false;
-                            btn.innerHTML = '<span>Submit Official Inquiry</span>';
-                        }, 800);
-                    }
-                </script>
-            <?php endif; ?>
+        <div class="mvc-contact-office-grid">
+            <article class="mvc-contact-office">
+                <h3>Admissions</h3>
+                <p>Questions about applying, eligibility, or admission documents.</p>
+                <a class="mvc-contact-office-link" href="<?php echo esc_url('mailto:' . $admission_email); ?>"><?php echo esc_html($admission_email); ?></a>
+            </article>
+            <article class="mvc-contact-office">
+                <h3>Examinations</h3>
+                <p>Questions about exams, results, or academic records.</p>
+                <a class="mvc-contact-office-link" href="<?php echo esc_url('mailto:' . $examination_email); ?>"><?php echo esc_html($examination_email); ?></a>
+            </article>
+            <article class="mvc-contact-office">
+                <h3>Student support</h3>
+                <p>For student concerns, contact the Grievance Cell or Internal Complaints Committee.</p>
+                <a class="mvc-contact-office-link" href="<?php echo esc_url('mailto:' . $grievance_email); ?>">Email the Grievance Cell</a>
+                <a class="mvc-contact-office-link" href="<?php echo esc_url('mailto:' . $icc_email); ?>">Email the Internal Complaints Committee</a>
+                <a class="mvc-contact-office-link" href="<?php echo esc_url(home_url('/student-grievance/')); ?>">Student grievance information</a>
+            </article>
+            <article class="mvc-contact-office">
+                <h3>RTI requests</h3>
+                <p>Contact the Public Information Officer (PIO) about Right to Information requests.</p>
+                <a class="mvc-contact-office-link" href="<?php echo esc_url('mailto:' . $pio_email); ?>"><?php echo esc_html($pio_email); ?></a>
+            </article>
         </div>
 
-        <!-- Right: Urgent Helplines & Assistance -->
-        <aside class="mvc-support-sidebar">
-            <div class="mvc-support-card mvc-support-card-navy">
-                <h4>⚡ Immediate Campus Response</h4>
-                <p>
-                    For urgent administrative clearance, student document verification, or emergency inquiries, reach the Principal’s Secretariat directly.
-                </p>
-                <?php
-                $cu_phone = mvc_get_global_setting('contact_phone');
-                $cu_phone_href = function_exists('mvc_tel_href') ? mvc_tel_href($cu_phone) : ('tel:' . preg_replace('/[^0-9\+]/', '', $cu_phone));
-                $cu_ar_phone = mvc_get_global_setting('anti_ragging_phone');
-                $cu_pio_email = mvc_get_global_setting('pio_email');
-                ?>
-                <a href="<?php echo esc_attr($cu_phone_href); ?>" class="mvc-btn mvc-btn-gold" style="width: 100%;">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
-                    <span>Direct Call: <?php echo esc_html($cu_phone); ?></span>
-                </a>
+        <aside class="mvc-contact-emergency" aria-label="Anti-ragging helpline">
+            <div>
+                <h3>Need help with ragging?</h3>
+                <p>Contact the national anti-ragging helpline.</p>
             </div>
-
-            <div class="mvc-support-card">
-                <h4>
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
-                    <span>Statutory Helplines</span>
-                </h4>
-
-                <div class="mvc-support-item">
-                    <div class="mvc-support-icon">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
-                    </div>
-                    <div class="mvc-support-text">
-                        <strong>Anti-Ragging 24×7 Toll Free</strong>
-                        <span><?php echo esc_html($cu_ar_phone); ?> (National UGC Hotline)</span>
-                    </div>
-                </div>
-
-                <div class="mvc-support-item">
-                    <div class="mvc-support-icon">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
-                    </div>
-                    <div class="mvc-support-text">
-                        <strong>Internal Complaint Committee (ICC)</strong>
-                        <span>Women Safety & Prevention of Harassment</span>
-                    </div>
-                </div>
-
-                <div class="mvc-support-item">
-                    <div class="mvc-support-icon">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect><line x1="8" y1="21" x2="16" y2="21"></line><line x1="12" y1="17" x2="12" y2="21"></line></svg>
-                    </div>
-                    <div class="mvc-support-text">
-                        <strong>Student Grievance Cell</strong>
-                        <span>Statutory committee composition &amp; contacts</span>
-                    </div>
-                </div>
-
-                <div style="margin-top: 16px;">
-                    <a href="<?php echo esc_url(home_url('/student-grievance/')); ?>" class="mvc-btn mvc-btn-maroon" style="width: 100%;">
-                        <span>View Grievance Cell →</span>
-                    </a>
-                </div>
-            </div>
-
-            <div class="mvc-support-card">
-                <h4>
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
-                    <span>RTI Public Information</span>
-                </h4>
-                <p style="font-size: 13.5px; color: var(--mvc-slate-light); margin: 0 0 10px; line-height: 1.55;">
-                    Under the Right to Information Act 2005, citizens can request institutional documentation from the Public Information Officer (PIO).
-                </p>
-                <div style="font-size: 13px; font-weight: 700; color: var(--mvc-navy);">
-                    <span>PIO Contact: <a href="mailto:<?php echo esc_attr($cu_pio_email); ?>" style="color:inherit; text-decoration:underline;"><?php echo esc_html($cu_pio_email); ?></a></span>
-                </div>
-            </div>
+            <a href="<?php echo esc_url($anti_ragging_href); ?>"><?php echo esc_html($anti_ragging_phone); ?></a>
         </aside>
     </section>
     <?php
@@ -1094,7 +869,7 @@ function mvc_render_contact_transit_and_map() {
     <section class="mvc-contact-card" id="mvcCampusMapSection" aria-label="Campus Transit and Maps">
         <div class="mvc-contact-section-header">
             <h2>
-                <span>🗺️ Campus Transit, Location & Directions</span>
+                <span>Getting to campus</span>
             </h2>
             <a href="<?php echo esc_url($direct_map_link); ?>" target="_blank" rel="noopener" class="mvc-btn mvc-btn-navy">
                 <span>Open in Google Maps</span>
@@ -1142,9 +917,9 @@ function mvc_render_contact_protocol_notice() {
     <section class="mvc-protocol-box" aria-label="Campus Visit Guidelines">
         <div class="mvc-protocol-icon">ℹ️</div>
         <div class="mvc-protocol-content">
-            <h4>Campus Visit & Security Protocol Notice</h4>
+            <h4>Campus Visit and Security</h4>
             <p>
-                All visitors, parents, and prospective scholars are requested to report to the <strong>Main Campus Security Post (Gate No. 1)</strong> upon arrival. External visitors must carry a valid Government-issued Photo Identity Card (Aadhaar Card / Voter ID / Passport) to obtain a Visitor Gate Pass. The College operates a strictly monitored <strong>Zero-Tolerance Anti-Ragging Zone</strong> and is committed to an eco-friendly, plastic-free green campus environment.
+                When you arrive, report to the <strong>security post at Gate No. 1</strong>. Visitors must show a government-issued photo ID (Aadhaar, Voter ID, or passport) to get a visitor pass. The college has a <strong>zero-tolerance policy on ragging</strong> and works to keep the campus plastic-free.
             </p>
         </div>
     </section>

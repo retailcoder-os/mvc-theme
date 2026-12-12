@@ -59,7 +59,7 @@ function mvc_render_academic_calendar_page() {
         $subtitle_en = get_field('calendar_hero_subtitle_en', $post_id);
     }
     if (empty($subtitle_en)) {
-        $subtitle_en = 'Approved institutional milestones, semester-wise instructional roadmaps, university examination schedules, and official gazettes under the statutory framework of Veer Kunwar Singh University (VKSU), Ara.';
+        $subtitle_en = 'View the approved semester schedule, university exam dates, and official notices from Veer Kunwar Singh University (VKSU), Ara.';
     }
 
     $subtitle_hi = get_post_meta($post_id, 'calendar_hero_subtitle_hi', true);
@@ -2270,7 +2270,7 @@ function mvc_render_academic_calendar_page() {
             <div class="mvc-cal-bottom-strip">
                 <div>
                     <h4 class="mvc-bs-heading">Statutory Academic Portals &amp; Resources</h4>
-                    <p class="mvc-bs-sub">Quick navigation to related academic wings, governance bodies, and institutional archives.</p>
+                    <p class="mvc-bs-sub">Links to related academic pages, committees, and official records.</p>
                 </div>
                 <div class="mvc-bs-chips">
                     <a href="<?php echo esc_url($site_url . '/holiday-calendar/'); ?>" class="mvc-bs-chip">🏖️ Holiday Calendar</a>

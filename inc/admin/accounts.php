@@ -346,7 +346,7 @@ function mvc_reject_account($user_id) {
             $user->user_email,
             '[M.V. College] Alumni Registration Update',
             '<p>Dear ' . esc_html($user->display_name) . ',</p>
-             <p>Your registration could not be verified against the college graduation records at this time. Please contact the college administrative office for assistance.</p>',
+             <p>We could not verify your graduation record. Please contact the college office for help.</p>',
             'account_rejected'
         );
     }

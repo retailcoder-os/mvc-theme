@@ -298,13 +298,13 @@ function mvc_render_tracking_portal_shortcode() {
                         </div>
                     <?php endif; ?>
 
-                    <!-- Timeline of Public Updates & Authority Remarks -->
+                    <!-- Timeline of public case updates -->
                     <h3 style="margin:28px 0 14px; color:#002147; font-size:17px; font-weight:800;">
-                        📜 Official Case Milestones &amp; Authority Notes
+                        📜 Case Updates
                     </h3>
 
                     <?php if (empty($public_events)) : ?>
-                        <p style="color:#64748B; font-size:13.5px;">Your case is registered and under initial administrative scrutiny. Updates posted by the inquiry committee will appear here in real-time.</p>
+                        <p style="color:#64748B; font-size:13.5px;">Your case has been received and is under review. Updates from the inquiry committee will appear here.</p>
                     <?php else : ?>
                         <?php foreach ($public_events as $ev) : ?>
                             <?php

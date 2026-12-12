@@ -1677,10 +1677,10 @@ if (function_exists('mvc_render_command_center_preloader')) {
                 <div class="mvc-cc-header">
                     <div>
                         <div style="display:flex; align-items:center; gap:10px; margin-bottom:4px;">
-                            <h2 class="mvc-cc-heading" style="margin:0;">📜 Institutional Security &amp; Operations Audit Log</h2>
-                            <span class="mvc-badge mvc-badge-publish" style="font-size:12px; font-weight:700;">🛡️ 30-Day Rolling Retention</span>
+                            <h2 class="mvc-cc-heading" style="margin:0;">📜 Security and Operations Log</h2>
+                            <span class="mvc-badge mvc-badge-publish" style="font-size:12px; font-weight:700;">🛡️ Kept for 30 days</span>
                         </div>
-                        <div class="mvc-cc-desc">Comprehensive immutable record capturing all changes (content, users, metadata, media, taxonomies, settings, security). Records older than 30 days are automatically purged.</div>
+                        <div class="mvc-cc-desc">A log of changes to content, users, files, settings, and security. Entries older than 30 days are deleted automatically.</div>
                     </div>
                 </div>
 

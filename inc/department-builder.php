@@ -92,10 +92,10 @@ function mvc_get_department_hindi_name($slug) {
 function mvc_clean_and_structure_about($raw_html, $dept_title, $est_year = '') {
     if (empty($raw_html)) {
         return array(
-            'quote' => 'Dedicated to academic excellence, intellectual inquiry, and ethical leadership under the National Education Policy (NEP 2020) and CBCS curriculum of Veer Kunwar Singh University (VKSU), Ara.',
-            'lead' => 'Welcome to the ' . esc_html($dept_title) . ' at Maharshi Vishwamitra Mahavidyalaya, Buxar. Our department provides comprehensive undergraduate education, combining theoretical depth with active mentorship and modern pedagogical practices.',
+            'quote' => 'Committed to quality teaching, thoughtful research, and responsible leadership under NEP 2020 and the VKSU curriculum.',
+            'lead' => 'Welcome to the ' . esc_html($dept_title) . ' at Maharshi Vishwamitra Mahavidyalaya, Buxar. Our department helps students build strong subject knowledge through classes and faculty guidance.',
             'paragraphs' => array(
-                'Following the Choice Based Credit System (CBCS) and National Education Policy (NEP 2020) framework, students engage in systematic coursework, tutorials, and seminars designed to build conceptual clarity and professional competencies.'
+                'Students learn through coursework, tutorials, and seminars under the Choice Based Credit System (CBCS) and NEP 2020.'
             )
         );
     }

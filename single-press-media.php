@@ -931,7 +931,7 @@ if (function_exists('mvc_print_media_suite_styles')) {
                 <div class="mvc-sidebar-helpdesk">
                     <div class="mvc-helpdesk-title">Press &amp; Media Inquiries</div>
                     <div class="mvc-helpdesk-text">
-                        For official institutional statements, event coverage permissions, or press inquiries, contact the Public Relations desk.
+                        For press inquiries, event coverage, or official college statements, contact the Public Relations desk.
                     </div>
                     <?php
                     $press_phone      = function_exists('mvc_get_global_setting') ? mvc_get_global_setting('contact_phone') : '';

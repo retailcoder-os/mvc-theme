@@ -986,10 +986,10 @@ function mvc_render_glance_page() {
                         
                         <div class="mvc-gl-prose">
                             <p>
-                                Maharshi Vishwamitra Mahavidyalaya (M.V. College), Buxar was founded on <strong>11th June 1958</strong> by Sri Khakhi Baba on ten bighas of prime riverfront land generously donated by the Raja of Dumraon on the bank of the Holy Ganga at Charitravan. Through the lifelong dedication of Sri Basistha Narayan Mishra, the college was elevated to a <strong>Constituent Unit under Magadh University in 1975</strong> and subsequently of <strong>Veer Kunwar Singh University (VKSU), Ara in 1992</strong>.
+                                Maharshi Vishwamitra Mahavidyalaya (M.V. College), Buxar was founded on <strong>11th June 1958</strong> by Sri Khakhi Baba on ten bighas of land donated by the Raja of Dumraon on the bank of the Ganga at Charitravan. With the efforts of Sri Basistha Narayan Mishra, the college became a <strong>constituent unit of Magadh University in 1975</strong> and later a <strong>constituent unit of Veer Kunwar Singh University (VKSU), Ara, in 1992</strong>.
                             </p>
                             <p>
-                                Starting with Humanities and Social Sciences in 1958 and expanding to the Science Faculty in 1967 under then Principal Dr. Jitram Pathak, the institution offers comprehensive undergraduate programs and vocational courses (BCA). The campus harmoniously integrates modern lecture rooms, science laboratories, an automated central library, and active N.C.C. and N.S.S. units alongside the historic Ram Lakshman Janki and Kaldhatri shrines.
+                                The college began with Humanities and Social Sciences in 1958. The Science Faculty opened in 1967 under Principal Dr. Jitram Pathak. Today, the college offers undergraduate programs and BCA courses. The campus includes classrooms, science labs, a central library, N.C.C. and N.S.S. units, and the historic Ram Lakshman Janki and Kaldhatri shrines.
                             </p>
                         </div>
                     </article>
@@ -1399,7 +1399,7 @@ function mvc_render_vision_mission_page() {
                         <span>🎯 Institutional Vision</span>
                     </h2>
                     <p class="mvc-vm-card-p">
-                        Maharshi Vishwamitra Mahavidyalaya envisions being one of the premier academic centres of Buxar with a holistic model of education for the betterment and empowerment of society, combining traditional and cultural heritage with innovative practices of research, teaching, skill development, and professional leadership.
+                        Our vision is to be a leading centre of learning in Buxar. We combine our cultural heritage with modern teaching, research, skill development, and leadership opportunities to help students and society.
                     </p>
                 </div>
 

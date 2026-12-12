@@ -699,9 +699,9 @@ function mvc_render_portal_login_page() {
                                     <div class="mvc-wing-advisory-box">
                                         <div class="mvc-wing-advisory-head">
                                             <span class="mvc-advisory-shield">🛡️</span>
-                                            <span class="mvc-advisory-title">STATUTORY ACCESS WARNING</span>
+                                            <span class="mvc-advisory-title">PORTAL ACCESS NOTICE</span>
                                         </div>
-                                        <p class="mvc-wing-advisory-text">Access is restricted strictly to verified faculty, administrative officers, and enrolled students. All authentication requests, IP addresses, and session timestamps are audited under Section 43 &amp; 66 of the Information Technology Act.</p>
+                                        <p class="mvc-wing-advisory-text">Only verified faculty, administrative officers, and enrolled students can use this portal. Login requests, IP addresses, and session times are recorded and audited under Sections 43 and 66 of the Information Technology Act.</p>
                                     </div>
 
                                     <!-- IT Help Desk & Examination Support Dialer -->

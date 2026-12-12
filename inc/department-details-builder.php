@@ -1113,7 +1113,7 @@ function mvc_render_department_details_page() {
                 <h1 class="mvc-hub-headline">Academic Disciplines &amp; Faculty Groups</h1>
 
                 <p class="mvc-hub-lead-text">
-                    Maharshi Vishwamitra Mahavidyalaya offers comprehensive undergraduate and postgraduate programs across Humanities, Social Sciences, Pure Sciences, and Vocational disciplines. Dedicated to scholastic inquiry, intellectual rigor, and holistic mentorship under the National Education Policy (NEP 2020) and CBCS framework of Veer Kunwar Singh University (VKSU), Ara.
+                    Maharshi Vishwamitra Mahavidyalaya offers undergraduate and postgraduate programs in Humanities, Social Sciences, Sciences, and vocational subjects. Courses follow NEP 2020 and the CBCS framework of Veer Kunwar Singh University (VKSU), Ara.
                 </p>
 
                 <!-- Hero Stats Grid -->
@@ -1269,7 +1269,7 @@ function mvc_render_department_details_page() {
                 <div class="mvc-hub-section-label">
                     <div class="mvc-hub-sec-title-group">
                         <h2 id="mvcListingTitle">Explore Academic Departments (15)</h2>
-                        <p id="mvcListingSub">Click any department to view faculty rosters, syllabus regulations, and circulars.</p>
+                        <p id="mvcListingSub">Select a department to view its faculty, syllabi, and notices.</p>
                     </div>
                 </div>
 

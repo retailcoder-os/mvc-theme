@@ -687,14 +687,14 @@ $logo_url = function_exists('mvc_get_college_logo') ? mvc_get_college_logo() : '
                 <div class="mvc-pdf-embed-container">
                     <iframe src="<?php echo esc_url($pdf_url); ?>#toolbar=1&navpanes=0&scrollbar=1" class="mvc-pdf-iframe" title="<?php echo esc_attr($title); ?>">
                         <p style="padding: 30px; text-align: center; color: #fff;">
-                            Your browser does not support embedded PDF viewing. 
-                            <a href="<?php echo esc_url($pdf_url); ?>" target="_blank" style="color: #D4AF37; text-decoration: underline;">Click here to open and download the official PDF file directly &rarr;</a>
+                            Your browser cannot display this PDF.
+                            <a href="<?php echo esc_url($pdf_url); ?>" target="_blank" style="color: #D4AF37; text-decoration: underline;">Open or download the PDF here &rarr;</a>
                         </p>
                     </iframe>
                 </div>
 
                 <div class="mvc-pdf-mobile-callout">
-                    📱 On Mobile or Tablet? <a href="<?php echo esc_url($pdf_url); ?>" target="_blank" style="color: #800000; font-weight: 800; text-decoration: underline;">Tap here to open full PDF document directly</a>.
+                    📱 On a phone or tablet? <a href="<?php echo esc_url($pdf_url); ?>" target="_blank" style="color: #800000; font-weight: 800; text-decoration: underline;">Open the PDF here</a>.
                 </div>
             </section>
         <?php endif; ?>

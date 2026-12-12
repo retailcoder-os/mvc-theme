@@ -713,7 +713,7 @@ function mvc_render_global_settings_page() {
         <div class="mvc-gs-header">
             <div class="mvc-gs-title-area">
                 <h1>College Global Settings</h1>
-                <p>Master institutional configuration for college identity, official contact channels, outgoing email delivery, domain routing, and site availability.</p>
+                <p>Manage the college’s details, contact information, email, domain, and site availability.</p>
             </div>
             <div class="mvc-gs-quick-links">
                 <a href="<?php echo esc_url(admin_url('admin.php?page=mvc-command-center')); ?>" class="mvc-gs-quick-btn">Command Center</a>
