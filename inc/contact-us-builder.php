@@ -82,19 +82,28 @@ function mvc_render_contact_shared_styles() {
 
         /* Hero Banner */
         .mvc-contact-hero {
-            background: linear-gradient(135deg, var(--mvc-navy-dark) 0%, var(--mvc-navy) 65%, #082d5a 100%);
+            background:
+                radial-gradient(circle at 90% 16%, rgba(212, 175, 55, 0.18), transparent 27%),
+                linear-gradient(125deg, var(--mvc-navy-dark) 0%, var(--mvc-navy) 60%, #0A3767 100%);
             color: #FFFFFF;
-            padding: clamp(48px, 7vw, 84px) clamp(20px, 4vw, 60px);
+            padding: clamp(42px, 6vw, 72px) clamp(20px, 4vw, 60px);
             text-align: left;
             border-bottom: 5px solid var(--mvc-gold);
             width: 100% !important;
             box-sizing: border-box !important;
             position: relative;
+            overflow: hidden;
         }
 
         .mvc-contact-hero-inner {
+            display: grid;
+            grid-template-columns: minmax(0, 1.35fr) minmax(270px, 0.65fr);
+            align-items: center;
+            gap: clamp(28px, 5vw, 68px);
             max-width: 1180px;
             margin: 0 auto;
+            position: relative;
+            z-index: 1;
         }
 
         .mvc-contact-breadcrumb {
@@ -103,7 +112,7 @@ function mvc_render_contact_shared_styles() {
             gap: 8px;
             font-size: 13.5px;
             color: rgba(255, 255, 255, 0.75);
-            margin-bottom: 24px;
+            margin-bottom: 20px;
         }
 
         .mvc-contact-breadcrumb a {
@@ -116,12 +125,21 @@ function mvc_render_contact_shared_styles() {
             color: var(--mvc-gold);
         }
 
+        .mvc-contact-hero-eyebrow {
+            margin: 0 0 10px;
+            color: #FFE082;
+            font-size: 12px;
+            font-weight: 800;
+            letter-spacing: 0.13em;
+            text-transform: uppercase;
+        }
+
         .mvc-contact-hero h1 {
-            font-size: clamp(34px, 5vw, 58px);
+            font-size: clamp(34px, 5vw, 56px);
             font-weight: 800;
             color: #FFFFFF;
-            margin: 0 0 14px;
-            letter-spacing: -1px;
+            margin: 0 0 12px;
+            letter-spacing: -0.04em;
             line-height: 1.2;
         }
 
@@ -129,7 +147,7 @@ function mvc_render_contact_shared_styles() {
             font-size: 17px;
             color: rgba(255, 255, 255, 0.9);
             line-height: 1.65;
-            margin: 0 0 24px;
+            margin: 0 0 22px;
             max-width: 680px;
         }
 
@@ -172,6 +190,104 @@ function mvc_render_contact_shared_styles() {
             background: #FFFFFF;
             border-color: #FFFFFF;
             color: var(--mvc-navy);
+        }
+
+        .mvc-contact-hero-note {
+            display: flex;
+            align-items: flex-start;
+            gap: 9px;
+            max-width: 650px;
+            margin: 16px 0 0;
+            color: rgba(255, 255, 255, 0.78);
+            font-size: 12.5px;
+            line-height: 1.6;
+        }
+
+        .mvc-contact-hero-note svg {
+            flex: 0 0 17px;
+            width: 17px;
+            height: 17px;
+            margin-top: 1px;
+            color: #FFE082;
+        }
+
+        .mvc-contact-hero-note a {
+            color: #FFE082;
+            font-weight: 800;
+            text-decoration: underline;
+            text-underline-offset: 2px;
+        }
+
+        .mvc-contact-visit-card {
+            padding: 26px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 16px;
+            background: rgba(255, 255, 255, 0.09);
+            box-shadow: 0 18px 40px rgba(0, 0, 0, 0.15);
+            backdrop-filter: blur(8px);
+        }
+
+        .mvc-contact-visit-label {
+            margin: 0 0 8px;
+            color: #FFE082;
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+        }
+
+        .mvc-contact-visit-card h2 {
+            margin: 0 0 12px;
+            color: #FFFFFF;
+            font-size: 21px;
+            font-weight: 800;
+        }
+
+        .mvc-contact-visit-address {
+            margin: 0 0 18px;
+            color: rgba(255, 255, 255, 0.88);
+            font-size: 14px;
+            font-style: normal;
+            line-height: 1.6;
+        }
+
+        .mvc-contact-visit-hours {
+            display: grid;
+            gap: 4px;
+            margin: 0 0 18px;
+            padding: 14px 0;
+            border-top: 1px solid rgba(255, 255, 255, 0.18);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.18);
+        }
+
+        .mvc-contact-visit-hours span {
+            color: rgba(255, 255, 255, 0.65);
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+        }
+
+        .mvc-contact-visit-hours strong {
+            color: #FFFFFF;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .mvc-contact-visit-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: #FFE082;
+            font-size: 13px;
+            font-weight: 800;
+            text-decoration: none;
+        }
+
+        .mvc-contact-visit-link:hover {
+            color: #FFFFFF;
+            text-decoration: underline;
+            text-underline-offset: 3px;
         }
 
         /* Main Container */
@@ -465,6 +581,17 @@ function mvc_render_contact_shared_styles() {
             text-decoration: none;
         }
 
+        @media (max-width: 820px) {
+            .mvc-contact-hero-inner {
+                grid-template-columns: 1fr;
+                gap: 28px;
+            }
+
+            .mvc-contact-visit-card {
+                max-width: 560px;
+            }
+        }
+
         @media (max-width: 600px) {
             .mvc-contact-emergency {
                 align-items: flex-start;
@@ -655,8 +782,8 @@ function mvc_render_contact_shared_styles() {
  */
 function mvc_render_contact_hero() {
     $post_id = get_the_ID() ?: 292;
-    $hero_title = mvc_get_page_meta($post_id, 'contact_hero_title', 'Contact MAHARSHI VISHWAMITRA MAHAVIDYALAYA, BUXAR');
-    $hero_desc = mvc_get_page_meta($post_id, 'contact_hero_desc', 'Find contact details for admissions, examinations, student support, and other enquiries.');
+    $hero_title = mvc_get_page_meta($post_id, 'contact_hero_title', 'Contact the College');
+    $hero_desc = mvc_get_page_meta($post_id, 'contact_hero_desc', 'Contact the college for admissions, examinations, student support, and other enquiries.');
     $campus_addr = mvc_get_global_setting('campus_address');
     $contact_phone = mvc_get_global_setting('contact_phone');
     $contact_email = mvc_get_global_setting('contact_email');
@@ -665,20 +792,52 @@ function mvc_render_contact_hero() {
     ?>
     <header class="mvc-contact-hero">
         <div class="mvc-contact-hero-inner">
-        <div class="mvc-contact-breadcrumb">
-            <a href="<?php echo esc_url(home_url('/')); ?>">Home</a>
-            <span>/</span>
-            <span>Contact</span>
-        </div>
-        <h1><?php echo esc_html($hero_title); ?></h1>
-        <p class="mvc-contact-hero-desc"><?php echo esc_html($hero_desc); ?></p>
-        <div class="mvc-contact-hero-actions">
-            <a class="mvc-contact-hero-action mvc-contact-hero-action-primary" href="<?php echo esc_url($phone_href); ?>">
-                <span>Call the college</span>
-                <span><?php echo esc_html($contact_phone); ?></span>
-            </a>
-            <a class="mvc-contact-hero-action" href="<?php echo esc_url('mailto:' . $contact_email); ?>">Email the college</a>
-        </div>
+            <div class="mvc-contact-hero-copy">
+                <nav class="mvc-contact-breadcrumb" aria-label="Breadcrumb">
+                    <a href="<?php echo esc_url(home_url('/')); ?>">Home</a>
+                    <span aria-hidden="true">/</span>
+                    <span aria-current="page">Contact</span>
+                </nav>
+                <p class="mvc-contact-hero-eyebrow">M.V. College, Buxar</p>
+                <h1><?php echo esc_html($hero_title); ?></h1>
+                <p class="mvc-contact-hero-desc"><?php echo esc_html($hero_desc); ?></p>
+                <?php if ($contact_phone !== '' || $contact_email !== '') : ?>
+                    <div class="mvc-contact-hero-actions">
+                        <?php if ($contact_phone !== '') : ?>
+                            <a class="mvc-contact-hero-action mvc-contact-hero-action-primary" href="<?php echo esc_url($phone_href); ?>">
+                                <span>Call the college</span>
+                                <span><?php echo esc_html($contact_phone); ?></span>
+                            </a>
+                        <?php endif; ?>
+                        <?php if ($contact_email !== '') : ?>
+                            <a class="mvc-contact-hero-action" href="<?php echo esc_url('mailto:' . $contact_email); ?>">Email the college</a>
+                        <?php endif; ?>
+                    </div>
+                <?php endif; ?>
+                <?php if ($contact_email !== '') : ?>
+                    <p class="mvc-contact-hero-note">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 11v5"></path><path d="M12 8h.01"></path></svg>
+                        <span>For urgent matters, call the college helpline<?php if ($contact_phone !== '') : ?>: <a href="<?php echo esc_url($phone_href); ?>"><?php echo esc_html($contact_phone); ?></a><?php endif; ?>.</span>
+                    </p>
+                <?php endif; ?>
+            </div>
+            <aside class="mvc-contact-visit-card" aria-label="Campus visit information">
+                <p class="mvc-contact-visit-label">Visit the campus</p>
+                <h2>Plan your visit</h2>
+                <?php if ($campus_addr !== '') : ?>
+                    <address class="mvc-contact-visit-address"><?php echo esc_html($campus_addr); ?></address>
+                <?php endif; ?>
+                <?php if ($office_hours !== '') : ?>
+                    <p class="mvc-contact-visit-hours">
+                        <span>Office hours</span>
+                        <strong><?php echo esc_html($office_hours); ?></strong>
+                    </p>
+                <?php endif; ?>
+                <a class="mvc-contact-visit-link" href="#mvcCampusMapSection">
+                    <span>View directions</span>
+                    <span aria-hidden="true">&rarr;</span>
+                </a>
+            </aside>
         <div class="mvc-contact-hero-pills" style="display:none;" aria-hidden="true">
             <span class="mvc-contact-hero-pill">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>

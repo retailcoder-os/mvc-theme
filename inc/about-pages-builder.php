@@ -986,7 +986,7 @@ function mvc_render_glance_page() {
                         
                         <div class="mvc-gl-prose">
                             <p>
-                                Maharshi Vishwamitra Mahavidyalaya (M.V. College), Buxar was founded on <strong>11th June 1958</strong> by Sri Khakhi Baba on ten bighas of land donated by the Raja of Dumraon on the bank of the Ganga at Charitravan. With the efforts of Sri Basistha Narayan Mishra, the college became a <strong>constituent unit of Magadh University in 1975</strong> and later a <strong>constituent unit of Veer Kunwar Singh University (VKSU), Ara, in 1992</strong>.
+                                Maharshi Vishwamitra Mahavidyalaya (M.V. College), Buxar was founded on <strong>11th June 1958</strong> by Sri Khakhi Baba on the bank of the Ganga at Charitravan. With the efforts of Sri Basistha Narayan Mishra, the college became a <strong>constituent unit of Magadh University in 1975</strong> and later a <strong>constituent unit of Veer Kunwar Singh University (VKSU), Ara, in 1992</strong>.
                             </p>
                             <p>
                                 The college began with Humanities and Social Sciences in 1958. The Science Faculty opened in 1967 under Principal Dr. Jitram Pathak. Today, the college offers undergraduate programs and BCA courses. The campus includes classrooms, science labs, a central library, N.C.C. and N.S.S. units, and the historic Ram Lakshman Janki and Kaldhatri shrines.

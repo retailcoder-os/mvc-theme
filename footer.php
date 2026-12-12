@@ -310,7 +310,7 @@ $active_count       = is_array($active_transient) ? count($active_transient) : 0
                         </li>
                     </ul>
 
-                    <div class="mvc-footer-action-buttons">
+                    <!-- <div class="mvc-footer-action-buttons">
                         <a href="https://maps.google.com/?q=Maharshi+Vishwamitra+Mahavidyalaya+Buxar" target="_blank" rel="noopener" class="mvc-footer-action-btn mvc-maps-btn">
                             <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>
                             <span>Open in Google Maps &nearr;</span>
@@ -319,7 +319,7 @@ $active_count       = is_array($active_transient) ? count($active_transient) : 0
                             <span class="mvc-pulse-dot"></span>
                             <span>24×7 Help Desk &amp; Hotline</span>
                         </a>
-                    </div>
+                    </div> -->
                 </div>
 
             </div>
