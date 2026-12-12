@@ -296,6 +296,7 @@ $active_count       = is_array($active_transient) ? count($active_transient) : 0
                             <div class="mvc-contact-text">
                                 <span class="mvc-contact-label">Official Email:</span>
                                 <a href="mailto:<?php echo esc_attr($college_email); ?>" itemprop="email"><?php echo esc_html($college_email); ?></a>
+                                <?php if (function_exists('mvc_render_email_response_notice')) { mvc_render_email_response_notice(); } ?>
                             </div>
                         </li>
                         <li>
@@ -754,6 +755,21 @@ $active_count       = is_array($active_transient) ? count($active_transient) : 0
 }
 .mvc-contact-text a:hover {
     color: #D4AF37 !important;
+    text-decoration: underline !important;
+}
+.mvc-email-response-note {
+    margin: 8px 0 0;
+    padding: 8px 10px;
+    border-left: 3px solid #D4AF37;
+    border-radius: 4px;
+    background: rgba(255, 255, 255, 0.08);
+    color: #E2E8F0;
+    font-size: 12px;
+    line-height: 1.5;
+}
+.mvc-contact-text .mvc-email-response-note a {
+    color: #FFD54F !important;
+    font-weight: 700;
     text-decoration: underline !important;
 }
 

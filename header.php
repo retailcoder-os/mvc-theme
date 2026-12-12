@@ -105,6 +105,7 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
 				$mvc_hdr_estd        = function_exists('mvc_get_global_setting') ? mvc_get_global_setting('estd_year') : '';
 				$mvc_hdr_aishe       = function_exists('mvc_get_global_setting') ? mvc_get_global_setting('aishe_code') : '';
 				$mvc_hdr_parent_univ = function_exists('mvc_get_global_setting') ? mvc_get_global_setting('parent_university') : '';
+				$mvc_can_translate   = !is_user_logged_in() && !is_page_template(array('template-login.php', 'template-portal.php'));
 				?>
 				<div class="mvc-top-contacts">
 					<a href="<?php echo esc_attr($mvc_hdr_phone_href); ?>" class="mvc-top-contact-link mvc-utility-call-btn" title="<?php echo esc_attr('Campus Central Helpline: ' . $mvc_hdr_phone); ?>">
@@ -113,7 +114,7 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
 						<span class="mvc-mob-call-text"><strong><?php echo esc_html($mvc_hdr_phone); ?></strong></span>
 					</a>
 					<span class="mvc-contact-sep" aria-hidden="true">•</span>
-					<a href="mailto:<?php echo esc_attr($mvc_hdr_email); ?>" class="mvc-top-contact-link mvc-utility-email-btn" title="<?php echo esc_attr('Official Institutional Email: ' . $mvc_hdr_email); ?>">
+					<a href="mailto:<?php echo esc_attr($mvc_hdr_email); ?>" class="mvc-top-contact-link mvc-utility-email-btn" title="<?php echo esc_attr('Email may not be checked frequently. For urgent matters, call the college helpline: ' . $mvc_hdr_phone); ?>" aria-label="<?php echo esc_attr($mvc_hdr_email . '. For urgent matters, call the college helpline: ' . $mvc_hdr_phone); ?>">
 						<svg class="mvc-top-svg-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#FFD54F" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
 						<span class="mvc-desk-email-text"><?php echo esc_html($mvc_hdr_email); ?></span>
 						<span class="mvc-mob-email-text"><?php echo esc_html($mvc_hdr_email); ?></span>
@@ -124,6 +125,14 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
 						<span><?php echo esc_html(trim($mvc_hdr_city . ($mvc_hdr_state ? ', ' . $mvc_hdr_state : ''))); ?></span>
 					</span>
 				</div>
+
+				<?php if ($mvc_can_translate) : ?>
+					<div class="mvc-language-switcher">
+						<button type="button" id="mvcLanguageToggle" aria-label="Switch to Hindi">हिन्दी</button>
+						<div id="google_translate_element" class="mvc-google-translate-host" aria-hidden="true"></div>
+						<span id="mvcLanguageStatus" class="mvc-language-status" role="status" aria-live="polite" hidden></span>
+					</div>
+				<?php endif; ?>
 
 				<!-- Right: Direct Access Utilities Suite & Golden Portal Login -->
 				<div class="mvc-utility">
@@ -209,9 +218,13 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
 						</a>
 					<?php endif; ?>
 				</div>
-
 			</div>
 		</div>
+		<?php
+		if ($mvc_can_translate && function_exists('mvc_render_translation_disclaimer')) {
+			mvc_render_translation_disclaimer();
+		}
+		?>
 
 		<!-- ==============================================================
 		     TIER 2: GRAND INSTITUTIONAL IDENTITY BAR (Official Crest & Badges)

@@ -27,7 +27,7 @@ function mvc_render_contact_us_page() {
 
     echo '<main class="mvc-contact-container" id="contact-main-content">';
     mvc_render_contact_primary_cards();
-    mvc_render_contact_directory();
+    // mvc_render_contact_directory();
     mvc_render_contact_transit_and_map();
     mvc_render_contact_protocol_notice();
     echo '</main>';
