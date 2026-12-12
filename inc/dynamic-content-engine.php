@@ -15,6 +15,16 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
+function mvc_render_static_information_notice() {
+    $notices_url = esc_url(home_url('/notice/'));
+    $contact_url = esc_url(home_url('/contact-us/'));
+    ?>
+    <aside role="note" style="margin:0 0 20px; padding:12px 16px; border:1px solid #BFDBFE; border-left:4px solid #1D4ED8; border-radius:8px; background:#EFF6FF; color:#1E3A8A; font-size:13.5px; line-height:1.6;">
+        <strong>Information may change.</strong> Please verify these details against the <a href="<?php echo $notices_url; ?>" style="color:#002147; font-weight:700; text-decoration:underline;">latest official college notices</a> or <a href="<?php echo $contact_url; ?>" style="color:#002147; font-weight:700; text-decoration:underline;">contact Maharshi Vishwamitra Mahavidyalaya</a>.
+    </aside>
+    <?php
+}
+
 /**
  * Central Default Configuration Registry
  *
@@ -68,20 +78,20 @@ function mvc_get_default_config() {
         'anti_ragging_phone'     => '1800-180-5522',
 
         // Official Email Directory (falls back to WP admin_email if unset)
-        'college_email'          => $wp_admin_email ?: 'mvcollegebuxar@gmail.com',
-        'contact_email'          => $wp_admin_email ?: 'mvcollegebuxar@gmail.com',
+        'college_email'          => $wp_admin_email ?: 'principal@mvcollege.ac.in',
+        'contact_email'          => $wp_admin_email ?: 'principal@mvcollege.ac.in',
         'principal_email'        => 'principal@mvcollege.ac.in',
-        'admission_email'        => $wp_admin_email ?: 'mvcollegebuxar@gmail.com',
-        'examination_email'      => $wp_admin_email ?: 'mvcollegebuxar@gmail.com',
-        'library_email'          => $wp_admin_email ?: 'mvcollegebuxar@gmail.com',
-        'accounts_email'         => $wp_admin_email ?: 'mvcollegebuxar@gmail.com',
-        'grievance_email'        => $wp_admin_email ?: 'mvcollegebuxar@gmail.com',
+        'admission_email'        => $wp_admin_email ?: 'principal@mvcollege.ac.in',
+        'examination_email'      => $wp_admin_email ?: 'principal@mvcollege.ac.in',
+        'library_email'          => $wp_admin_email ?: 'principal@mvcollege.ac.in',
+        'accounts_email'         => $wp_admin_email ?: 'principal@mvcollege.ac.in',
+        'grievance_email'        => $wp_admin_email ?: 'principal@mvcollege.ac.in',
         'antiragging_email'      => 'antiraggingmvcbuxar@gmail.com',
-        'icc_email'              => $wp_admin_email ?: 'mvcollegebuxar@gmail.com',
-        'pio_email'              => $wp_admin_email ?: 'mvcollegebuxar@gmail.com',
-        'proctor_email'          => $wp_admin_email ?: 'mvcollegebuxar@gmail.com',
+        'icc_email'              => $wp_admin_email ?: 'principal@mvcollege.ac.in',
+        'pio_email'              => $wp_admin_email ?: 'principal@mvcollege.ac.in',
+        'proctor_email'          => $wp_admin_email ?: 'principal@mvcollege.ac.in',
         'studentrep_email'       => 'principal@mvcollege.ac.in',
-        'alumni_email'           => $wp_admin_email ?: 'mvcollegebuxar@gmail.com',
+        'alumni_email'           => $wp_admin_email ?: 'principal@mvcollege.ac.in',
 
         // Mail & SMTP Defaults
         'smtp_host'              => 'smtp.zoho.in',

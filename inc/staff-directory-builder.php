@@ -1207,7 +1207,7 @@ function mvc_render_teaching_staff_page() {
                 </nav>
 
                 <!-- Status Beacon -->
-                <div class="mvc-staff-beacon-row">
+                <!-- <div class="mvc-staff-beacon-row">
                     <span class="mvc-staff-beacon-pill">
                         <span class="mvc-staff-beacon-dot"></span>
                         Approved VKSU Faculty Roster &bull; Active Session
@@ -1218,7 +1218,7 @@ function mvc_render_teaching_staff_page() {
                     <span style="display:inline-flex; align-items:center; gap:6px; background:rgba(56,189,248,0.18); border:1px solid rgba(56,189,248,0.45); padding:6px 14px; border-radius:999px; font-size:12px; font-weight:700; color:#BAE6FD;">
                         ⭐ UGC &amp; NAAC Compliant
                     </span>
-                </div>
+                </div> -->
 
                 <!-- Main Titles -->
                 <h1>Academic Faculty &amp; Scholar Directory</h1>
@@ -1833,7 +1833,7 @@ function mvc_render_non_teaching_staff_page() {
                 </nav>
 
                 <!-- Status Beacon -->
-                <div class="mvc-staff-beacon-row">
+                <!-- <div class="mvc-staff-beacon-row">
                     <span class="mvc-staff-beacon-pill">
                         <span class="mvc-staff-beacon-dot"></span>
                         Institutional Support &amp; Administrative Cadres
@@ -1841,7 +1841,7 @@ function mvc_render_non_teaching_staff_page() {
                     <span style="display:inline-flex; align-items:center; gap:6px; background:rgba(212,175,55,0.18); border:1px solid rgba(212,175,55,0.45); padding:6px 14px; border-radius:999px; font-size:12px; font-weight:700; color:#FDE047; text-transform:uppercase;">
                         🏢 Office, Lab &amp; Campus Logistics
                     </span>
-                </div>
+                </div> -->
 
                 <!-- Main Titles -->
                 <h1>Non-Teaching &amp; Administrative Staff Directory</h1>

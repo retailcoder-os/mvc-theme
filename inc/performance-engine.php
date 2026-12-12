@@ -257,6 +257,7 @@ function mvc_flush_all_performance_caches($post_id = 0) {
         'mvc_cached_events_grid_html',
         'mvc_cached_events_page_html',
         'mvc_cached_calendar_html',
+        'mvc_cached_calendar_html_v2',
         'mvc_cached_dept_details_html',
         'mvc_cached_photo_gallery_count',
         'mvc_cached_media_gallery_html',

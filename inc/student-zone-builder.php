@@ -974,6 +974,8 @@ function mvc_get_sz_meta($slug) {
 function mvc_render_sz_admission_procedure() {
     ?>
     <div class="mvc-sz-card">
+        <?php mvc_render_static_information_notice(); ?>
+
         <div class="mvc-sz-section-header">
             <h2 class="mvc-sz-section-title">
                 Academic Programs & Disciplines Offered
@@ -1183,6 +1185,8 @@ function mvc_render_sz_sanctioned_seat() {
     }
     ?>
     <div class="mvc-sz-card">
+        <?php mvc_render_static_information_notice(); ?>
+
         <div class="mvc-sz-section-header">
             <h2 class="mvc-sz-section-title">
                 Undergraduate (UG) Sanctioned Seats
@@ -1291,6 +1295,8 @@ function mvc_render_sz_enrollment_position() {
     }
     ?>
     <div class="mvc-sz-card">
+        <?php mvc_render_static_information_notice(); ?>
+
         <div class="mvc-sz-section-header">
             <h2 class="mvc-sz-section-title">
                 Category-Wise & Gender Demographic Distribution
@@ -1367,6 +1373,8 @@ function mvc_render_sz_college_prospectus() {
     $prospectus_desc = function_exists('mvc_get_page_meta') ? mvc_get_page_meta($post_id, 'mvc_prospectus_desc', 'Contains institutional charter, Departmental faculty directories, examination schedules, fee charts, student welfare cells, and anti-ragging statutory declarations.') : 'Contains institutional charter, Departmental faculty directories, examination schedules, fee charts, student welfare cells, and anti-ragging statutory declarations.';
     ?>
     <div class="mvc-sz-card">
+        <?php mvc_render_static_information_notice(); ?>
+
         <div class="mvc-sz-section-header">
             <h2 class="mvc-sz-section-title">
                 Official College Information Brochure & Prospectus
@@ -1508,6 +1516,8 @@ function mvc_render_sz_syllabus($active_tab = 'all') {
     $pg_data = function_exists('mvc_get_page_array') ? mvc_get_page_array($post_id, 'mvc_pg_syllabus_data', $default_pg) : $default_pg;
     ?>
     <div class="mvc-sz-card" id="syllabus-tabs-group">
+        <?php mvc_render_static_information_notice(); ?>
+
         <div class="mvc-sz-section-header">
             <h2 class="mvc-sz-section-title">
                 Academic Curriculum & Course Syllabi
@@ -1653,6 +1663,8 @@ function mvc_render_sz_study_material() {
     $materials = function_exists('mvc_get_page_array') ? mvc_get_page_array($post_id, 'mvc_study_materials', $default_materials) : $default_materials;
     ?>
     <div class="mvc-sz-card">
+        <?php mvc_render_static_information_notice(); ?>
+
         <div class="mvc-sz-section-header">
             <h2 class="mvc-sz-section-title">
                 e-Learning Resources & Faculty Notes
@@ -1924,6 +1936,8 @@ function mvc_render_sz_holiday_calendar() {
             The list of gazetted, executive, and academic recess holidays observed by Maharshi Vishwamitra Mahavidyalaya as officially approved by Raj Bhavan, Patna and Veer Kunwar Singh University, Ara:
         </p>
 
+        <?php mvc_render_static_information_notice(); ?>
+
         <div class="mvc-sz-table-wrap">
             <table class="mvc-sz-table">
                 <thead>
@@ -1963,31 +1977,7 @@ function mvc_render_sz_holiday_calendar() {
  */
 function mvc_render_sz_student_testimonial() {
     $post_id = mvc_get_sz_page_id('student-testimonial');
-
-    $default_testimonials = [
-        [
-            'name'    => 'Pooja Kumari',
-            'course'  => 'B.Sc. Mathematics (Honours)',
-            'batch'   => 'Batch 2021-2024',
-            'quote'   => 'M.V. College provided me the strongest academic foundation. The mathematics faculty members were extremely dedicated, always encouraging problem-solving and guiding us through competitive examination preparations.',
-            'achieve' => 'Pursuing M.Sc. & Cleared IIT-JAM'
-        ],
-        [
-            'name'    => 'Rahul Pandey',
-            'course'  => 'B.A. History (FYUGP)',
-            'batch'   => 'Batch 2023-2027',
-            'quote'   => 'The Central Library and peaceful campus environment helped me concentrate on research-oriented study. Seminars, workshops, and NSS activities at M.V. College have built my overall confidence and social perspective.',
-            'achieve' => 'NSS Best Volunteer Awardee'
-        ],
-        [
-            'name'    => 'Anjali Singh',
-            'course'  => 'M.A. Political Science',
-            'batch'   => 'Batch 2022-2024',
-            'quote'   => 'Studying at the Postgraduate Center of M.V. College was a transformative experience. Seminars, group discussions, and personal mentorship by respected professors shaped my analytical thinking immensely.',
-            'achieve' => 'UGC-NET Aspirant'
-        ]
-    ];
-    $testimonials = function_exists('mvc_get_page_array') ? mvc_get_page_array($post_id, 'mvc_student_testimonials', $default_testimonials) : $default_testimonials;
+    $testimonials = mvc_get_page_array($post_id, 'mvc_student_testimonials');
     ?>
     <div class="mvc-sz-card">
         <div class="mvc-sz-section-header">
@@ -1996,29 +1986,35 @@ function mvc_render_sz_student_testimonial() {
             </h2>
             <!-- <span class="mvc-sz-badge">Student Voices & Experiences</span> -->
         </div>
-        <p style="color:var(--mvc-slate-light); font-size:14.5px; line-height:1.6; margin-bottom:28px;">
-            Reflections and authentic experiences from scholars across Humanities, Social Sciences, Science, and Postgraduate departments who have grown and achieved through the academic ecosystem of M.V. College, Buxar:
-        </p>
+        <?php if (!empty($testimonials)): ?>
+            <p style="color:var(--mvc-slate-light); font-size:14.5px; line-height:1.6; margin-bottom:28px;">
+                Reflections and experiences shared by students and scholars of M.V. College, Buxar:
+            </p>
 
-        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(300px, 1fr)); gap:24px; margin-bottom:40px;">
-            <?php foreach ($testimonials as $t): ?>
-                <div style="background:#FFFFFF; border:1px solid var(--mvc-border); border-radius:12px; padding:28px; box-shadow:0 4px 12px rgba(0,33,71,0.04); display:flex; flex-direction:column; justify-content:space-between;">
-                    <div>
-                        <div style="font-size:32px; line-height:1; color:var(--mvc-gold); font-family:serif; margin-bottom:12px;">&ldquo;</div>
-                        <p style="font-size:14px; color:var(--mvc-slate); line-height:1.6; font-style:italic; margin:0 0 20px;">
-                            <?php echo esc_html($t['quote']); ?>
-                        </p>
-                    </div>
-                    <div style="border-top:1px solid var(--mvc-border); padding-top:16px;">
-                        <div style="font-weight:800; color:var(--mvc-navy); font-size:15px;"><?php echo esc_html($t['name']); ?></div>
-                        <div style="font-size:13px; color:var(--mvc-slate-light);"><?php echo esc_html($t['course']); ?> &bull; <?php echo esc_html($t['batch']); ?></div>
-                        <div style="margin-top:6px; display:inline-block; font-size:11.5px; font-weight:700; color:var(--mvc-maroon); background:var(--mvc-gold-light); padding:2px 8px; border-radius:4px;">
-                            &#10003; <?php echo esc_html($t['achieve']); ?>
+            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(300px, 1fr)); gap:24px; margin-bottom:40px;">
+                <?php foreach ($testimonials as $t): ?>
+                    <div style="background:#FFFFFF; border:1px solid var(--mvc-border); border-radius:12px; padding:28px; box-shadow:0 4px 12px rgba(0,33,71,0.04); display:flex; flex-direction:column; justify-content:space-between;">
+                        <div>
+                            <div style="font-size:32px; line-height:1; color:var(--mvc-gold); font-family:serif; margin-bottom:12px;">&ldquo;</div>
+                            <p style="font-size:14px; color:var(--mvc-slate); line-height:1.6; font-style:italic; margin:0 0 20px;">
+                                <?php echo esc_html($t['quote']); ?>
+                            </p>
+                        </div>
+                        <div style="border-top:1px solid var(--mvc-border); padding-top:16px;">
+                            <div style="font-weight:800; color:var(--mvc-navy); font-size:15px;"><?php echo esc_html($t['name']); ?></div>
+                            <div style="font-size:13px; color:var(--mvc-slate-light);"><?php echo esc_html($t['course']); ?> &bull; <?php echo esc_html($t['batch']); ?></div>
+                            <div style="margin-top:6px; display:inline-block; font-size:11.5px; font-weight:700; color:var(--mvc-maroon); background:var(--mvc-gold-light); padding:2px 8px; border-radius:4px;">
+                                &#10003; <?php echo esc_html($t['achieve']); ?>
+                            </div>
                         </div>
                     </div>
-                </div>
-            <?php endforeach; ?>
-        </div>
+                <?php endforeach; ?>
+            </div>
+        <?php else: ?>
+            <p style="color:var(--mvc-slate-light); font-size:14.5px; line-height:1.6; margin-bottom:28px;">
+                No student testimonials have been published yet.
+            </p>
+        <?php endif; ?>
 
         <!-- Submission Form Box (Form 827 + Native Fallback) -->
         <?php mvc_render_sz_portal_form(827, 'testimonial', 'Share Your M.V. College Journey', 'Are you a current student or recent graduate? Share your academic testimonial and inspire future generations of scholars.'); ?>

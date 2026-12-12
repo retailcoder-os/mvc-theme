@@ -1886,7 +1886,7 @@ function mvc_register_free_acf_fields() {
                 'label'        => 'Official Institutional Email',
                 'name'         => 'college_email',
                 'type'         => 'email',
-                'default_value'=> 'mvcollegebuxar@gmail.com',
+                'default_value'=> 'principal@mvcollege.ac.in',
             ),
             array(
                 'key'          => 'field_mvc_college_phone',

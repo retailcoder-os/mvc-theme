@@ -690,6 +690,8 @@ function mvc_render_library_page() {
 
         <main class="mvc-util-main">
             <div class="mvc-util-container">
+                <?php mvc_render_static_information_notice(); ?>
+
                 <!-- Direct Access Action Hub -->
                 <!-- <div style="background: linear-gradient(135deg, #00152e 0%, var(--mvc-navy) 100%); border-radius: 14px; padding: 24px 28px; margin-bottom: 36px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 18px; box-shadow: 0 8px 24px rgba(0, 33, 71, 0.12); border-left: 6px solid var(--mvc-gold);">
                     <div>
@@ -726,7 +728,7 @@ function mvc_render_library_page() {
                         <div class="mvc-role">Convener & Member, Library Advisory Committee</div>
                         <p>
                             Department of Political Science, Maharshi Vishwamitra Mahavidyalaya, Buxar<br />
-                            <strong>Official Email:</strong> yogirshi@gmail.com &bull; <strong>Chamber:</strong> Central Library Advisory Desk
+                            <strong>Official Email:</strong> yogirshi@gmail.com 
                         </p>
                     </div>
                 </div>
@@ -770,7 +772,7 @@ function mvc_render_library_page() {
                 <div class="mvc-util-card">
                     <div class="mvc-util-section-header">
                         <h2 class="mvc-util-section-title">Library Timings & Borrowing Regulations</h2>
-                        <span class="mvc-util-badge">Circulation Rules</span>
+                        <!-- <span class="mvc-util-badge">Circulation Rules</span> -->
                     </div>
 
                     <div class="mvc-util-table-wrap">
@@ -829,7 +831,7 @@ function mvc_render_library_page() {
                 <div class="mvc-util-card">
                     <div class="mvc-util-section-header">
                         <h2 class="mvc-util-section-title">Library Advisory Committee (2026-2027)</h2>
-                        <span class="mvc-util-badge">Governance Body</span>
+                        <!-- <span class="mvc-util-badge">Governance Body</span> -->
                     </div>
 
                     <div class="mvc-util-table-wrap">
@@ -972,14 +974,6 @@ function mvc_render_e_resources_page() {
             'url'         => 'https://nlist.inflibnet.ac.in/',
             'badge'       => 'Degree College Portal',
             'icon'        => '🏛️'
-        ],
-        [
-            'title'       => 'Coursera for Campus',
-            'desc'        => 'World-class online certifications in software technology, data analysis, business management, and professional skill enhancement.',
-            'sponsor'     => 'Global Academic Partner',
-            'url'         => 'https://www.coursera.org/',
-            'badge'       => 'Skill Development',
-            'icon'        => '💻'
         ]
     ];
     $resources = mvc_get_page_array($post_id, 'e_resources_list', $default_resources);
@@ -1033,9 +1027,11 @@ function mvc_render_e_resources_page() {
 
         <main class="mvc-util-main">
             <div class="mvc-util-container">
+                <?php mvc_render_static_information_notice(); ?>
+
                 <div class="mvc-util-section-header">
                     <h2 class="mvc-util-section-title">Government & Statutory Digital Learning Repositories</h2>
-                    <span class="mvc-util-badge">National Portals</span>
+                    <!-- <span class="mvc-util-badge">National Portals</span> -->
                 </div>
 
                 <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(320px, 1fr)); gap:24px; margin-bottom:48px;">
@@ -1066,22 +1062,7 @@ function mvc_render_e_resources_page() {
                     <?php endforeach; ?>
                 </div>
 
-                <!-- Open Access Repositories Directory -->
-                <div class="mvc-util-card">
-                    <div class="mvc-util-section-header">
-                        <h2 class="mvc-util-section-title">Discipline-Wise Open Access Research Networks</h2>
-                        <span class="mvc-util-badge">Global Open Repositories</span>
-                    </div>
-
-                    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:20px;">
-                        <?php foreach ($open_access as $oa): ?>
-                            <a href="<?php echo esc_url($oa['url']); ?>" target="_blank" rel="noopener" style="text-decoration:none; background:var(--mvc-bg-alt); padding:20px; border-radius:10px; border-left:4px solid <?php echo esc_attr($oa['color']); ?>; display:block; transition:all 0.2s;" onmouseover="this.style.background='#FFFFFF'; this.style.boxShadow='0 4px 12px rgba(0,0,0,0.06)'" onmouseout="this.style.background='var(--mvc-bg-alt)'; this.style.boxShadow='none'">
-                                <h4 style="margin:0 0 6px; color:<?php echo esc_attr($oa['color']); ?>; font-size:16px;"><?php echo esc_html($oa['title']); ?></h4>
-                                <p style="margin:0; font-size:13px; color:var(--mvc-slate-light); line-height:1.5;"><?php echo esc_html($oa['desc']); ?></p>
-                            </a>
-                        <?php endforeach; ?>
-                    </div>
-                </div>
+                
             </div>
         </main>
     </div>
@@ -1137,6 +1118,8 @@ function mvc_render_anti_ragging_page() {
 
         <main class="mvc-util-main">
             <div class="mvc-util-container">
+                <?php mvc_render_static_information_notice(); ?>
+
                 <!-- 24x7 Emergency Helplines Box -->
                 <div style="background: #FFF1F2; border: 2px solid #FDA4AF; border-radius: 14px; padding: 26px 30px; margin-bottom: 36px; box-shadow: 0 4px 18px rgba(225, 29, 72, 0.08);">
                     <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:16px;">
@@ -1167,7 +1150,7 @@ function mvc_render_anti_ragging_page() {
                         <div class="mvc-role"><?php echo esc_html($convener_role); ?></div>
                         <p>
                             <?php echo esc_html($convener_dept); ?><br />
-                            <strong>Helpline Email:</strong> <?php echo esc_html($convener_email); ?> &bull; <strong>Chamber:</strong> <?php echo esc_html($convener_chamber); ?>
+                            <strong>Helpline Email:</strong> <?php echo esc_html($convener_email); ?> <br /> 
                         </p>
                     </div>
                 </div>
@@ -1176,7 +1159,7 @@ function mvc_render_anti_ragging_page() {
                 <div class="mvc-util-card">
                     <div class="mvc-util-section-header">
                         <h2 class="mvc-util-section-title">Institutional Anti-Ragging Policy & Mandate</h2>
-                        <span class="mvc-util-badge">Statutory Framework</span>
+                        <!-- <span class="mvc-util-badge">Statutory Framework</span> -->
                     </div>
 
                     <p style="font-size:15px; color:var(--mvc-slate); line-height:1.7; margin-bottom:20px;">
@@ -1223,7 +1206,7 @@ function mvc_render_anti_ragging_page() {
                 <div class="mvc-util-card">
                     <div class="mvc-util-section-header">
                         <h2 class="mvc-util-section-title">Statutory Anti-Ragging Committee (2026-2027)</h2>
-                        <span class="mvc-util-badge">UGC Compliance Matrix</span>
+                        <!-- <span class="mvc-util-badge">UGC Compliance Matrix</span> -->
                     </div>
 
                     <div class="mvc-util-table-wrap">
@@ -1430,7 +1413,7 @@ function mvc_render_tender_page() {
                 <div class="mvc-util-card">
                     <div class="mvc-util-section-header">
                         <h2 class="mvc-util-section-title">Official Public Tenders Directory</h2>
-                        <span class="mvc-util-badge">Authentic Institutional Gazettes</span>
+                        <!-- <span class="mvc-util-badge">Authentic Institutional Gazettes</span> -->
                     </div>
                     <p style="font-size:14.5px; color:var(--mvc-slate-light); line-height:1.6; margin-bottom:24px;">
                         Interested vendors, contractors, and service providers can download complete technical specifications, terms of contract, and submission envelopes below. Every tender provides both direct PDF download and instant in-page dossier review:

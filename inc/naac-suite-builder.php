@@ -4174,9 +4174,9 @@ function mvc_render_naac_suite_page($override_chapter = null) {
                     <span style="color: #ffffff;"><?php echo esc_html($chapter["title"]); ?></span>
                 </nav>
 
-                <div class="mvc-naac-tag-badge">
+                <!-- <div class="mvc-naac-tag-badge">
                     <span><?php echo esc_html($chapter["badge"]); ?></span>
-                </div>
+                </div> -->
 
                 <h1 class="mvc-naac-hero-title" style="margin: 0 0 16px;"><?php echo esc_html($chapter["title"]); ?></h1>
 

@@ -82,7 +82,7 @@ function mvc_handle_ajax_publish_research() {
     check_ajax_referer('mvc_publish_research_nonce', 'security');
 
     if (!is_user_logged_in() || !mvc_user_can_publish_research()) {
-        wp_send_json_error(array('message' => __('You do not have administrative permission to publish research publications.', 'mvc-college')));
+        wp_send_json_error(array('message' => __('You do not have permission to publish research.', 'mvc-college')));
     }
 
     $current_user = wp_get_current_user();
@@ -175,7 +175,7 @@ function mvc_handle_ajax_publish_research() {
     }
 
     wp_send_json_success(array(
-        'message'   => __('Research publication successfully published and live on the institutional portal!', 'mvc-college'),
+        'message'   => __('Publication added successfully.', 'mvc-college'),
         'post_id'   => $post_id,
         'title'     => $title,
         'authors'   => $authors,
@@ -192,49 +192,49 @@ add_action('wp_ajax_mvc_ajax_publish_research', 'mvc_handle_ajax_publish_researc
 function mvc_get_research_type_meta($slug = '') {
     $types = array(
         'journal-article' => array(
-            'label'   => 'UGC-CARE / Scopus Journal',
+            'label'   => 'Journal article',
             'badge'   => 'Journal Article',
             'color'   => '#0284c7',
             'bg'      => '#e0f2fe',
             'icon'    => '📖',
         ),
         'conference-paper' => array(
-            'label'   => 'Conference Proceeding',
+            'label'   => 'Conference paper',
             'badge'   => 'Conference Paper',
             'color'   => '#7c3aed',
             'bg'      => '#f3e8ff',
             'icon'    => '🎤',
         ),
         'book-chapter' => array(
-            'label'   => 'Book / Scholarly Monograph',
-            'badge'   => 'Book &amp; Chapter',
+            'label'   => 'Book or book chapter',
+            'badge'   => 'Book / Chapter',
             'color'   => '#b45309',
             'bg'      => '#fef3c7',
             'icon'    => '📚',
         ),
         'funded-project' => array(
-            'label'   => 'Funded Research Grant (UGC/ICSSR/CSIR)',
+            'label'   => 'Funded research project',
             'badge'   => 'Funded Project',
             'color'   => '#059669',
             'bg'      => '#d1fae5',
             'icon'    => '💰',
         ),
         'phd-dissertation' => array(
-            'label'   => 'Doctoral Thesis &amp; Guidance',
-            'badge'   => 'Ph.D. Dissertation',
+            'label'   => 'PhD thesis',
+            'badge'   => 'PhD Thesis',
             'color'   => '#dc2626',
             'bg'      => '#fee2e2',
             'icon'    => '🎓',
         ),
         'patent-innovation' => array(
-            'label'   => 'Patent &amp; IPR Innovation',
+            'label'   => 'Patent or intellectual property',
             'badge'   => 'Patent / IPR',
             'color'   => '#0f766e',
             'bg'      => '#ccfbf1',
             'icon'    => '💡',
         ),
         'policy-brief' => array(
-            'label'   => 'Institutional Policy Brief',
+            'label'   => 'Policy brief',
             'badge'   => 'Policy Brief',
             'color'   => '#475569',
             'bg'      => '#f1f5f9',
@@ -274,14 +274,16 @@ function mvc_render_research_page() {
     }
 
     // Role Label for Banner
-    $role_label = 'Academic Researcher';
+    $role_label = 'Faculty member';
     if ($is_admin) {
-        $role_label = 'Principal / Institutional Administrator';
+        $role_label = 'Administrator';
     } elseif ($is_cm) {
-        $role_label = 'Editorial Content Manager';
+        $role_label = 'Content manager';
     } elseif ($is_hod) {
-        $dept_name = $assigned_dept_term ? $assigned_dept_term->name : 'Collegiate Department';
-        $role_label = 'Head of Department (HOD) — ' . $dept_name;
+        $role_label = 'Department head';
+        if ($assigned_dept_term) {
+            $role_label .= ' — ' . $assigned_dept_term->name;
+        }
     }
 
     // All Departments for Filter Dropdown
@@ -1573,14 +1575,14 @@ function mvc_render_research_page() {
 
                 <div class="mvc-res-hero-badges">
                     <span class="mvc-res-pill-badge gold">🏛 UGC 2(f) &amp; 12(B) Recognized</span>
-                    <span class="mvc-res-pill-badge">📜 NEP-2020 Multidisciplinary Framework</span>
-                    <span class="mvc-res-pill-badge">🌐 ONOS &amp; INFLIBNET N-LIST Access</span>
-                    <span class="mvc-res-pill-badge">🔬 Central Research &amp; Ethics Cell</span>
+                    <span class="mvc-res-pill-badge">📜 NEP 2020</span>
+                    <span class="mvc-res-pill-badge">🌐 ONOS &amp; INFLIBNET N-LIST</span>
+                    <span class="mvc-res-pill-badge">🔬 Research &amp; Ethics Cell</span>
                 </div>
 
                 <div class="mvc-res-hero-title-cluster">
                     <div class="mvc-res-hindi-kicker">शोध, नवाचार एवं संकाय प्रकाशन प्रकोष्ठ</div>
-                    <h1 class="mvc-res-main-title">Research, Innovation &amp; Scholarly Publications</h1>
+                    <h1 class="mvc-res-main-title">Research &amp; Publications</h1>
                     <!-- <p class="mvc-res-hero-desc">
                         Advancing collegiate academic distinction, empirical research inquiry, and peer-reviewed scholarly publications across Humanities, Social Sciences, Pure Sciences, and Vocational Disciplines at Maharshi Vishwamitra Mahavidyalaya, Buxar (Veer Kunwar Singh University).
                     </p> -->
@@ -1590,7 +1592,7 @@ function mvc_render_research_page() {
 
         <!-- 2. EXECUTIVE AUTHORIZED PUBLISHING STRIP -->
         <?php if ($can_publish): ?>
-            <section class="mvc-res-auth-strip" aria-label="Authorized Scholar Desk">
+            <section class="mvc-res-auth-strip" aria-label="Research publishing">
                 <div class="mvc-res-auth-inner">
                     <div class="mvc-res-auth-left">
                         <div class="mvc-res-auth-avatar">
@@ -1604,16 +1606,16 @@ function mvc_render_research_page() {
                                 Welcome, <?php echo esc_html($uname); ?>
                             </span>
                             <span class="mvc-res-auth-role">
-                                <?php echo esc_html($role_label); ?> &bull; Authorized Publishing Desk
+                                <?php echo esc_html($role_label); ?> &bull; Research publishing access
                             </span>
                         </div>
                     </div>
                     <div class="mvc-res-auth-actions">
                         <button type="button" class="mvc-btn-publish-trigger" onclick="mvcOpenPublishModal();">
-                            <span>➕</span> Publish New Research Paper
+                            <span>➕</span> Add a publication
                         </button>
                         <a href="<?php echo esc_url(admin_url('index.php')); ?>" class="mvc-btn-admin-desk" target="_blank" rel="noopener">
-                            <span>🏛</span> Command Center ↗
+                            <span>🏛</span> Admin Dashboard ↗
                         </a>
                     </div>
                 </div>
@@ -1627,7 +1629,7 @@ function mvc_render_research_page() {
                     <div class="mvc-res-kpi-icon-box mvc-res-kpi-blue">📖</div>
                     <div class="mvc-res-kpi-content">
                         <span class="mvc-res-kpi-number" id="mvcKpiTotalCount"><?php echo (int) $total_researches; ?></span>
-                        <span class="mvc-res-kpi-label">Scholarly Works Published</span>
+                        <span class="mvc-res-kpi-label">Research publications</span>
                     </div>
                 </div>
 
@@ -1635,7 +1637,7 @@ function mvc_render_research_page() {
                     <div class="mvc-res-kpi-icon-box mvc-res-kpi-gold">🏆</div>
                     <div class="mvc-res-kpi-content">
                         <span class="mvc-res-kpi-number"><?php echo $total_researches > 0 ? esc_html($scopus_pct) : 'UGC CARE'; ?></span>
-                        <span class="mvc-res-kpi-label"><?php echo $total_researches > 0 ? 'Scopus / CARE Indexed' : 'Quality Benchmark'; ?></span>
+                        <span class="mvc-res-kpi-label"><?php echo $total_researches > 0 ? 'Scopus / CARE indexed' : 'Indexing status'; ?></span>
                     </div>
                 </div>
 
@@ -1643,7 +1645,7 @@ function mvc_render_research_page() {
                     <div class="mvc-res-kpi-icon-box mvc-res-kpi-purple">🏛</div>
                     <div class="mvc-res-kpi-content">
                         <span class="mvc-res-kpi-number"><?php echo $total_researches > 0 ? (int) $active_depts_count : '16'; ?></span>
-                        <span class="mvc-res-kpi-label"><?php echo $total_researches > 0 ? 'Contributing Departments' : 'Academic Faculties'; ?></span>
+                        <span class="mvc-res-kpi-label"><?php echo $total_researches > 0 ? 'Contributing departments' : 'Departments'; ?></span>
                     </div>
                 </div>
 
@@ -1651,7 +1653,7 @@ function mvc_render_research_page() {
                     <div class="mvc-res-kpi-icon-box mvc-res-kpi-green">🌐</div>
                     <div class="mvc-res-kpi-content">
                         <span class="mvc-res-kpi-number">6,000+</span>
-                        <span class="mvc-res-kpi-label">e-Journals via ONOS/N-LIST</span>
+                        <span class="mvc-res-kpi-label">e-journals through ONOS/N-LIST</span>
                     </div>
                 </div>
             </div>
@@ -1665,13 +1667,13 @@ function mvc_render_research_page() {
                         <span class="mvc-res-search-icon">
                             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="display:block;"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
                         </span>
-                        <input type="text" id="mvcResSearchInput" class="mvc-res-search-input" placeholder="Search by paper title, author name, journal, ISSN, or keywords..." oninput="mvcFilterResearch();" aria-label="Search research publications">
+                        <input type="text" id="mvcResSearchInput" class="mvc-res-search-input" placeholder="Search by title, author, journal, or keyword..." oninput="mvcFilterResearch();" aria-label="Search research publications">
                     </div>
 
                     <div class="mvc-res-filter-dropdowns">
                         <!-- Department Dropdown -->
                         <select id="mvcResDeptSelect" class="mvc-res-select" onchange="mvcFilterResearch();" aria-label="Filter by department">
-                            <option value="all">All Departments (16)</option>
+                            <option value="all">All Departments</option>
                             <?php foreach ($all_depts as $dept): ?>
                                 <option value="<?php echo esc_attr($dept->slug); ?>">
                                     <?php echo esc_html($dept->name); ?>
@@ -1682,11 +1684,11 @@ function mvc_render_research_page() {
                         <!-- Year Dropdown -->
                         <select id="mvcResYearSelect" class="mvc-res-select" onchange="mvcFilterResearch();" aria-label="Filter by publication year">
                             <option value="all">All Years</option>
-                            <option value="2026">2026 (Current Academic Year)</option>
+                            <option value="2026">2026</option>
                             <option value="2025">2025</option>
                             <option value="2024">2024</option>
                             <option value="2023">2023</option>
-                            <option value="prior">2022 &amp; Earlier</option>
+                            <option value="prior">2022 and earlier</option>
                         </select>
                     </div>
                 </div>
@@ -1697,10 +1699,10 @@ function mvc_render_research_page() {
                         All Categories <span class="count-badge"><?php echo (int) $total_researches; ?></span>
                     </button>
                     <button type="button" class="mvc-res-tab-btn" data-type="journal-article" onclick="mvcSelectTypeFilter('journal-article', this);">
-                        📖 UGC-CARE / Scopus Journals
+                        📖 Journal Articles
                     </button>
                     <button type="button" class="mvc-res-tab-btn" data-type="conference-paper" onclick="mvcSelectTypeFilter('conference-paper', this);">
-                        🎤 Conference Proceedings
+                        🎤 Conference Papers
                     </button>
                     <button type="button" class="mvc-res-tab-btn" data-type="book-chapter" onclick="mvcSelectTypeFilter('book-chapter', this);">
                         📚 Books &amp; Chapters
@@ -1709,7 +1711,7 @@ function mvc_render_research_page() {
                         💰 Funded Projects
                     </button>
                     <button type="button" class="mvc-res-tab-btn" data-type="phd-dissertation" onclick="mvcSelectTypeFilter('phd-dissertation', this);">
-                        🎓 Ph.D. Dissertations &amp; Patents
+                        🎓 PhD Theses
                     </button>
                 </div>
             </div>
@@ -1717,39 +1719,39 @@ function mvc_render_research_page() {
             <!-- Meta bar: count & view toggle -->
             <div class="mvc-res-meta-bar">
                 <div class="mvc-res-count-statement" id="mvcResCountStatement">
-                    Showing <strong id="mvcResVisibleCount"><?php echo (int) $total_researches; ?></strong> scholarly records
+                    Showing <strong id="mvcResVisibleCount"><?php echo (int) $total_researches; ?></strong> publications
                 </div>
 
                 <div class="mvc-res-view-toggle">
                     <button type="button" class="mvc-res-toggle-btn active" id="mvcBtnCardView" onclick="mvcSetViewMode('grid');">
-                        <span>▦</span> Card Grid
+                        <span>▦</span> Cards
                     </button>
                     <button type="button" class="mvc-res-toggle-btn" id="mvcBtnBibView" onclick="mvcSetViewMode('bib');">
-                        <span>☰</span> APA Bibliography
+                        <span>☰</span> APA Citation List
                     </button>
                 </div>
             </div>
 
             <!-- Empty State -->
             <div class="mvc-res-empty-state" id="mvcResEmptyState" style="<?php echo $total_researches === 0 ? 'display: block;' : 'display: none;'; ?>">
-                <div class="mvc-res-empty-badge">
+                <!-- <div class="mvc-res-empty-badge">
                     <span class="mvc-res-empty-badge-dot"></span>
                     <span>Institutional Scholarly Archive</span>
-                </div>
+                </div> -->
 
                 <div class="mvc-res-empty-icon-wrap">
                     <span class="mvc-res-empty-icon">🔬</span>
                 </div>
 
                 <h3 class="mvc-res-empty-title" id="mvcResEmptyTitle">
-                    <?php echo $total_researches === 0 ? 'Institutional Research Repository is Ready' : 'No Research Publications Found'; ?>
+                    <?php echo $total_researches === 0 ? 'No research publications yet' : 'No publications found'; ?>
                 </h3>
 
                 <p class="mvc-res-empty-desc" id="mvcResEmptyDesc">
                     <?php if ($total_researches === 0): ?>
-                        The Maharshi Vishwamitra Mahavidyalaya scholarly repository is open for archiving peer-reviewed articles, UGC-CARE indexed papers, faculty monographs, conference proceedings, patents, and funded research grants. Department Heads (HODs), faculty researchers, and administrators can publish scholarly works directly to the public portal.
+                        Research publications will appear here when they are added. Faculty members, department heads, and administrators can sign in to add publications.
                     <?php else: ?>
-                        No publications match your selected department, publication category, or search keywords.
+                        No publications match your search or filters. Try changing your selections.
                     <?php endif; ?>
                 </p>
 
@@ -1757,49 +1759,49 @@ function mvc_render_research_page() {
                     <?php if ($total_researches === 0): ?>
                         <?php if ($can_publish): ?>
                             <button type="button" class="mvc-btn-publish-trigger" onclick="mvcOpenPublishModal();" style="display:inline-flex;">
-                                <span>➕</span> Publish First Research Paper
+                                <span>➕</span> Add the First Publication
                             </button>
                             <a href="<?php echo esc_url(admin_url('post-new.php?post_type=research')); ?>" class="mvc-res-empty-admin-link">
-                                <span>🏛️</span> Publish via Admin Desk &rarr;
+                                <span>🏛️</span> Add from the Admin Dashboard &rarr;
                             </a>
                         <?php else: ?>
                             <a href="<?php echo esc_url(home_url('/portal/')); ?>" class="mvc-btn-publish-trigger" style="display:inline-flex; text-decoration:none;">
-                                <span>🔐</span> Scholar Portal Login to Submit &rarr;
+                                <span>🔐</span> Sign in to submit a publication &rarr;
                             </a>
                             <a href="<?php echo esc_url(home_url('/library/')); ?>" class="mvc-res-empty-admin-link">
-                                <span>📖</span> Central Library &amp; ONOS Gateway &rarr;
+                                <span>📖</span> Visit the Library and ONOS resources &rarr;
                             </a>
                         <?php endif; ?>
                     <?php else: ?>
                         <button type="button" class="mvc-btn-publish-trigger" onclick="mvcResetFilters();" style="display:inline-flex;">
-                            <span>↺</span> Reset All Filters
+                            <span>↺</span> Clear Filters
                         </button>
                     <?php endif; ?>
                 </div>
 
                 <?php if ($total_researches === 0): ?>
                     <div class="mvc-res-empty-guide" id="mvcResEmptyGuide">
-                        <h4 class="mvc-res-guide-heading">Fast 3-Step Publishing Workflow for Faculty &amp; HODs</h4>
+                        <h4 class="mvc-res-guide-heading">How to add a publication</h4>
                         <div class="mvc-res-guide-steps">
                             <div class="mvc-res-guide-step">
                                 <div class="mvc-res-step-badge">1</div>
                                 <div class="mvc-res-step-body">
-                                    <strong>Authenticate</strong>
-                                    <p>Sign in using institutional credentials (HOD, Content Manager, or Principal).</p>
+                                    <strong>Sign in</strong>
+                                    <p>Use your college account.</p>
                                 </div>
                             </div>
                             <div class="mvc-res-guide-step">
                                 <div class="mvc-res-step-badge">2</div>
                                 <div class="mvc-res-step-body">
-                                    <strong>Submit Scholarly Dossier</strong>
-                                    <p>Enter title, authors, DOI, ISSN, UGC-CARE / Scopus indexing, and attach PDF.</p>
+                                    <strong>Enter the details</strong>
+                                    <p>Add the title, authors, department, and publication details. Include a PDF if available.</p>
                                 </div>
                             </div>
                             <div class="mvc-res-guide-step">
                                 <div class="mvc-res-step-badge">3</div>
                                 <div class="mvc-res-step-body">
-                                    <strong>Public Indexing &amp; Citation</strong>
-                                    <p>Instantly indexed with live APA citations, department filters, and open-access downloads.</p>
+                                    <strong>Publish</strong>
+                                    <p>The publication will appear in the list and can be found using search and filters.</p>
                                 </div>
                             </div>
                         </div>
@@ -1882,7 +1884,7 @@ function mvc_render_research_page() {
                                 <?php if (!empty($abstract)): ?>
                                     <div class="mvc-res-card-abstract-box">
                                         <button type="button" class="mvc-res-abstract-toggle" onclick="mvcToggleAbstract(this);">
-                                            <span>▶</span> Read Abstract &amp; Key Findings
+                                            <span>▶</span> Read Abstract
                                         </button>
                                         <div class="mvc-res-abstract-content">
                                             <?php echo wp_kses_post(wpautop($abstract)); ?>
@@ -1894,18 +1896,18 @@ function mvc_render_research_page() {
                             <div class="mvc-res-card-footer">
                                 <div style="display:flex; gap:8px; flex-wrap:wrap;">
                                     <?php if (!empty($doi)): ?>
-                                        <a href="<?php echo esc_url($doi); ?>" target="_blank" rel="noopener noreferrer" class="mvc-res-action-btn mvc-res-btn-doi" title="Open via DOI / Publisher">
+                                        <a href="<?php echo esc_url($doi); ?>" target="_blank" rel="noopener noreferrer" class="mvc-res-action-btn mvc-res-btn-doi" title="Open publication">
                                             <span>🔗</span> View Paper ↗
                                         </a>
                                     <?php endif; ?>
                                     <?php if (!empty($pdf)): ?>
-                                        <a href="<?php echo esc_url($pdf); ?>" target="_blank" rel="noopener noreferrer" class="mvc-res-action-btn mvc-res-btn-pdf" title="Download Full-Text PDF">
+                                        <a href="<?php echo esc_url($pdf); ?>" target="_blank" rel="noopener noreferrer" class="mvc-res-action-btn mvc-res-btn-pdf" title="Download PDF">
                                             <span>📄</span> PDF
                                         </a>
                                     <?php endif; ?>
                                 </div>
 
-                                <button type="button" class="mvc-res-action-btn mvc-res-btn-cite" onclick="mvcCopyCitation(this, <?php echo esc_attr($r->ID); ?>);" title="Copy APA Citation">
+                                <button type="button" class="mvc-res-action-btn mvc-res-btn-cite" onclick="mvcCopyCitation(this, <?php echo esc_attr($r->ID); ?>);" title="Copy citation">
                                     <span>📋</span> Cite
                                 </button>
                             </div>
@@ -1973,8 +1975,8 @@ function mvc_render_research_page() {
                 <div class="mvc-res-modal-dialog">
                     <div class="mvc-res-modal-header">
                         <div>
-                            <h3 id="mvcModalHeading">Publish New Research Publication</h3>
-                            <p>Authorized Executive Submission Desk &bull; <?php echo esc_html($role_label); ?></p>
+                            <h3 id="mvcModalHeading">Add a publication</h3>
+                            <p>Signed in as <?php echo esc_html($role_label); ?></p>
                         </div>
                         <button type="button" class="mvc-res-modal-close" onclick="mvcClosePublishModal();" aria-label="Close modal">&times;</button>
                     </div>
@@ -1989,24 +1991,24 @@ function mvc_render_research_page() {
                             <div class="mvc-res-form-grid">
                                 <!-- Title -->
                                 <div class="mvc-res-form-group mvc-res-form-full">
-                                    <label class="mvc-res-label" for="res_title">Paper / Project Title <span class="req">*</span></label>
-                                    <input type="text" id="res_title" name="research_title" class="mvc-res-input" placeholder="e.g. Synthesis, Characterization and Catalytic Study of Novel Transition Metal Complexes" required>
+                                    <label class="mvc-res-label" for="res_title">Title <span class="req">*</span></label>
+                                    <input type="text" id="res_title" name="research_title" class="mvc-res-input" placeholder="Enter the paper or project title" required>
                                 </div>
 
                                 <!-- Authors -->
                                 <div class="mvc-res-form-group">
-                                    <label class="mvc-res-label" for="res_authors">Author(s) / Lead Investigator <span class="req">*</span></label>
-                                    <input type="text" id="res_authors" name="research_authors" class="mvc-res-input" value="<?php echo esc_attr($current_user->display_name); ?>" placeholder="e.g. Dr. Ravi Thakur, Dr. R. K. Singh" required>
+                                    <label class="mvc-res-label" for="res_authors">Authors <span class="req">*</span></label>
+                                    <input type="text" id="res_authors" name="research_authors" class="mvc-res-input" value="<?php echo esc_attr($current_user->display_name); ?>" placeholder="Enter the author names" required>
                                 </div>
 
                                 <!-- Department -->
                                 <div class="mvc-res-form-group">
-                                    <label class="mvc-res-label" for="res_dept">Academic Department <span class="req">*</span></label>
+                                    <label class="mvc-res-label" for="res_dept">Department <span class="req">*</span></label>
                                     <?php if ($is_hod && !($is_admin || $is_cm)): ?>
                                         <select id="res_dept" name="dept_term_id" class="mvc-res-form-select" style="background:#f1f5f9; font-weight:700;">
                                             <?php if ($assigned_dept_term): ?>
                                                 <option value="<?php echo esc_attr($assigned_dept_term->term_id); ?>" selected>
-                                                    👑 <?php echo esc_html($assigned_dept_term->name); ?> (Assigned Department)
+                                                    <?php echo esc_html($assigned_dept_term->name); ?> (your department)
                                                 </option>
                                             <?php else: ?>
                                                 <option value="42">Chemistry</option>
@@ -2014,7 +2016,7 @@ function mvc_render_research_page() {
                                         </select>
                                     <?php else: ?>
                                         <select id="res_dept" name="dept_term_id" class="mvc-res-form-select" required>
-                                            <option value="">-- Select Department --</option>
+                                            <option value="">Select a department</option>
                                             <?php foreach ($all_depts as $dept): ?>
                                                 <option value="<?php echo esc_attr($dept->term_id); ?>">
                                                     <?php echo esc_html($dept->name); ?>
@@ -2026,77 +2028,77 @@ function mvc_render_research_page() {
 
                                 <!-- Category -->
                                 <div class="mvc-res-form-group">
-                                    <label class="mvc-res-label" for="res_type">Research Category <span class="req">*</span></label>
+                                    <label class="mvc-res-label" for="res_type">Type of Research <span class="req">*</span></label>
                                     <select id="res_type" name="research_type" class="mvc-res-form-select" required>
-                                        <option value="journal-article">📖 Peer-Reviewed / UGC-CARE Journal</option>
-                                        <option value="conference-paper">🎤 International / National Conference Proceeding</option>
-                                        <option value="book-chapter">📚 Book / Authored Chapter</option>
-                                        <option value="funded-project">💰 Sponsored Research Project (UGC/ICSSR/CSIR)</option>
-                                        <option value="phd-dissertation">🎓 Ph.D. Dissertation / Doctoral Guidance</option>
-                                        <option value="patent-innovation">💡 Patent / IPR Innovation</option>
-                                        <option value="policy-brief">📑 Institutional Policy Document</option>
+                                        <option value="journal-article">Journal article</option>
+                                        <option value="conference-paper">Conference paper</option>
+                                        <option value="book-chapter">Book or book chapter</option>
+                                        <option value="funded-project">Funded research project</option>
+                                        <option value="phd-dissertation">PhD thesis or supervision</option>
+                                        <option value="patent-innovation">Patent or intellectual property</option>
+                                        <option value="policy-brief">Policy brief or document</option>
                                     </select>
                                 </div>
 
                                 <!-- Year -->
                                 <div class="mvc-res-form-group">
-                                    <label class="mvc-res-label" for="res_year">Publication / Grant Year <span class="req">*</span></label>
+                                    <label class="mvc-res-label" for="res_year">Publication or grant year <span class="req">*</span></label>
                                     <input type="text" id="res_year" name="research_year" class="mvc-res-input" value="<?php echo esc_attr(date('Y')); ?>" placeholder="e.g. 2026" required>
                                 </div>
 
                                 <!-- Journal / Publisher -->
                                 <div class="mvc-res-form-group">
-                                    <label class="mvc-res-label" for="res_journal">Journal / Publisher / Funding Agency</label>
-                                    <input type="text" id="res_journal" name="research_journal" class="mvc-res-input" placeholder="e.g. Journal of Chemical Sciences (Springer Nature)">
+                                    <label class="mvc-res-label" for="res_journal">Journal, publisher, or funder</label>
+                                    <input type="text" id="res_journal" name="research_journal" class="mvc-res-input" placeholder="Enter the journal, publisher, or funder">
                                 </div>
 
                                 <!-- ISSN / ISBN -->
                                 <div class="mvc-res-form-group">
-                                    <label class="mvc-res-label" for="res_issn">ISSN / ISBN / Grant Ref No.</label>
-                                    <input type="text" id="res_issn" name="research_issn_isbn" class="mvc-res-input" placeholder="e.g. ISSN: 0974-3626 / F.No. 42-12/2026">
+                                    <label class="mvc-res-label" for="res_issn">ISSN, ISBN, or grant number</label>
+                                    <input type="text" id="res_issn" name="research_issn_isbn" class="mvc-res-input" placeholder="Enter an ISSN, ISBN, or grant number">
                                 </div>
 
                                 <!-- Volume & Issue -->
                                 <div class="mvc-res-form-group">
-                                    <label class="mvc-res-label" for="res_volume">Volume, Issue &amp; Page Numbers</label>
-                                    <input type="text" id="res_volume" name="research_volume_issue" class="mvc-res-input" placeholder="e.g. Vol. 138, No. 4, pp. 245–259">
+                                    <label class="mvc-res-label" for="res_volume">Volume, issue, and pages</label>
+                                    <input type="text" id="res_volume" name="research_volume_issue" class="mvc-res-input" placeholder="e.g. Volume 12, Issue 2, pages 10–20">
                                 </div>
 
                                 <!-- Indexing Status -->
                                 <div class="mvc-res-form-group">
-                                    <label class="mvc-res-label" for="res_indexing">Indexing Recognition</label>
+                                    <label class="mvc-res-label" for="res_indexing">Indexing (if applicable)</label>
                                     <input type="text" id="res_indexing" name="research_indexing" class="mvc-res-input" value="UGC CARE List I &bull; Scopus" placeholder="e.g. UGC CARE Group I, Scopus, Web of Science">
                                 </div>
 
                                 <!-- Impact Factor -->
                                 <div class="mvc-res-form-group">
-                                    <label class="mvc-res-label" for="res_impact">Impact Factor (IF) or Grant Amount</label>
+                                    <label class="mvc-res-label" for="res_impact">Impact factor or grant amount</label>
                                     <input type="text" id="res_impact" name="research_impact_factor" class="mvc-res-input" placeholder="e.g. 3.85 or ₹5,50,000 (ICSSR)">
                                 </div>
 
                                 <!-- DOI / External Link -->
                                 <div class="mvc-res-form-group">
-                                    <label class="mvc-res-label" for="res_doi">DOI / External Publisher URL</label>
+                                    <label class="mvc-res-label" for="res_doi">DOI or publisher link</label>
                                     <input type="url" id="res_doi" name="research_doi" class="mvc-res-input" placeholder="https://doi.org/10.1007/s12039-026-02100-x">
                                 </div>
 
                                 <!-- Full-text PDF Link -->
                                 <div class="mvc-res-form-group mvc-res-form-full">
-                                    <label class="mvc-res-label" for="res_pdf">Full-Text PDF URL (Media Library or Direct Link)</label>
-                                    <input type="url" id="res_pdf" name="research_pdf_url" class="mvc-res-input" placeholder="https://mvc.content/uploads/research-paper.pdf">
+                                    <label class="mvc-res-label" for="res_pdf">PDF link (optional)</label>
+                                    <input type="url" id="res_pdf" name="research_pdf_url" class="mvc-res-input" placeholder="Paste a link to the PDF">
                                 </div>
 
                                 <!-- Abstract -->
                                 <div class="mvc-res-form-group mvc-res-form-full">
-                                    <label class="mvc-res-label" for="res_abstract">Abstract / Executive Summary</label>
-                                    <textarea id="res_abstract" name="research_abstract" class="mvc-res-textarea" rows="4" placeholder="Brief methodology, empirical findings, and academic contributions..."></textarea>
+                                    <label class="mvc-res-label" for="res_abstract">Abstract (optional)</label>
+                                    <textarea id="res_abstract" name="research_abstract" class="mvc-res-textarea" rows="4" placeholder="Briefly describe the research and its findings"></textarea>
                                 </div>
                             </div>
 
                             <div class="mvc-res-modal-footer">
                                 <button type="button" class="mvc-btn-modal-cancel" onclick="mvcClosePublishModal();">Cancel</button>
                                 <button type="submit" class="mvc-btn-modal-submit" id="mvcBtnSubmitResearch">
-                                    <span>🚀</span> Publish to Public Portal
+                                    <span>🚀</span> Add publication
                                 </button>
                             </div>
                         </form>
@@ -2177,10 +2179,10 @@ function mvc_render_research_page() {
                     if (emptyGuide) emptyGuide.style.display = 'block';
                 } else if (visibleCount === 0) {
                     // Filters returned 0 records: show filter-specific empty state
-                    if (emptyTitle) emptyTitle.textContent = 'No Research Publications Found';
-                    if (emptyDesc) emptyDesc.textContent = 'No publications match your selected department, publication category, or search keywords.';
+                    if (emptyTitle) emptyTitle.textContent = 'No publications found';
+                    if (emptyDesc) emptyDesc.textContent = 'No publications match your search or filters. Try changing your selections.';
                     if (emptyActions) {
-                        emptyActions.innerHTML = '<button type="button" class="mvc-btn-publish-trigger" onclick="mvcResetFilters();" style="display:inline-flex;"><span>↺</span> Reset All Filters</button>';
+                        emptyActions.innerHTML = '<button type="button" class="mvc-btn-publish-trigger" onclick="mvcResetFilters();" style="display:inline-flex;"><span>↺</span> Clear Filters</button>';
                     }
                     if (emptyGuide) emptyGuide.style.display = 'none';
                     if (emptyEl) emptyEl.style.display = 'block';
@@ -2309,7 +2311,7 @@ function mvc_render_research_page() {
                 if (!form || !submitBtn) return;
 
                 submitBtn.disabled = true;
-                submitBtn.innerHTML = '<span>⏳</span> Publishing to Portal...';
+                submitBtn.innerHTML = '<span>⏳</span> Submitting...';
 
                 var formData = new FormData(form);
 
@@ -2320,11 +2322,11 @@ function mvc_render_research_page() {
                 .then(function(res) { return res.json(); })
                 .then(function(data) {
                     submitBtn.disabled = false;
-                    submitBtn.innerHTML = '<span>🚀</span> Publish to Public Portal';
+                    submitBtn.innerHTML = '<span>🚀</span> Add publication';
 
                     if (data && data.success) {
                         alertBox.className = 'mvc-res-alert-box mvc-res-alert-success';
-                        alertBox.textContent = data.data.message || 'Published successfully!';
+                        alertBox.textContent = data.data.message || 'Publication added successfully.';
                         alertBox.style.display = 'block';
 
                         // Update KPI count
@@ -2344,15 +2346,15 @@ function mvc_render_research_page() {
                         }, 1400);
                     } else {
                         alertBox.className = 'mvc-res-alert-box mvc-res-alert-error';
-                        alertBox.textContent = (data && data.data && data.data.message) ? data.data.message : 'Error publishing research. Please verify all fields.';
+                        alertBox.textContent = (data && data.data && data.data.message) ? data.data.message : 'Could not add the publication. Check the required fields and try again.';
                         alertBox.style.display = 'block';
                     }
                 })
                 .catch(function(err) {
                     submitBtn.disabled = false;
-                    submitBtn.innerHTML = '<span>🚀</span> Publish to Public Portal';
+                    submitBtn.innerHTML = '<span>🚀</span> Add publication';
                     alertBox.className = 'mvc-res-alert-box mvc-res-alert-error';
-                    alertBox.textContent = 'Server communication error: ' + err.message;
+                    alertBox.textContent = 'Could not contact the server. Please try again.';
                     alertBox.style.display = 'block';
                 });
             }
@@ -2368,7 +2370,7 @@ function mvc_render_research_page() {
 function mvc_add_research_meta_boxes() {
     add_meta_box(
         'mvc_research_details_meta',
-        __('📖 Scholarly Publication & Dossier Details', 'mvc-college'),
+        __('Research Publication Details', 'mvc-college'),
         'mvc_render_research_admin_meta_box',
         'research',
         'normal',
@@ -2403,52 +2405,52 @@ function mvc_render_research_admin_meta_box($post) {
     </style>
     <div class="mvc-admin-meta-grid">
         <div class="mvc-admin-meta-group">
-            <label for="research_authors">Author(s) / Lead Investigator <span style="color:#dc2626;">*</span></label>
-            <input type="text" id="research_authors" name="research_authors" value="<?php echo esc_attr($authors ?: $current_user->display_name); ?>" placeholder="e.g. Dr. Ravi Thakur, Dr. Rakesh Tiwari" required>
-            <div class="mvc-admin-meta-hint">Primary and contributing scholarly authors</div>
+            <label for="research_authors">Authors <span style="color:#dc2626;">*</span></label>
+            <input type="text" id="research_authors" name="research_authors" value="<?php echo esc_attr($authors ?: $current_user->display_name); ?>" placeholder="Enter the author names" required>
+            <div class="mvc-admin-meta-hint">List the authors in order.</div>
         </div>
         <div class="mvc-admin-meta-group">
-            <label for="research_year">Publication / Award Year <span style="color:#dc2626;">*</span></label>
+            <label for="research_year">Publication or grant year <span style="color:#dc2626;">*</span></label>
             <input type="text" id="research_year" name="research_year" value="<?php echo esc_attr($year); ?>" placeholder="e.g. 2026" required>
-            <div class="mvc-admin-meta-hint">Calendar year of official publication</div>
+            <div class="mvc-admin-meta-hint">The year the work was published or funded.</div>
         </div>
         <div class="mvc-admin-meta-group">
-            <label for="research_journal">Journal / Publisher / Funding Agency</label>
-            <input type="text" id="research_journal" name="research_journal" value="<?php echo esc_attr($journal); ?>" placeholder="e.g. Journal of Chemical Sciences (Springer Nature)">
-            <div class="mvc-admin-meta-hint">Name of academic journal, university press, or funding body</div>
+            <label for="research_journal">Journal, publisher, or funder</label>
+            <input type="text" id="research_journal" name="research_journal" value="<?php echo esc_attr($journal); ?>" placeholder="Enter the journal, publisher, or funder">
+            <div class="mvc-admin-meta-hint">Enter its name, if applicable.</div>
         </div>
         <div class="mvc-admin-meta-group">
-            <label for="research_volume_issue">Volume, Issue &amp; Page Numbers</label>
-            <input type="text" id="research_volume_issue" name="research_volume_issue" value="<?php echo esc_attr($volume); ?>" placeholder="e.g. Vol. 138, Issue 3, pp. 240–258">
-            <div class="mvc-admin-meta-hint">Bibliographic issue citation</div>
+            <label for="research_volume_issue">Volume, issue, and pages</label>
+            <input type="text" id="research_volume_issue" name="research_volume_issue" value="<?php echo esc_attr($volume); ?>" placeholder="e.g. Volume 12, Issue 2, pages 10–20">
+            <div class="mvc-admin-meta-hint">Add these details if available.</div>
         </div>
         <div class="mvc-admin-meta-group">
-            <label for="research_issn_isbn">ISSN / ISBN / Grant Sanction Ref</label>
-            <input type="text" id="research_issn_isbn" name="research_issn_isbn" value="<?php echo esc_attr($issn); ?>" placeholder="e.g. 0974-3626 / ISBN 978-0-19-948123-4">
-            <div class="mvc-admin-meta-hint">Standard serial number or grant sanction memo number</div>
+            <label for="research_issn_isbn">ISSN, ISBN, or grant number</label>
+            <input type="text" id="research_issn_isbn" name="research_issn_isbn" value="<?php echo esc_attr($issn); ?>" placeholder="Enter an ISSN, ISBN, or grant number">
+            <div class="mvc-admin-meta-hint">Add the relevant number, if available.</div>
         </div>
         <div class="mvc-admin-meta-group">
-            <label for="research_indexing">Indexing Recognition Status</label>
+            <label for="research_indexing">Indexing (if applicable)</label>
             <input type="text" id="research_indexing" name="research_indexing" value="<?php echo esc_attr($indexing); ?>" placeholder="e.g. UGC CARE Group I, Scopus Indexed, Web of Science">
-            <div class="mvc-admin-meta-hint">Accreditation index or database listing</div>
+            <div class="mvc-admin-meta-hint">For example, UGC-CARE, Scopus, or Web of Science.</div>
         </div>
         <div class="mvc-admin-meta-group">
-            <label for="research_impact_factor">Impact Factor (IF) or Grant Amount</label>
+            <label for="research_impact_factor">Impact factor or grant amount</label>
             <input type="text" id="research_impact_factor" name="research_impact_factor" value="<?php echo esc_attr($impact_factor); ?>" placeholder="e.g. 3.42 or ₹7,20,000 (UGC MRP)">
-            <div class="mvc-admin-meta-hint">Thomson Reuters/Clarivate IF, or total sanction amount</div>
+            <div class="mvc-admin-meta-hint">Enter the impact factor or amount, if applicable.</div>
         </div>
         <div class="mvc-admin-meta-group">
-            <label for="research_doi">DOI / External Publisher URL</label>
+            <label for="research_doi">DOI or publisher link</label>
             <input type="url" id="research_doi" name="research_doi" value="<?php echo esc_url($doi); ?>" placeholder="https://doi.org/10.1007/s12039-026-02100-x">
-            <div class="mvc-admin-meta-hint">Permanent Digital Object Identifier link</div>
+            <div class="mvc-admin-meta-hint">Add a DOI or link to the publisher page.</div>
         </div>
         <div class="mvc-admin-meta-group mvc-admin-meta-full">
-            <label for="research_pdf_url">Full-Text PDF Document URL</label>
+            <label for="research_pdf_url">PDF link (optional)</label>
             <div style="display:flex; gap:10px; align-items:center;">
                 <input type="url" id="research_pdf_url" name="research_pdf_url" value="<?php echo esc_url($pdf_url); ?>" placeholder="<?php echo esc_attr(home_url('/wp-content/uploads/research-paper.pdf')); ?>" style="flex:1;">
-                <button type="button" class="button button-secondary" id="mvcBtnUploadPdf" style="height:36px;">📁 Choose from Media</button>
+                <button type="button" class="button button-secondary" id="mvcBtnUploadPdf" style="height:36px;">📁 Choose PDF</button>
             </div>
-            <div class="mvc-admin-meta-hint">Upload or link full-text research manuscript PDF</div>
+            <div class="mvc-admin-meta-hint">Upload a PDF or paste its link.</div>
         </div>
     </div>
     <script>
@@ -2456,8 +2458,8 @@ function mvc_render_research_admin_meta_box($post) {
         $('#mvcBtnUploadPdf').on('click', function(e){
             e.preventDefault();
             var frame = wp.media({
-                title: 'Select or Upload Research PDF',
-                button: { text: 'Attach PDF' },
+                title: 'Choose a Research PDF',
+                button: { text: 'Use this PDF' },
                 multiple: false
             });
             frame.on('select', function(){
@@ -2515,9 +2517,9 @@ add_action('save_post_research', 'mvc_save_research_meta_box_data');
 function mvc_research_admin_columns($columns) {
     $new_cols = array();
     $new_cols['cb']          = $columns['cb'];
-    $new_cols['title']       = __('Paper / Project Title', 'mvc-college');
-    $new_cols['authors']     = __('Author(s)', 'mvc-college');
-    $new_cols['dept']        = __('Academic Department', 'mvc-college');
+    $new_cols['title']       = __('Title', 'mvc-college');
+    $new_cols['authors']     = __('Authors', 'mvc-college');
+    $new_cols['dept']        = __('Department', 'mvc-college');
     $new_cols['category']    = __('Category', 'mvc-college');
     $new_cols['journal']     = __('Journal / Publisher', 'mvc-college');
     $new_cols['year']        = __('Year', 'mvc-college');

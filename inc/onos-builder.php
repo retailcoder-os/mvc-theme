@@ -1133,9 +1133,9 @@ function mvc_render_onos_page() {
                 </nav>
 
                 <!-- National Sovereign Emblem Badge -->
-                <div class="mvc-onos-emblem-badge">
+                <!-- <div class="mvc-onos-emblem-badge">
                     <span>🇮🇳 Ministry of Education, Govt. of India &bull; INFLIBNET Centre</span>
-                </div>
+                </div> -->
 
                 <!-- Title Cluster -->
                 <div class="mvc-onos-hindi-kicker">
@@ -1275,9 +1275,9 @@ function mvc_render_onos_page() {
                     <div class="mvc-onos-nodal-mandate">
                         Officially appointed to assist enrolled students and faculty with IP access whitelisting, literature retrieval, Mendeley citations, and off-campus INFED federated login.
                     </div>
-                    <a href="mailto:<?php echo esc_attr(function_exists('mvc_get_global_setting') ? mvc_get_global_setting('library_email') : get_option('admin_email')); ?>?subject=ONOS%20Scholar%20Inquiry%20-%20Attn%20Dr.%20Ravi%20Thakur" class="mvc-onos-btn-nodal-email">
+                    <!-- <a href="mailto:<?php echo esc_attr(function_exists('mvc_get_global_setting') ? mvc_get_global_setting('library_email') : get_option('admin_email')); ?>?subject=ONOS%20Scholar%20Inquiry%20-%20Attn%20Dr.%20Ravi%20Thakur" class="mvc-onos-btn-nodal-email">
                         <span>✉️</span> Email Nodal Officer
-                    </a>
+                    </a> -->
                 </div>
             </section>
 

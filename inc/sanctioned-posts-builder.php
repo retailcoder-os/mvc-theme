@@ -1867,6 +1867,7 @@ function mvc_get_sanctioned_posts_js() {
             const rows = document.querySelectorAll('.mvc-sp-data-row');
             const cards = document.querySelectorAll('.mvc-sp-card-item');
             let visibleCount = 0;
+            const visibleTotals = { sanctioned: 0, working: 0, extra: 0 };
 
             const q = searchQuery.toLowerCase().trim();
 
@@ -1880,6 +1881,9 @@ function mvc_get_sanctioned_posts_js() {
                 if (matchesCat && matchesSearch) {
                     row.style.display = '';
                     visibleCount++;
+                    visibleTotals.sanctioned += Number.parseInt(row.getAttribute('data-sanctioned') || '0', 10);
+                    visibleTotals.working += Number.parseInt(row.getAttribute('data-working') || '0', 10);
+                    visibleTotals.extra += Number.parseInt(row.getAttribute('data-extra') || '0', 10);
                 } else {
                     row.style.display = 'none';
                 }
@@ -1901,6 +1905,27 @@ function mvc_get_sanctioned_posts_js() {
 
             if (resultCountEl) {
                 resultCountEl.textContent = 'Showing ' + visibleCount + ' records';
+            }
+
+            const footer = document.querySelector('.mvc-sp-table tfoot');
+            if (footer) {
+                const totalDeployed = visibleTotals.working + visibleTotals.extra;
+                const fillRate = visibleTotals.sanctioned > 0
+                    ? Math.round((visibleTotals.working / visibleTotals.sanctioned) * 1000) / 10
+                    : 100;
+                const sanctionedCell = footer.querySelector('.mvc-sp-tf-sanctioned');
+                const workingCell = footer.querySelector('.mvc-sp-tf-working');
+                const extraCell = footer.querySelector('.mvc-sp-tf-guest');
+                const totalCell = footer.querySelector('.mvc-sp-tf-total');
+                const rateCell = footer.querySelector('.mvc-sp-tf-rate');
+
+                if (sanctionedCell) sanctionedCell.textContent = visibleTotals.sanctioned;
+                if (workingCell) workingCell.textContent = visibleTotals.working;
+                if (extraCell) extraCell.textContent = visibleTotals.extra;
+                if (totalCell) totalCell.textContent = totalDeployed;
+                if (rateCell) {
+                    rateCell.textContent = 'Net Deployed: ' + totalDeployed + ' / ' + visibleTotals.sanctioned + ' (' + fillRate + '% filled)';
+                }
             }
         }
 
@@ -2009,10 +2034,10 @@ function mvc_render_sanctioned_teachers_page() {
                     <span style="color: #FDE047;">Sanctioned Teachers</span>
                 </nav>
 
-                <div class="mvc-sp-beacon-badge">
+                <!-- <div class="mvc-sp-beacon-badge">
                     <span class="mvc-sp-beacon-dot"></span>
                     <span><?php echo esc_html($hero_beacon); ?></span>
-                </div>
+                </div> -->
 
                 <h1><?php echo esc_html($hero_title); ?></h1>
 
@@ -2042,6 +2067,8 @@ function mvc_render_sanctioned_teachers_page() {
                 </div>
             </div>
         </header>
+
+        <?php mvc_render_static_information_notice(); ?>
 
         <!-- 2. INTERACTIVE CONTROL TOOLBAR -->
         <section class="mvc-sp-toolbar-area">
@@ -2169,7 +2196,7 @@ function mvc_render_sanctioned_teachers_page() {
                                 $vac = max(0, $s_cnt - $w_cnt);
                                 $dept_link = ($t['dept_slug'] === 'principal-desk') ? $site_url . '/principal-desk/' : $site_url . '/department/' . $t['dept_slug'] . '/';
                             ?>
-                            <tr class="mvc-sp-data-row" data-group="<?php echo esc_attr($t['faculty_slug']); ?>">
+                            <tr class="mvc-sp-data-row" data-group="<?php echo esc_attr($t['faculty_slug']); ?>" data-sanctioned="<?php echo esc_attr($s_cnt); ?>" data-working="<?php echo esc_attr($w_cnt); ?>" data-extra="<?php echo esc_attr($g_cnt); ?>">
                                 <td class="text-center mvc-sp-td-sr" data-label="Sr. No."><?php echo esc_html($t['sr']); ?></td>
                                 <td class="mvc-sp-td-main" data-label="Department & Cadre">
                                     <div class="mvc-sp-td-dept">
@@ -2252,7 +2279,7 @@ function mvc_render_sanctioned_teachers_page() {
                         </div>
                         <h3 class="mvc-sp-card-title"><?php echo esc_html($t['dept']); ?></h3>
                         <div class="mvc-sp-card-hindi"><?php echo esc_html($t['hindi']); ?></div>
-                        <div class="mvc-sp-card-note"><?php echo esc_html($t['note']); ?></div>
+                        <!-- <div class="mvc-sp-card-note"><?php echo esc_html($t['note']); ?></div> -->
 
                         <!-- 4 Breakdown Boxes -->
                         <div class="mvc-sp-breakdown-grid">
@@ -2301,7 +2328,7 @@ function mvc_render_sanctioned_teachers_page() {
             </div>
 
             <!-- 4. STATUTORY REGULATORY & MEMO BLOCK -->
-            <div class="mvc-sp-memo-card">
+            <!-- <div class="mvc-sp-memo-card">
                 <div class="mvc-sp-memo-head">
                     <div class="mvc-sp-memo-inst">
                         <div class="mvc-sp-memo-seal">🏛️</div>
@@ -2345,7 +2372,7 @@ function mvc_render_sanctioned_teachers_page() {
                         <div class="mvc-sp-sign-sub">Veer Kunwar Singh University, Ara (Bihar)</div>
                     </div>
                 </div>
-            </div>
+            </div> -->
         </main>
     </div>
 
@@ -2404,10 +2431,10 @@ function mvc_render_sanctioned_non_teachers_page() {
                     <span style="color: #FDE047;">Sanctioned Non-Teaching Staff</span>
                 </nav>
 
-                <div class="mvc-sp-beacon-badge" style="background: rgba(255, 255, 255, 0.12); border-color: rgba(255, 255, 255, 0.25);">
+                <!-- <div class="mvc-sp-beacon-badge" style="background: rgba(255, 255, 255, 0.12); border-color: rgba(255, 255, 255, 0.25);">
                     <span class="mvc-sp-beacon-dot" style="background-color: #F59E0B; box-shadow: 0 0 10px #F59E0B;"></span>
                     <span><?php echo esc_html($hero_beacon); ?></span>
-                </div>
+                </div> -->
 
                 <h1><?php echo esc_html($hero_title); ?></h1>
 
@@ -2437,6 +2464,8 @@ function mvc_render_sanctioned_non_teachers_page() {
                 </div>
             </div>
         </header>
+
+        <?php mvc_render_static_information_notice(); ?>
 
         <!-- 2. INTERACTIVE CONTROL TOOLBAR -->
         <section class="mvc-sp-toolbar-area">
@@ -2560,7 +2589,7 @@ function mvc_render_sanctioned_non_teachers_page() {
                                 $vac = max(0, $s_cnt - $w_cnt);
                                 $staff_link = $site_url . '/non-teaching-staff/';
                             ?>
-                            <tr class="mvc-sp-data-row" data-group="<?php echo esc_attr($nt['cadre_slug']); ?>">
+                            <tr class="mvc-sp-data-row" data-group="<?php echo esc_attr($nt['cadre_slug']); ?>" data-sanctioned="<?php echo esc_attr($s_cnt); ?>" data-working="<?php echo esc_attr($w_cnt); ?>" data-extra="<?php echo esc_attr($c_cnt); ?>">
                                 <td class="text-center mvc-sp-td-sr" data-label="Sr. No."><?php echo esc_html($nt['sr']); ?></td>
                                 <td class="mvc-sp-td-main" data-label="Designation & Cadre">
                                     <div class="mvc-sp-td-dept">
@@ -2688,7 +2717,7 @@ function mvc_render_sanctioned_non_teachers_page() {
             </div>
 
             <!-- 4. STATUTORY REGULATORY & MEMO BLOCK -->
-            <div class="mvc-sp-memo-card">
+            <!-- <div class="mvc-sp-memo-card">
                 <div class="mvc-sp-memo-head">
                     <div class="mvc-sp-memo-inst">
                         <div class="mvc-sp-memo-seal">🏛️</div>
@@ -2732,7 +2761,7 @@ function mvc_render_sanctioned_non_teachers_page() {
                         <div class="mvc-sp-sign-sub">Veer Kunwar Singh University, Ara (Bihar)</div>
                     </div>
                 </div>
-            </div>
+            </div> -->
         </main>
     </div>
 

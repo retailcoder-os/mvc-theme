@@ -1843,10 +1843,10 @@ function mvc_render_succession_list_page() {
                 </nav>
 
                 <!-- Apex Authority Badge -->
-                <div class="mvc-sc-beacon-badge">
+                <!-- <div class="mvc-sc-beacon-badge">
                     <span class="mvc-sc-beacon-dot"></span>
                     <span><?php echo esc_html($hero_beacon); ?></span>
-                </div>
+                </div> -->
 
                 <!-- Single H1 Title -->
                 <h1 class="mvc-sc-hero-title" style="margin: 0 0 16px;"><?php echo esc_html($hero_title); ?></h1>

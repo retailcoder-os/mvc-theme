@@ -27,7 +27,7 @@ if (!defined('ABSPATH')) {
  * Main render function for the Academic Calendar page
  */
 function mvc_render_academic_calendar_page() {
-    return mvc_cache_output('mvc_cached_calendar_html', function() {
+    return mvc_cache_output('mvc_cached_calendar_html_v2', function() {
         ob_start();
         $site_url = home_url();
     $post_id  = get_the_ID();
@@ -272,13 +272,49 @@ function mvc_render_academic_calendar_page() {
     // ========================================================
     // 7. DYNAMIC NOTICES QUERY FROM CPT 'notice' (DB REAL)
     // ========================================================
-    $live_notices = get_posts(array(
-        'post_type'      => 'notice',
-        'posts_per_page' => 8,
-        'post_status'    => 'publish',
-        'orderby'        => 'date',
-        'order'          => 'DESC'
-    ));
+    $notice_tax_query = array('relation' => 'OR');
+
+    if (taxonomy_exists('audience')) {
+        $notice_tax_query[] = array(
+            'taxonomy' => 'audience',
+            'field'    => 'slug',
+            'terms'    => array('examination'),
+        );
+    }
+
+    if (taxonomy_exists('dept_link')) {
+        $academic_department_slugs = get_terms(array(
+            'taxonomy'   => 'dept_link',
+            'hide_empty' => false,
+            'fields'     => 'slugs',
+        ));
+
+        if (is_wp_error($academic_department_slugs)) {
+            error_log('Academic calendar notice filter could not load department terms: ' . $academic_department_slugs->get_error_message());
+        } else {
+            $academic_department_slugs = array_values(array_diff($academic_department_slugs, array('officials')));
+
+            if (!empty($academic_department_slugs)) {
+                $notice_tax_query[] = array(
+                    'taxonomy' => 'dept_link',
+                    'field'    => 'slug',
+                    'terms'    => $academic_department_slugs,
+                );
+            }
+        }
+    }
+
+    $live_notices = array();
+    if (count($notice_tax_query) > 1) {
+        $live_notices = get_posts(array(
+            'post_type'      => 'notice',
+            'posts_per_page' => 8,
+            'post_status'    => 'publish',
+            'orderby'        => 'date',
+            'order'          => 'DESC',
+            'tax_query'      => $notice_tax_query,
+        ));
+    }
 
     ob_start();
     ?>
@@ -1746,7 +1782,7 @@ function mvc_render_academic_calendar_page() {
                 </nav>
 
                 <!-- Status Beacon -->
-                <div class="mvc-cal-status-row">
+                <!-- <div class="mvc-cal-status-row">
                     <span class="mvc-cal-beacon-pill">
                         <span class="mvc-cal-beacon-dot"></span>
                         Active Session: <?php echo esc_html($active_session); ?> (<?php echo esc_html($session_status); ?>)
@@ -1757,7 +1793,7 @@ function mvc_render_academic_calendar_page() {
                     <span class="mvc-cal-tag-pill" style="border-color:#38BDF8; color:#BAE6FD;">
                         ⭐ UGC &amp; NAAC Compliant
                     </span>
-                </div>
+                </div> -->
 
                 <!-- Main Titles -->
                 <h1>Academic Calendar &amp; Curricular Roadmap</h1>
@@ -1822,23 +1858,16 @@ function mvc_render_academic_calendar_page() {
                 </button>
 
                 <div class="mvc-cal-tab-track" id="mvcCalTabTrack" role="tablist">
-                    <button class="mvc-cal-tab-button active" id="btnPaneRoadmap" onclick="mvcActivateChannel('roadmap')" role="tab">
-                        <span>📅 Curricular Roadmap</span>
-                        <span class="mvc-cal-tab-counter"><?php echo count($odd_milestones) + count($even_milestones); ?></span>
-                    </button>
-                    <button class="mvc-cal-tab-button" id="btnPaneGazettes" onclick="mvcActivateChannel('gazettes')" role="tab">
-                        <span>📑 Official Gazettes</span>
+                    <button class="mvc-cal-tab-button active" id="btnPaneGazettes" onclick="mvcActivateChannel('gazettes')" role="tab">
+                        <span>📑 Official Calendar</span>
                         <span class="mvc-cal-tab-counter"><?php echo count($gazettes); ?></span>
-                    </button>
-                    <button class="mvc-cal-tab-button" id="btnPaneFactsheet" onclick="mvcActivateChannel('factsheet')" role="tab">
-                        <span>📊 180 Days Factsheet</span>
                     </button>
                     <button class="mvc-cal-tab-button" id="btnPaneDepts" onclick="mvcActivateChannel('depts')" role="tab">
                         <span>🏛️ 15 Depts Curricular Sync</span>
                         <span class="mvc-cal-tab-counter"><?php echo count($dept_posts); ?></span>
                     </button>
                     <button class="mvc-cal-tab-button" id="btnPaneNotices" onclick="mvcActivateChannel('notices')" role="tab">
-                        <span>📢 Live Directives</span>
+                        <span>📢 Latest Notices</span>
                         <span class="mvc-cal-tab-counter"><?php echo count($live_notices); ?></span>
                     </button>
                 </div>
@@ -1858,7 +1887,7 @@ function mvc_render_academic_calendar_page() {
             <!-- ======================================
                  PANE 1: CURRICULAR ROADMAP TIMELINE
                  ====================================== -->
-            <section class="mvc-cal-pane active" id="channel-roadmap">
+            <section class="mvc-cal-pane" id="channel-roadmap">
                 <div class="mvc-cal-header-block">
                     <div>
                         <span class="mvc-cal-tag">Curricular Architecture</span>
@@ -1982,11 +2011,11 @@ function mvc_render_academic_calendar_page() {
             <!-- ======================================
                  PANE 2: OFFICIAL GAZETTES ARCHIVE (DUAL ACTION)
                  ====================================== -->
-            <section class="mvc-cal-pane" id="channel-gazettes">
+            <section class="mvc-cal-pane active" id="channel-gazettes">
                 <div class="mvc-cal-header-block">
                     <div>
                         <span class="mvc-cal-tag">Statutory Documentation</span>
-                        <h2 class="mvc-cal-heading">Official Gazettes &amp; University Notifications</h2>
+                        <h2 class="mvc-cal-heading">Official Calendar &amp; University Notifications</h2>
                         <p class="mvc-cal-subtext">
                             Authentic academic calendar circulars and notifications issued by the University Directorate and the Principal's office.
                         </p>
@@ -2139,7 +2168,7 @@ function mvc_render_academic_calendar_page() {
                 <div class="mvc-cal-header-block">
                     <div>
                         <span class="mvc-cal-tag">Institutional Integration</span>
-                        <h2 class="mvc-cal-heading">Academic Departments Curricular Synchronization</h2>
+                        <h2 class="mvc-cal-heading">Academic Departments Curricular</h2>
                         <p class="mvc-cal-subtext">
                             Synchronized calendar alignment across all <?php echo count($dept_posts); ?> academic departments, research faculties, and laboratories.
                         </p>
@@ -2154,15 +2183,15 @@ function mvc_render_academic_calendar_page() {
                             $group_name = !empty($groups) ? implode(', ', $groups) : 'Academic Department';
                             $est_year = get_post_meta($dept_id, 'establishment_year', true) ?: '1958';
                             $seats = get_post_meta($dept_id, 'sanctioned_seats', true);
-                            $dept_url = home_url('/department-details/' . $d->post_name . '/');
+                            $dept_url = home_url('/department/' . $d->post_name . '/');
                         ?>
                             <div class="mvc-dept-sync-box">
                                 <div>
                                     <div class="mvc-ds-faculty"><?php echo esc_html($group_name); ?></div>
                                     <h3 class="mvc-ds-name"><?php echo esc_html($d->post_title); ?></h3>
-                                    <p class="mvc-ds-info">
+                                    <!-- <p class="mvc-ds-info">
                                         Established in <?php echo esc_html($est_year); ?><?php echo !empty($seats) ? ' • Sanctioned Seats: ' . esc_html($seats) : ''; ?>. Curricular roadmap, CIA assessments, and examinations fully synchronized.
-                                    </p>
+                                    </p> -->
                                 </div>
                                 <div>
                                     <a href="<?php echo esc_url($dept_url); ?>" class="mvc-ds-link">
@@ -2186,10 +2215,10 @@ function mvc_render_academic_calendar_page() {
             <section class="mvc-cal-pane" id="channel-notices">
                 <div class="mvc-cal-header-block">
                     <div>
-                        <span class="mvc-cal-tag">Live University Directives</span>
-                        <h2 class="mvc-cal-heading">Examination &amp; Admission Circulars</h2>
+                        <span class="mvc-cal-tag">Latest University Directives</span>
+                        <h2 class="mvc-cal-heading">Examination &amp; Admission Notices</h2>
                         <p class="mvc-cal-subtext">
-                            Real-time notifications and examination circulars dynamically synchronized from the college database.
+                            Latest notifications and examination circulars.
                         </p>
                     </div>
                 </div>
@@ -2373,9 +2402,7 @@ function mvc_render_academic_calendar_page() {
 
             // Activate button
             const btnMap = {
-                'roadmap': 'btnPaneRoadmap',
                 'gazettes': 'btnPaneGazettes',
-                'factsheet': 'btnPaneFactsheet',
                 'depts': 'btnPaneDepts',
                 'notices': 'btnPaneNotices'
             };

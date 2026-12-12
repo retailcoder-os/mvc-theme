@@ -954,10 +954,10 @@ function mvc_render_glance_page() {
                     <span style="color:var(--mvc-gold-light);">College at a Glance</span>
                 </nav>
 
-                <div class="mvc-ab-beacon">
+                <!-- <div class="mvc-ab-beacon">
                     <span class="mvc-ab-beacon-dot"></span>
                     <span><?php echo esc_html($hero_beacon); ?></span>
-                </div>
+                </div> -->
 
                 <h1 class="mvc-ab-title"><?php echo esc_html($hero_title); ?></h1>
             </div>
@@ -1343,10 +1343,10 @@ function mvc_render_vision_mission_page() {
                     <span style="color:var(--mvc-gold-light);">Vision &amp; Mission</span>
                 </nav>
 
-                <div class="mvc-ab-beacon">
+                <!-- <div class="mvc-ab-beacon">
                     <span class="mvc-ab-beacon-dot"></span>
                     <span><?php echo esc_html($hero_beacon); ?></span>
-                </div>
+                </div> -->
 
                 <h1 class="mvc-ab-title"><?php echo esc_html($hero_title); ?></h1>
 
@@ -1709,10 +1709,10 @@ function mvc_render_rules_regulations_page() {
                     <span style="color:var(--mvc-gold-light);">Rules &amp; Regulations</span>
                 </nav>
 
-                <div class="mvc-ab-beacon">
+                <!-- <div class="mvc-ab-beacon">
                     <span class="mvc-ab-beacon-dot"></span>
                     <span><?php echo esc_html($hero_beacon); ?></span>
-                </div>
+                </div> -->
 
                 <h1 class="mvc-ab-title"><?php echo esc_html($hero_title); ?></h1>
 
@@ -2060,10 +2060,10 @@ function mvc_render_code_of_conduct_page() {
                     <span style="color:var(--mvc-gold-light);">Code of Conduct</span>
                 </nav>
 
-                <div class="mvc-ab-beacon">
+                <!-- <div class="mvc-ab-beacon">
                     <span class="mvc-ab-beacon-dot"></span>
                     <span><?php echo esc_html($hero_beacon); ?></span>
-                </div>
+                </div> -->
 
                 <h1 class="mvc-ab-title"><?php echo esc_html($hero_title); ?></h1>
 
@@ -2391,10 +2391,10 @@ function mvc_render_core_values_page() {
                     <span style="color:var(--mvc-gold-light);">Core Values</span>
                 </nav>
 
-                <div class="mvc-ab-beacon">
+                <!-- <div class="mvc-ab-beacon">
                     <span class="mvc-ab-beacon-dot"></span>
                     <span><?php echo esc_html($hero_beacon); ?></span>
-                </div>
+                </div> -->
 
                 <h1 class="mvc-ab-title"><?php echo esc_html($hero_title); ?></h1>
 
