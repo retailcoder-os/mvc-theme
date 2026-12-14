@@ -1502,7 +1502,7 @@ function mvc_render_department_page($post_or_slug = null) {
                                         </a>
                                     <?php endif; ?>
 
-                                    <?php $cv_url = get_post_meta($f_id, 'cv_pdf', true) ?: get_post_meta($f_id, 'faculty_cv', true); ?>
+                                    <?php $cv_url = mvc_get_faculty_cv_url($f_id); ?>
                                     <a href="<?php echo esc_url(get_permalink($f_id)); ?>" class="mvc-scholar-cv-btn" style="display:inline-flex; align-items:center; justify-content:center; gap:6px; width:100%; padding:7px 12px; margin-top:8px; font-size:12px; font-weight:700; color:var(--mvc-navy-royal); background:#F8FAFC; border:1px solid #CBD5E1; border-radius:6px; text-decoration:none;">
                                         View Faculty Profile &rarr;
                                     </a>

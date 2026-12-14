@@ -916,10 +916,10 @@ function mvc_register_free_acf_fields() {
         ),
     ));
 
-    // J. Faculty Tenure & Nature (CPT: 'faculty')
+    // J. Faculty Profile Details (CPT: 'faculty')
     acf_add_local_field_group(array(
         'key'    => 'group_mvc_faculty_tenure',
-        'title'  => 'Faculty Cadre & Employment Classification',
+        'title'  => 'Faculty Profile Details',
         'fields' => array(
             array(
                 'key'           => 'field_mvc_faculty_nature',
@@ -935,6 +935,16 @@ function mvc_register_free_acf_fields() {
                 'allow_null'    => 0,
                 'ui'            => 1,
                 'instructions'  => 'Select faculty employment classification (Permanent / Guest Faculty / Contractual)',
+            ),
+            array(
+                'key'           => 'field_mvc_faculty_cv_pdf',
+                'label'         => 'Faculty CV (PDF)',
+                'name'          => 'cv_pdf',
+                'type'          => 'file',
+                'return_format' => 'url',
+                'library'       => 'all',
+                'mime_types'    => 'pdf',
+                'instructions'  => 'Upload the faculty member’s official CV as a PDF. The public CV button appears after a file is added.',
             ),
         ),
         'location' => array(

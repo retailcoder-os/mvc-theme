@@ -552,6 +552,37 @@ function mvc_is_faculty_post_hod($faculty_id, $dept_term_id = 0) {
     return false;
 }
 
+function mvc_get_faculty_cv_url($faculty_id) {
+    $faculty_id = (int) $faculty_id;
+    if ($faculty_id <= 0) {
+        return '';
+    }
+
+    $values = array();
+    if (function_exists('get_field')) {
+        $values[] = get_field('cv_pdf', $faculty_id);
+        $values[] = get_field('faculty_cv', $faculty_id);
+    }
+    $values[] = get_post_meta($faculty_id, 'cv_pdf', true);
+    $values[] = get_post_meta($faculty_id, 'faculty_cv', true);
+
+    foreach ($values as $value) {
+        if (is_array($value)) {
+            $value = !empty($value['url'])
+                ? $value['url']
+                : (!empty($value['ID']) ? wp_get_attachment_url((int) $value['ID']) : '');
+        } elseif (is_numeric($value)) {
+            $value = wp_get_attachment_url((int) $value);
+        }
+
+        if (is_string($value) && trim($value) !== '') {
+            return esc_url_raw(trim($value));
+        }
+    }
+
+    return '';
+}
+
 /**
  * Resolve complete HOD details for any department (Faculty CPT + WP User fallback).
  *

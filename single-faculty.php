@@ -407,21 +407,7 @@ get_header();
                     ? mvc_is_faculty_post_hod($profile_id)
                     : (bool) $read_profile_value(array('is_department_head'));
 
-                $cv_value = $read_profile_value(array('cv_pdf', 'faculty_cv'));
-                if ($cv_value === '') {
-                    $cv_value = get_post_meta($profile_id, 'cv_pdf', true);
-                    if (empty($cv_value)) {
-                        $cv_value = get_post_meta($profile_id, 'faculty_cv', true);
-                    }
-                }
-                if (is_array($cv_value)) {
-                    $cv_value = !empty($cv_value['url'])
-                        ? $cv_value['url']
-                        : (!empty($cv_value['ID']) ? wp_get_attachment_url((int) $cv_value['ID']) : '');
-                } elseif (is_numeric($cv_value)) {
-                    $cv_value = wp_get_attachment_url((int) $cv_value);
-                }
-                $cv_url = is_string($cv_value) ? trim($cv_value) : '';
+                $cv_url = mvc_get_faculty_cv_url($profile_id);
 
                 $college_phone_value = function_exists('mvc_get_global_setting')
                     ? mvc_get_global_setting('contact_phone')
@@ -486,7 +472,7 @@ get_header();
                                             <a class="mvc-profile-action" href="<?php echo esc_url($faculty_phone_href); ?>" itemprop="telephone">Call <?php echo esc_html($phone); ?></a>
                                         <?php endif; ?>
                                         <?php if ($cv_url !== '') : ?>
-                                            <a class="mvc-profile-action" href="<?php echo esc_url($cv_url); ?>" target="_blank" rel="noopener">View CV</a>
+                                            <a class="mvc-profile-action" href="<?php echo esc_url($cv_url); ?>" target="_blank" rel="noopener">Download CV (PDF)</a>
                                         <?php endif; ?>
                                     </div>
                                     <?php if ($email !== '') : ?>

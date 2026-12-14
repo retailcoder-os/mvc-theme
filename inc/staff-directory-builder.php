@@ -1401,7 +1401,7 @@ function mvc_render_teaching_staff_page() {
                                     <span><?php echo esc_html($f_email); ?></span>
                                 </a>
                             <?php endif; ?>
-                            <?php $cv_url = get_post_meta($f_id, 'cv_pdf', true) ?: get_post_meta($f_id, 'faculty_cv', true); ?>
+                            <?php $cv_url = mvc_get_faculty_cv_url($f_id); ?>
                             <a href="<?php echo esc_url(get_permalink($f_id)); ?>" class="mvc-btn-scholar-cv" style="display:inline-flex; align-items:center; justify-content:center; gap:6px; padding:6px 12px; font-size:12px; font-weight:700; color:var(--mvc-navy); background:#F8FAFC; border:1px solid #CBD5E1; border-radius:6px; text-decoration:none; margin-bottom:4px;">
                                 <span>View Faculty Profile &rarr;</span>
                             </a>
@@ -1511,7 +1511,7 @@ function mvc_render_teaching_staff_page() {
                                             <a href="<?php echo esc_url($dept_url); ?>" style="display:inline-flex; align-items:center; gap:5px; background:#FAF9F6; border:1px solid #CBD5E1; padding:5px 10px; border-radius:6px; color:#002147; font-weight:700; font-size:12px; text-decoration:none;">
                                                 <span>Department &rarr;</span>
                                             </a>
-                                            <?php $t_cv = get_post_meta($f_id, 'cv_pdf', true) ?: get_post_meta($f_id, 'faculty_cv', true); ?>
+                                            <?php $t_cv = mvc_get_faculty_cv_url($f_id); ?>
                                             <a href="<?php echo esc_url(get_permalink($f_id)); ?>" style="display:inline-flex; align-items:center; gap:4px; background:#F1F5F9; border:1px solid #CBD5E1; padding:4px 8px; border-radius:4px; color:#475569; font-weight:600; font-size:11px; text-decoration:none;">
                                                 <span>View Profile</span>
                                             </a>

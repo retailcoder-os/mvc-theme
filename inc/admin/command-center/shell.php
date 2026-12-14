@@ -2015,6 +2015,7 @@ if (function_exists('mvc_render_command_center_preloader')) {
                                         $f_thumb = get_the_post_thumbnail_url($f_id, 'thumbnail');
                                         $monogram = function_exists('mvc_get_faculty_monogram') ? mvc_get_faculty_monogram($fac_item->post_title) : 'DR';
                                         $edit_fac_url = admin_url('post.php?post=' . $f_id . '&action=edit');
+                                        $faculty_cv_url = mvc_get_faculty_cv_url($f_id);
                                     ?>
                                         <div class="mvc-hod-roster-row" style="display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 12px 14px; border: 1px solid var(--mvc-border); border-radius: 8px; background: var(--mvc-bg-subtle, #F8FAFC); transition: 0.2s;">
                                             <div style="display: flex; align-items: center; gap: 12px;">
@@ -2035,10 +2036,13 @@ if (function_exists('mvc_render_command_center_preloader')) {
                                                     <div style="font-size: 12px; color: var(--mvc-text-muted); margin-top: 1px;">
                                                         <?php echo esc_html($desig); ?> • <span style="color: var(--mvc-navy); font-weight: 600;"><?php echo esc_html($qual); ?></span>
                                                     </div>
+                                                    <div style="font-size: 11px; color: var(--mvc-text-muted); margin-top: 3px;">
+                                                        CV: <?php echo $faculty_cv_url !== '' ? 'Uploaded' : 'Not added'; ?>
+                                                    </div>
                                                 </div>
                                             </div>
                                             <a href="<?php echo esc_url($edit_fac_url); ?>" class="mvc-btn mvc-btn-outline" style="font-size: 11.5px; padding: 5px 10px; border-radius: 5px; text-decoration: none; font-weight: 600; flex-shrink: 0;">
-                                                ✏️ Edit
+                                                Edit profile &amp; CV
                                             </a>
                                         </div>
                                     <?php endforeach; ?>
