@@ -202,16 +202,11 @@ get_header();
                 font-weight: 700;
             }
             .mvc-profile-main {
-                display: grid;
-                grid-template-columns: minmax(0, 1fr) 330px;
+                display: flex;
+                flex-direction: column;
                 gap: 24px;
-                align-items: start;
                 padding-top: 30px;
                 padding-bottom: 64px;
-            }
-            .mvc-profile-main.is-compact {
-                grid-template-columns: minmax(0, 780px);
-                justify-content: center;
             }
             .mvc-profile-card {
                 padding: clamp(22px, 3vw, 34px);
@@ -221,7 +216,7 @@ get_header();
                 box-shadow: 0 12px 34px rgba(8, 40, 70, .06);
             }
             .mvc-profile-card + .mvc-profile-card {
-                margin-top: 18px;
+                margin-top: 0;
             }
             .mvc-profile-card h2 {
                 margin: 0 0 18px;
@@ -243,16 +238,17 @@ get_header();
             }
             .mvc-profile-details {
                 display: grid;
-                gap: 16px;
+                grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+                gap: 12px;
                 margin: 0;
             }
             .mvc-profile-detail {
-                padding-bottom: 14px;
-                border-bottom: 1px solid #edf1f5;
-            }
-            .mvc-profile-detail:last-child {
-                padding-bottom: 0;
-                border-bottom: 0;
+                min-width: 0;
+                padding: 16px;
+                background: #f7f9fc;
+                border: 1px solid #e7edf3;
+                border-left: 3px solid var(--mvc-profile-gold);
+                border-radius: 10px;
             }
             .mvc-profile-detail dt {
                 margin: 0 0 5px;
@@ -277,6 +273,28 @@ get_header();
             .mvc-profile-detail a:hover,
             .mvc-profile-detail a:focus-visible {
                 text-decoration: underline;
+            }
+            .mvc-profile-department-links {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 8px;
+            }
+            .mvc-profile-department-link {
+                display: inline-flex;
+                align-items: center;
+                padding: 7px 10px;
+                color: var(--mvc-profile-navy) !important;
+                background: #fff4cf;
+                border: 1px solid #f0df9e;
+                border-radius: 999px;
+                font-size: 13px;
+                font-weight: 750;
+                line-height: 1.3;
+            }
+            .mvc-profile-department-link:hover,
+            .mvc-profile-department-link:focus-visible {
+                background: #ffebaa;
+                text-decoration: none !important;
             }
             .mvc-profile-empty {
                 color: var(--mvc-profile-muted);
@@ -320,10 +338,12 @@ get_header();
                     margin-top: 18px;
                 }
                 .mvc-profile-main {
-                    grid-template-columns: 1fr;
                     gap: 16px;
                     padding-top: 18px;
                     padding-bottom: 42px;
+                }
+                .mvc-profile-details {
+                    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
                 }
             }
             @media (max-width: 430px) {
@@ -458,9 +478,6 @@ get_header();
                                     <?php if ($nature_label !== '') : ?>
                                         <span class="mvc-profile-badge"><?php echo esc_html($nature_label); ?></span>
                                     <?php endif; ?>
-                                    <?php foreach ($department_terms as $department_term) : ?>
-                                        <span class="mvc-profile-badge"><?php echo esc_html($department_term->name); ?></span>
-                                    <?php endforeach; ?>
                                 </div>
 
                                 <?php if ($email !== '' || $phone !== '' || $cv_url !== '') : ?>
@@ -488,34 +505,17 @@ get_header();
                     </div>
                 </header>
 
-                <div class="mvc-profile-main<?php echo (!$has_bio && empty($department_terms)) ? ' is-compact' : ''; ?>">
-                    <?php if ($has_bio || !empty($department_terms)) : ?>
-                    <div>
-                        <?php if ($has_bio) : ?>
-                            <section class="mvc-profile-card" aria-labelledby="mvc-profile-about-title">
-                                <h2 id="mvc-profile-about-title">About</h2>
-                                <div class="mvc-profile-bio" itemprop="description"><?php the_content(); ?></div>
-                            </section>
-                        <?php endif; ?>
-
-                        <?php if (!empty($department_terms)) : ?>
-                            <section class="mvc-profile-card" aria-labelledby="mvc-profile-departments-title">
-                                <h2 id="mvc-profile-departments-title">Department</h2>
-                                <div class="mvc-profile-badges">
-                                    <?php foreach ($department_terms as $department_term) : ?>
-                                        <a class="mvc-profile-action mvc-profile-action-primary" href="<?php echo esc_url(home_url('/department-details/' . $department_term->slug . '/')); ?>">
-                                            <?php echo esc_html($department_term->name); ?> department
-                                        </a>
-                                    <?php endforeach; ?>
-                                </div>
-                            </section>
-                        <?php endif; ?>
-                    </div>
+                <div class="mvc-profile-main">
+                    <?php if ($has_bio) : ?>
+                        <section class="mvc-profile-card" aria-labelledby="mvc-profile-about-title">
+                            <h2 id="mvc-profile-about-title">About</h2>
+                            <div class="mvc-profile-bio" itemprop="description"><?php the_content(); ?></div>
+                        </section>
                     <?php endif; ?>
 
-                    <aside class="mvc-profile-card" aria-labelledby="mvc-profile-details-title">
-                        <h2 id="mvc-profile-details-title">Profile details</h2>
-                        <?php if ($designation !== '' || $qualification !== '' || !empty($department_terms) || $email !== '' || $phone !== '') : ?>
+                    <section class="mvc-profile-card" aria-labelledby="mvc-profile-details-title">
+                        <h2 id="mvc-profile-details-title">Academic &amp; contact details</h2>
+                        <?php if ($qualification !== '' || !empty($department_terms) || $email !== '' || $phone !== '') : ?>
                             <dl class="mvc-profile-details">
                                 <?php if ($qualification !== '') : ?>
                                     <div class="mvc-profile-detail">
@@ -523,19 +523,14 @@ get_header();
                                         <dd><?php echo esc_html($qualification); ?></dd>
                                     </div>
                                 <?php endif; ?>
-                                <?php if ($designation !== '') : ?>
-                                    <div class="mvc-profile-detail">
-                                        <dt>Designation</dt>
-                                        <dd><?php echo esc_html($designation); ?></dd>
-                                    </div>
-                                <?php endif; ?>
-                                <?php if ($department_terms) : ?>
+                                <?php if (!empty($department_terms)) : ?>
                                     <div class="mvc-profile-detail">
                                         <dt>Department</dt>
-                                        <dd>
-                                            <?php foreach ($department_terms as $index => $department_term) : ?>
-                                                <?php if ($index > 0) : ?>, <?php endif; ?>
-                                                <a href="<?php echo esc_url(home_url('/department-details/' . $department_term->slug . '/')); ?>"><?php echo esc_html($department_term->name); ?></a>
+                                        <dd class="mvc-profile-department-links">
+                                            <?php foreach ($department_terms as $department_term) : ?>
+                                                <a class="mvc-profile-department-link" href="<?php echo esc_url(home_url('/department-details/' . $department_term->slug . '/')); ?>">
+                                                    <?php echo esc_html($department_term->name); ?>
+                                                </a>
                                             <?php endforeach; ?>
                                         </dd>
                                     </div>
@@ -556,7 +551,7 @@ get_header();
                         <?php else : ?>
                             <p class="mvc-profile-empty">Additional profile details have not been published yet.</p>
                         <?php endif; ?>
-                    </aside>
+                    </section>
                 </div>
             <?php endwhile; ?>
         </div>
