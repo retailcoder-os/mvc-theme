@@ -127,6 +127,7 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
 
 				<!-- Right: Direct Access Utilities Suite & Golden Portal Login -->
 				<div class="mvc-utility">
+					<div class="mvc-top-translate gtranslate_wrapper" role="group" aria-label="Choose site language"></div>
 					<ul class="mvc-utility-links" aria-label="Utility Quick Links">
 						
 						<li>
@@ -211,6 +212,55 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
 				</div>
 			</div>
 		</div>
+
+		<div class="mvc-translation-notice" id="mvcTranslationNotice" role="note" aria-live="polite" hidden>
+			<div class="mvc-container mvc-translation-notice-inner">
+				<span>
+					Automatic translation may contain errors. Please use the English version as the primary reference.
+					For urgent matters, call the college helpline<?php if ($mvc_hdr_phone !== '') : ?>:
+						<a href="<?php echo esc_url($mvc_hdr_phone_href); ?>"><?php echo esc_html($mvc_hdr_phone); ?></a>
+					<?php endif; ?>.
+				</span>
+			</div>
+		</div>
+
+		<script>
+			(function () {
+				var notice = document.getElementById('mvcTranslationNotice');
+				if (!notice) {
+					return;
+				}
+
+				function languageCode(value) {
+					var languages = String(value || '').toLowerCase().replace(/%2f/gi, '/').replace(/%7c/gi, '|').split(/[|/]/);
+					return languages.length ? languages[languages.length - 1] : 'en';
+				}
+
+				function currentLanguage() {
+					var selector = document.querySelector('.gtranslate_wrapper select, .gtranslate_wrapper .gt_selector');
+					if (selector && selector.value) {
+						return languageCode(selector.value);
+					}
+
+					var cookie = document.cookie.match(/(?:^|;\s*)googtrans=([^;]+)/);
+					return cookie ? languageCode(cookie[1]) : 'en';
+				}
+
+				function updateNotice() {
+					notice.hidden = currentLanguage() === 'en';
+				}
+
+				function scheduleUpdate(event) {
+					if (event.target.closest && event.target.closest('.gtranslate_wrapper')) {
+						window.setTimeout(updateNotice, 500);
+					}
+				}
+
+				document.addEventListener('change', scheduleUpdate);
+				document.addEventListener('click', scheduleUpdate);
+				updateNotice();
+			})();
+		</script>
 
 		<!-- ==============================================================
 		     TIER 2: GRAND INSTITUTIONAL IDENTITY BAR (Official Crest & Badges)

@@ -163,6 +163,24 @@ body.admin-bar [id] {
     align-items: center;
     flex-shrink: 0;
 }
+.mvc-top-translate {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 28px;
+    max-width: 150px;
+    margin-right: 9px;
+    padding-left: 10px;
+    border-left: 1px solid rgba(255, 255, 255, 0.18);
+}
+.mvc-top-translate:empty {
+    display: none;
+}
+.mvc-top-translate .gt_float_switcher {
+    max-width: 150px;
+    border-radius: 4px;
+    box-shadow: none;
+}
 .mvc-utility-links {
     list-style: none;
     margin: 0;
@@ -248,6 +266,27 @@ body.admin-bar [id] {
 }
 .mvc-utility-login-btn:hover .mvc-login-arrow {
     transform: translateX(3px);
+}
+
+.mvc-translation-notice {
+    color: #18324a;
+    background: #fff8df;
+    border-bottom: 1px solid #ead58f;
+    font-size: 12px;
+    line-height: 1.55;
+}
+.mvc-translation-notice[hidden] {
+    display: none !important;
+}
+.mvc-translation-notice-inner {
+    padding-top: 7px;
+    padding-bottom: 7px;
+}
+.mvc-translation-notice a {
+    color: #082846;
+    font-weight: 800;
+    text-decoration: underline;
+    text-underline-offset: 2px;
 }
 
 /* Hide mobile actions on desktop */
@@ -1008,7 +1047,7 @@ body.admin-bar [id] {
     .mvc-desk-ticker-label,
     .mvc-desk-all-text,
     .mvc-hide-mobile,
-    .mvc-utility,
+    .mvc-utility-links,
     .mvc-affiliation-section,
     .mvc-nav-search {
         display: none !important;
@@ -1046,17 +1085,32 @@ body.admin-bar [id] {
     }
     .mvc-top-flex {
         min-height: 32px;
-        padding: 0 10px;
+        padding: 5px 10px;
         display: flex;
+        flex-wrap: wrap;
         justify-content: space-between;
         align-items: center;
+        row-gap: 4px;
     }
     .mvc-top-contacts {
         display: flex;
         align-items: center;
         gap: 6px;
         min-width: 0;
-        flex: 1;
+        flex: 1 1 100%;
+        width: 100%;
+        order: 1;
+    }
+    .mvc-utility {
+        display: flex !important;
+        order: 2;
+        margin-left: 0;
+    }
+    .mvc-top-translate {
+        min-height: 26px;
+        margin-right: 0;
+        padding-left: 0;
+        border-left: 0;
     }
     .mvc-utility-call-btn,
     .mvc-utility-email-btn {
@@ -1110,6 +1164,7 @@ body.admin-bar [id] {
         gap: 6px;
         margin-left: auto;
         flex-shrink: 0;
+        order: 3;
     }
     .mvc-mob-top-login {
         background: linear-gradient(135deg, #D4AF37 0%, #B8860B 100%);
