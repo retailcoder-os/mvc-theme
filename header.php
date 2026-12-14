@@ -236,27 +236,34 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
 				}
 
 				function currentLanguage() {
-					var selector = document.querySelector('.mvc-mega-menu select.gt_selector, .mvc-mega-menu .gt_selector, .gtranslate_wrapper select, .gtranslate_wrapper .gt_selector');
-					if (selector && selector.value) {
-						return languageCode(selector.value);
-					}
-
 					var cookie = document.cookie.match(/(?:^|;\s*)googtrans=([^;]+)/);
 					return cookie ? languageCode(cookie[1]) : 'en';
 				}
 
-				function updateNotice() {
-					notice.hidden = currentLanguage() === 'en';
+				function updateNotice(language) {
+					var selectedLanguage = typeof language === 'string' ? languageCode(language) : currentLanguage();
+					notice.hidden = selectedLanguage === 'en';
 				}
 
-				function scheduleUpdate(event) {
-					if (event.target.closest && event.target.closest('.mvc-mega-menu, .gtranslate_wrapper')) {
-						window.setTimeout(updateNotice, 500);
+				function handleLanguageClick(event) {
+					if (!event.target.closest) {
+						return;
 					}
+
+					var switcher = event.target.closest('.menu-item-gtranslate');
+					if (!switcher) {
+						return;
+					}
+
+					var languageLink = event.target.closest('a[data-gt-lang]');
+					if (languageLink && switcher.contains(languageLink)) {
+						updateNotice(languageLink.getAttribute('data-gt-lang'));
+					}
+
+					window.setTimeout(updateNotice, 500);
 				}
 
-				document.addEventListener('change', scheduleUpdate);
-				document.addEventListener('click', scheduleUpdate);
+				document.addEventListener('click', handleLanguageClick, true);
 				updateNotice();
 			})();
 		</script>
