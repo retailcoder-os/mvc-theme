@@ -765,12 +765,25 @@ body.admin-bar [id] {
     background: #4A0000;
     color: #FFD54F;
 }
-.mvc-mega-menu select.gt_selector,
-.mvc-mega-menu .gtranslate_wrapper select {
+.mvc-nav-bar .mvc-mega-menu > li.menu-item-gtranslate {
+    display: flex;
+    align-items: center;
+    flex: 0 0 auto;
+}
+.mvc-nav-bar .mvc-mega-menu > li.menu-item-gtranslate > [id^="gtranslate_menu_wrapper_"] {
+    position: static !important;
+    display: flex !important;
+    align-items: center;
+    margin: 0 7px;
+    white-space: normal !important;
+}
+.mvc-nav-bar .menu-item-gtranslate select,
+.mvc-nav-bar .menu-item-gtranslate .gt_selector,
+.mvc-nav-bar .menu-item-gtranslate .gtranslate_wrapper select {
     width: 150px !important;
     max-width: 100% !important;
     height: 38px !important;
-    margin: 0 7px;
+    margin: 0;
     padding: 0 9px !important;
     color: #FFFFFF !important;
     background-color: rgba(255, 255, 255, 0.08) !important;
@@ -782,28 +795,27 @@ body.admin-bar [id] {
     font-weight: 600 !important;
     cursor: pointer;
 }
-.mvc-mega-menu select.gt_selector:focus,
-.mvc-mega-menu .gtranslate_wrapper select:focus {
+.mvc-nav-bar .menu-item-gtranslate select:focus,
+.mvc-nav-bar .menu-item-gtranslate .gt_selector:focus {
     border-color: #D4AF37 !important;
     outline: 2px solid rgba(212, 175, 55, 0.35);
     outline-offset: 1px;
 }
-.mvc-mega-menu select.gt_selector option,
-.mvc-mega-menu .gtranslate_wrapper select option {
+.mvc-nav-bar .menu-item-gtranslate select option {
     color: #1F2937;
     background: #FFFFFF;
 }
-.mvc-mega-menu .gt_float_switcher {
+.mvc-nav-bar .menu-item-gtranslate .gt_float_switcher {
     width: 150px !important;
     max-width: 100% !important;
-    margin: 0 7px;
+    margin: 0;
     border: 1px solid rgba(255, 255, 255, 0.3) !important;
     border-radius: 4px !important;
     background: rgba(255, 255, 255, 0.08) !important;
     box-shadow: none !important;
 }
-.mvc-mega-menu .gt_float_switcher .gt-selected,
-.mvc-mega-menu .gt_float_switcher .gt-selected .gt-current-lang {
+.mvc-nav-bar .menu-item-gtranslate .gt_float_switcher .gt-selected,
+.mvc-nav-bar .menu-item-gtranslate .gt_float_switcher .gt-selected .gt-current-lang {
     color: #FFFFFF !important;
     background: transparent !important;
 }
@@ -1732,19 +1744,19 @@ body.admin-bar [id] {
         white-space: normal;
         border-bottom: none !important;
     }
-    .mvc-mega-menu .gtranslate_wrapper {
+    .mvc-nav-bar .mvc-mega-menu > li.menu-item-gtranslate > [id^="gtranslate_menu_wrapper_"] {
         display: flex;
-        align-items: center;
         width: 100%;
         padding: 8px 18px;
     }
-    .mvc-mega-menu select.gt_selector,
-    .mvc-mega-menu .gtranslate_wrapper select {
+    .mvc-nav-bar .menu-item-gtranslate select,
+    .mvc-nav-bar .menu-item-gtranslate .gt_selector,
+    .mvc-nav-bar .menu-item-gtranslate .gtranslate_wrapper select {
         width: 100% !important;
         max-width: 220px !important;
         margin: 0;
     }
-    .mvc-mega-menu .gt_float_switcher {
+    .mvc-nav-bar .menu-item-gtranslate .gt_float_switcher {
         width: 100% !important;
         max-width: 220px !important;
         margin: 0;
