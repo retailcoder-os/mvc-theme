@@ -2552,7 +2552,7 @@ function mvc_render_master_plan_page() {
             <?php
             $master_pdf = get_post_meta($post_id, 'master_plan_pdf', true);
             if (empty($master_pdf)) {
-                $master_pdf = home_url('/wp-content/uploads/live_imported/docs/Master_Plan_MV_College.pdf');
+                $master_pdf = 'https://mvcollegebuxar.ac.in/wp-content/uploads/2026/12/New-Doc-12-14-2026-12.25.pdf';
             }
             ?>
             <div class="mvc-pdf-document-card" style="background:#ffffff; border:1px solid #E2E8F0; border-radius:14px; padding:24px 28px; box-shadow:0 4px 16px rgba(0,33,71,0.06); margin-bottom:30px;">
