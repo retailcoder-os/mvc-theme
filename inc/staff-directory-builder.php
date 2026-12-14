@@ -1909,7 +1909,7 @@ function mvc_render_non_teaching_staff_page() {
                 </div>
 
                 <!-- Cadre Filter Pills Track with < > Scroll Buttons -->
-                <div class="mvc-pills-nav-wrapper">
+                <!-- <div class="mvc-pills-nav-wrapper">
                     <button type="button" class="mvc-nav-arrow-btn mvc-nav-arrow-prev is-disabled" id="mvcStaffArrowPrev" onclick="mvcStaffPillScroll(-1)" aria-label="Scroll Cadres Left" title="Scroll left">
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg>
                     </button>
@@ -1932,7 +1932,7 @@ function mvc_render_non_teaching_staff_page() {
                     <button type="button" class="mvc-nav-arrow-btn mvc-nav-arrow-next" id="mvcStaffArrowNext" onclick="mvcStaffPillScroll(1)" aria-label="Scroll Cadres Right" title="Scroll right">
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
                     </button>
-                </div>
+                </div> -->
             </div>
         </section>
 
@@ -1943,7 +1943,7 @@ function mvc_render_non_teaching_staff_page() {
             <!-- Counter & Status Row -->
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px; font-size:14px; color:#64748B;">
                 <div>Showing <strong id="mvcVisibleStaffCount" style="color:#800000;"><?php echo esc_html($total_staff); ?></strong> Administrative &amp; Support Personnel</div>
-                <div style="font-size:12.5px;">💡 <em>Sorted by Institutional Cadre &amp; Seniority</em></div>
+                <!-- <div style="font-size:12.5px;">💡 <em>Sorted by Institutional Cadre &amp; Seniority</em></div> -->
             </div>
 
             <!-- VIEW 1: STAFF CARDS GRID -->
@@ -1971,14 +1971,14 @@ function mvc_render_non_teaching_staff_page() {
                 ?>
                     <article class="mvc-staff-card" data-cadre="<?php echo esc_attr($s_cadre); ?>" data-nature="<?php echo esc_attr($s_nature); ?>" data-search="<?php echo esc_attr($search_meta); ?>" itemscope itemtype="https://schema.org/Person">
                         <!-- Cadre & Nature Badges -->
-                        <div style="display:flex; gap:6px; justify-content:center; align-items:center; flex-wrap:wrap; margin-bottom:12px;">
+                        <!-- <div style="display:flex; gap:6px; justify-content:center; align-items:center; flex-wrap:wrap; margin-bottom:12px;">
                             <span class="mvc-cadre-tag <?php echo esc_attr($s_cadre); ?>" style="margin-bottom:0;">
                                 <?php echo esc_html($cadre_lbl); ?>
                             </span>
                             <span class="mvc-nature-badge <?php echo esc_attr($s_nature); ?>" style="margin:0;">
                                 <?php echo esc_html($nature_lbl); ?>
                             </span>
-                        </div>
+                        </div> -->
 
                         <!-- Avatar -->
                         <div class="mvc-staff-avatar-shell">
@@ -1993,19 +1993,19 @@ function mvc_render_non_teaching_staff_page() {
                         <h3 class="mvc-staff-name" itemprop="name"><?php echo esc_html($s_name); ?></h3>
                         <div class="mvc-staff-desig" itemprop="jobTitle"><?php echo esc_html($s_desig); ?></div>
                         
-                        <div>
+                        <!-- <div>
                             <span class="mvc-staff-wing-tag"><?php echo esc_html($s_wing); ?></span>
                         </div>
 
-                        <div class="mvc-staff-qual-txt"><?php echo esc_html($s_qual); ?></div>
+                        <div class="mvc-staff-qual-txt"><?php echo esc_html($s_qual); ?></div> -->
 
                         <!-- Actions -->
-                        <div class="mvc-staff-actions">
+                        <!-- <div class="mvc-staff-actions">
                             <span class="mvc-btn-staff-mail">
                                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
                                 <span>Official Office Extension</span>
                             </span>
-                        </div>
+                        </div> -->
                     </article>
                 <?php endforeach; ?>
             </div>
@@ -2021,9 +2021,9 @@ function mvc_render_non_teaching_staff_page() {
                                 <th>Personnel Name</th>
                                 <th>Designation &amp; Post</th>
                                 <th>Tenure Cadre</th>
-                                <th>Administrative Wing</th>
+                                <!-- <th>Administrative Wing</th>
                                 <th>Cadre Classification</th>
-                                <th>Qualification</th>
+                                <th>Qualification</th> -->
                             </tr>
                         </thead>
                         <tbody>
@@ -2072,13 +2072,13 @@ function mvc_render_non_teaching_staff_page() {
                                             <?php echo esc_html($nature_lbl); ?>
                                         </span>
                                     </td>
-                                    <td class="mvc-td-wing" data-label="Administrative Wing" style="color:#334155; font-size:13px; font-weight:600;"><?php echo esc_html($s_wing); ?></td>
+                                    <!-- <td class="mvc-td-wing" data-label="Administrative Wing" style="color:#334155; font-size:13px; font-weight:600;"><?php echo esc_html($s_wing); ?></td>
                                     <td class="mvc-td-cadre" data-label="Classification">
                                         <span class="mvc-cadre-tag <?php echo esc_attr($s_cadre); ?>" style="margin:0;">
                                             <?php echo esc_html($cadre_lbl); ?>
                                         </span>
-                                    </td>
-                                    <td class="mvc-td-qual" data-label="Qualification" style="color:#64748B; font-size:13px;"><?php echo esc_html($s_qual); ?></td>
+                                    </td> -->
+                                    <!-- <td class="mvc-td-qual" data-label="Qualification" style="color:#64748B; font-size:13px;"><?php echo esc_html($s_qual); ?></td> -->
                                 </tr>
                             <?php endforeach; ?>
                         </tbody>
