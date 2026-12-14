@@ -1502,18 +1502,15 @@ function mvc_render_department_page($post_or_slug = null) {
                                         </a>
                                     <?php endif; ?>
 
-                                    <?php 
-                                    $cv_url = get_post_meta($f_id, 'cv_pdf', true) ?: get_post_meta($f_id, 'faculty_cv', true);
-                                    if (empty($cv_url)) {
-                                        $cv_url = home_url('/research/');
-                                        $cv_lbl = '📄 Academic CV / Profile &rarr;';
-                                    } else {
-                                        $cv_lbl = '📄 Download CV (PDF) &rarr;';
-                                    }
-                                    ?>
-                                    <a href="<?php echo esc_url($cv_url); ?>" class="mvc-scholar-cv-btn" target="_blank" rel="noopener" style="display:inline-flex; align-items:center; justify-content:center; gap:6px; width:100%; padding:7px 12px; margin-top:8px; font-size:12px; font-weight:700; color:var(--mvc-navy-royal); background:#F8FAFC; border:1px solid #CBD5E1; border-radius:6px; text-decoration:none;">
-                                        <?php echo esc_html($cv_lbl); ?>
+                                    <?php $cv_url = get_post_meta($f_id, 'cv_pdf', true) ?: get_post_meta($f_id, 'faculty_cv', true); ?>
+                                    <a href="<?php echo esc_url(get_permalink($f_id)); ?>" class="mvc-scholar-cv-btn" style="display:inline-flex; align-items:center; justify-content:center; gap:6px; width:100%; padding:7px 12px; margin-top:8px; font-size:12px; font-weight:700; color:var(--mvc-navy-royal); background:#F8FAFC; border:1px solid #CBD5E1; border-radius:6px; text-decoration:none;">
+                                        View Faculty Profile &rarr;
                                     </a>
+                                    <?php if (!empty($cv_url)) : ?>
+                                        <a href="<?php echo esc_url($cv_url); ?>" class="mvc-scholar-cv-btn" target="_blank" rel="noopener" style="display:inline-flex; align-items:center; justify-content:center; gap:6px; width:100%; padding:7px 12px; margin-top:8px; font-size:12px; font-weight:700; color:var(--mvc-navy-royal); background:#F8FAFC; border:1px solid #CBD5E1; border-radius:6px; text-decoration:none;">
+                                            Download CV (PDF) &rarr;
+                                        </a>
+                                    <?php endif; ?>
                                 </article>
                             <?php endforeach; ?>
                         </div>

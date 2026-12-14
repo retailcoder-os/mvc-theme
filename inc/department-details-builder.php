@@ -1302,9 +1302,13 @@ function mvc_render_department_details_page() {
                                 'name'     => $hod_post->post_title,
                                 'photo'    => get_the_post_thumbnail_url($hod_post->ID, 'thumbnail') ?: '',
                                 'monogram' => mvc_get_faculty_monogram($hod_post->post_title),
+                                'profile_url' => get_permalink($hod_post->ID),
                             );
                         } elseif (function_exists('mvc_get_department_hod_data')) {
                             $hod_info = mvc_get_department_hod_data($d_id, $match_slug ?: $d_slug);
+                            if (!empty($hod_info['faculty_id'])) {
+                                $hod_info['profile_url'] = get_permalink((int) $hod_info['faculty_id']);
+                            }
                         }
 
                         $faculty_list = isset($dept_faculty_map[$match_slug]) ? $dept_faculty_map[$match_slug] : (isset($dept_faculty_map[$d_slug]) ? $dept_faculty_map[$d_slug] : array());
@@ -1353,7 +1357,13 @@ function mvc_render_department_details_page() {
                                         </div>
                                         <div class="mvc-hub-hod-info">
                                             <span class="mvc-hub-hod-role">👑 Head of Department</span>
-                                            <span class="mvc-hub-hod-name"><?php echo esc_html($hod_info['name']); ?></span>
+                                            <?php if (!empty($hod_info['profile_url'])) : ?>
+                                                <a href="<?php echo esc_url($hod_info['profile_url']); ?>" class="mvc-hub-hod-name" style="color:inherit; text-decoration:underline; text-decoration-color:rgba(8,40,70,.25); text-underline-offset:3px;">
+                                                    <?php echo esc_html($hod_info['name']); ?>
+                                                </a>
+                                            <?php else : ?>
+                                                <span class="mvc-hub-hod-name"><?php echo esc_html($hod_info['name']); ?></span>
+                                            <?php endif; ?>
                                         </div>
                                     </div>
                                 <?php endif; ?>

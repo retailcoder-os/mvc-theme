@@ -1401,18 +1401,15 @@ function mvc_render_teaching_staff_page() {
                                     <span><?php echo esc_html($f_email); ?></span>
                                 </a>
                             <?php endif; ?>
-                            <?php 
-                            $cv_url = get_post_meta($f_id, 'cv_pdf', true) ?: get_post_meta($f_id, 'faculty_cv', true);
-                            if (empty($cv_url)) {
-                                $cv_url = home_url('/research/');
-                                $cv_lbl = '📄 Academic CV / Profile &rarr;';
-                            } else {
-                                $cv_lbl = '📄 Download CV (PDF) &rarr;';
-                            }
-                            ?>
-                            <a href="<?php echo esc_url($cv_url); ?>" class="mvc-btn-scholar-cv" target="_blank" rel="noopener" style="display:inline-flex; align-items:center; justify-content:center; gap:6px; padding:6px 12px; font-size:12px; font-weight:700; color:var(--mvc-navy); background:#F8FAFC; border:1px solid #CBD5E1; border-radius:6px; text-decoration:none; margin-bottom:4px;">
-                                <span><?php echo esc_html($cv_lbl); ?></span>
+                            <?php $cv_url = get_post_meta($f_id, 'cv_pdf', true) ?: get_post_meta($f_id, 'faculty_cv', true); ?>
+                            <a href="<?php echo esc_url(get_permalink($f_id)); ?>" class="mvc-btn-scholar-cv" style="display:inline-flex; align-items:center; justify-content:center; gap:6px; padding:6px 12px; font-size:12px; font-weight:700; color:var(--mvc-navy); background:#F8FAFC; border:1px solid #CBD5E1; border-radius:6px; text-decoration:none; margin-bottom:4px;">
+                                <span>View Faculty Profile &rarr;</span>
                             </a>
+                            <?php if (!empty($cv_url)) : ?>
+                                <a href="<?php echo esc_url($cv_url); ?>" class="mvc-btn-scholar-cv" target="_blank" rel="noopener" style="display:inline-flex; align-items:center; justify-content:center; gap:6px; padding:6px 12px; font-size:12px; font-weight:700; color:var(--mvc-navy); background:#F8FAFC; border:1px solid #CBD5E1; border-radius:6px; text-decoration:none; margin-bottom:4px;">
+                                    <span>Download CV (PDF)</span>
+                                </a>
+                            <?php endif; ?>
                             <a href="<?php echo esc_url($dept_url); ?>" class="mvc-btn-scholar-dept">
                                 <span>Department Portal &rarr;</span>
                             </a>
@@ -1514,13 +1511,15 @@ function mvc_render_teaching_staff_page() {
                                             <a href="<?php echo esc_url($dept_url); ?>" style="display:inline-flex; align-items:center; gap:5px; background:#FAF9F6; border:1px solid #CBD5E1; padding:5px 10px; border-radius:6px; color:#002147; font-weight:700; font-size:12px; text-decoration:none;">
                                                 <span>Department &rarr;</span>
                                             </a>
-                                            <?php 
-                                            $t_cv = get_post_meta($f_id, 'cv_pdf', true) ?: get_post_meta($f_id, 'faculty_cv', true);
-                                            $t_cv_url = !empty($t_cv) ? $t_cv : home_url('/research/');
-                                            ?>
-                                            <a href="<?php echo esc_url($t_cv_url); ?>" target="_blank" rel="noopener" style="display:inline-flex; align-items:center; gap:4px; background:#F1F5F9; border:1px solid #CBD5E1; padding:4px 8px; border-radius:4px; color:#475569; font-weight:600; font-size:11px; text-decoration:none;">
-                                                <span>📄 CV / Dossier</span>
+                                            <?php $t_cv = get_post_meta($f_id, 'cv_pdf', true) ?: get_post_meta($f_id, 'faculty_cv', true); ?>
+                                            <a href="<?php echo esc_url(get_permalink($f_id)); ?>" style="display:inline-flex; align-items:center; gap:4px; background:#F1F5F9; border:1px solid #CBD5E1; padding:4px 8px; border-radius:4px; color:#475569; font-weight:600; font-size:11px; text-decoration:none;">
+                                                <span>View Profile</span>
                                             </a>
+                                            <?php if (!empty($t_cv)) : ?>
+                                                <a href="<?php echo esc_url($t_cv); ?>" target="_blank" rel="noopener" style="display:inline-flex; align-items:center; gap:4px; background:#F1F5F9; border:1px solid #CBD5E1; padding:4px 8px; border-radius:4px; color:#475569; font-weight:600; font-size:11px; text-decoration:none;">
+                                                    <span>Download CV</span>
+                                                </a>
+                                            <?php endif; ?>
                                         </div>
                                     </td>
                                 </tr>

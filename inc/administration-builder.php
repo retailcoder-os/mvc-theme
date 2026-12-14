@@ -104,6 +104,7 @@ function mvc_render_our_administration_page($override_form_id = null) {
 
             $faculty_by_dept[$dept_name][] = [
                 'id'       => $fid,
+                'url'      => get_permalink($fid),
                 'name'     => get_the_title(),
                 'desig'    => $desig,
                 'qual'     => ($qual === 'NA' || empty($qual)) ? 'Post Graduate' : $qual,
@@ -1269,12 +1270,15 @@ function mvc_render_our_administration_page($override_form_id = null) {
                                         <?php if ($is_hod): ?>
                                             <span class="mvc-hod-badge">👑 Head of Department (HOD)</span>
                                         <?php endif; ?>
-                                        <h3 class="mvc-fac-name" title="<?php echo esc_attr($mem['name']); ?>"><?php echo esc_html($mem['name']); ?></h3>
+                                        <h3 class="mvc-fac-name" title="<?php echo esc_attr($mem['name']); ?>">
+                                            <a href="<?php echo esc_url($mem['url']); ?>" style="color:inherit; text-decoration:none;"><?php echo esc_html($mem['name']); ?></a>
+                                        </h3>
                                         <div class="mvc-fac-desig"><?php echo esc_html($mem['desig']); ?></div>
                                         <div class="mvc-fac-tags">
                                             <span class="mvc-fac-qual-pill"><?php echo esc_html($mem['qual']); ?></span>
                                             <span class="mvc-fac-nature-pill"><?php echo esc_html($mem['nature']); ?></span>
                                         </div>
+                                        <a href="<?php echo esc_url($mem['url']); ?>" style="display:inline-flex; margin-top:12px; color:#16517b; font-size:12px; font-weight:800; text-decoration:none;">View profile &rarr;</a>
                                     </div>
                                 </article>
                             <?php endforeach; ?>
@@ -1298,7 +1302,7 @@ function mvc_render_our_administration_page($override_form_id = null) {
                                             <td><?php echo $sr++; ?></td>
                                             <td>
                                                 <div style="font-weight: 800; color: var(--mvc-navy);">
-                                                    <?php echo esc_html($mem['name']); ?>
+                                                    <a href="<?php echo esc_url($mem['url']); ?>" style="color:inherit; text-decoration:none;"><?php echo esc_html($mem['name']); ?></a>
                                                     <?php if ($mem['is_hod']): ?>
                                                         <span class="mvc-hod-badge" style="margin-left: 6px;">HOD</span>
                                                     <?php endif; ?>
