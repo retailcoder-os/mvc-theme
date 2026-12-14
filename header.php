@@ -127,7 +127,6 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
 
 				<!-- Right: Direct Access Utilities Suite & Golden Portal Login -->
 				<div class="mvc-utility">
-					<div class="mvc-top-translate gtranslate_wrapper" role="group" aria-label="Choose site language"></div>
 					<ul class="mvc-utility-links" aria-label="Utility Quick Links">
 						
 						<li>
@@ -237,7 +236,7 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
 				}
 
 				function currentLanguage() {
-					var selector = document.querySelector('.gtranslate_wrapper select, .gtranslate_wrapper .gt_selector');
+					var selector = document.querySelector('.mvc-mega-menu select.gt_selector, .mvc-mega-menu .gt_selector, .gtranslate_wrapper select, .gtranslate_wrapper .gt_selector');
 					if (selector && selector.value) {
 						return languageCode(selector.value);
 					}
@@ -251,7 +250,7 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
 				}
 
 				function scheduleUpdate(event) {
-					if (event.target.closest && event.target.closest('.gtranslate_wrapper')) {
+					if (event.target.closest && event.target.closest('.mvc-mega-menu, .gtranslate_wrapper')) {
 						window.setTimeout(updateNotice, 500);
 					}
 				}
