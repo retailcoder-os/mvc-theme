@@ -777,14 +777,28 @@ body.admin-bar [id] {
     margin: 0 7px;
     white-space: normal !important;
 }
-.mvc-nav-bar .menu-item-gtranslate select,
-.mvc-nav-bar .menu-item-gtranslate .gt_selector,
-.mvc-nav-bar .menu-item-gtranslate .gtranslate_wrapper select {
+.mvc-nav-bar .menu-item-gtranslate .gt_switcher {
     width: 150px !important;
     max-width: 100% !important;
-    height: 38px !important;
     margin: 0;
-    padding: 0 9px !important;
+    overflow: visible !important;
+    font-family: inherit !important;
+    font-size: 13px !important;
+    line-height: 1.2 !important;
+}
+.mvc-nav-bar .menu-item-gtranslate .gt_switcher .gt_selected {
+    background: transparent !important;
+}
+.mvc-nav-bar .menu-item-gtranslate .gt_switcher .gt_selected a {
+    display: flex !important;
+    align-items: center;
+    gap: 6px;
+    width: 150px !important;
+    max-width: 100% !important;
+    min-height: 38px;
+    box-sizing: border-box !important;
+    margin: 0;
+    padding: 5px 28px 5px 8px !important;
     color: #FFFFFF !important;
     background-color: rgba(255, 255, 255, 0.08) !important;
     border: 1px solid rgba(255, 255, 255, 0.3) !important;
@@ -793,31 +807,22 @@ body.admin-bar [id] {
     font-family: inherit !important;
     font-size: 13px !important;
     font-weight: 600 !important;
-    cursor: pointer;
+    line-height: 1.2 !important;
 }
-.mvc-nav-bar .menu-item-gtranslate select:focus,
-.mvc-nav-bar .menu-item-gtranslate .gt_selector:focus {
-    border-color: #D4AF37 !important;
-    outline: 2px solid rgba(212, 175, 55, 0.35);
-    outline-offset: 1px;
+.mvc-nav-bar .menu-item-gtranslate .gt_switcher .gt_selected a:hover {
+    background: rgba(255, 255, 255, 0.14) !important;
 }
-.mvc-nav-bar .menu-item-gtranslate select option {
+.mvc-nav-bar .menu-item-gtranslate .gt_switcher .gt_option {
+    width: 148px !important;
+    border-color: rgba(255, 255, 255, 0.3) !important;
+    background: #FFFFFF !important;
+}
+.mvc-nav-bar .menu-item-gtranslate .gt_switcher .gt_option a {
     color: #1F2937;
-    background: #FFFFFF;
 }
-.mvc-nav-bar .menu-item-gtranslate .gt_float_switcher {
-    width: 150px !important;
-    max-width: 100% !important;
-    margin: 0;
-    border: 1px solid rgba(255, 255, 255, 0.3) !important;
-    border-radius: 4px !important;
-    background: rgba(255, 255, 255, 0.08) !important;
-    box-shadow: none !important;
-}
-.mvc-nav-bar .menu-item-gtranslate .gt_float_switcher .gt-selected,
-.mvc-nav-bar .menu-item-gtranslate .gt_float_switcher .gt-selected .gt-current-lang {
-    color: #FFFFFF !important;
-    background: transparent !important;
+.mvc-nav-bar .menu-item-gtranslate .gt_switcher .gt_option a:hover {
+    color: #7A0000 !important;
+    background: #F7E7B3 !important;
 }
 .mvc-mega-menu > li.current-menu-item > a,
 .mvc-mega-menu > li.current-page-ancestor > a {
@@ -1749,17 +1754,9 @@ body.admin-bar [id] {
         width: 100%;
         padding: 8px 18px;
     }
-    .mvc-nav-bar .menu-item-gtranslate select,
-    .mvc-nav-bar .menu-item-gtranslate .gt_selector,
-    .mvc-nav-bar .menu-item-gtranslate .gtranslate_wrapper select {
-        width: 100% !important;
-        max-width: 220px !important;
-        margin: 0;
-    }
-    .mvc-nav-bar .menu-item-gtranslate .gt_float_switcher {
-        width: 100% !important;
-        max-width: 220px !important;
-        margin: 0;
+    .mvc-nav-bar .menu-item-gtranslate .gt_switcher,
+    .mvc-nav-bar .menu-item-gtranslate .gt_switcher .gt_selected a {
+        width: 180px !important;
     }
     .mvc-mobile-arrow {
         display: flex;
