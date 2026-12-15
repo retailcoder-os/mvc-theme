@@ -74,7 +74,7 @@ if (defined('WP_CLI') && WP_CLI) {
                 ),
             );
 
-            // 15 departmental accounts
+            // Department-head demo accounts
             $departments = array(
                 'botany', 'business-management', 'chemistry', 'computer-applications',
                 'economics', 'english', 'hindi', 'history', 'mathematics',

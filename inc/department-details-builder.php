@@ -2,7 +2,7 @@
 /**
  * Master Academic Directory Builder (Universal 10/10 Standard)
  * Renders the /department-details/ portal with high-prestige Command Deck,
- * 4 Faculty Division Bento Cards, 15 Department Cards, and instant search.
+ * Configurable department-group cards, published department cards, and instant search.
  * 
  * 100% Dynamic — Zero Hardcoding — ACF Free Edition Compatible.
  */
@@ -62,61 +62,42 @@ function mvc_render_department_details_page() {
         }
     }
 
-    // Faculty Group Categories Definitions
+    $department_groups = mvc_get_department_group_index($departments);
+    $department_group_count = count($department_groups);
+    $group_icons = array(
+        'humanities'     => '📖',
+        'social-science' => '🌍',
+        'science'        => '🔬',
+        'vocational'     => '💻',
+    );
     $faculty_groups = array(
         'all' => array(
-            'label'    => 'All Disciplines',
-            'hi'       => 'समस्त संकाय',
-            'icon'     => '🏛️',
-            'count'    => $total_depts,
-            'desc'     => '15 Academic departments across Humanities, Social Sciences, Pure Sciences, and Applied Vocational streams.',
-            'url'      => home_url('/department-details/')
+            'label' => 'All Departments',
+            'hi'    => 'समस्त विभाग',
+            'icon'  => '🏛️',
+            'count' => $total_depts,
+            'desc'  => sprintf('Browse all %d published academic departments.', $total_depts),
+            'depts' => array(),
+            'url'   => home_url('/department-details/'),
         ),
-        'humanities' => array(
-            'label'    => 'Faculty of Humanities',
-            'hi'       => 'मानविकी संकाय',
-            'icon'     => '📖',
-            'count'    => 0,
-            'desc'     => 'Classical literature, linguistics, philosophical inquiry, aesthetics, and cultural heritage.',
-            'depts'    => array('P.G. Department of Hindi', 'English', 'Sanskrit', 'Philosophy'),
-            'url'      => home_url('/faculty-group/humanities/')
-        ),
-        'social-science' => array(
-            'label'    => 'Faculty of Social Sciences',
-            'hi'       => 'सामाजिक विज्ञान संकाय',
-            'icon'     => '🌍',
-            'count'    => 0,
-            'desc'     => 'Historical research, constitutional governance, behavioral psychology, and economic analysis.',
-            'depts'    => array('P.G. Department of History', 'P.G. Department of Political Science', 'P.G. Department of Psychology', 'Economics'),
-            'url'      => home_url('/faculty-group/social-science/')
-        ),
-        'science' => array(
-            'label'    => 'Faculty of Sciences',
-            'hi'       => 'विज्ञान संकाय',
-            'icon'     => '🔬',
-            'count'    => 0,
-            'desc'     => 'Empirical scientific inquiry, modern laboratories, mathematical modeling, and ecological studies.',
-            'depts'    => array('Physics', 'Chemistry', 'Mathematics', 'Botany', 'Zoology'),
-            'url'      => home_url('/faculty-group/science/')
-        ),
-        'vocational' => array(
-            'label'    => 'Vocational & Applied',
-            'hi'       => 'व्यावसायिक संकाय',
-            'icon'     => '💻',
-            'count'    => 0,
-            'desc'     => 'Industry-aligned professional degree programs in computational applications and management.',
-            'depts'    => array('Computer Applications (BCA)', 'Business Management (BBM)'),
-            'url'      => home_url('/faculty-group/vocational/')
-        )
     );
-
-    // Pre-calculate faculty group counts
-    foreach ($departments as $dept) {
-        $fg_terms = wp_get_object_terms($dept->ID, 'faculty-group');
-        $fg_slug = (!empty($fg_terms) && !is_wp_error($fg_terms)) ? $fg_terms[0]->slug : 'humanities';
-        if (isset($faculty_groups[$fg_slug])) {
-            $faculty_groups[$fg_slug]['count']++;
+    foreach ($department_groups as $group_slug => $group_data) {
+        $term = $group_data['term'];
+        $group_name = preg_replace('/\s+Departments?$/i', '', preg_replace('/^Faculty\s+of\s+/i', '', $term->name));
+        $group_description = trim($term->description);
+        if ($group_description === '') {
+            $group_description = sprintf('Departments grouped under %s.', $group_name);
         }
+
+        $faculty_groups[$group_slug] = array(
+            'label' => $group_name,
+            'hi'    => '',
+            'icon'  => $group_icons[$group_slug] ?? '🏛️',
+            'count' => $group_data['department_count'],
+            'desc'  => $group_description,
+            'depts' => $group_data['department_names'],
+            'url'   => $group_data['url'],
+        );
     }
 
     // Department Glyphs Dictionary
@@ -162,8 +143,12 @@ function mvc_render_department_details_page() {
                 '@type'         => 'CollectionPage',
                 '@id'           => home_url('/department-details/#webpage'),
                 'url'           => home_url('/department-details/'),
-                'name'          => 'Academic Disciplines & Faculty Groups • M.V. College, Buxar',
-                'description'   => 'Comprehensive directory of 15 academic departments and 4 faculties under NEP 2020 at M.V. College Buxar.',
+                'name'          => 'Academic Departments & Department Groups • M.V. College, Buxar',
+                'description'   => sprintf(
+                    'Directory of %d academic departments across %d department groups under NEP 2020 at M.V. College Buxar.',
+                    $total_depts,
+                    $department_group_count
+                ),
                 'isPartOf'      => array('@id' => home_url('/#institution')),
                 'hasPart'       => $schema_has_part
             ),
@@ -1095,7 +1080,7 @@ function mvc_render_department_details_page() {
                         </li>
                         <li class="mvc-sep">/</li>
                         <li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem" aria-current="page">
-                            <span itemprop="name">Academic Disciplines &amp; Faculty Groups</span>
+                            <span itemprop="name">Academic Departments &amp; Department Groups</span>
                             <meta itemprop="position" content="2" />
                         </li>
                     </ol>
@@ -1106,11 +1091,11 @@ function mvc_render_department_details_page() {
                         🏛️ Constituent College of VKSU Ara &bull; Charitravan, Buxar
                     </span>
                     <span class="mvc-hub-hindi-badge">
-                        शैक्षणिक संकाय एवं 15 विभाग (Under NEP 2020)
+                        <?php echo esc_html(sprintf('शैक्षणिक विभाग (%d) • NEP 2020', $total_depts)); ?>
                     </span>
                 </div>
 
-                <h1 class="mvc-hub-headline">Academic Disciplines &amp; Faculty Groups</h1>
+                <h1 class="mvc-hub-headline">Academic Departments &amp; Department Groups</h1>
 
                 <p class="mvc-hub-lead-text">
                     Maharshi Vishwamitra Mahavidyalaya offers undergraduate and postgraduate programs in Humanities, Social Sciences, Sciences, and vocational subjects. Courses follow NEP 2020 and the CBCS framework of Veer Kunwar Singh University (VKSU), Ara.
@@ -1122,14 +1107,14 @@ function mvc_render_department_details_page() {
                         <span class="mvc-hub-stat-glyph">🏛️</span>
                         <div>
                             <span class="mvc-hub-stat-label">Academic Departments</span>
-                            <span class="mvc-hub-stat-val"><?php echo esc_html($total_depts); ?> Disciplines</span>
+                            <span class="mvc-hub-stat-val"><?php echo esc_html($total_depts); ?> Departments</span>
                         </div>
                     </div>
                     <div class="mvc-hub-stat-item">
                         <span class="mvc-hub-stat-glyph">🎓</span>
                         <div>
-                            <span class="mvc-hub-stat-label">Faculties</span>
-                            <span class="mvc-hub-stat-val">4 Academic Divisions</span>
+                            <span class="mvc-hub-stat-label">Department Groups</span>
+                            <span class="mvc-hub-stat-val"><?php echo esc_html($department_group_count); ?> Department Groups</span>
                         </div>
                     </div>
                     <div class="mvc-hub-stat-item">
@@ -1161,14 +1146,14 @@ function mvc_render_department_details_page() {
                         <button type="button" 
                                 class="mvc-hub-nav-arrow" 
                                 id="mvcHubArrowPrev" 
-                                aria-label="Scroll faculties left"
+                                aria-label="Scroll department groups left"
                                 title="Scroll left">
                             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                                 <polyline points="15 18 9 12 15 6"></polyline>
                             </svg>
                         </button>
 
-                        <div class="mvc-hub-tabs-track" id="mvcHubTabsTrack" role="tablist" aria-label="Faculty Filter">
+                        <div class="mvc-hub-tabs-track" id="mvcHubTabsTrack" role="tablist" aria-label="Department Group Filter">
                             <?php foreach ($faculty_groups as $fg_key => $fg_data) : ?>
                                 <button type="button" 
                                         class="mvc-hub-tab-btn <?php echo ($fg_key === 'all') ? 'active' : ''; ?>" 
@@ -1184,7 +1169,7 @@ function mvc_render_department_details_page() {
                         <button type="button" 
                                 class="mvc-hub-nav-arrow" 
                                 id="mvcHubArrowNext" 
-                                aria-label="Scroll faculties right"
+                                aria-label="Scroll department groups right"
                                 title="Scroll right">
                             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                                 <polyline points="9 18 15 12 9 6"></polyline>
@@ -1205,7 +1190,7 @@ function mvc_render_department_details_page() {
                                    placeholder="Search departments or HODs..." 
                                    aria-label="Search departments or HODs">
                             <span class="mvc-hub-search-badge" id="mvcDeptSearchBadge">
-                                <?php echo esc_html($total_depts); ?> Depts
+                                <?php echo esc_html($total_depts); ?> Departments
                             </span>
                         </div>
                     </div>
@@ -1214,14 +1199,14 @@ function mvc_render_department_details_page() {
             </div>
         </section>
 
-        <!-- 3. FOUR FACULTY DIVISIONS BENTO CARDS -->
+        <!-- 3. DEPARTMENT GROUP CARDS -->
         <section class="mvc-hub-faculties-sec" id="mvcFacultiesOverviewSec">
             <div class="mvc-hub-container">
 
                 <div class="mvc-hub-section-label">
                     <div class="mvc-hub-sec-title-group">
-                        <h2>🏛️ Academic Faculties &amp; Divisions</h2>
-                        <p>Explore the four primary academic faculties governing our 15 disciplines.</p>
+                        <h2>🏛️ Academic Department Groups</h2>
+                        <p>Explore the department groups and the academic departments assigned to each.</p>
                     </div>
                 </div>
 
@@ -1232,7 +1217,7 @@ function mvc_render_department_details_page() {
                     ?>
                         <div class="mvc-hub-faculty-box" 
                              data-target-filter="<?php echo esc_attr($fg_key); ?>"
-                             onclick="mvcSelectFacultyTab('<?php echo esc_attr($fg_key); ?>')">
+                             onclick="mvcSelectDepartmentGroup('<?php echo esc_attr($fg_key); ?>')">
                             
                             <div>
                                 <div class="mvc-hub-fac-box-top">
@@ -1240,7 +1225,9 @@ function mvc_render_department_details_page() {
                                     <span class="mvc-hub-fac-count-badge"><?php echo esc_html($fg_item['count']); ?> Departments</span>
                                 </div>
                                 <h3 class="mvc-hub-fac-title"><?php echo esc_html($fg_item['label']); ?></h3>
-                                <span class="mvc-hub-fac-hi-title"><?php echo esc_html($fg_item['hi']); ?></span>
+                                <?php if (!empty($fg_item['hi'])) : ?>
+                                    <span class="mvc-hub-fac-hi-title"><?php echo esc_html($fg_item['hi']); ?></span>
+                                <?php endif; ?>
                                 <p class="mvc-hub-fac-desc"><?php echo esc_html($fg_item['desc']); ?></p>
                                 
                                 <div class="mvc-hub-fac-tags">
@@ -1268,7 +1255,7 @@ function mvc_render_department_details_page() {
 
                 <div class="mvc-hub-section-label">
                     <div class="mvc-hub-sec-title-group">
-                        <h2 id="mvcListingTitle">Explore Academic Departments (15)</h2>
+                        <h2 id="mvcListingTitle"><?php echo esc_html(sprintf('Explore Academic Departments (%d)', $total_depts)); ?></h2>
                         <p id="mvcListingSub">Select a department to view its faculty, syllabi, and notices.</p>
                     </div>
                 </div>
@@ -1285,7 +1272,9 @@ function mvc_render_department_details_page() {
 
                         $fg_terms = wp_get_object_terms($d_id, 'faculty-group');
                         $fg_slug = (!empty($fg_terms) && !is_wp_error($fg_terms)) ? $fg_terms[0]->slug : 'humanities';
-                        $fg_name = (!empty($fg_terms) && !is_wp_error($fg_terms)) ? $fg_terms[0]->name : 'Humanities';
+                        $fg_name = (!empty($fg_terms) && !is_wp_error($fg_terms))
+                            ? preg_replace('/\s+Departments?$/i', '', preg_replace('/^Faculty\s+of\s+/i', '', $fg_terms[0]->name))
+                            : 'Other';
 
                         $est_year = mvc_clean_academic_year(get_field('establishment_year', $d_id));
                         $seats = mvc_clean_sanctioned_seats(get_field('sanctioned_seats', $d_id));
@@ -1326,7 +1315,7 @@ function mvc_render_department_details_page() {
                                     </div>
                                     <div class="mvc-hub-card-tags">
                                         <span class="mvc-hub-fg-pill-tag">
-                                            Faculty of <?php echo esc_html($fg_name); ?>
+                                            <?php echo esc_html($fg_name); ?> Department Group
                                         </span>
                                         <span class="mvc-hub-hi-badge-tag">
                                             <?php echo esc_html($d_hi); ?>
@@ -1343,7 +1332,7 @@ function mvc_render_department_details_page() {
                                 <div class="mvc-hub-dept-metrics">
                                     <span class="mvc-hub-metric-chip">📅 Est. <?php echo esc_html($est_year); ?></span>
                                     <span class="mvc-hub-metric-chip">🎓 <?php echo esc_html($seats); ?></span>
-                                    <span class="mvc-hub-metric-chip">👨‍🏫 <?php echo esc_html($f_count); ?> Faculty</span>
+                                    <span class="mvc-hub-metric-chip">👨‍🏫 <?php echo esc_html($f_count); ?> Faculty Members</span>
                                 </div>
 
                                 <?php if ($hod_info) : ?>
@@ -1530,7 +1519,7 @@ function mvc_render_department_details_page() {
             });
 
             if (searchBadge) {
-                searchBadge.textContent = `${visibleCount} Depts`;
+                searchBadge.textContent = `${visibleCount} Departments`;
             }
 
             if (noResultsMsg) {
@@ -1542,13 +1531,13 @@ function mvc_render_department_details_page() {
                     listingTitle.textContent = `Explore Academic Departments (${visibleCount})`;
                 } else {
                     const activeBtn = document.querySelector(`.mvc-hub-tab-btn[data-filter="${currentFilter}"] span`);
-                    const facultyName = activeBtn ? activeBtn.textContent.trim() : 'Faculty';
-                    listingTitle.textContent = `${facultyName} (${visibleCount} Departments)`;
+                    const groupName = activeBtn ? activeBtn.textContent.trim() : 'Department Group';
+                    listingTitle.textContent = `${groupName} (${visibleCount} Departments)`;
                 }
             }
         }
 
-        window.mvcSelectFacultyTab = function(filterSlug) {
+        window.mvcSelectDepartmentGroup = function(filterSlug) {
             currentFilter = filterSlug;
             tabBtns.forEach(btn => {
                 const isTarget = btn.getAttribute('data-filter') === filterSlug;
@@ -1570,7 +1559,7 @@ function mvc_render_department_details_page() {
         tabBtns.forEach(btn => {
             btn.addEventListener('click', function() {
                 const filter = this.getAttribute('data-filter') || 'all';
-                window.mvcSelectFacultyTab(filter);
+                window.mvcSelectDepartmentGroup(filter);
             });
         });
 
@@ -1580,13 +1569,13 @@ function mvc_render_department_details_page() {
 
         window.mvcResetFilters = function() {
             if (searchInput) searchInput.value = '';
-            window.mvcSelectFacultyTab('all');
+            window.mvcSelectDepartmentGroup('all');
         };
 
         // URL hash support (e.g. #humanities)
         const hash = window.location.hash.replace('#', '').toLowerCase();
         if (hash && document.querySelector(`.mvc-hub-tab-btn[data-filter="${hash}"]`)) {
-            window.mvcSelectFacultyTab(hash);
+            window.mvcSelectDepartmentGroup(hash);
         }
     })();
     </script>

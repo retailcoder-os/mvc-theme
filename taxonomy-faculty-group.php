@@ -1,7 +1,7 @@
 <?php
 /**
- * Taxonomy Template: Faculty Group (Humanities, Science, Social Science, Vocational)
- * Displays all departments belonging to this academic faculty group (10/10 Standard).
+ * Taxonomy Template: Department Group
+ * Displays all published departments assigned to the queried group.
  */
 
 if (!defined('ABSPATH')) {
@@ -11,11 +11,12 @@ if (!defined('ABSPATH')) {
 get_header();
 
 $current_term = get_queried_object();
-$term_name = $current_term ? $current_term->name : 'Faculty Group';
+$term_name = $current_term ? $current_term->name : 'Department Group';
+$group_label = preg_replace('/\s+Departments?$/i', '', preg_replace('/^Faculty\s+of\s+/i', '', $term_name));
 $term_slug = $current_term ? $current_term->slug : '';
 $term_desc = $current_term ? $current_term->description : '';
 
-// Query all departments under this faculty group
+// Query all published departments assigned to this department group
 $depts_query = new WP_Query(array(
     'post_type'      => 'department',
     'posts_per_page' => -1,
@@ -39,13 +40,7 @@ $faculty_icons = array(
 );
 $group_icon = isset($faculty_icons[$term_slug]) ? $faculty_icons[$term_slug] : '🏛️';
 
-$faculty_hi_names = array(
-    'humanities'     => 'मानविकी संकाय',
-    'science'        => 'विज्ञान संकाय',
-    'social-science' => 'सामाजिक विज्ञान संकाय',
-    'vocational'     => 'व्यावसायिक एवं अनुप्रयुक्त संकाय'
-);
-$group_hi = isset($faculty_hi_names[$term_slug]) ? $faculty_hi_names[$term_slug] : 'शैक्षणिक संकाय';
+$group_hi = $current_term ? get_term_meta($current_term->term_id, 'department_group_hindi_name', true) : '';
 
 $dept_glyphs = array(
     'hindi'                 => '🪶',
@@ -207,7 +202,7 @@ $dept_glyphs = array(
             gap: 22px;
         }
 
-        /* 10/10 Department Card in Faculty Group */
+        /* Department card in department group */
         .mvc-fg-dept-card {
             background: #ffffff;
             border: 1px solid #E2E8F0;
@@ -410,20 +405,20 @@ $dept_glyphs = array(
                     <span class="mvc-sep">/</span>
                     <a href="<?php echo esc_url(home_url('/department-details/')); ?>">Academic Disciplines</a>
                     <span class="mvc-sep">/</span>
-                    <span style="color: #ffffff; font-weight: 700;">Faculty of <?php echo esc_html($term_name); ?></span>
+                    <span style="color: #ffffff; font-weight: 700;"><?php echo esc_html($group_label); ?> Departments</span>
                 </nav>
 
                 <div class="mvc-fg-insignia-row">
                     <span class="mvc-fg-badge-pill">
-                        🏛️ Academic Faculty Division &bull; VKSU Ara
+                        🏛️ Department Group &bull; VKSU Ara
                     </span>
-                    <span class="mvc-fg-hindi-badge">
-                        <?php echo esc_html($group_hi); ?>
-                    </span>
+                    <?php if (!empty($group_hi)) : ?>
+                        <span class="mvc-fg-hindi-badge"><?php echo esc_html($group_hi); ?></span>
+                    <?php endif; ?>
                 </div>
 
                 <h1 class="mvc-fg-title">
-                    <?php echo esc_html($group_icon); ?> Faculty of <?php echo esc_html($term_name); ?>
+                    <?php echo esc_html($group_icon); ?> <?php echo esc_html($group_label); ?> Departments
                 </h1>
 
                 <p class="mvc-fg-lead">
@@ -438,10 +433,10 @@ $dept_glyphs = array(
 
                 <div class="mvc-fg-actions-bar">
                     <span style="font-size: 13.5px; font-weight: 700; color: rgba(255,255,255,0.9);">
-                        🏛️ <?php echo esc_html($depts_query->found_posts); ?> Academic Departments in this Faculty
+                        🏛️ <?php echo esc_html($depts_query->found_posts); ?> Departments in this Group
                     </span>
                     <a href="<?php echo esc_url(home_url('/department-details/')); ?>" class="mvc-fg-back-btn">
-                        &larr; View All 15 Departments Directory
+                        &larr; View All <?php echo esc_html(mvc_get_published_department_count()); ?> Departments
                     </a>
                 </div>
             </div>
@@ -533,7 +528,7 @@ $dept_glyphs = array(
                         ?>
                     </div>
                 <?php else : ?>
-                    <p style="text-align: center; color: #64748B;">No departments found for this faculty group.</p>
+                    <p style="text-align: center; color: #64748B;">No departments are currently assigned to this group.</p>
                 <?php endif; ?>
             </div>
         </section>

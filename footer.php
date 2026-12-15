@@ -296,8 +296,7 @@ $active_count       = is_array($active_transient) ? count($active_transient) : 0
                             <div class="mvc-contact-text">
                                 <span class="mvc-contact-label">Official Email:</span>
                                 <a href="mailto:<?php echo esc_attr($college_email); ?>" itemprop="email"><?php echo esc_html($college_email); ?></a>
-                                <?php if (function_exists('mvc_render_email_response_notice')) { mvc_render_email_response_notice(); } ?>
-                            </div>
+                               </div>
                         </li>
                         <li>
                             <div class="mvc-contact-icon">

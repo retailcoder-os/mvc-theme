@@ -301,11 +301,14 @@ function mvc_render_department_page($post_or_slug = null) {
     $dept_permalink = $dept_id ? get_permalink($dept_id) : home_url('/department/' . $dept_slug . '/');
     $dept_hindi_title = mvc_get_department_hindi_name($dept_slug);
 
-    // Faculty Group Term & URL
+    // Department Group Term & URL
     $group_terms = $dept_id ? wp_get_object_terms($dept_id, 'faculty-group') : array();
-    $faculty_group = (!empty($group_terms) && !is_wp_error($group_terms)) ? $group_terms[0]->name : 'Humanities';
-    $faculty_group_slug = (!empty($group_terms) && !is_wp_error($group_terms)) ? $group_terms[0]->slug : 'humanities';
-    $faculty_group_url = (!empty($group_terms) && !is_wp_error($group_terms)) ? get_term_link($group_terms[0]) : home_url('/faculty-group/' . $faculty_group_slug . '/');
+    $has_department_group = !empty($group_terms) && !is_wp_error($group_terms);
+    $faculty_group = $has_department_group ? $group_terms[0]->name : '';
+    $department_group_label = $has_department_group
+        ? preg_replace('/\s+Departments?$/i', '', preg_replace('/^Faculty\s+of\s+/i', '', $faculty_group))
+        : 'Unassigned';
+    $faculty_group_url = $has_department_group ? get_term_link($group_terms[0]) : home_url('/department-details/');
 
     // Department Taxonomy Term
     $dept_terms = $dept_id ? wp_get_object_terms($dept_id, 'dept_link') : array();
@@ -550,7 +553,7 @@ function mvc_render_department_page($post_or_slug = null) {
                     array(
                         '@type'    => 'ListItem',
                         'position' => 3,
-                        'name'     => 'Faculty of ' . $faculty_group,
+                        'name'     => 'Department Group: ' . $department_group_label,
                         'item'     => esc_url($faculty_group_url)
                     ),
                     array(
@@ -1388,7 +1391,7 @@ function mvc_render_department_page($post_or_slug = null) {
                         <li class="mvc-sep">/</li>
                         <li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
                             <a itemprop="item" href="<?php echo esc_url($faculty_group_url); ?>">
-                                <span itemprop="name">Faculty of <?php echo esc_html($faculty_group); ?></span>
+                                <span itemprop="name"><?php echo esc_html($department_group_label); ?> Departments</span>
                             </a>
                             <meta itemprop="position" content="3" />
                         </li>
@@ -1403,7 +1406,7 @@ function mvc_render_department_page($post_or_slug = null) {
                 <!-- Insignia Badges -->
                 <div class="mvc-hero-insignia-row">
                     <span class="mvc-hero-badge-pill">
-                        🏛️ Faculty of <?php echo esc_html($faculty_group); ?> &bull; VKSU Ara
+                        🏛️ <?php echo esc_html($department_group_label); ?> Department Group &bull; VKSU Ara
                     </span>
                     <span class="mvc-hero-hindi-badge">
                         <?php echo esc_html($dept_hindi_title); ?>
@@ -1577,8 +1580,8 @@ function mvc_render_department_page($post_or_slug = null) {
                                         View Faculty Profile &rarr;
                                     </a>
                                     <?php if (!empty($cv_url)) : ?>
-                                        <a href="<?php echo esc_url($cv_url); ?>" class="mvc-scholar-cv-btn" target="_blank" rel="noopener" style="display:inline-flex; align-items:center; justify-content:center; gap:6px; width:100%; padding:7px 12px; margin-top:8px; font-size:12px; font-weight:700; color:var(--mvc-navy-royal); background:#F8FAFC; border:1px solid #CBD5E1; border-radius:6px; text-decoration:none;">
-                                            Download CV (PDF) &rarr;
+                                        <a href="<?php echo esc_url($cv_url . '#toolbar=0'); ?>" class="mvc-scholar-cv-btn" target="_blank" rel="noopener" style="display:inline-flex; align-items:center; justify-content:center; gap:6px; width:100%; padding:7px 12px; margin-top:8px; font-size:12px; font-weight:700; color:var(--mvc-navy-royal); background:#F8FAFC; border:1px solid #CBD5E1; border-radius:6px; text-decoration:none;" title="View faculty CV">
+                                            View CV (PDF) &rarr;
                                         </a>
                                     <?php endif; ?>
                                 </article>

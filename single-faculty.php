@@ -489,15 +489,15 @@ get_header();
                                             <a class="mvc-profile-action" href="<?php echo esc_url($faculty_phone_href); ?>" itemprop="telephone">Call <?php echo esc_html($phone); ?></a>
                                         <?php endif; ?>
                                         <?php if ($cv_url !== '') : ?>
-                                            <a class="mvc-profile-action" href="<?php echo esc_url($cv_url); ?>" target="_blank" rel="noopener">Download CV (PDF)</a>
+                                            <a class="mvc-profile-action" href="<?php echo esc_url($cv_url . '#toolbar=0'); ?>" target="_blank" rel="noopener" title="View faculty CV">View CV (PDF)</a>
                                         <?php endif; ?>
                                     </div>
                                     <?php if ($email !== '') : ?>
-                                        <p class="mvc-profile-urgent-note">
+                                        <!-- <p class="mvc-profile-urgent-note">
                                             For urgent matters, call the college helpline<?php if ($college_phone !== '') : ?>:
                                                 <a href="<?php echo esc_url($college_phone_href); ?>"><?php echo esc_html($college_phone); ?></a>
                                             <?php endif; ?>.
-                                        </p>
+                                        </p> -->
                                     <?php endif; ?>
                                 <?php endif; ?>
                             </div>

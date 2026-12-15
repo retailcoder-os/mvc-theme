@@ -1201,55 +1201,6 @@ function mvc_render_onos_page() {
                 </div>
             </div>
 
-            <!-- 3. OFFICIAL SCHEME FACTSHEET MATRIX -->
-            <section class="mvc-onos-factsheet" aria-label="ONOS Scheme Factsheet">
-                <h2 class="mvc-onos-fact-title">
-                    <span>📋</span> Official ONOS Scheme Factsheet &amp; Implementation Parameters
-                </h2>
-                <div class="mvc-onos-fact-grid">
-                    <div class="mvc-onos-fact-row">
-                        <span class="mvc-onos-fact-lbl">Official Name</span>
-                        <span class="mvc-onos-fact-val">One Nation One Subscription (ONOS) / एक राष्ट्र, एक सदस्यता</span>
-                    </div>
-                    <div class="mvc-onos-fact-row">
-                        <span class="mvc-onos-fact-lbl">Union Cabinet Approval</span>
-                        <span class="mvc-onos-fact-val">25 November 2024</span>
-                    </div>
-                    <div class="mvc-onos-fact-row">
-                        <span class="mvc-onos-fact-lbl">Nationwide Launch</span>
-                        <span class="mvc-onos-fact-val">1 January 2025</span>
-                    </div>
-                    <div class="mvc-onos-fact-row">
-                        <span class="mvc-onos-fact-lbl">Phase-1 Implementation</span>
-                        <span class="mvc-onos-fact-val">2025 – 2027 (3-Year Block)</span>
-                    </div>
-                    <div class="mvc-onos-fact-row">
-                        <span class="mvc-onos-fact-lbl">Central Financial Outlay</span>
-                        <span class="mvc-onos-fact-val">₹6,000 Crore (Centrally Funded)</span>
-                    </div>
-                    <div class="mvc-onos-fact-row">
-                        <span class="mvc-onos-fact-lbl">Nodal Ministry</span>
-                        <span class="mvc-onos-fact-val">Dept. of Higher Education, Ministry of Education, Govt. of India</span>
-                    </div>
-                    <div class="mvc-onos-fact-row">
-                        <span class="mvc-onos-fact-lbl">Central Executing Agency</span>
-                        <span class="mvc-onos-fact-val">INFLIBNET Centre, Gandhinagar (Autonomous IUC of UGC)</span>
-                    </div>
-                    <div class="mvc-onos-fact-row">
-                        <span class="mvc-onos-fact-lbl">Official National Portal</span>
-                        <span class="mvc-onos-fact-val"><a href="https://www.onos.gov.in" target="_blank" rel="noopener" style="color:var(--mvc-onos-navy);">https://www.onos.gov.in ↗</a></span>
-                    </div>
-                    <div class="mvc-onos-fact-row">
-                        <span class="mvc-onos-fact-lbl">Target Beneficiaries</span>
-                        <span class="mvc-onos-fact-val">1.8 Crore Scholars in 6,500+ Govt HEIs &amp; R&amp;D Labs</span>
-                    </div>
-                    <div class="mvc-onos-fact-row">
-                        <span class="mvc-onos-fact-lbl">Cost to Students &amp; Faculty</span>
-                        <span class="mvc-onos-fact-val" style="color:var(--mvc-onos-green);">₹0 (100% Free / No Paywalls)</span>
-                    </div>
-                </div>
-            </section>
-
             <!-- 4. INSTITUTIONAL NODAL OFFICER SPOTLIGHT -->
             <section class="mvc-onos-nodal-section" aria-label="Designated ONOS Nodal Desk">
                 <div class="mvc-onos-nodal-left">
@@ -1324,39 +1275,6 @@ function mvc_render_onos_page() {
                 </div>
             </section>
 
-            <!-- 7. ACADEMIC INTEGRITY & FAIR USE -->
-            <section class="mvc-onos-guide-banner" aria-label="ONOS Fair Use Protocol">
-                <div class="mvc-onos-guide-icon">⚖️</div>
-                <div class="mvc-onos-guide-body">
-                    <h3>National Academic Integrity &amp; Fair-Use Regulations</h3>
-                    <p>
-                        Journals provided under One Nation One Subscription are governed by international copyright laws and Government of India site licenses:
-                    </p>
-                    <ul>
-                        <li><strong>Permitted Scholarly Use:</strong> Viewing, reading, downloading, and printing single copies of peer-reviewed articles strictly for individual academic coursework, dissertation preparation, empirical research, and classroom teaching.</li>
-                        <li><strong>Prohibited Misuse:</strong> Automated systematic downloading, bulk web-scraping using software robots, sharing credentials with non-institutional users, or commercial re-distribution.</li>
-                    </ul>
-                </div>
-            </section>
-
-            <!-- 8. RELATED ACADEMIC GATEWAYS BAR -->
-            <section class="mvc-onos-related-bar" aria-label="Related Academic Gateways">
-                <div class="mvc-onos-related-left">
-                    <h4>Connected Institutional Academic Portals</h4>
-                    <p>Access companion scholarly repositories, automated library catalog, and faculty profiles.</p>
-                </div>
-                <div class="mvc-onos-related-links">
-                    <a href="https://www.onos.gov.in/" target="_blank" rel="noopener noreferrer" class="mvc-onos-related-btn primary">
-                        <span>🌐</span> Official ONOS Portal (onos.gov.in) ↗
-                    </a>
-                    <a href="<?php echo esc_url(home_url('/library/')); ?>" class="mvc-onos-related-btn">
-                        <span>📚</span> Central Digital Library &rarr;
-                    </a>
-                    <a href="<?php echo esc_url(home_url('/research/')); ?>" class="mvc-onos-related-btn">
-                        <span>🔬</span> Research &amp; Publications &rarr;
-                    </a>
-                </div>
-            </section>
         </div>
 
         <!-- 9. CLIENT ENGINE JAVASCRIPT -->

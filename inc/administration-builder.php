@@ -1113,11 +1113,11 @@ function mvc_render_our_administration_page($override_form_id = null) {
                 <div class="mvc-admin-kpi-ribbon">
                     <div class="mvc-admin-kpi-item">
                         <div class="mvc-admin-kpi-title">Teaching Faculty</div>
-                        <div class="mvc-admin-kpi-val"><?php echo esc_html($total_faculty); ?> Appointed Scholars</div>
+                        <div class="mvc-admin-kpi-val"><?php echo esc_html($total_faculty); ?> Faculty Members</div>
                     </div>
                     <div class="mvc-admin-kpi-item">
                         <div class="mvc-admin-kpi-title">Academic Departments</div>
-                        <div class="mvc-admin-kpi-val"><?php echo count($faculty_by_dept); ?> Faculties</div>
+                        <div class="mvc-admin-kpi-val"><?php echo count($faculty_by_dept); ?> Deptartments</div>
                     </div>
                     <div class="mvc-admin-kpi-item">
                         <div class="mvc-admin-kpi-title">Non-Teaching Staff</div>

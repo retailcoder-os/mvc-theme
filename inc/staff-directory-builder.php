@@ -1186,7 +1186,7 @@ function mvc_render_teaching_staff_page() {
             $count_permanent++;
         }
     }
-    $total_depts = is_array($dept_terms) ? count($dept_terms) : 15;
+    $total_depts = mvc_get_published_department_count();
 
     ob_start();
     echo mvc_get_staff_directory_css(false);
@@ -1213,7 +1213,7 @@ function mvc_render_teaching_staff_page() {
                         Approved VKSU Faculty Roster &bull; Active Session
                     </span>
                     <span style="display:inline-flex; align-items:center; gap:6px; background:rgba(212,175,55,0.18); border:1px solid rgba(212,175,55,0.45); padding:6px 14px; border-radius:999px; font-size:12px; font-weight:700; color:#FDE047; text-transform:uppercase;">
-                        🏛️ 15 Academic Departments
+                        🏛️ <?php echo esc_html($total_depts); ?> Academic Departments
                     </span>
                     <span style="display:inline-flex; align-items:center; gap:6px; background:rgba(56,189,248,0.18); border:1px solid rgba(56,189,248,0.45); padding:6px 14px; border-radius:999px; font-size:12px; font-weight:700; color:#BAE6FD;">
                         ⭐ UGC &amp; NAAC Compliant
@@ -1406,8 +1406,8 @@ function mvc_render_teaching_staff_page() {
                                 <span>View Faculty Profile &rarr;</span>
                             </a>
                             <?php if (!empty($cv_url)) : ?>
-                                <a href="<?php echo esc_url($cv_url); ?>" class="mvc-btn-scholar-cv" target="_blank" rel="noopener" style="display:inline-flex; align-items:center; justify-content:center; gap:6px; padding:6px 12px; font-size:12px; font-weight:700; color:var(--mvc-navy); background:#F8FAFC; border:1px solid #CBD5E1; border-radius:6px; text-decoration:none; margin-bottom:4px;">
-                                    <span>Download CV (PDF)</span>
+                                <a href="<?php echo esc_url($cv_url . '#toolbar=0'); ?>" class="mvc-btn-scholar-cv" target="_blank" rel="noopener" style="display:inline-flex; align-items:center; justify-content:center; gap:6px; padding:6px 12px; font-size:12px; font-weight:700; color:var(--mvc-navy); background:#F8FAFC; border:1px solid #CBD5E1; border-radius:6px; text-decoration:none; margin-bottom:4px;" title="View faculty CV">
+                                    <span>View CV (PDF)</span>
                                 </a>
                             <?php endif; ?>
                             <a href="<?php echo esc_url($dept_url); ?>" class="mvc-btn-scholar-dept">
@@ -1516,8 +1516,8 @@ function mvc_render_teaching_staff_page() {
                                                 <span>View Profile</span>
                                             </a>
                                             <?php if (!empty($t_cv)) : ?>
-                                                <a href="<?php echo esc_url($t_cv); ?>" target="_blank" rel="noopener" style="display:inline-flex; align-items:center; gap:4px; background:#F1F5F9; border:1px solid #CBD5E1; padding:4px 8px; border-radius:4px; color:#475569; font-weight:600; font-size:11px; text-decoration:none;">
-                                                    <span>Download CV</span>
+                                                <a href="<?php echo esc_url($t_cv . '#toolbar=0'); ?>" target="_blank" rel="noopener" style="display:inline-flex; align-items:center; gap:4px; background:#F1F5F9; border:1px solid #CBD5E1; padding:4px 8px; border-radius:4px; color:#475569; font-weight:600; font-size:11px; text-decoration:none;" title="View faculty CV">
+                                                    <span>View CV (PDF)</span>
                                                 </a>
                                             <?php endif; ?>
                                         </div>

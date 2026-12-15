@@ -902,7 +902,7 @@ function mvc_get_sz_meta($slug) {
             'short_title' => 'Learning Outcomes',
             'title'       => 'Learning Outcomes (PO / PSO / CO)',
             'hindi_title' => 'अधिगम प्रतिफल (कार्यक्रम, विशिष्ट एवं पाठ्यक्रम प्रतिफल)',
-            'desc'        => 'Statutory institutional outcome framework articulating Program Outcomes (PO), Program Specific Outcomes (PSO), and Course Outcomes (CO) across all faculties under NAAC Criterion II.'
+            'desc'        => 'Statutory institutional outcome framework articulating Program Outcomes (PO), Program Specific Outcomes (PSO), and Course Outcomes (CO) across all academic departments under NAAC Criterion II.'
         ],
         'result' => [
             'short_title' => 'Exam Results',
@@ -1149,19 +1149,19 @@ function mvc_render_sz_sanctioned_seat() {
     $post_id = mvc_get_sz_page_id('sanctioned-seat');
 
     $default_ug = [
-        ['stream' => 'Faculty of Science', 'dept' => 'Physics', 'seats' => '200', 'body' => 'Veer Kunwar Singh University, Ara'],
-        ['stream' => 'Faculty of Science', 'dept' => 'Botany', 'seats' => '60', 'body' => 'Veer Kunwar Singh University, Ara'],
-        ['stream' => 'Faculty of Science', 'dept' => 'Chemistry', 'seats' => '175', 'body' => 'Veer Kunwar Singh University, Ara'],
-        ['stream' => 'Faculty of Science', 'dept' => 'Mathematics', 'seats' => '200', 'body' => 'Veer Kunwar Singh University, Ara'],
-        ['stream' => 'Faculty of Science', 'dept' => 'Zoology', 'seats' => '60', 'body' => 'Veer Kunwar Singh University, Ara'],
-        ['stream' => 'Faculty of Social Science', 'dept' => 'Political Science', 'seats' => '60', 'body' => 'Veer Kunwar Singh University, Ara'],
-        ['stream' => 'Faculty of Social Science', 'dept' => 'Psychology', 'seats' => '105', 'body' => 'Veer Kunwar Singh University, Ara'],
-        ['stream' => 'Faculty of Social Science', 'dept' => 'History', 'seats' => '105', 'body' => 'Veer Kunwar Singh University, Ara'],
-        ['stream' => 'Faculty of Humanities', 'dept' => 'Hindi', 'seats' => '60', 'body' => 'Veer Kunwar Singh University, Ara'],
-        ['stream' => 'Faculty of Humanities', 'dept' => 'English', 'seats' => '60', 'body' => 'Veer Kunwar Singh University, Ara'],
-        ['stream' => 'Faculty of Humanities', 'dept' => 'Philosophy', 'seats' => '60', 'body' => 'Veer Kunwar Singh University, Ara'],
-        ['stream' => 'Faculty of Humanities', 'dept' => 'Sanskrit', 'seats' => '60', 'body' => 'Veer Kunwar Singh University, Ara'],
-        ['stream' => 'Faculty of Social Science', 'dept' => 'Economics', 'seats' => '60', 'body' => 'Veer Kunwar Singh University, Ara']
+        ['stream' => 'Science', 'dept' => 'Physics', 'seats' => '200', 'body' => 'Veer Kunwar Singh University, Ara'],
+        ['stream' => 'Science', 'dept' => 'Botany', 'seats' => '60', 'body' => 'Veer Kunwar Singh University, Ara'],
+        ['stream' => 'Science', 'dept' => 'Chemistry', 'seats' => '175', 'body' => 'Veer Kunwar Singh University, Ara'],
+        ['stream' => 'Science', 'dept' => 'Mathematics', 'seats' => '200', 'body' => 'Veer Kunwar Singh University, Ara'],
+        ['stream' => 'Science', 'dept' => 'Zoology', 'seats' => '60', 'body' => 'Veer Kunwar Singh University, Ara'],
+        ['stream' => 'Social Science', 'dept' => 'Political Science', 'seats' => '60', 'body' => 'Veer Kunwar Singh University, Ara'],
+        ['stream' => 'Social Science', 'dept' => 'Psychology', 'seats' => '105', 'body' => 'Veer Kunwar Singh University, Ara'],
+        ['stream' => 'Social Science', 'dept' => 'History', 'seats' => '105', 'body' => 'Veer Kunwar Singh University, Ara'],
+        ['stream' => 'Humanities', 'dept' => 'Hindi', 'seats' => '60', 'body' => 'Veer Kunwar Singh University, Ara'],
+        ['stream' => 'Humanities', 'dept' => 'English', 'seats' => '60', 'body' => 'Veer Kunwar Singh University, Ara'],
+        ['stream' => 'Humanities', 'dept' => 'Philosophy', 'seats' => '60', 'body' => 'Veer Kunwar Singh University, Ara'],
+        ['stream' => 'Humanities', 'dept' => 'Sanskrit', 'seats' => '60', 'body' => 'Veer Kunwar Singh University, Ara'],
+        ['stream' => 'Social Science', 'dept' => 'Economics', 'seats' => '60', 'body' => 'Veer Kunwar Singh University, Ara']
     ];
     $ug_data = function_exists('mvc_get_page_array') ? mvc_get_page_array($post_id, 'mvc_ug_sanctioned_seats', $default_ug) : $default_ug;
 
@@ -1191,7 +1191,7 @@ function mvc_render_sz_sanctioned_seat() {
             <h2 class="mvc-sz-section-title">
                 Undergraduate (UG) Sanctioned Seats
             </h2>
-            <span class="mvc-sz-badge">Faculty of Arts & Science</span>
+            <span class="mvc-sz-badge">Arts &amp; Science Departments</span>
         </div>
         <p style="color:var(--mvc-slate-light); font-size:14.5px; line-height:1.6; margin-bottom:20px;">
             Approved intake capacity for Four-Year Undergraduate Programs (FYUGP) under the National Education Policy (NEP 2020) and CBCS degree courses at M.V. College, Buxar:
@@ -1202,19 +1202,23 @@ function mvc_render_sz_sanctioned_seat() {
                 <thead>
                     <tr>
                         <th style="width:70px;">Sr. No.</th>
-                        <th>Academic Stream</th>
+                        <th>Department Group</th>
                         <th>Department / Major Subject</th>
                         <th>Approved Sanctioned Seats</th>
                         <th>Affiliating Body</th>
                     </tr>
                 </thead>
                 <tbody>
-                    <?php foreach ($ug_data as $idx => $r): 
-                        $stream_color = (strpos($r['stream'], 'Science') !== false) ? 'var(--mvc-navy)' : 'var(--mvc-maroon)';
+                    <?php foreach ($ug_data as $idx => $r):
+                        $stream_name = trim((string) ($r['stream'] ?? ''));
+                        $stream_name = preg_replace('/^Faculty\s+of\s+/i', '', $stream_name);
+                        $stream_name = preg_replace('/\s+Departments?$/i', '', $stream_name);
+                        $stream_label = ($stream_name !== '' ? $stream_name : 'Academic') . ' Departments';
+                        $stream_color = (stripos($stream_label, 'Science') !== false) ? 'var(--mvc-navy)' : 'var(--mvc-maroon)';
                     ?>
                         <tr>
                             <td data-label="Sr. No."><?php echo esc_html($idx + 1); ?></td>
-                            <td data-label="Academic Stream"><?php echo esc_html($r['stream']); ?></td>
+                            <td data-label="Department Group"><?php echo esc_html($stream_label); ?></td>
                             <td data-label="Department"><strong><?php echo esc_html($r['dept']); ?></strong></td>
                             <td data-label="Sanctioned Seats"><strong style="color:<?php echo esc_attr($stream_color); ?>; font-size:15px;"><?php echo esc_html($r['seats']); ?></strong></td>
                             <td data-label="Affiliating Body"><?php echo esc_html($r['body']); ?></td>

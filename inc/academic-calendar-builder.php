@@ -14,7 +14,7 @@
  *     * Milestones: WP Admin > Academic Milestones (Add / Edit / Reorder milestones)
  *     * Gazettes: WP Admin > Academic Gazettes (Add / Edit / Upload gazette PDFs)
  *     * Examination Directives: WP Admin > Notices (Dynamically queries published notices)
- *     * Curricular Sync: WP Admin > Departments (Dynamically queries all 15 academic departments)
+ *     * Curricular Sync: WP Admin > Departments (dynamically queries published department records)
  * - Dual Action Principle: Direct raw PDF download in new tab + Interactive university letterhead dossier modal
  * - Mobile-First Responsive Design (360px to 4K displays)
  */
@@ -79,8 +79,8 @@ function mvc_render_academic_calendar_page() {
     $kpi_2_val = get_post_meta($post_id, 'calendar_kpi_2_val', true) ?: '30+';
     $kpi_2_lbl = get_post_meta($post_id, 'calendar_kpi_2_label', true) ?: 'CIA & Practical Evaluations';
 
-    $kpi_3_val = get_post_meta($post_id, 'calendar_kpi_3_val', true) ?: '15';
-    $kpi_3_lbl = get_post_meta($post_id, 'calendar_kpi_3_label', true) ?: 'Depts Curricularly Synchronized';
+    $kpi_3_val = (string) mvc_get_published_department_count();
+    $kpi_3_lbl = get_post_meta($post_id, 'calendar_kpi_3_label', true) ?: 'Departments in Calendar';
 
     $kpi_4_val = get_post_meta($post_id, 'calendar_kpi_4_val', true) ?: '100%';
     $kpi_4_lbl = get_post_meta($post_id, 'calendar_kpi_4_label', true) ?: 'VKSU 4-Yr CBCS Framework';
@@ -1257,7 +1257,7 @@ function mvc_render_academic_calendar_page() {
             border-radius: 10px;
         }
 
-        /* PANE 4: 15 DEPTS SYNC */
+        /* PANE 4: Department directory sync */
         .mvc-depts-mosaic {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
@@ -1863,7 +1863,7 @@ function mvc_render_academic_calendar_page() {
                         <span class="mvc-cal-tab-counter"><?php echo count($gazettes); ?></span>
                     </button>
                     <button class="mvc-cal-tab-button" id="btnPaneDepts" onclick="mvcActivateChannel('depts')" role="tab">
-                        <span>🏛️ 15 Depts Curricular Sync</span>
+                        <span>🏛️ <?php echo esc_html(mvc_get_published_department_count()); ?> Departments in Curricular Sync</span>
                         <span class="mvc-cal-tab-counter"><?php echo count($dept_posts); ?></span>
                     </button>
                     <button class="mvc-cal-tab-button" id="btnPaneNotices" onclick="mvcActivateChannel('notices')" role="tab">
@@ -2162,7 +2162,7 @@ function mvc_render_academic_calendar_page() {
             </section>
 
             <!-- ======================================
-                 PANE 4: 15 DEPARTMENTS CURRICULAR SYNC
+                 PANE 4: DEPARTMENTS CURRICULAR SYNC
                  ====================================== -->
             <section class="mvc-cal-pane" id="channel-depts">
                 <div class="mvc-cal-header-block">
@@ -2170,7 +2170,7 @@ function mvc_render_academic_calendar_page() {
                         <span class="mvc-cal-tag">Institutional Integration</span>
                         <h2 class="mvc-cal-heading">Academic Departments Curricular</h2>
                         <p class="mvc-cal-subtext">
-                            Synchronized calendar alignment across all <?php echo count($dept_posts); ?> academic departments, research faculties, and laboratories.
+                            Synchronized calendar alignment across all <?php echo count($dept_posts); ?> academic departments, research areas, and laboratories.
                         </p>
                     </div>
                 </div>

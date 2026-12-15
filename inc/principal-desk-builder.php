@@ -139,10 +139,11 @@ function mvc_render_principal_desk_page() {
     $kpi_1_val = get_post_meta($post_id, 'principal_kpi_1_val', true) ?: '1958';
     $kpi_1_lbl = get_post_meta($post_id, 'principal_kpi_1_lbl', true) ?: 'Founding Legacy (68+ Years)';
 
-    $kpi_2_val = get_post_meta($post_id, 'principal_kpi_2_val', true) ?: '15';
+    $department_count = mvc_get_published_department_count();
+    $kpi_2_val = (string) $department_count;
     $kpi_2_lbl = get_post_meta($post_id, 'principal_kpi_2_lbl', true) ?: 'Academic Departments';
 
-    $kpi_3_val = get_post_meta($post_id, 'principal_kpi_3_val', true) ?: '5,000+';
+    $kpi_3_val = get_post_meta($post_id, 'principal_kpi_3_val', true) ?: '10,000+';
     $kpi_3_lbl = get_post_meta($post_id, 'principal_kpi_3_lbl', true) ?: 'Undergraduate & PG Scholars';
 
     $kpi_4_val = get_post_meta($post_id, 'principal_kpi_4_val', true) ?: 'UGC 2(f) & 12(B)';
@@ -1382,7 +1383,7 @@ function mvc_render_principal_desk_page() {
                                     A conducive atmosphere has been created inside the campus and the students are groomed in such a way that they romp home with flying colors, bringing laurels to the institution and society as well. Their efforts will pay rich dividends and will definitely leave no stone unturned to contribute their energy for the betterment of society.
                                 </p>
                                 <p>
-                                    Personality development and career building are the two primary objectives which we have strived for and are all set to give our collective dream a concrete shape. Through our 15 academic departments, modern science laboratories, high-speed campus connectivity, rich central library, and vibrant student wings like NSS and NCC, we empower every student to achieve both academic mastery and compassionate citizenship.
+                                    Personality development and career building are the two primary objectives which we have strived for and are all set to give our collective dream a concrete shape. Through our <?php echo esc_html($department_count); ?> academic departments, modern science laboratories, high-speed campus connectivity, rich central library, and vibrant student wings like NSS and NCC, we empower every student to achieve both academic mastery and compassionate citizenship.
                                 </p>
                             <?php endif; ?>
                         </div>
@@ -1398,13 +1399,13 @@ function mvc_render_principal_desk_page() {
                         </div>
 
                         <!-- Institutional Seal Badge -->
-                        <div class="mvc-pd-seal-badge">
+                        <!-- <div class="mvc-pd-seal-badge">
                             <div class="mvc-pd-seal-circle">M.V.</div>
                             <div class="mvc-pd-seal-text">
                                 Official Seal<br>
                                 <strong><?php echo esc_html($seal_text); ?></strong>
                             </div>
-                        </div>
+                        </div> -->
                     </div>
                 </section>
             </article>

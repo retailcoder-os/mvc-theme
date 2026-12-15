@@ -656,10 +656,9 @@ function mvc_register_free_acf_fields() {
             ),
             array(
                 'key'          => 'field_mvc_cal_kpi_3_val',
-                'label'        => 'Metric 3 Value',
-                'name'         => 'calendar_kpi_3_val',
-                'type'         => 'text',
-                'default_value'=> '15 Depts',
+                'label'        => 'Department Count (Automatic)',
+                'type'         => 'message',
+                'message'      => 'The displayed value is calculated from published Department records.',
             ),
             array(
                 'key'          => 'field_mvc_cal_kpi_3_lbl',
@@ -1152,10 +1151,9 @@ function mvc_register_free_acf_fields() {
             ),
             array(
                 'key'          => 'field_mvc_pdesk_kpi_2_val',
-                'label'        => 'KPI 2 Metric Value',
-                'name'         => 'principal_kpi_2_val',
-                'type'         => 'text',
-                'default_value'=> '15',
+                'label'        => 'Department Count (Automatic)',
+                'type'         => 'message',
+                'message'      => 'The displayed value is calculated from published Department records.',
             ),
             array(
                 'key'          => 'field_mvc_pdesk_kpi_2_lbl',

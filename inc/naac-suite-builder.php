@@ -32,6 +32,7 @@ function mvc_get_naac_chapters() {
             'icon'        => '📜',
             'badge'       => 'MHRD / MoE Govt. of India',
             'code'        => function_exists('mvc_get_global_setting') ? mvc_get_global_setting('aishe_code') : 'C-27158',
+            'code_label'  => 'AISHE ID',
             'url'         => home_url('/aishe/'),
             'pdf_file'    => 'aishe_1763962437.pdf',
             'pdf_title'   => 'Official AISHE Certificate (Survey Year 2021-22)',
@@ -56,8 +57,9 @@ function mvc_get_naac_chapters() {
             'title'       => 'IIQA (Institutional Information)',
             'title_hi'    => 'गुणवत्ता मूल्यांकन हेतु संस्थागत जानकारी',
             'icon'        => '🏛️',
-            'badge'       => 'NAAC Track ID: BRCOGN100382',
-            'code'        => 'BRCOGN100382',
+            'badge'       => 'AISHE ID',
+            'code'        => 'C-27158',
+            'code_label'  => 'AISHE ID',
             'url'         => home_url('/iiqa/'),
             'pdf_file'    => 'iiqa_1763962595.pdf',
             'pdf_title'   => 'First Cycle IIQA Submitted Document (2023)',
@@ -71,6 +73,7 @@ function mvc_get_naac_chapters() {
             'icon'        => '⚖️',
             'badge'       => 'Established 05.01.2013 • UGC Mandated',
             'code'        => 'IQAC-MVM',
+            'code_label'  => 'Cell ID',
             'url'         => home_url('/iqac/'),
             'pdf_file'    => 'aqar_1763962661.pdf',
             'pdf_title'   => 'IQAC Master Resolution & Quality Framework',
@@ -3866,7 +3869,7 @@ function mvc_get_chapter_people_config($slug) {
             'enabled'      => false,
             'people_tag'   => 'UGC Act 1956 Permanent Status • Institutional Governance',
             'people_title' => 'UGC Regulatory & Development Directorate',
-            'people_desc'  => 'Statutory officers administering central funding eligibility, UGC-CARE compliance, and college development councils.',
+            'people_desc'  => 'Statutory officers administering central funding eligibility, peer-reviewed research standards, and college development councils.',
             'members'      => array(
                 'member_1' => mvc_get_naac_council_member('patron'),
                 'member_2' => mvc_get_naac_council_member('coordinator'),
@@ -4157,9 +4160,10 @@ function mvc_render_naac_suite_page($override_chapter = null) {
 
     mvc_print_naac_suite_styles();
 
-    // Local PDF file resolution
-    $pdf_filename = $chapter["pdf_file"];
-    $pdf_web_url = home_url("/wp-content/uploads/live_imported/docs/" . $pdf_filename);
+    $pdf_web_url = '';
+    if (!empty($chapter['pdf_file'])) {
+        $pdf_web_url = home_url('/wp-content/uploads/live_imported/docs/' . $chapter['pdf_file']);
+    }
 
     ?>
     <div class="mvc-naac-wrapper">
@@ -4186,7 +4190,7 @@ function mvc_render_naac_suite_page($override_chapter = null) {
                         <span class="mvc-naac-stat-icon"><?php echo esc_html($chapter["icon"]); ?></span>
                         <div>
                             <span class="mvc-naac-stat-num"><?php echo esc_html($chapter["code"]); ?></span>
-                            <span class="mvc-naac-stat-label">Institutional Code</span>
+                            <span class="mvc-naac-stat-label"><?php echo esc_html($chapter['code_label'] ?? 'Institutional Code'); ?></span>
                         </div>
                     </div>
                     <div class="mvc-naac-stat-pill">
@@ -4203,13 +4207,6 @@ function mvc_render_naac_suite_page($override_chapter = null) {
                             <span class="mvc-naac-stat-label">Statutory Permanent</span>
                         </div>
                     </div>
-                    <div class="mvc-naac-stat-pill">
-                        <span class="mvc-naac-stat-icon">📁</span>
-                        <div>
-                            <span class="mvc-naac-stat-num"><?php echo esc_html($chapter["filesize"]); ?></span>
-                            <span class="mvc-naac-stat-label">Verified Document</span>
-                        </div>
-                    </div>
                 </div>
             </div>
         </header>
@@ -4217,8 +4214,11 @@ function mvc_render_naac_suite_page($override_chapter = null) {
         <!-- SHARED SUITE NAV -->
         <?php mvc_render_naac_suite_nav($slug); ?>
 
-        <!-- MAIN BODY CONTENT: PURE OFFICIAL PDF DOCUMENT SHOWCASE -->
+        <!-- MAIN BODY CONTENT -->
         <main class="mvc-naac-container" id="mainContent" style="max-width:1200px; margin:30px auto; padding:0 20px;">
+            <?php if ($slug === 'iqac') : ?>
+                <?php mvc_render_chapter_people_grid('iqac'); ?>
+            <?php else : ?>
             <div class="mvc-naac-pdf-card" style="background:#ffffff; border:1px solid #E2E8F0; border-radius:14px; padding:24px 28px; box-shadow:0 4px 16px rgba(0,33,71,0.06); margin-bottom:30px;">
                 <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:16px; margin-bottom:20px; padding-bottom:16px; border-bottom:1.5px solid #F1F5F9;">
                     <div>
@@ -4229,7 +4229,7 @@ function mvc_render_naac_suite_page($override_chapter = null) {
                             <?php echo esc_html($chapter["pdf_title"] ?: $chapter["title"]); ?>
                         </h2>
                         <p style="margin:0; font-size:13.5px; color:#64748B;">
-                            Authority: <strong><?php echo esc_html($chapter["authority"]); ?></strong> &bull; Verified Institutional Document (<?php echo esc_html($chapter["filesize"]); ?>)
+                            Authority: <strong><?php echo esc_html($chapter["authority"]); ?></strong> &bull; Verified Institutional Document
                         </p>
                     </div>
                     <div style="display:flex; gap:10px; flex-wrap:wrap;">
@@ -4249,6 +4249,7 @@ function mvc_render_naac_suite_page($override_chapter = null) {
                     </iframe>
                 </div>
             </div>
+            <?php endif; ?>
         </main>
     </div>
     <?php

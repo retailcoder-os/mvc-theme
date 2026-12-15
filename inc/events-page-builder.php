@@ -1161,7 +1161,7 @@ function mvc_render_events_protocol() {
                 </h3>
                 <p>
                     <strong>Annual Cultural Fest "TARANG"</strong>: Three days of literary, theatrical, and musical arts.<br>
-                    <strong>Annual Athletics Tournament</strong>: Track and field championships across all academic faculties.
+                    <strong>Annual Athletics Tournament</strong>: Track and field championships across all academic departments.
                 </p>
                 <p>
                     <strong>National Observances</strong>: Republic Day, Independence Day, National Youth Day, and Constitution Day.

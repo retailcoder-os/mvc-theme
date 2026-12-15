@@ -12,6 +12,142 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
+function mvc_vksu_schedule_faculty_sync() {
+    $hook = 'mvc_vksu_daily_faculty_sync';
+    if (wp_next_scheduled($hook)) {
+        return;
+    }
+
+    $next_run = new DateTimeImmutable('tomorrow 03:00', wp_timezone());
+    $scheduled = wp_schedule_event($next_run->getTimestamp(), 'daily', $hook);
+    if (is_wp_error($scheduled) || $scheduled === false) {
+        error_log('[VKSU Faculty Sync] Could not schedule the daily university data refresh.');
+    }
+}
+add_action('init', 'mvc_vksu_schedule_faculty_sync');
+
+function mvc_vksu_parse_faculty_source($url, $type) {
+    if (!class_exists('DOMDocument')) {
+        return new WP_Error('mvc_vksu_dom_unavailable', 'The PHP DOM extension is required to parse VKSU faculty tables.');
+    }
+
+    $response = wp_safe_remote_get($url, array(
+        'timeout'     => 20,
+        'redirection' => 3,
+        'headers'     => array('Accept' => 'text/html'),
+    ));
+    if (is_wp_error($response)) {
+        return $response;
+    }
+
+    $status_code = (int) wp_remote_retrieve_response_code($response);
+    if ($status_code !== 200) {
+        return new WP_Error(
+            'mvc_vksu_http_error',
+            sprintf('VKSU returned HTTP %d for the %s faculty page.', $status_code, $type)
+        );
+    }
+
+    $html = wp_remote_retrieve_body($response);
+    if (!is_string($html) || trim($html) === '') {
+        return new WP_Error('mvc_vksu_empty_response', sprintf('VKSU returned an empty %s faculty page.', $type));
+    }
+
+    $document = new DOMDocument('1.0', 'UTF-8');
+    $previous_libxml_setting = libxml_use_internal_errors(true);
+    $loaded = $document->loadHTML($html, LIBXML_NONET);
+    libxml_clear_errors();
+    libxml_use_internal_errors($previous_libxml_setting);
+    if (!$loaded) {
+        return new WP_Error('mvc_vksu_html_parse_failed', sprintf('Could not parse the VKSU %s faculty page.', $type));
+    }
+
+    $xpath = new DOMXPath($document);
+    $table_rows = $xpath->query('//table//tr[td]');
+    if (!$table_rows) {
+        return new WP_Error('mvc_vksu_table_missing', sprintf('No data table was found on the VKSU %s faculty page.', $type));
+    }
+
+    $minimum_rows = $type === 'deans' ? 3 : 10;
+    $records = array();
+    foreach ($table_rows as $row) {
+        $cells = $xpath->query('./td', $row);
+        if (!$cells || $cells->length < 4) {
+            continue;
+        }
+
+        $values = array();
+        foreach ($cells as $cell) {
+            $value = str_replace("\xC2\xA0", ' ', $cell->textContent);
+            $values[] = sanitize_text_field(trim(preg_replace('/\s+/u', ' ', $value)));
+        }
+
+        if (!isset($values[0]) || !ctype_digit($values[0]) || empty($values[1]) || empty($values[2])) {
+            continue;
+        }
+
+        if ($type === 'deans') {
+            $records[] = array(
+                'sr'      => (int) $values[0],
+                'name'    => $values[1],
+                'faculty' => $values[2],
+                'phone'   => $values[3] ?? '',
+            );
+        } else {
+            $records[] = array(
+                'sr'    => (int) $values[0],
+                'dept'  => $values[1],
+                'hod'   => $values[2],
+                'phone' => $values[3] ?? '',
+            );
+        }
+    }
+
+    if (count($records) < $minimum_rows) {
+        return new WP_Error(
+            'mvc_vksu_incomplete_data',
+            sprintf('VKSU %s data contained only %d valid rows; refusing to replace the current records.', $type, count($records))
+        );
+    }
+
+    return $records;
+}
+
+function mvc_vksu_sync_faculty_data() {
+    $deans = mvc_vksu_parse_faculty_source('https://vksu.ac.in/home/dean_faculties', 'deans');
+    $pg_departments = mvc_vksu_parse_faculty_source('https://vksu.ac.in/home/pg', 'PG departments');
+
+    if (is_wp_error($deans) || is_wp_error($pg_departments)) {
+        $error = is_wp_error($deans) ? $deans : $pg_departments;
+        error_log('[VKSU Faculty Sync] ' . $error->get_error_message());
+        return;
+    }
+
+    $page_id = 806;
+    if (!get_post($page_id)) {
+        error_log('[VKSU Faculty Sync] University Administration page 806 was not found; no records were updated.');
+        return;
+    }
+
+    update_post_meta($page_id, 'vksu_deans_data', $deans);
+    update_post_meta($page_id, 'vksu_pg_depts_data', $pg_departments);
+
+    if (
+        get_post_meta($page_id, 'vksu_deans_data', true) !== $deans
+        || get_post_meta($page_id, 'vksu_pg_depts_data', true) !== $pg_departments
+    ) {
+        error_log('[VKSU Faculty Sync] Could not persist all fetched faculty records.');
+        return;
+    }
+
+    update_option('mvc_vksu_faculty_sync_last_success', array(
+        'time'       => current_time('mysql'),
+        'dean_count' => count($deans),
+        'pg_count'   => count($pg_departments),
+    ), false);
+}
+add_action('mvc_vksu_daily_faculty_sync', 'mvc_vksu_sync_faculty_data');
+
 /**
  * Render University Administration Page
  */
@@ -187,6 +323,7 @@ function mvc_render_university_administration_page($override_form_id = null) {
     $officers = mvc_get_page_array(806, 'vksu_officers_data', $officers);
     $deans    = mvc_get_page_array(806, 'vksu_deans_data', $deans);
     $pg_departments = mvc_get_page_array(806, 'vksu_pg_depts_data', $pg_departments);
+    $faculty_sync_status = get_option('mvc_vksu_faculty_sync_last_success', array());
 
     $governor_img   = mvc_get_page_meta(806, 'vksu_governor_img', $governor_img);
     $governor_name  = mvc_get_page_meta(806, 'vksu_governor_name', 'His Excellency the Governor of Bihar');
@@ -829,6 +966,9 @@ function mvc_render_university_administration_page($override_form_id = null) {
             <aside class="mvc-vksu-update-note" role="note">
                 <strong>For the latest updates to university faculty and administration, please refer to the official VKSU website:</strong>
                 <a href="https://vksu.ac.in/" target="_blank" rel="noopener">vksu.ac.in</a>
+                <?php if (!empty($faculty_sync_status['time'])) : ?>
+                    <span>Faculty data last refreshed: <?php echo esc_html($faculty_sync_status['time']); ?></span>
+                <?php endif; ?>
             </aside>
             
             <!-- Apex University Governance (Chancellor & Vice Chancellor) -->

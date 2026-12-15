@@ -730,6 +730,25 @@ CSS;
 function mvc_render_glance_page() {
     $site_url = home_url();
     $post_id = 248;
+    $about_departments = get_posts(array(
+        'post_type'      => 'department',
+        'post_status'    => 'publish',
+        'posts_per_page' => -1,
+        'orderby'        => 'title',
+        'order'          => 'ASC',
+    ));
+    $about_department_groups = mvc_get_department_group_index($about_departments);
+    $about_department_group_names = array();
+    foreach ($about_department_groups as $group_data) {
+        $group_name = preg_replace('/\s+Departments?$/i', '', preg_replace('/^Faculty\s+of\s+/i', '', $group_data['term']->name));
+        if ($group_name !== '') {
+            $about_department_group_names[] = $group_name;
+        }
+    }
+    $about_department_group_names = array_values(array_unique($about_department_group_names));
+    $about_department_groups_label = !empty($about_department_group_names)
+        ? implode(', ', $about_department_group_names)
+        : 'No department groups are currently assigned.';
 
     $hero_beacon = mvc_get_page_meta($post_id, 'about_hero_beacon', 'VKSU Constituent College • Established 11th June 1958');
     $hero_title  = mvc_get_page_meta($post_id, 'about_hero_title', 'College at a Glance');
@@ -1027,8 +1046,8 @@ function mvc_render_glance_page() {
                                         <td class="mvc-gl-vital-value">Section 2(f) &amp; 12(B) of UGC Act, 1956</td>
                                     </tr>
                                     <tr>
-                                        <td class="mvc-gl-vital-label">Core Faculties</td>
-                                        <td class="mvc-gl-vital-value">Humanities, Social Sciences, Science &amp; Vocational (BCA)</td>
+                                        <td class="mvc-gl-vital-label">Academic Department Groups</td>
+                                        <td class="mvc-gl-vital-value"><?php echo esc_html($about_department_groups_label); ?></td>
                                     </tr>
                                     <tr>
                                         <td class="mvc-gl-vital-label">Institution Type</td>
@@ -1159,9 +1178,9 @@ function mvc_render_vision_mission_page() {
         ),
         array(
             'num'   => '07',
-            'title' => 'Promoting Teaching Faculties & Research',
+            'title' => 'Supporting Faculty Members & Research',
             'icon'  => '📜',
-            'desc'  => 'To promote teaching faculties to be leading academicians and researchers by providing various facilities such as the In-Maharshi Vishwamitra Lecture Series, and by organizing National and International Seminars, Conferences, and Workshops.'
+            'desc'  => 'To support faculty members in becoming leading academicians and researchers by providing facilities such as the In-Maharshi Vishwamitra Lecture Series and organizing national and international seminars, conferences, and workshops.'
         )
     );
     $missions = mvc_get_page_array($post_id, 'about_missions', $missions);

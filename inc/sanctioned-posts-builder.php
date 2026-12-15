@@ -1998,7 +1998,7 @@ function mvc_render_sanctioned_teachers_page() {
     $total_working = 0;
     $total_guest = 0;
 
-    // Faculty groups for pills
+    // Department groups for filter pills
     $group_counts = array('all' => count($teachers));
 
     foreach ($teachers as $t) {
@@ -2083,7 +2083,7 @@ function mvc_render_sanctioned_teachers_page() {
                         <svg class="mvc-sp-search-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
                         </svg>
-                        <input type="text" id="mvcSpSearchInput" placeholder="Search department, faculty group, or keyword..." aria-label="Search Sanctioned Faculty">
+                        <input type="text" id="mvcSpSearchInput" placeholder="Search department, department group, or keyword..." aria-label="Search sanctioned posts">
                     </div>
 
                     <!-- Actions & View Switcher -->
@@ -2182,7 +2182,7 @@ function mvc_render_sanctioned_teachers_page() {
                         <thead>
                             <tr>
                                 <th style="width: 65px;" class="text-center">Sr. No.</th>
-                                <th>Department Name & Faculty Group</th>
+                                <th>Department Name & Department Group</th>
                                 <th class="text-center" style="width: 140px;">Sanctioned Posts</th>
                                 <th class="text-center" style="width: 150px;">Working Regular</th>
                                 <th class="text-center" style="width: 150px;">Guest Faculty</th>

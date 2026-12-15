@@ -422,7 +422,7 @@ function mvc_get_succession_eras() {
             "title" => "The Silver Jubilee & Academic Expansion Era",
             "years" => "1980 – 1989",
             "count_badge" => "3 Tenures Recorded",
-            "desc" => "Celebrating 25 years of educational service in Shahabad region, broadening undergraduate honours faculties in Humanities and Social Sciences."
+            "desc" => "Celebrating 25 years of educational service in Shahabad region, broadening undergraduate honours programmes in Humanities and Social Sciences."
         ),
         "1970s" => array(
             "title" => "The Institutional Consolidation Era",

@@ -1189,7 +1189,7 @@ function mvc_render_anti_ragging_page() {
                         </div>
                     </div>
 
-                    <h3 style="font-size:18px; font-weight:800; color:var(--mvc-navy); margin:0 0 16px;">Penal Sanctions & Punishments for Ragging Offenders</h3>
+                    <!-- <h3 style="font-size:18px; font-weight:800; color:var(--mvc-navy); margin:0 0 16px;">Penal Sanctions & Punishments for Ragging Offenders</h3>
                     <div style="background:#FFF8F8; border:1px solid #FECDD3; border-radius:10px; padding:20px; font-size:14px; color:#881337; line-height:1.65;">
                         Depending on the severity of the offence, convicted individuals face:
                         <ul style="margin:8px 0 0 20px; padding:0;">
@@ -1199,7 +1199,7 @@ function mvc_render_anti_ragging_page() {
                             <li>Expulsion from the College and rustication for periods ranging from 1 to 4 semesters.</li>
                             <li>Immediate lodging of a First Information Report (FIR) with the Buxar Police Station under criminal provisions of IPC.</li>
                         </ul>
-                    </div>
+                    </div> -->
                 </div>
 
                 <!-- Statutory Anti-Ragging Committee -->
@@ -1217,7 +1217,7 @@ function mvc_render_anti_ragging_page() {
                                     <th>Committee Member</th>
                                     <th>Institutional Capacity / Representation</th>
                                     <th>Role in Cell</th>
-                                    <th>Official Helpline</th>
+                                    <!-- <th>Official Helpline</th> -->
                                 </tr>
                             </thead>
                             <tbody>
@@ -1233,7 +1233,7 @@ function mvc_render_anti_ragging_page() {
                                                 <?php echo esc_html($cm['role']); ?>
                                             <?php endif; ?>
                                         </td>
-                                        <td data-label="Helpline"><?php echo esc_html($cm['helpline']); ?></td>
+                                        <!-- <td data-label="Helpline"><?php echo esc_html($cm['helpline']); ?></td> -->
                                     </tr>
                                 <?php endforeach; ?>
                             </tbody>
@@ -1242,14 +1242,14 @@ function mvc_render_anti_ragging_page() {
                 </div>
 
                 <!-- Anti-Ragging Cell Banner Graphic -->
-                <?php if (file_exists(ABSPATH . 'wp-content/uploads/anti_ragging_cell/anti-ragging1.png')): ?>
+                <!-- <?php if (file_exists(ABSPATH . 'wp-content/uploads/anti_ragging_cell/anti-ragging1.png')): ?>
                     <div style="background:#FFFFFF; border:1px solid var(--mvc-border); border-radius:14px; overflow:hidden; box-shadow:0 4px 18px rgba(0,33,71,0.05); margin-bottom:36px;">
                         <img src="<?php echo esc_url(home_url('/wp-content/uploads/anti_ragging_cell/anti-ragging1.png')); ?>" alt="Anti-Ragging Awareness Banner" style="width:100%; height:auto; max-height:480px; object-fit:cover; display:block;" />
                         <div style="padding:14px 20px; font-size:13px; color:var(--mvc-slate-light); background:#FAF9F6; border-top:1px solid var(--mvc-border); text-align:center;">
                             Maharshi Vishwamitra Mahavidyalaya Anti-Ragging Vigilance Notice & Mandatory Affidavit Notification
                         </div>
                     </div>
-                <?php endif; ?>
+                <?php endif; ?> -->
             </div>
         </main>
     </div>

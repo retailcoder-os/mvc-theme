@@ -19,7 +19,7 @@ function mvc_sanctioned_roster_editor_config($post_id) {
             'fields'   => array(
                 'dept'         => array('label' => __('Department', 'mvc-child'), 'type' => 'text'),
                 'hindi'        => array('label' => __('Hindi name', 'mvc-child'), 'type' => 'text'),
-                'faculty_group' => array('label' => __('Faculty group', 'mvc-child'), 'type' => 'text'),
+                'faculty_group' => array('label' => __('Department group', 'mvc-child'), 'type' => 'text'),
                 'faculty_slug' => array('label' => __('Faculty filter slug', 'mvc-child'), 'type' => 'slug'),
                 'dept_slug'    => array('label' => __('Department URL slug', 'mvc-child'), 'type' => 'slug'),
                 'sanctioned'   => array('label' => __('Sanctioned', 'mvc-child'), 'type' => 'number'),

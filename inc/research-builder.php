@@ -334,7 +334,7 @@ function mvc_render_research_page() {
     }
 
     $active_depts_count = count($depts_active_map);
-    $scopus_pct = $total_researches > 0 ? round(($scopus_count / $total_researches) * 100) . '%' : 'UGC CARE';
+    $scopus_pct = $total_researches > 0 ? round(($scopus_count / $total_researches) * 100) . '%' : 'Peer-reviewed';
 
     $ajax_nonce = wp_create_nonce('mvc_publish_research_nonce');
     ?>
@@ -1645,16 +1645,16 @@ function mvc_render_research_page() {
                 <div class="mvc-res-kpi-card">
                     <div class="mvc-res-kpi-icon-box mvc-res-kpi-gold">🏆</div>
                     <div class="mvc-res-kpi-content">
-                        <span class="mvc-res-kpi-number"><?php echo $total_researches > 0 ? esc_html($scopus_pct) : 'UGC CARE'; ?></span>
-                        <span class="mvc-res-kpi-label"><?php echo $total_researches > 0 ? 'Scopus / CARE indexed' : 'Indexing status'; ?></span>
+                        <span class="mvc-res-kpi-number"><?php echo esc_html($scopus_pct); ?></span>
+                        <span class="mvc-res-kpi-label"><?php echo $total_researches > 0 ? 'Scopus / peer-reviewed' : 'Indexing status'; ?></span>
                     </div>
                 </div>
 
                 <div class="mvc-res-kpi-card">
                     <div class="mvc-res-kpi-icon-box mvc-res-kpi-purple">🏛</div>
                     <div class="mvc-res-kpi-content">
-                        <span class="mvc-res-kpi-number"><?php echo $total_researches > 0 ? (int) $active_depts_count : '16'; ?></span>
-                        <span class="mvc-res-kpi-label"><?php echo $total_researches > 0 ? 'Contributing departments' : 'Departments'; ?></span>
+                        <span class="mvc-res-kpi-number"><?php echo esc_html($active_depts_count); ?></span>
+                        <span class="mvc-res-kpi-label">Departments represented in publications</span>
                     </div>
                 </div>
 
@@ -2439,7 +2439,7 @@ function mvc_render_research_admin_meta_box($post) {
         </div>
         <div class="mvc-admin-meta-group">
             <label for="research_indexing">Indexing (if applicable)</label>
-            <input type="text" id="research_indexing" name="research_indexing" value="<?php echo esc_attr($indexing); ?>" placeholder="e.g. UGC CARE Group I, Scopus Indexed, Web of Science">
+            <input type="text" id="research_indexing" name="research_indexing" value="<?php echo esc_attr($indexing); ?>" placeholder="e.g. Peer-reviewed journal, Scopus Indexed, Web of Science">
             <div class="mvc-admin-meta-hint">Enter verified indexing sources only.</div>
         </div>
         <div class="mvc-admin-meta-group">

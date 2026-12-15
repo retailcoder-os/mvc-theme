@@ -282,6 +282,9 @@ add_action('trash_post', 'mvc_flush_all_performance_caches');
 add_action('untrashed_post', 'mvc_flush_all_performance_caches');
 add_action('edit_post', 'mvc_flush_all_performance_caches');
 add_action('acf/save_post', 'mvc_flush_all_performance_caches');
+add_action('created_faculty-group', 'mvc_flush_all_performance_caches');
+add_action('edited_faculty-group', 'mvc_flush_all_performance_caches');
+add_action('delete_faculty-group', 'mvc_flush_all_performance_caches');
 add_action('update_option_mvc_principal_email', 'mvc_flush_all_performance_caches');
 
 /**

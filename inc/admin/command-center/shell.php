@@ -923,7 +923,7 @@ if (function_exists('mvc_render_command_center_preloader')) {
                             <span class="mvc-badge mvc-badge-publish"><?php echo esc_html($counts['department']); ?> Departments</span>
                         </div>
                         <h3 class="mvc-cms-card-title">Academic Departments</h3>
-                        <p class="mvc-cms-card-desc">All 15 undergraduate &amp; postgraduate departments with dedicated 1-to-1 HOD locks.</p>
+                        <p class="mvc-cms-card-desc">All <?php echo esc_html($counts['department']); ?> published departments with dedicated HOD assignments.</p>
                         <div class="mvc-cms-card-actions">
                             <button type="button" class="mvc-btn mvc-btn-outline mvc-open-desk-btn" data-cpt="department">Browse All</button>
                             <button type="button" class="mvc-btn mvc-btn-primary" onclick="if(window.mvcSwitchSection){window.mvcSwitchSection('departments');} return false;">Manage HODs</button>
@@ -1007,7 +1007,7 @@ if (function_exists('mvc_render_command_center_preloader')) {
                             <span class="mvc-badge mvc-badge-publish"><?php echo esc_html($counts['research']); ?> Pubs</span>
                         </div>
                         <h3 class="mvc-cms-card-title">Research &amp; Publications</h3>
-                        <p class="mvc-cms-card-desc">Faculty research papers, UGC-CARE / Scopus journals, books, grants, and conference proceedings.</p>
+                        <p class="mvc-cms-card-desc">Faculty research papers in peer-reviewed and Scopus-indexed journals, books, grants, and conference proceedings.</p>
                         <div class="mvc-cms-card-actions">
                             <button type="button" class="mvc-btn mvc-btn-outline mvc-open-desk-btn" data-cpt="research">Browse All</button>
                             <a href="<?php echo esc_url(admin_url('post-new.php?post_type=research')); ?>" class="mvc-btn mvc-btn-primary">+ Add Research</a>
@@ -1761,7 +1761,9 @@ if (function_exists('mvc_render_command_center_preloader')) {
                 $clean_seats = function_exists('mvc_clean_sanctioned_seats') ? mvc_clean_sanctioned_seats($raw_seats) : $raw_seats;
 
                 $fg_terms = $dept_post_id ? wp_get_object_terms($dept_post_id, 'faculty-group') : array();
-                $faculty_group_name = (!empty($fg_terms) && !is_wp_error($fg_terms)) ? $fg_terms[0]->name : 'Faculty of Science';
+                $department_group_name = (!empty($fg_terms) && !is_wp_error($fg_terms))
+                    ? preg_replace('/\s+Departments?$/i', '', preg_replace('/^Faculty\s+of\s+/i', '', $fg_terms[0]->name))
+                    : 'Unassigned';
 
                 $hindi_name = function_exists('mvc_get_department_hindi_name') ? mvc_get_department_hindi_name($hod_dept_slug) : 'शैक्षणिक विभाग';
 
@@ -1862,7 +1864,7 @@ if (function_exists('mvc_render_command_center_preloader')) {
                                     <!-- Pill Badges -->
                                     <div class="mvc-hod-hero-badges" style="display: flex; gap: 8px; flex-wrap: wrap;">
                                         <span style="background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); color: #F8FAFC; font-size: 11.5px; font-weight: 600; padding: 4px 10px; border-radius: 6px;">
-                                            🔬 <?php echo esc_html($faculty_group_name); ?>
+                                            🔬 <?php echo esc_html($department_group_name); ?> Department Group
                                         </span>
                                         <span style="background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); color: #F8FAFC; font-size: 11.5px; font-weight: 600; padding: 4px 10px; border-radius: 6px;">
                                             📅 <?php echo esc_html($clean_est); ?>

@@ -3,10 +3,10 @@
  * Dynamic Department & Faculty Taxonomy Synchronization Engine
  * 
  * - Eliminates duplicate/confusing taxonomy submenus in WP-Admin.
- * - Under "Departments": All Departments, Add New Department, Faculty Groups (Disciplines).
+ * - Under "Departments": All Departments, Add New Department, Department Groups.
  * - Under "Faculty": All Faculty, Add New Faculty.
  * - Dynamic 1-to-1 Sync: Department posts automatically sync with dept_link terms.
- * - Dynamic Inheritance: Faculty members dynamically inherit their Faculty Group from their assigned Department.
+ * - Dynamic Inheritance: Faculty members dynamically inherit their Department Group from their assigned Department.
  * - 100% Dynamic & Configurable • Zero Hardcoded mappings.
  * 
  * @package MVC_College
@@ -15,6 +15,21 @@
 if (!defined('ABSPATH')) {
     exit;
 }
+
+add_action('init', function() {
+    $taxonomy = get_taxonomy('faculty-group');
+    if (!$taxonomy) {
+        return;
+    }
+
+    $taxonomy->labels->name = __('Department Groups', 'mvc-child');
+    $taxonomy->labels->singular_name = __('Department Group', 'mvc-child');
+    $taxonomy->labels->menu_name = __('Department Groups', 'mvc-child');
+    $taxonomy->labels->all_items = __('All Department Groups', 'mvc-child');
+    $taxonomy->labels->edit_item = __('Edit Department Group', 'mvc-child');
+    $taxonomy->labels->add_new_item = __('Add New Department Group', 'mvc-child');
+    $taxonomy->labels->search_items = __('Search Department Groups', 'mvc-child');
+}, 999);
 
 /**
  * 1. Ensure clean, uncluttered admin menus for Departments and Faculty.
@@ -88,7 +103,7 @@ function mvc_sync_department_post_to_taxonomy($post_id, $post) {
 }
 
 /**
- * 3. Dynamic Inheritance: When a Faculty scholar is saved, inherit Faculty Group from Department.
+ * 3. Dynamic Inheritance: When a faculty member is saved, inherit the Department Group from their Department.
  */
 add_action('save_post_faculty', 'mvc_inherit_faculty_group_from_dept', 20, 2);
 function mvc_inherit_faculty_group_from_dept($post_id, $post) {

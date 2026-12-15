@@ -173,6 +173,53 @@ function mvc_get_front_page_id() {
     return $cfg_id > 0 ? $cfg_id : 0;
 }
 
+function mvc_get_published_department_count() {
+    $counts = wp_count_posts('department');
+    return is_object($counts) && isset($counts->publish) ? (int) $counts->publish : 0;
+}
+
+function mvc_get_department_group_index($department_posts) {
+    $terms = get_terms(array(
+        'taxonomy'   => 'faculty-group',
+        'hide_empty' => false,
+        'orderby'    => 'name',
+        'order'      => 'ASC',
+    ));
+    if (is_wp_error($terms) || empty($terms)) {
+        return array();
+    }
+
+    $groups = array();
+    foreach ($terms as $term) {
+        $term_url = get_term_link($term);
+        $groups[$term->slug] = array(
+            'term'             => $term,
+            'url'              => is_wp_error($term_url) ? '' : $term_url,
+            'department_count' => 0,
+            'department_names' => array(),
+        );
+    }
+
+    foreach ($department_posts as $department) {
+        $department_terms = wp_get_object_terms($department->ID, 'faculty-group', array('fields' => 'slugs'));
+        if (is_wp_error($department_terms) || empty($department_terms)) {
+            continue;
+        }
+
+        foreach ($department_terms as $slug) {
+            if (!isset($groups[$slug])) {
+                continue;
+            }
+            $groups[$slug]['department_count']++;
+            $groups[$slug]['department_names'][] = $department->post_title;
+        }
+    }
+
+    return array_filter($groups, function($group) {
+        return $group['department_count'] > 0;
+    });
+}
+
 /**
  * Resolve Principal Desk Page ID dynamically by template or slug.
  */

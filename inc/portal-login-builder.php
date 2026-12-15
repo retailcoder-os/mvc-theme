@@ -298,6 +298,7 @@ add_action('template_redirect', 'mvc_handle_portal_auth_actions', 5);
 function mvc_render_portal_login_page() {
     $current_user = wp_get_current_user();
     $is_logged_in = is_user_logged_in();
+    $department_count = mvc_get_published_department_count();
 
     // Auto-redirect if redirect_to parameter is specified and user is already logged in
     if ($is_logged_in && !empty($_GET['redirect_to'])) {
@@ -676,7 +677,7 @@ function mvc_render_portal_login_page() {
                                                 <span class="mvc-w-role-icon">🏛️</span>
                                                 <span class="mvc-w-role-txt">Admin</span>
                                             </div>
-                                            <div class="mvc-wing-role-item" title="15 Academic Department Heads">
+                                            <div class="mvc-wing-role-item" title="<?php echo esc_attr($department_count . ' Academic Department Heads'); ?>">
                                                 <span class="mvc-w-role-icon">🎓</span>
                                                 <span class="mvc-w-role-txt">Dept Head</span>
                                             </div>
@@ -781,7 +782,7 @@ function mvc_render_portal_login_page() {
                                             <div class="mvc-portal-roles-guide">
                                                 <span class="mvc-guide-label">Accepted Roles:</span>
                                                 <span class="mvc-role-chip" title="Principal / System Administration">🏛️ Admin</span>
-                                                <span class="mvc-role-chip" title="15 Academic Department Heads">🎓 Dept Head</span>
+                                                <span class="mvc-role-chip" title="<?php echo esc_attr($department_count . ' Academic Department Heads'); ?>">🎓 Dept Head</span>
                                                 <span class="mvc-role-chip" title="Office, Notices, NAAC, Media">📋 Content Manager</span>
                                                 <span class="mvc-role-chip" title="Enrolled Undergrad / Postgrad Students">🧑‍🎓 Student</span>
                                                 <span class="mvc-role-chip" title="Registered Alumni Members">🌐 Alumni</span>
