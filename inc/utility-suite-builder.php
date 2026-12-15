@@ -662,7 +662,7 @@ function mvc_render_library_page() {
     
     $default_stats = [
         ['num' => '15,000+', 'label' => 'Print Volumes & Titles', 'desc' => 'Textbooks, reference books, and rare regional chronicles.'],
-        ['num' => '6,000+', 'label' => 'Peer-Reviewed e-Journals', 'desc' => 'National and international titles via INFLIBNET N-LIST.'],
+        ['num' => '6,000+', 'label' => 'PR Reviewed e-Journals', 'desc' => 'National and international titles via INFLIBNET N-LIST.'],
         ['num' => '1,99,500+', 'label' => 'Full-Text e-Books', 'desc' => 'Digital scholarly textbooks across Arts, Science & Commerce.'],
         ['num' => '150+', 'label' => 'Reading Hall Capacity', 'desc' => 'Quiet study carrels, faculty zone, and digital terminal desks.']
     ];
@@ -892,7 +892,7 @@ function mvc_render_e_resources_page() {
     $post_id = get_the_ID() ?: 295;
     $hero_title = mvc_get_page_meta($post_id, 'e_resources_hero_title', 'Institutional Digital e-Resources & Academic Repositories');
     $hero_subtitle = mvc_get_page_meta($post_id, 'e_resources_hero_subtitle', 'डिजिटल ई-संसाधन एवं राष्ट्रीय ज्ञान भंडार');
-    $hero_desc = mvc_get_page_meta($post_id, 'e_resources_hero_desc', 'Direct access to official Ministry of Education, UGC, and INFLIBNET digital repositories, peer-reviewed journals, doctoral theses, and open-access courseware for M.V. College faculty and scholars.');
+    $hero_desc = mvc_get_page_meta($post_id, 'e_resources_hero_desc', 'Direct access to official Ministry of Education, UGC, and INFLIBNET digital repositories, PR Reviewed journals, doctoral theses, and open-access courseware for M.V. College faculty and scholars.');
     
     $default_resources = [
         [
@@ -913,7 +913,7 @@ function mvc_render_e_resources_page() {
         ],
         [
             'title'       => 'e-ShodhSindhu',
-            'desc'        => 'Consortium for Higher Education Electronic Resources offering current and archival access to 10,000+ peer-reviewed e-journals and citation databases.',
+            'desc'        => 'Consortium for Higher Education Electronic Resources offering current and archival access to 10,000+ PR Reviewed e-journals and citation databases.',
             'sponsor'     => 'MoE & INFLIBNET',
             'url'         => 'https://ess.inflibnet.ac.in/index.php',
             'badge'       => 'Scholarly e-Journals',
@@ -981,7 +981,7 @@ function mvc_render_e_resources_page() {
     $default_open_access = [
         [
             'title' => 'DOAJ (Directory of Open Access Journals) &rarr;',
-            'desc'  => 'Over 19,000 peer-reviewed journals across all academic disciplines.',
+            'desc'  => 'Over 19,000 PR Reviewed journals across all academic disciplines.',
             'url'   => 'https://doaj.org/',
             'color' => 'var(--mvc-navy)'
         ],

@@ -334,7 +334,7 @@ function mvc_render_research_page() {
     }
 
     $active_depts_count = count($depts_active_map);
-    $scopus_pct = $total_researches > 0 ? round(($scopus_count / $total_researches) * 100) . '%' : 'Peer-reviewed';
+    $scopus_pct = $total_researches > 0 ? round(($scopus_count / $total_researches) * 100) . '%' : 'PR Reviewed';
 
     $ajax_nonce = wp_create_nonce('mvc_publish_research_nonce');
     ?>
@@ -1593,7 +1593,7 @@ function mvc_render_research_page() {
                     <div class="mvc-res-hindi-kicker">शोध, नवाचार एवं संकाय प्रकाशन प्रकोष्ठ</div>
                     <h1 class="mvc-res-main-title">Research &amp; Publications</h1>
                     <!-- <p class="mvc-res-hero-desc">
-                        Advancing collegiate academic distinction, empirical research inquiry, and peer-reviewed scholarly publications across Humanities, Social Sciences, Pure Sciences, and Vocational Disciplines at Maharshi Vishwamitra Mahavidyalaya, Buxar (Veer Kunwar Singh University).
+                        Advancing collegiate academic distinction, empirical research inquiry, and PR Reviewed scholarly publications across Humanities, Social Sciences, Pure Sciences, and Vocational Disciplines at Maharshi Vishwamitra Mahavidyalaya, Buxar (Veer Kunwar Singh University).
                     </p> -->
                 </div>
             </div>
@@ -1646,7 +1646,7 @@ function mvc_render_research_page() {
                     <div class="mvc-res-kpi-icon-box mvc-res-kpi-gold">🏆</div>
                     <div class="mvc-res-kpi-content">
                         <span class="mvc-res-kpi-number"><?php echo esc_html($scopus_pct); ?></span>
-                        <span class="mvc-res-kpi-label"><?php echo $total_researches > 0 ? 'Scopus / peer-reviewed' : 'Indexing status'; ?></span>
+                        <span class="mvc-res-kpi-label"><?php echo $total_researches > 0 ? 'Scopus / PR Reviewed' : 'Indexing status'; ?></span>
                     </div>
                 </div>
 
@@ -2439,7 +2439,7 @@ function mvc_render_research_admin_meta_box($post) {
         </div>
         <div class="mvc-admin-meta-group">
             <label for="research_indexing">Indexing (if applicable)</label>
-            <input type="text" id="research_indexing" name="research_indexing" value="<?php echo esc_attr($indexing); ?>" placeholder="e.g. Peer-reviewed journal, Scopus Indexed, Web of Science">
+            <input type="text" id="research_indexing" name="research_indexing" value="<?php echo esc_attr($indexing); ?>" placeholder="e.g. PR Reviewed journal, Scopus Indexed, Web of Science">
             <div class="mvc-admin-meta-hint">Enter verified indexing sources only.</div>
         </div>
         <div class="mvc-admin-meta-group">

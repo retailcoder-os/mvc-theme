@@ -21,6 +21,9 @@ if (!defined('ABSPATH')) {
 if (!function_exists('mvc_render_onos_page')) {
 function mvc_render_onos_page() {
     $current_user = wp_get_current_user();
+    $onos_contact_email = function_exists('mvc_get_global_setting')
+        ? sanitize_email(mvc_get_global_setting('library_email'))
+        : sanitize_email(get_option('admin_email'));
 
     // Verified Major International Academic Publishers under ONOS Phase-1
     $publishers = array(
@@ -28,7 +31,7 @@ function mvc_render_onos_page() {
             'id'          => 'sciencedirect',
             'name'        => 'Elsevier (ScienceDirect)',
             'category'    => 'science',
-            'journals'    => '2,500+ Peer-Reviewed Journals',
+            'journals'    => '2,500+ PR Reviewed Journals',
             'flagship'    => 'Cell, The Lancet, Tetrahedron, Journal of Chemical Sciences',
             'disciplines' => 'Chemistry, Physics, Materials Science, Biology, Medicine & Social Sciences',
             'url'         => 'https://www.sciencedirect.com/',
@@ -124,7 +127,7 @@ function mvc_render_onos_page() {
             'id'          => 'cup',
             'name'        => 'Cambridge University Press (CUP)',
             'category'    => 'humanities',
-            'journals'    => '400+ Peer-Reviewed Global Journals',
+            'journals'    => '400+ PR Reviewed Global Journals',
             'flagship'    => 'The Historical Journal, Cambridge Law Journal, Journal of Fluid Mechanics',
             'disciplines' => 'Linguistics, Economics, Social Sciences, Mathematics, Philosophy',
             'url'         => 'https://www.cambridge.org/core',
@@ -196,7 +199,7 @@ function mvc_render_onos_page() {
             'id'          => 'emerald',
             'name'        => 'Emerald Publishing',
             'category'    => 'humanities',
-            'journals'    => '300+ Peer-Reviewed Management Journals',
+            'journals'    => '300+ PR Reviewed Management Journals',
             'flagship'    => 'Journal of Documentation, European Journal of Marketing',
             'disciplines' => 'Management, Commerce, Public Policy, Information Science',
             'url'         => 'https://www.emerald.com/insight/',
@@ -893,83 +896,6 @@ function mvc_render_onos_page() {
                 margin-bottom: 35px;
             }
 
-            /* Two Official Access Modes */
-            .mvc-onos-modes-grid {
-                display: grid;
-                grid-template-columns: repeat(2, 1fr);
-                gap: 20px;
-                margin-bottom: 45px;
-            }
-
-            .mvc-onos-mode-card {
-                background: #FFFFFF;
-                border: 1px solid var(--mvc-onos-slate-200);
-                border-radius: 12px;
-                padding: 24px;
-                box-shadow: 0 4px 14px rgba(0, 33, 71, 0.04);
-                border-top: 4px solid var(--mvc-onos-navy);
-            }
-
-            .mvc-onos-mode-card.gold-top {
-                border-top-color: var(--mvc-onos-gold);
-            }
-
-            .mvc-onos-mode-number {
-                width: 30px;
-                height: 30px;
-                border-radius: 50%;
-                background: var(--mvc-onos-navy);
-                color: var(--mvc-onos-gold);
-                font-size: 13px;
-                font-weight: 800;
-                display: flex;
-                align-items: center;
-                justify-content: center;
-                margin-bottom: 14px;
-            }
-
-            .mvc-onos-mode-card.gold-top .mvc-onos-mode-number {
-                background: var(--mvc-onos-gold);
-                color: #002147;
-            }
-
-            .mvc-onos-mode-title {
-                font-size: 17px;
-                font-weight: 800;
-                color: var(--mvc-onos-navy);
-                margin: 0 0 8px;
-            }
-
-            .mvc-onos-mode-desc {
-                font-size: 13px;
-                color: var(--mvc-onos-slate-600);
-                line-height: 1.55;
-                margin-bottom: 14px;
-            }
-
-            .mvc-onos-mode-steps {
-                list-style: none;
-                padding: 0;
-                margin: 0;
-                font-size: 12.5px;
-                color: var(--mvc-onos-slate-700);
-            }
-
-            .mvc-onos-mode-steps li {
-                position: relative;
-                padding-left: 18px;
-                margin-bottom: 7px;
-                line-height: 1.4;
-            }
-
-            .mvc-onos-mode-steps li::before {
-                content: '✓';
-                position: absolute;
-                left: 0;
-                color: var(--mvc-onos-green);
-                font-weight: 800;
-            }
-
             /* Guidelines */
             .mvc-onos-guide-banner {
                 background: #FFFBEB;
@@ -1076,9 +1002,6 @@ function mvc_render_onos_page() {
                 .mvc-onos-fact-grid {
                     grid-template-columns: 1fr;
                 }
-                .mvc-onos-modes-grid {
-                    grid-template-columns: 1fr;
-                }
                 .mvc-onos-nodal-right {
                     align-items: flex-start;
                 }
@@ -1145,7 +1068,7 @@ function mvc_render_onos_page() {
                     National Higher Education Research Knowledge Network
                 </h1>
                 <p class="mvc-onos-hero-desc">
-                    Approved by the Union Cabinet on 25 November 2024 and launched nationwide on 1 January 2025, <strong>One Nation One Subscription (ONOS)</strong> is a ₹6,000 Crore flagship initiative by the Ministry of Education, Government of India, coordinated through the INFLIBNET Centre. It provides centralized, zero-cost national access to over 13,000+ international peer-reviewed journals from 30 major global publishers across 6,500+ government higher education institutions, benefiting 1.8 crore students, researchers, and faculty members.
+                    Approved by the Union Cabinet on 25 November 2024 and launched nationwide on 1 January 2025, <strong>One Nation One Subscription (ONOS)</strong> is a ₹6,000 Crore flagship initiative by the Ministry of Education, Government of India, coordinated through the INFLIBNET Centre. It provides centralized, zero-cost national access to over 13,000+ international PR Reviewed journals from 30 major global publishers across 6,500+ government higher education institutions, benefiting 1.8 crore students, researchers, and faculty members.
                 </p>
 
                 <!-- Action Triggers -->
@@ -1179,7 +1102,7 @@ function mvc_render_onos_page() {
                         <div class="mvc-onos-kpi-icon mvc-onos-kpi-gold">📚</div>
                         <div>
                             <div class="mvc-onos-kpi-val">13,000+</div>
-                            <div class="mvc-onos-kpi-lbl">Peer-Reviewed e-Journals</div>
+                            <div class="mvc-onos-kpi-lbl">PR Reviewed e-Journals</div>
                         </div>
                     </div>
 
@@ -1224,54 +1147,26 @@ function mvc_render_onos_page() {
 
                 <div class="mvc-onos-nodal-right">
                     <div class="mvc-onos-nodal-mandate">
-                        Officially appointed to assist enrolled students and faculty with IP access whitelisting, literature retrieval, Mendeley citations, and off-campus INFED federated login.
+                        Contact the Institutional Nodal Officer for ONOS access approval and guidance on obtaining off-campus credentials, as well as IP access, literature retrieval, and INFED login support.
                     </div>
-                    <!-- <a href="mailto:<?php echo esc_attr(function_exists('mvc_get_global_setting') ? mvc_get_global_setting('library_email') : get_option('admin_email')); ?>?subject=ONOS%20Scholar%20Inquiry%20-%20Attn%20Dr.%20Ravi%20Thakur" class="mvc-onos-btn-nodal-email">
-                        <span>✉️</span> Email Nodal Officer
-                    </a> -->
+                    <?php if ($onos_contact_email !== '') : ?>
+                        <a href="<?php echo esc_url('mailto:' . $onos_contact_email . '?subject=' . rawurlencode('ONOS Access Approval and Credentials')); ?>" class="mvc-onos-btn-nodal-email">
+                            <span>✉️</span> Contact ONOS Nodal Officer
+                        </a>
+                    <?php endif; ?>
                 </div>
             </section>
 
             
 
-            <!-- 6. TWO SANCTIONED ACCESS MODES -->
-            <section class="mvc-onos-modes-section" aria-label="Access Protocols">
+            <!-- ONOS literature access assistance -->
+            <section class="mvc-onos-access-section" aria-label="ONOS literature access">
                 <div class="mvc-onos-section-head">
-                    <span class="mvc-onos-section-kicker">User Authentication Protocol</span>
+                    <span class="mvc-onos-section-kicker">Access Assistance</span>
                     <h2 class="mvc-onos-section-title">How Scholars Access ONOS Literature</h2>
                     <p class="mvc-onos-section-desc">
-                        Access to participating journal articles is available through two standardized methods:
+                        Contact the Institutional Nodal Officer above to request access approval and guidance on obtaining ONOS credentials.
                     </p>
-                </div>
-
-                <div class="mvc-onos-modes-grid">
-                    <!-- Mode 1: Campus IP -->
-                    <div class="mvc-onos-mode-card">
-                        <div class="mvc-onos-mode-number">1</div>
-                        <h3 class="mvc-onos-mode-title">On-Campus IP Recognition (Automatic)</h3>
-                        <p class="mvc-onos-mode-desc">
-                            Direct, automated access when connected to the official college Wi-Fi or Central Library computer lab.
-                        </p>
-                        <ul class="mvc-onos-mode-steps">
-                            <li>Connect your device to <strong>MVC Campus Wi-Fi</strong> or library local network.</li>
-                            <li>Navigate directly to any participating publisher site (e.g. <code>sciencedirect.com</code> or <code>springer.com</code>).</li>
-                            <li>The publisher will recognize the institutional IP range and unlock full-text PDF downloads without a password.</li>
-                        </ul>
-                    </div>
-
-                    <!-- Mode 2: Remote Access via INFED -->
-                    <div class="mvc-onos-mode-card gold-top">
-                        <div class="mvc-onos-mode-number">2</div>
-                        <h3 class="mvc-onos-mode-title">Off-Campus Remote Access via INFED (SSO)</h3>
-                        <p class="mvc-onos-mode-desc">
-                            24&times;7 remote access from home, hostel, or field research locations worldwide.
-                        </p>
-                        <ul class="mvc-onos-mode-steps">
-                            <li>Visit the target journal website or official national gateway at <code>onos.gov.in</code>.</li>
-                            <li>Click <strong>"Institutional Login"</strong> and choose the national identity federation: <strong>INFLIBNET / INFED</strong>.</li>
-                            <li>Search and select <strong>"Maharshi Vishwamitra Mahavidyalaya, Buxar"</strong> and authenticate with your institutional credentials.</li>
-                        </ul>
-                    </div>
                 </div>
             </section>
 

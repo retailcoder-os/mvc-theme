@@ -169,6 +169,7 @@ function mvc_get_naac_chapters() {
  */
 function mvc_render_naac_suite_nav($active_slug = 'aishe') {
     $chapters = mvc_get_naac_chapters();
+    unset($chapters['sss']);
     ?>
     <nav class="mvc-naac-suite-nav" aria-label="NAAC Suite Navigation">
         <div class="mvc-naac-nav-inner">
@@ -3869,7 +3870,7 @@ function mvc_get_chapter_people_config($slug) {
             'enabled'      => false,
             'people_tag'   => 'UGC Act 1956 Permanent Status • Institutional Governance',
             'people_title' => 'UGC Regulatory & Development Directorate',
-            'people_desc'  => 'Statutory officers administering central funding eligibility, peer-reviewed research standards, and college development councils.',
+            'people_desc'  => 'Statutory officers administering central funding eligibility, PR Reviewed research standards, and college development councils.',
             'members'      => array(
                 'member_1' => mvc_get_naac_council_member('patron'),
                 'member_2' => mvc_get_naac_council_member('coordinator'),

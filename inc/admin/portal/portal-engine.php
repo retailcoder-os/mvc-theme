@@ -49,7 +49,7 @@ function mvc_run_portal_app() {
     $current_ref  = get_query_var('mvc_ref') ?: '';
 
     // Route permissions check
-    $student_views = array('home', 'notices', 'study-material', 'grievances', 'events', 'feedback', 'profile');
+    $student_views = array('home', 'notices', 'study-material', 'grievances', 'events', 'profile');
     $alumni_views  = array('home', 'notices', 'directory', 'reunion', 'events', 'feedback', 'profile');
 
     if ($is_student && !in_array($current_view, $student_views, true)) {
@@ -67,7 +67,6 @@ function mvc_run_portal_app() {
             'study-material' => array('label' => 'Study Materials', 'icon' => 'dashicons-book-alt', 'slug' => 'study-material'),
             'grievances'     => array('label' => 'Grievance Cell', 'icon' => 'dashicons-shield', 'slug' => 'grievances'),
             'events'         => array('label' => 'Events & Meets', 'icon' => 'dashicons-calendar-alt', 'slug' => 'events'),
-            'feedback'       => array('label' => '360° Feedback', 'icon' => 'dashicons-format-chat', 'slug' => 'feedback'),
             'profile'        => array('label' => 'Scholar Profile', 'icon' => 'dashicons-admin-users', 'slug' => 'profile'),
         );
     } else {
@@ -222,7 +221,7 @@ function mvc_run_portal_app() {
                     mvc_render_portal_events_view($user, $is_alumni);
                     break;
                 case 'feedback':
-                    mvc_render_portal_feedback_view($user, $is_student, $is_alumni);
+                    mvc_render_portal_feedback_view();
                     break;
                 case 'profile':
                     mvc_render_portal_profile_view($user, $is_student, $is_alumni, $std_program, $std_roll, $std_session, $std_sem, $alm_degree, $alm_batch, $alm_member, $dept_name);
@@ -1267,53 +1266,22 @@ function mvc_render_portal_events_view($user, $is_alumni) {
 /**
  * View 8: Feedback & Institutional Proposals
  */
-function mvc_render_portal_feedback_view($user, $is_student, $is_alumni) {
+function mvc_render_portal_feedback_view() {
     ?>
     <div class="mvc-pcard">
         <div class="mvc-pcard-header">
             <div>
-                <h2 class="mvc-pcard-title">
-                    <?php echo $is_student ? '📝 360° Academic Feedback &amp; Surveys' : '💡 Institutional Development Proposals'; ?>
-                </h2>
+                <h2 class="mvc-pcard-title">💡 Institutional Development Proposals</h2>
                 <div class="mvc-pcard-sub">Constructive inputs guiding institutional excellence under the aegis of NAAC &amp; IQAC.</div>
             </div>
         </div>
 
-        <?php if ($is_student) : ?>
-            <div class="mvc-study-suite-grid">
-                <div class="mvc-study-card">
-                    <div class="mvc-study-card-top">
-                        <span class="mvc-study-badge">STATUTORY NAAC IQAC</span>
-                        <h3>Student Satisfaction Survey (SSS)</h3>
-                        <p>Evaluate teaching methodologies, curriculum delivery, laboratory infrastructure, and academic mentorship.</p>
-                    </div>
-                    <div class="mvc-study-card-actions">
-                        <a href="<?php echo esc_url(home_url('/student-satisfaction-survey/')); ?>" target="_blank" rel="noopener" class="mvc-btn mvc-btn-maroon">
-                            <span>Take SSS Survey &rarr;</span>
-                        </a>
-                    </div>
-                </div>
+        <div class="mvc-reunion-intro-box">
+            <h4>Alumni Recommendations for Collegiate Growth</h4>
+            <p>Alumni proposals provide invaluable direction for university modernizations, industry collaborations, placement guidance, and library expansions.</p>
+        </div>
 
-                <div class="mvc-study-card">
-                    <div class="mvc-study-card-top">
-                        <span class="mvc-study-badge mvc-badge-blue">CURRICULUM EVALUATION</span>
-                        <h3>360-Degree Stakeholder Feedback</h3>
-                        <p>Submit structured feedback on course syllabus, library resources, and evaluation transparency.</p>
-                    </div>
-                    <div class="mvc-study-card-actions">
-                        <a href="<?php echo esc_url(home_url('/360-degree-feedback/')); ?>" target="_blank" rel="noopener" class="mvc-btn mvc-btn-navy">
-                            <span>Submit 360° Feedback &rarr;</span>
-                        </a>
-                    </div>
-                </div>
-            </div>
-        <?php else : ?>
-            <div class="mvc-reunion-intro-box">
-                <h4>Alumni Recommendations for Collegiate Growth</h4>
-                <p>Alumni proposals provide invaluable direction for university modernizations, industry collaborations, placement guidance, and library expansions.</p>
-            </div>
-
-            <form method="POST" class="mvc-portal-form" action="<?php echo esc_url(add_query_arg('feedback_submitted', '1')); ?>">
+        <form method="POST" class="mvc-portal-form" action="<?php echo esc_url(add_query_arg('feedback_submitted', '1')); ?>">
                 <div class="mvc-pform-group">
                     <label class="mvc-pform-label">Focus Area *</label>
                     <select name="feedback_area" class="mvc-pform-select">
@@ -1340,8 +1308,7 @@ function mvc_render_portal_feedback_view($user, $is_student, $is_alumni) {
                         Submit Proposal to IQAC &rarr;
                     </button>
                 </div>
-            </form>
-        <?php endif; ?>
+        </form>
     </div>
     <?php
 }

@@ -654,14 +654,6 @@ function mvc_handle_faculty_group_redirects() {
         wp_safe_redirect(home_url('/student-testimonial/'), 301);
         exit;
     }
-    if ($clean_uri === '360-feedback') {
-        wp_safe_redirect(home_url('/360-degree-feedback/'), 301);
-        exit;
-    }
-    if ($clean_uri === '360-feedback-report') {
-        wp_safe_redirect(home_url('/feedback-report/'), 301);
-        exit;
-    }
 
     // Redirect Extra Curricular aliases to canonical routes
     if ($clean_uri === 'facilities' || $clean_uri === 'campus-facility') {
@@ -726,6 +718,38 @@ function mvc_handle_faculty_group_redirects() {
     }
 }
 add_action('template_redirect', 'mvc_handle_faculty_group_redirects', 1);
+
+/** Keep draft-only Student Zone routes out of saved frontend menus. */
+function mvc_hide_draft_pages_from_menus($items) {
+    if (is_admin()) {
+        return $items;
+    }
+
+    $hidden_slugs = array(
+        'outcomes',
+        'sss',
+        'student-satisfaction-survey',
+        'student-survey',
+        '360-degree-feedback',
+        '360-feedback',
+        'feedback-atr',
+        'feedback-report',
+        '360-feedback-report',
+    );
+
+    foreach ($items as $index => $item) {
+        $path = wp_parse_url($item->url, PHP_URL_PATH);
+        $slug = basename(untrailingslashit((string) $path));
+        $title = strtolower(wp_strip_all_tags($item->title));
+
+        if (in_array($slug, $hidden_slugs, true) || strpos($title, 'feedback atr') !== false) {
+            unset($items[$index]);
+        }
+    }
+
+    return array_values($items);
+}
+add_filter('wp_nav_menu_objects', 'mvc_hide_draft_pages_from_menus');
 
 add_action('template_redirect', 'mvc_canonical_slug_redirects', 1);
 function mvc_canonical_slug_redirects() {

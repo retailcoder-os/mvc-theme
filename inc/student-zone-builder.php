@@ -1,23 +1,20 @@
 <?php
 /**
  * Maharshi Vishwamitra Mahavidyalaya (M.V. College, Buxar)
- * Student Zone Suite Master Builder (10/10 Standard Directive)
- * 
- * Modular renderers for all 14 Student Zone pages:
+ * Student Zone Suite Master Builder
+ *
+ * Student Zone pages currently listed in public navigation:
  *  1. admission-procedure
  *  2. sanctioned-seat
  *  3. enrollment-position
  *  4. college-prospectus
  *  5. syllabus
  *  6. study-material
- *  7. outcomes
- *  8. result
- *  9. holiday-calendar
- * 10. student-testimonial
- * 11. alumni-registration
- * 12. 360-degree-feedback
- * 13. feedback-report
- * 14. student-grievance
+ *  7. result
+ *  8. holiday-calendar
+ *  9. student-testimonial
+ * 10. alumni-registration
+ * 11. student-grievance
  */
 
 if (!defined('ABSPATH')) {
@@ -785,14 +782,11 @@ function mvc_render_student_zone_nav($active_slug) {
         'ug-syllabus'         => 'UG Syllabus',
         'pg-syllabus'         => 'PG Syllabus',
         'study-material'      => 'Study Material',
-        'outcomes'            => 'Outcomes (PO/CO)',
         'result'              => 'Exam Results',
         'holiday-calendar'    => 'Holiday Calendar',
         'academic-calendar'   => 'Academic Calendar',
         'student-testimonial' => 'Testimonials',
         'alumni-registration' => 'Alumni Association',
-        '360-degree-feedback' => '360° Feedback',
-        'feedback-report'     => 'Feedback ATR',
         'student-grievance'   => 'Grievance Redressal'
     ];
     ?>
@@ -1358,9 +1352,6 @@ function mvc_render_sz_enrollment_position() {
         <div style="margin-top:20px; display:flex; gap:12px; flex-wrap:wrap;">
             <a href="<?php echo esc_url(home_url('/aishe/')); ?>" class="mvc-btn mvc-btn-primary">
                 View AISHE Institutional Certificate &rarr;
-            </a>
-            <a href="<?php echo esc_url(home_url('/sss/')); ?>" class="mvc-btn mvc-btn-outline">
-                Student Satisfaction Survey (SSS) &rarr;
             </a>
         </div>
     </div>

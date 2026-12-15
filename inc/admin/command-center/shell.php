@@ -1007,7 +1007,7 @@ if (function_exists('mvc_render_command_center_preloader')) {
                             <span class="mvc-badge mvc-badge-publish"><?php echo esc_html($counts['research']); ?> Pubs</span>
                         </div>
                         <h3 class="mvc-cms-card-title">Research &amp; Publications</h3>
-                        <p class="mvc-cms-card-desc">Faculty research papers in peer-reviewed and Scopus-indexed journals, books, grants, and conference proceedings.</p>
+                        <p class="mvc-cms-card-desc">Faculty research papers in PR Reviewed and Scopus-indexed journals, books, grants, and conference proceedings.</p>
                         <div class="mvc-cms-card-actions">
                             <button type="button" class="mvc-btn mvc-btn-outline mvc-open-desk-btn" data-cpt="research">Browse All</button>
                             <a href="<?php echo esc_url(admin_url('post-new.php?post_type=research')); ?>" class="mvc-btn mvc-btn-primary">+ Add Research</a>
