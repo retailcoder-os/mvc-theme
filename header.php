@@ -245,6 +245,16 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
 					notice.hidden = selectedLanguage === 'en';
 				}
 
+				function languageFromLink(link) {
+					var language = link.getAttribute('data-gt-lang');
+					if (language) {
+						return language;
+					}
+
+					var translateCall = (link.getAttribute('onclick') || '').match(/doGTranslate\(\s*['"]([^'"]+)['"]\s*\)/i);
+					return translateCall ? translateCall[1] : '';
+				}
+
 				function handleLanguageClick(event) {
 					if (!event.target.closest) {
 						return;
@@ -255,9 +265,13 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
 						return;
 					}
 
-					var languageLink = event.target.closest('a[data-gt-lang]');
+					var languageLink = event.target.closest('a[data-gt-lang], .gt_option a');
 					if (languageLink && switcher.contains(languageLink)) {
-						updateNotice(languageLink.getAttribute('data-gt-lang'));
+						var selectedLanguage = languageFromLink(languageLink);
+						if (selectedLanguage) {
+							updateNotice(selectedLanguage);
+							return;
+						}
 					}
 
 					window.setTimeout(updateNotice, 500);

@@ -1138,14 +1138,12 @@ body.admin-bar [id] {
         align-items: center;
         gap: 6px;
         min-width: 0;
-        flex: 1 1 100%;
-        width: 100%;
+        flex: 0 1 auto;
+        width: auto;
         order: 1;
     }
     .mvc-utility {
-        display: flex !important;
-        order: 2;
-        margin-left: 0;
+        display: none !important;
     }
     .mvc-utility-call-btn,
     .mvc-utility-email-btn {
@@ -1199,7 +1197,7 @@ body.admin-bar [id] {
         gap: 6px;
         margin-left: auto;
         flex-shrink: 0;
-        order: 3;
+        order: 2;
     }
     .mvc-mob-top-login {
         background: linear-gradient(135deg, #D4AF37 0%, #B8860B 100%);

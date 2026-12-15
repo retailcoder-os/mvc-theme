@@ -505,7 +505,7 @@ $active_count       = is_array($active_transient) ? count($active_transient) : 0
 }
 .mvc-footer-inst-name {
     color: #ffffff;
-    font-size: 12px;
+    font-size: 10px;
     font-weight: 800;
     line-height: 1.25;
     margin: 0 0 3px;
@@ -515,7 +515,7 @@ $active_count       = is_array($active_transient) ? count($active_transient) : 0
 }
 .mvc-footer-inst-hindi {
     color: #D4AF37;
-    font-size: 18px;
+    font-size: 19.5px;
     font-weight: 700;
     line-height: 1.25;
     margin-bottom: 4px;
