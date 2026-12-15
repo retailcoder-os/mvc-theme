@@ -896,9 +896,9 @@ body.admin-bar [id] {
     margin: 0;
 }
 /* --------------------------------------------------------
-   DESKTOP NAVIGATION DROPDOWNS & MEGA-MENUS (min-width: 1101px)
+   DESKTOP NAVIGATION DROPDOWNS & MEGA-MENUS (min-width: 1280px)
    -------------------------------------------------------- */
-@media (min-width: 1101px) {
+@media (min-width: 1280px) {
     .mvc-mega-menu > li:not(.mvc-has-mega-menu) > ul.sub-menu {
         position: absolute;
         top: 100%;
@@ -948,8 +948,11 @@ body.admin-bar [id] {
         top: 100%;
         left: 50%;
         transform: translateX(-50%);
-        width: calc(100% - 32px);
+        width: calc(100vw - 32px);
         max-width: 1240px;
+        max-height: calc(100vh - 180px);
+        overflow-y: auto;
+        box-sizing: border-box;
         background: #FFFFFF;
         padding: 28px 32px 32px 32px;
         box-shadow: 0 24px 55px rgba(0, 26, 56, 0.2), 0 4px 16px rgba(0, 0, 0, 0.08);
@@ -958,7 +961,7 @@ body.admin-bar [id] {
         border-radius: 0 0 12px 12px;
         z-index: 99999;
         display: none;
-        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
         gap: 24px;
     }
     .mvc-mega-menu > li.mvc-has-mega-menu:hover > ul.sub-menu {
@@ -1107,7 +1110,7 @@ body.admin-bar [id] {
 /* ========================================================
    DESKTOP DEFAULT: STRICTLY HIDE ALL MOBILE-ONLY ELEMENTS (Desktop Viewport)
    ======================================================== */
-@media (min-width: 1101px) {
+@media (min-width: 1280px) {
     .mvc-mob-call-text,
     .mvc-mob-email-text,
     .mvc-mob-ticker-label,
@@ -1129,9 +1132,9 @@ body.admin-bar [id] {
 }
 
 /* --------------------------------------------------------
-   MOBILE-FIRST RESPONSIVE ARCHITECTURE (<= 1100px)
+   MOBILE-FIRST RESPONSIVE ARCHITECTURE (<= 1279px)
    -------------------------------------------------------- */
-@media (max-width: 1100px) {
+@media (max-width: 1279px) {
     /* 1. Hide Desktop-Only Elements on Mobile/Tablet */
     .mvc-desk-call-text,
     .mvc-desk-email-text,

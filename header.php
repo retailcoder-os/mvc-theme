@@ -779,7 +779,7 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
 				var topLink = item.querySelector(':scope > a');
 				if (topLink) {
 					topLink.addEventListener('click', function(e) {
-						if (window.innerWidth <= 1100 && (this.getAttribute('href') === '#' || this.getAttribute('href') === '')) {
+						if (window.innerWidth <= 1279 && (this.getAttribute('href') === '#' || this.getAttribute('href') === '')) {
 							e.preventDefault();
 							var willOpen = !item.classList.contains('mobile-expanded');
 							if (willOpen) {
