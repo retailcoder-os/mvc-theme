@@ -570,6 +570,14 @@ function mvc_register_all_rest_routes() {
         },
     ));
 
+    register_rest_route($namespace, '/backups/test-email', array(
+        'methods'             => WP_REST_Server::CREATABLE,
+        'callback'            => 'mvc_rest_test_backup_email',
+        'permission_callback' => function() {
+            return current_user_can('mvc_manage_settings') || current_user_can('manage_options');
+        },
+    ));
+
     register_rest_route($namespace, '/backups/run', array(
         'methods'             => WP_REST_Server::CREATABLE,
         'callback'            => 'mvc_rest_run_backup',
@@ -1277,6 +1285,7 @@ function mvc_rest_get_grievances($request) {
             $dept_id      = (!empty($dept_terms) && !is_wp_error($dept_terms)) ? (int) $dept_terms[0]->term_id : 0;
             $status_terms = wp_get_object_terms($p->ID, 'grievance-status');
             $status       = !empty($status_terms) && !is_wp_error($status_terms) ? $status_terms[0]->slug : 'logged';
+            $due_timestamp = $due ? strtotime($due) : false;
 
             $items[] = array(
                 'id'              => $p->ID,
@@ -1285,8 +1294,8 @@ function mvc_rest_get_grievances($request) {
                 'category'        => $cat,
                 'status'          => $status,
                 'created_at'      => get_the_date('d M Y, h:i A', $p->ID),
-                'due_date'        => $due ? gmdate('d M Y', strtotime($due)) : '15 Working Days',
-                'is_overdue'      => (strtotime($due) < time() && !in_array($status, array('resolved', 'closed'), true)),
+                'due_date'        => $due_timestamp !== false ? gmdate('d M Y', $due_timestamp) : __('Not set', 'mvc-college'),
+                'is_overdue'      => ($due_timestamp !== false && $due_timestamp < time() && !in_array($status, array('resolved', 'closed'), true)),
                 'submitter_name'  => $sub_name,
                 'submitter_email' => $sub_email,
                 'submitter_phone' => $sub_phone,
@@ -1983,9 +1992,24 @@ function mvc_rest_get_settings($request) {
 
 function mvc_rest_update_settings($request) {
     $settings = get_option('mvc_settings', array());
+    if (!is_array($settings)) {
+        $settings = array();
+    }
 
     if ($request->has_param('sla_days')) {
-        $settings['sla_days'] = max(1, (int) $request['sla_days']);
+        $settings['sla_days'] = min(365, max(1, (int) $request['sla_days']));
+        $global_settings = get_option('mvc_global_settings', array());
+        if (!is_array($global_settings)) {
+            $global_settings = array();
+        }
+        $global_settings['grievance_sla_days'] = $settings['sla_days'];
+        update_option('mvc_global_settings', $global_settings);
+        update_option('options_grievance_sla_days', $settings['sla_days']);
+        update_option('mvc_grievance_sla_days', $settings['sla_days']);
+
+        if (function_exists('update_field')) {
+            update_field('grievance_sla_days', $settings['sla_days'], 'option');
+        }
     }
     if ($request->has_param('audit_retention_days')) {
         $settings['audit_retention_days'] = max(1, (int) $request['audit_retention_days']);
@@ -2309,11 +2333,46 @@ function mvc_rest_update_backup_settings($request) {
     }
 
     $saved = mvc_save_backup_settings($params);
+    $summary = mvc_get_backup_status_summary();
+    $over_limit = array();
+    foreach ($summary['tiers'] as $tier => $status) {
+        if ($status['count'] > $status['retention']) {
+            $over_limit[] = sprintf('%s (%d/%d)', ucfirst($tier), $status['count'], $status['retention']);
+        }
+    }
+
+    $retention_warning = !empty($over_limit);
+    $message = $retention_warning
+        ? sprintf(
+            'Backup policy saved, but these tiers remain above their retention limit: %s. Check backup-folder permissions.',
+            implode(', ', $over_limit)
+        )
+        : 'Daily, Weekly & Monthly backup schedule and retention policy updated. Old snapshots were pruned to the saved limits.';
+
     return rest_ensure_response(array(
         'success' => true,
-        'message' => 'Daily, Weekly & Monthly backup schedule and retention policy updated.',
-        'summary' => mvc_get_backup_status_summary(),
+        'message' => $message,
+        'retention_warning' => $retention_warning,
+        'summary' => $summary,
         'settings'=> $saved,
+    ));
+}
+
+function mvc_rest_test_backup_email($request) {
+    if (!function_exists('mvc_send_backup_test_email')) {
+        return new WP_Error('unavailable', 'Backup email test is unavailable.', array('status' => 500));
+    }
+
+    $params = $request->get_json_params();
+    $recipient = is_array($params) ? ($params['email'] ?? '') : '';
+    $result = mvc_send_backup_test_email($recipient);
+    if (is_wp_error($result)) {
+        return $result;
+    }
+
+    return rest_ensure_response(array(
+        'success' => true,
+        'message' => sprintf('Test email sent to %s.', sanitize_email($recipient)),
     ));
 }
 
@@ -2329,18 +2388,36 @@ function mvc_rest_run_backup($request) {
         return new WP_Error($res->get_error_code(), $res->get_error_message(), array('status' => 422));
     }
 
+    $message = sprintf(
+        '%s %s backup completed (%s: DB %s, Files %s in %ss).',
+        ucfirst($tier),
+        ($scope === 'db_only' ? 'database' : 'complete'),
+        $res['id'],
+        size_format((int) $res['db_size']),
+        size_format((int) $res['files_size']),
+        $res['duration_sec']
+    );
+
+    $retention_warning = !empty($res['retention_warning']);
+    if ($retention_warning) {
+        $message .= ' Retention warning: ' . $res['retention_warning'];
+    }
+
+    $email_status = get_option('mvc_last_backup_email_status', array());
+    $email_warning = is_array($email_status)
+        && ($email_status['context'] ?? '') === 'backup'
+        && ($email_status['backup_id'] ?? '') === ($res['id'] ?? '')
+        && ($email_status['status'] ?? '') === 'failed';
+    if ($email_warning) {
+        $message .= ' Backup succeeded, but its alert email failed: ' . ($email_status['error'] ?? 'SMTP delivery failed.');
+    }
+
     return rest_ensure_response(array(
         'success' => true,
-        'message' => sprintf(
-            '%s %s backup completed (%s: DB %s, Files %s in %ss).',
-            ucfirst($tier),
-            ($scope === 'db_only' ? 'database' : 'complete'),
-            $res['id'],
-            size_format((int) $res['db_size']),
-            size_format((int) $res['files_size']),
-            $res['duration_sec']
-        ),
-        'bundle'  => $res,
+        'message'           => $message,
+        'retention_warning' => $retention_warning,
+        'email_warning'     => $email_warning,
+        'bundle'            => $res,
     ));
 }
 

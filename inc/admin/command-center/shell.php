@@ -27,6 +27,9 @@ $logout_url = wp_logout_url(home_url('/login/'));
 $profile_url = admin_url('profile.php');
 $portal_url = home_url('/portal/');
 $site_url = home_url('/');
+$command_settings = get_option('mvc_settings', array());
+$command_settings = is_array($command_settings) ? $command_settings : array();
+$grievance_sla_days = max(1, (int) ($command_settings['sla_days'] ?? 15));
 
 // User Initials for Avatar
 $user_display = $user->display_name ?: $user->user_login;
@@ -88,14 +91,14 @@ if (function_exists('mvc_render_command_center_preloader')) {
                         <span>M.V. COLLEGE BUXAR</span>
                         <span class="mvc-brand-pill">CMS HUB</span>
                     </div>
-                    <div class="mvc-cc-subtitle">Executive Command Center • Constituent of V.K.S.U. Ara</div>
+                    <div class="mvc-cc-subtitle">Staff Command Center • V.K.S.U. Ara</div>
                 </div>
             </a>
 
             <!-- Live Status Pill -->
             <div class="mvc-live-status-pill d-none-mobile">
                 <span class="mvc-pulse-dot"></span>
-                <span>Session 2026-27 Active</span>
+                <span>Admin workspace</span>
             </div>
         </div>
 
@@ -152,8 +155,8 @@ if (function_exists('mvc_render_command_center_preloader')) {
                     <div class="mvc-tray-body" id="mvcNotificationTrayList">
                         <div class="mvc-tray-empty">
                             <div style="font-size:32px; margin-bottom:8px;">🏛️✨</div>
-                            <strong>All Institutional Systems Optimal</strong>
-                            <div style="font-size:12px; color:var(--mvc-text-muted); margin-top:4px;">No urgent circulars or pending reviews require your attention.</div>
+                            <strong>No notifications</strong>
+                            <div style="font-size:12px; color:var(--mvc-text-muted); margin-top:4px;">New notices and review updates will appear here.</div>
                         </div>
                     </div>
 
@@ -233,7 +236,7 @@ if (function_exists('mvc_render_command_center_preloader')) {
                     <span style="font-size:20px;">🏛️</span>
                     <div>
                         <div style="font-weight:700; color:#FFF; font-size:14px;">M.V. COLLEGE CMS</div>
-                        <div style="font-size:11px; color:#D4AF37;">Executive Dashboard</div>
+                        <div style="font-size:11px; color:#D4AF37;">Staff Dashboard</div>
                     </div>
                 </div>
                 <button type="button" class="mvc-drawer-close-btn" id="mvcMobileDrawerClose" aria-label="Close Drawer">
@@ -256,7 +259,7 @@ if (function_exists('mvc_render_command_center_preloader')) {
                     <?php if ($is_admin || $is_cm) : ?>
                         <div class="mvc-cc-nav-item active" data-section="overview">
                             <span class="mvc-nav-icon dashicons dashicons-dashboard"></span>
-                            <span class="mvc-nav-text">Executive Overview</span>
+                            <span class="mvc-nav-text">Overview</span>
                         </div>
 
                         <div class="mvc-cc-nav-item" data-section="cms-hub">
@@ -273,7 +276,7 @@ if (function_exists('mvc_render_command_center_preloader')) {
 
                         <div class="mvc-cc-nav-item" data-section="quick-publish">
                             <span class="mvc-nav-icon dashicons dashicons-megaphone"></span>
-                            <span class="mvc-nav-text">Quick Dispatch Notice</span>
+                            <span class="mvc-nav-text">Quick Publish Notice</span>
                             <span class="mvc-nav-badge mvc-badge-accent">⚡ FAST</span>
                         </div>
 
@@ -627,8 +630,7 @@ if (function_exists('mvc_render_command_center_preloader')) {
                         <div class="mvc-welcome-badge">🏛️ MAHARSHI VISHWAMITRA MAHAVIDYALAYA, BUXAR</div>
                         <h2 class="mvc-welcome-title">Welcome, <?php echo esc_html($user_display); ?></h2>
                         <p class="mvc-welcome-desc">
-                            Real-time Executive Operations, Publishing Controls &amp; Accreditation Surface. 
-                            Managing 15 academic departments, verified scholar rosters, and statutory compliances.
+                            Manage website content, submissions, accounts, and grievances.
                         </p>
                     </div>
                     <div class="mvc-welcome-meta">
@@ -683,13 +685,13 @@ if (function_exists('mvc_render_command_center_preloader')) {
 
                     <div class="mvc-metric-card">
                         <div class="mvc-metric-top">
-                            <span class="mvc-metric-label">Resolution SLA Target</span>
+                            <span class="mvc-metric-label">Grievance resolution target</span>
                             <span class="mvc-metric-icon mvc-icon-green">⏱️</span>
                         </div>
-                        <div class="mvc-metric-val" style="color:var(--mvc-success);">15 Days</div>
+                        <div class="mvc-metric-val"><?php echo esc_html(number_format_i18n($grievance_sla_days)); ?> Days</div>
                         <div class="mvc-metric-foot">
-                            <span class="mvc-foot-pill">Statutory Benchmark</span>
-                            <span style="color:var(--mvc-success); font-weight:600; font-size:12px;">100% Compliant</span>
+                            <span class="mvc-foot-pill">Configured case deadline</span>
+                            <span style="color:var(--mvc-text-muted); font-weight:600; font-size:12px;">Calendar days</span>
                         </div>
                     </div>
                 </div>
@@ -697,15 +699,15 @@ if (function_exists('mvc_render_command_center_preloader')) {
                 <!-- Quick Actions Bar -->
                 <div class="mvc-card mvc-quick-actions-bar">
                     <div class="mvc-card-header">
-                        <h3 class="mvc-card-title">⚡ Quick Action Institutional Shortcuts</h3>
-                        <span class="text-muted" style="font-size:13px;">Instant administrative operations</span>
+                        <h3 class="mvc-card-title">⚡ Quick actions</h3>
+                        <span class="text-muted" style="font-size:13px;">Create or manage common content</span>
                     </div>
                     <div class="mvc-shortcuts-grid">
                         <button type="button" class="mvc-shortcut-card" onclick="if(window.mvcSwitchSection){window.mvcSwitchSection('quick-publish');} return false;">
                             <span class="mvc-shortcut-icon">📢</span>
                             <div class="mvc-shortcut-text">
-                                <strong>Quick Dispatch Notice</strong>
-                                <span>Publish gazette circular with automatic memo</span>
+                                <strong>Quick Publish Notice</strong>
+                                <span>Create and publish a notice</span>
                             </div>
                         </button>
 
@@ -755,7 +757,7 @@ if (function_exists('mvc_render_command_center_preloader')) {
                 <div class="mvc-card">
                     <div class="mvc-card-header">
                         <div class="d-flex align-items-center gap-8">
-                            <h3 class="mvc-card-title">📊 Published Collegiate Content Snapshot</h3>
+                            <h3 class="mvc-card-title">📊 Published content</h3>
                             <span class="mvc-badge mvc-badge-publish" style="font-size:11px;">LIVE</span>
                         </div>
                         <button type="button" class="mvc-btn mvc-btn-outline" style="font-size:12px; padding:4px 10px;" onclick="if(window.mvcSwitchSection){window.mvcSwitchSection('cms-hub');} return false;">
@@ -821,8 +823,8 @@ if (function_exists('mvc_render_command_center_preloader')) {
             <div id="mvc-section-cms-hub" class="mvc-section-pane" style="display:none;">
                 <div class="mvc-cc-header">
                     <div>
-                        <h2 class="mvc-cc-heading">🎨 Institutional CMS Content Management Suite</h2>
-                        <div class="mvc-cc-desc">Centralized executive hub for all 14 collegiate custom post types, media assets, and institutional archives.</div>
+                        <h2 class="mvc-cc-heading">🎨 Content management</h2>
+                        <div class="mvc-cc-desc">Manage notices, events, faculty, departments, pages, media, and other site content.</div>
                     </div>
                     <div class="d-flex gap-8 align-items-center">
                         <input type="text" id="mvcCmsHubFilter" class="mvc-input" placeholder="Filter CMS content cards..." style="max-width:260px; padding:8px 12px; font-size:13px;">
@@ -1004,7 +1006,7 @@ if (function_exists('mvc_render_command_center_preloader')) {
                             <div class="mvc-cms-card-icon mvc-icon-blue">🔬</div>
                             <span class="mvc-badge mvc-badge-publish"><?php echo esc_html($counts['research']); ?> Pubs</span>
                         </div>
-                        <h3 class="mvc-cms-card-title">Researches &amp; Publications</h3>
+                        <h3 class="mvc-cms-card-title">Research &amp; Publications</h3>
                         <p class="mvc-cms-card-desc">Faculty research papers, UGC-CARE / Scopus journals, books, grants, and conference proceedings.</p>
                         <div class="mvc-cms-card-actions">
                             <button type="button" class="mvc-btn mvc-btn-outline mvc-open-desk-btn" data-cpt="research">Browse All</button>
@@ -1089,7 +1091,7 @@ if (function_exists('mvc_render_command_center_preloader')) {
             <div id="mvc-section-quick-publish" class="mvc-section-pane" style="display:none;">
                 <div class="mvc-cc-header">
                     <div>
-                        <h2 class="mvc-cc-heading">⚡ Quick Dispatch Notice Desk</h2>
+                        <h2 class="mvc-cc-heading">⚡ Publish a notice</h2>
                         <div class="mvc-cc-desc">Fast-track official institutional notices, student circulars, and certified administrative memos.</div>
                     </div>
                 </div>
@@ -1189,7 +1191,7 @@ if (function_exists('mvc_render_command_center_preloader')) {
             <div id="mvc-section-quick-event" class="mvc-section-pane" style="display:none;">
                 <div class="mvc-cc-header">
                     <div>
-                        <h2 class="mvc-cc-heading">📅 Quick Publish Campus Event Desk</h2>
+                        <h2 class="mvc-cc-heading">📅 Publish an event</h2>
                         <div class="mvc-cc-desc">Publish academic seminars, workshops, sports tournaments, and institutional ceremonies directly to the Events Showcase &amp; Homepage Board.</div>
                     </div>
                 </div>
@@ -1293,7 +1295,7 @@ if (function_exists('mvc_render_command_center_preloader')) {
             <div id="mvc-section-quick-tender" class="mvc-section-pane" style="display:none;">
                 <div class="mvc-cc-header">
                     <div>
-                        <h2 class="mvc-cc-heading">📑 Quick Publish Public Tender Desk</h2>
+                        <h2 class="mvc-cc-heading">📑 Publish a tender</h2>
                         <div class="mvc-cc-desc">Dispatch official procurement tenders, quotations, and e-procurement PDFs directly to the Tenders Suite &amp; Homepage Board.</div>
                     </div>
                 </div>
@@ -1487,8 +1489,8 @@ if (function_exists('mvc_render_command_center_preloader')) {
             <div id="mvc-section-departments" class="mvc-section-pane" style="display:none;">
                 <div class="mvc-cc-header">
                     <div>
-                        <h2 class="mvc-cc-heading">🏛️ Departments &amp; Heads of Department (C1 Concurrency Lock)</h2>
-                        <div class="mvc-cc-desc">Strict 1-to-1 Head of Department assignments enforced across all institutional academic departments.</div>
+                        <h2 class="mvc-cc-heading">🏛️ Departments &amp; Heads of Department</h2>
+                        <div class="mvc-cc-desc">Assign one Head of Department to each academic department.</div>
                     </div>
                     <div style="display:flex; gap:10px;">
                         <a href="<?php echo esc_url(admin_url('edit.php?post_type=department')); ?>" class="mvc-btn mvc-btn-primary">
@@ -1505,9 +1507,9 @@ if (function_exists('mvc_render_command_center_preloader')) {
                         <div class="d-flex align-items-center gap-12" style="margin-bottom:20px;">
                             <span style="font-size:32px;">🔒</span>
                             <div>
-                                <h4 style="margin:0 0 4px; font-size:16px;">One-to-One Atomic Concurrency Lock Active</h4>
+                                <h4 style="margin:0 0 4px; font-size:16px;">Department head assignments</h4>
                                 <p style="margin:0; font-size:13.5px; color:var(--mvc-text-muted);">
-                                    All academic departments are linked with unique <code>dept_link</code> taxonomy terms. Department head changes use atomic MySQL concurrency locks to guarantee strict single-head authority.
+                                    Each department can have one assigned head. Changes are protected against conflicting updates.
                                 </p>
                             </div>
                         </div>
@@ -2229,7 +2231,7 @@ if (function_exists('mvc_render_command_center_preloader')) {
                                 </div>
                             </div>
                             <span id="mvcUpdateLockBadge" class="mvc-badge <?php echo mvc_is_update_locked() ? 'mvc-badge-publish' : 'mvc-badge-warning'; ?>" style="font-size:11.5px; font-weight:700;">
-                                <?php echo mvc_is_update_locked() ? '🔒 Safe Mode (Updates Locked)' : '⚠️ Maintenance Mode (Updates Allowed)'; ?>
+                                <?php echo mvc_is_update_locked() ? '🔒 Theme updates locked' : '⚠️ Theme updates allowed'; ?>
                             </span>
                         </div>
 
@@ -2295,7 +2297,7 @@ if (function_exists('mvc_render_command_center_preloader')) {
                                 </div>
                             </div>
                             <span id="mvcMaintenanceModeBadge" class="mvc-badge <?php echo $maint_active ? 'mvc-badge-warning' : 'mvc-badge-publish'; ?>" style="font-size:11.5px; font-weight:700;">
-                                <?php echo $maint_active ? '⚠️ Maintenance Active (Home Page Only)' : '🟢 Site Live &amp; Operational'; ?>
+                                <?php echo $maint_active ? '⚠️ Maintenance mode active' : 'Maintenance mode disabled'; ?>
                             </span>
                         </div>
 
@@ -2338,10 +2340,10 @@ if (function_exists('mvc_render_command_center_preloader')) {
                         <div style="display:flex; flex-direction:column; gap:16px;">
                             <div style="display:flex; justify-content:space-between; align-items:center; padding-bottom:12px; border-bottom:1px solid var(--mvc-border);">
                                 <div>
-                                    <strong>Grievance Resolution SLA Target</strong>
-                                    <div style="font-size:12.5px; color:var(--mvc-text-muted);">Statutory maximum turnaround time</div>
+                                    <strong>Grievance resolution target</strong>
+                                    <div style="font-size:12.5px; color:var(--mvc-text-muted);">Calendar-day target for new cases</div>
                                 </div>
-                                <span class="mvc-badge mvc-badge-publish" style="font-size:12px;">15 Working Days</span>
+                                <span class="mvc-badge mvc-badge-publish" style="font-size:12px;"><?php echo esc_html(number_format_i18n($grievance_sla_days)); ?> Days</span>
                             </div>
 
                             <div style="display:flex; justify-content:space-between; align-items:center; padding-bottom:12px; border-bottom:1px solid var(--mvc-border);">
@@ -2571,6 +2573,9 @@ if (function_exists('mvc_render_command_center_preloader')) {
             $backup_status = function_exists('mvc_get_backup_status_summary') ? mvc_get_backup_status_summary() : array('settings' => array(), 'tiers' => array(), 'storage_path' => '', 'runner_path' => '');
             $b_set   = $backup_status['settings'] ?? array();
             $b_tiers = $backup_status['tiers'] ?? array();
+            $backup_email_status = isset($backup_status['last_email_status']) && is_array($backup_status['last_email_status'])
+                ? $backup_status['last_email_status']
+                : array();
             ?>
             <div id="mvc-section-backups" class="mvc-section-pane" style="display:none;">
                 <div class="mvc-cc-header">
@@ -2587,6 +2592,12 @@ if (function_exists('mvc_render_command_center_preloader')) {
                 </div>
 
                 <div id="mvcBackupActionFeedback" style="display:none; margin-bottom:16px; padding:12px 16px; border-radius:8px; font-size:13px; font-weight:600;"></div>
+
+                <div class="mvc-card" style="padding:12px 16px; margin-bottom:16px; display:flex; gap:8px; align-items:flex-start; flex-wrap:wrap;">
+                    <strong style="font-size:12.5px; color:var(--mvc-navy);">Local backup storage path:</strong>
+                    <code style="font-size:12px; overflow-wrap:anywhere;"><?php echo esc_html($backup_status['storage_path']); ?></code>
+                    <span style="font-size:11.5px; color:var(--mvc-text-muted);">Protected from direct HTTP access.</span>
+                </div>
 
                 <!-- 3 Tier Summary Cards -->
                 <div class="mvc-metric-grid" style="grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); margin-bottom:20px;">
@@ -2646,6 +2657,20 @@ if (function_exists('mvc_render_command_center_preloader')) {
                             <div>
                                 <label style="display:block; font-size:12px; font-weight:700; margin-bottom:4px;">Backup Alert Email (defaults to Admin Email)</label>
                                 <input type="email" id="mvcBackupNotifyEmail" class="mvc-input" value="<?php echo esc_attr($b_set['notify_email'] ?? ''); ?>" placeholder="<?php echo esc_attr(get_option('admin_email')); ?>" style="font-size:13px;">
+                                <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-top:7px;">
+                                    <button type="button" id="mvcBackupTestEmailBtn" class="mvc-btn mvc-btn-outline" style="font-size:12px; padding:6px 10px;">Send Test Email</button>
+                                    <span id="mvcBackupTestEmailFeedback" style="font-size:12px;"></span>
+                                </div>
+                                <div style="font-size:11px; color:var(--mvc-text-muted); margin-top:4px;">The test uses this address. Save the policy to apply recipient and alert changes to scheduled backups.</div>
+                                <div id="mvcBackupLastEmailStatus" style="font-size:11.5px; margin-top:6px; color:<?php echo ($backup_email_status['status'] ?? '') === 'sent' ? '#166534' : (($backup_email_status['status'] ?? '') === 'failed' ? '#B91C1C' : 'var(--mvc-text-muted)'); ?>">
+                                    <?php if (($backup_email_status['status'] ?? '') === 'sent'): ?>
+                                        Last <?php echo esc_html($backup_email_status['context'] ?? 'backup'); ?> email sent to <?php echo esc_html($backup_email_status['recipient'] ?? ''); ?> at <?php echo esc_html($backup_email_status['at'] ?? ''); ?>.
+                                    <?php elseif (($backup_email_status['status'] ?? '') === 'failed'): ?>
+                                        Last email failed: <?php echo esc_html($backup_email_status['error'] ?? 'SMTP delivery failed.'); ?>
+                                    <?php else: ?>
+                                        No backup email attempt recorded yet.
+                                    <?php endif; ?>
+                                </div>
                             </div>
                             <div style="display:flex; flex-direction:column; gap:6px; font-size:12.5px;">
                                 <label style="display:flex; align-items:center; gap:6px; font-weight:600;">
@@ -2889,9 +2914,6 @@ if (function_exists('mvc_render_command_center_preloader')) {
                     <pre style="background:#0f172a; color:#e2e8f0; padding:14px; border-radius:8px; font-size:12px; overflow-x:auto; margin:0;">0 2 * * * php <?php echo esc_html($backup_status['runner_path']); ?> --tier=daily >/dev/null 2>&amp;1
 0 3 * * 0 php <?php echo esc_html($backup_status['runner_path']); ?> --tier=weekly >/dev/null 2>&amp;1
 0 4 1 * * php <?php echo esc_html($backup_status['runner_path']); ?> --tier=monthly >/dev/null 2>&amp;1</pre>
-                    <div style="font-size:11.5px; color:var(--mvc-text-muted); margin-top:8px;">
-                        Protected vault path: <code><?php echo esc_html($backup_status['storage_path']); ?></code> (HTTP access blocked via <code>.htaccess</code>; downloads require Administrator authentication).
-                    </div>
                 </div>
             </div>
 

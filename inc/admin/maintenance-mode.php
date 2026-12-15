@@ -529,14 +529,23 @@ function mvc_handle_maintenance_admin_actions() {
         return;
     }
 
-    // Handle Quick 1-Click Toggle via GET request
-    if (isset($_GET['mvc_quick_toggle_maintenance'])) {
+    // Handle Quick Toggle via POST request
+    if (isset($_POST['mvc_quick_toggle_maintenance'])) {
         check_admin_referer('mvc_toggle_maint_nonce');
-        $target = sanitize_key($_GET['mvc_quick_toggle_maintenance']);
-        $new_state = ($target === 'on' || $target === '1');
+        $raw_target = wp_unslash($_POST['mvc_quick_toggle_maintenance']);
+        if (!is_string($raw_target)) {
+            wp_die(__('Invalid maintenance mode action.', 'mvc-child'), '', array('response' => 400));
+        }
+
+        $target = sanitize_key($raw_target);
+        if (!in_array($target, array('on', 'off'), true)) {
+            wp_die(__('Invalid maintenance mode action.', 'mvc-child'), '', array('response' => 400));
+        }
+
+        $new_state = ($target === 'on');
         mvc_set_maintenance_mode($new_state);
 
-        $redirect = add_query_arg('mvc_maint_updated', $new_state ? 'enabled' : 'disabled', remove_query_arg(array('mvc_quick_toggle_maintenance', '_wpnonce')));
+        $redirect = add_query_arg('mvc_maint_updated', $new_state ? 'enabled' : 'disabled', admin_url('admin.php?page=mvc-maintenance-mode'));
         wp_safe_redirect($redirect);
         exit;
     }
@@ -579,7 +588,6 @@ function mvc_render_maintenance_admin_page() {
 
     $settings  = mvc_get_maintenance_settings();
     $is_active = !empty($settings['enabled']);
-    $quick_nonce = wp_create_nonce('mvc_toggle_maint_nonce');
     ?>
     <div class="wrap" style="max-width:1080px; margin:24px auto;">
         
@@ -593,10 +601,10 @@ function mvc_render_maintenance_admin_page() {
                 </div>
                 <div>
                     <h1 style="color:#ffffff; font-size:24px; font-weight:800; margin:0 0 4px 0; font-family:'Plus Jakarta Sans', sans-serif;">
-                        Website Maintenance Mode &amp; Public Access Switch
+                        Website maintenance mode
                     </h1>
                     <div style="color:#CBD5E1; font-size:13.5px;">
-                        Institutional Guard: Restrict public access to the Home Page only while displaying a top maintenance notice.
+                        Control public access during maintenance and set the notice shown to visitors.
                     </div>
                 </div>
             </div>
@@ -612,7 +620,7 @@ function mvc_render_maintenance_admin_page() {
                 <?php else : ?>
                     <span style="display:inline-flex; align-items:center; gap:6px; background:#16A34A; color:#ffffff; padding:6px 16px; border-radius:999px; font-weight:800; font-size:13px; box-shadow:0 0 14px rgba(22,163,74,0.3);">
                         <span style="width:8px; height:8px; border-radius:50%; background:#ffffff;"></span>
-                        SITE LIVE &amp; OPERATIONAL
+                        MAINTENANCE MODE DISABLED
                     </span>
                 <?php endif; ?>
             </div>
@@ -623,11 +631,11 @@ function mvc_render_maintenance_admin_page() {
                 <p style="margin:0; font-size:14px; font-weight:700; color:#15803D;">
                     <?php 
                     if ($_GET['mvc_maint_updated'] === 'enabled') {
-                        echo '⚠️ Maintenance Mode is now ENABLED. Only the home page is accessible to public visitors, and the top maintenance banner is active.';
+                        echo '⚠️ Maintenance mode is enabled. Public access is restricted and the maintenance notice is active.';
                     } elseif ($_GET['mvc_maint_updated'] === 'disabled') {
-                        echo '✅ Maintenance Mode is now DISABLED. All pages and portals are fully accessible to the public.';
+                        echo '✅ Maintenance mode is disabled. This setting no longer redirects public visitors.';
                     } else {
-                        echo '✅ Maintenance mode settings saved successfully and all system caches have been purged.';
+                        echo '✅ Maintenance settings saved.';
                     }
                     ?>
                 </p>
@@ -638,21 +646,29 @@ function mvc_render_maintenance_admin_page() {
         <div style="background:#ffffff; border:1px solid #E2E8F0; border-radius:12px; padding:24px 28px; margin-bottom:24px; box-shadow:0 4px 12px rgba(0,0,0,0.03); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:20px;">
             <div>
                 <h3 style="margin:0 0 6px 0; font-size:16px; color:#0F172A; font-weight:700;">
-                    Instant 1-Click Switch
+                    Quick maintenance toggle
                 </h3>
                 <p style="margin:0; font-size:13px; color:#64748B; max-width:620px; line-height:1.5;">
-                    Toggle this switch to immediately lock or unlock public access. When switched ON, any visitor who navigates to departments, notices, events, or contact pages is automatically redirected to the Home Page where the maintenance notice is displayed.
+                    When enabled, public visitors are redirected to the homepage and shown the maintenance notice. Administrators retain access.
                 </p>
             </div>
             <div>
                 <?php if ($is_active) : ?>
-                    <a href="<?php echo esc_url(admin_url('admin.php?page=mvc-maintenance-mode&mvc_quick_toggle_maintenance=off&_wpnonce=' . $quick_nonce)); ?>" class="button button-primary button-large" style="background:#16A34A; border-color:#16A34A; color:#ffffff; font-weight:700; font-size:14px; padding:6px 22px; height:auto; box-shadow:0 4px 10px rgba(22,163,74,0.3);">
-                        🟢 Turn OFF Maintenance (Make Site Live)
-                    </a>
+                    <form method="post" action="<?php echo esc_url(admin_url('admin.php?page=mvc-maintenance-mode')); ?>" style="display:inline-block;">
+                        <?php wp_nonce_field('mvc_toggle_maint_nonce'); ?>
+                        <input type="hidden" name="mvc_quick_toggle_maintenance" value="off">
+                        <button type="submit" class="button button-primary button-large" style="background:#16A34A; border-color:#16A34A; color:#ffffff; font-weight:700; font-size:14px; padding:6px 22px; height:auto; box-shadow:0 4px 10px rgba(22,163,74,0.3);">
+                            🟢 Turn off maintenance mode
+                        </button>
+                    </form>
                 <?php else : ?>
-                    <a href="<?php echo esc_url(admin_url('admin.php?page=mvc-maintenance-mode&mvc_quick_toggle_maintenance=on&_wpnonce=' . $quick_nonce)); ?>" class="button button-primary button-large" style="background:#B45309; border-color:#B45309; color:#ffffff; font-weight:700; font-size:14px; padding:6px 22px; height:auto; box-shadow:0 4px 10px rgba(180,83,9,0.3);">
-                        ⚠️ Turn ON Maintenance Mode
-                    </a>
+                    <form method="post" action="<?php echo esc_url(admin_url('admin.php?page=mvc-maintenance-mode')); ?>" style="display:inline-block;">
+                        <?php wp_nonce_field('mvc_toggle_maint_nonce'); ?>
+                        <input type="hidden" name="mvc_quick_toggle_maintenance" value="on">
+                        <button type="submit" class="button button-primary button-large" style="background:#B45309; border-color:#B45309; color:#ffffff; font-weight:700; font-size:14px; padding:6px 22px; height:auto; box-shadow:0 4px 10px rgba(180,83,9,0.3);">
+                            ⚠️ Enable maintenance mode
+                        </button>
+                    </form>
                 <?php endif; ?>
             </div>
         </div>
@@ -740,11 +756,11 @@ function mvc_render_maintenance_admin_page() {
                                 👁️ Live Banner Preview
                             </h3>
                             <span style="font-size:11px; background:#E2E8F0; color:#475569; font-weight:700; padding:2px 8px; border-radius:4px;">
-                                FRONT-END SIMULATION
+                                PREVIEW
                             </span>
                         </div>
                         <div style="font-size:12.5px; color:#64748B; margin-bottom:16px;">
-                            This is an exact visual simulation of how the maintenance notice bar renders at the top of the header on the front end:
+                            Preview of the maintenance notice shown at the top of the public site:
                         </div>
 
                         <!-- Preview Container -->

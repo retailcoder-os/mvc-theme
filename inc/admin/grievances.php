@@ -265,7 +265,7 @@ function mvc_submit_grievance($student_id, $data) {
 
     // Calculate due date (created + sla_days, default 15)
     $settings = get_option('mvc_settings', array());
-    $sla_days = isset($settings['sla_days']) ? (int) $settings['sla_days'] : 15;
+    $sla_days = isset($settings['sla_days']) ? max(1, (int) $settings['sla_days']) : 15;
     $due_date = gmdate('Y-m-d H:i:s', strtotime("+{$sla_days} days"));
 
     // Set meta

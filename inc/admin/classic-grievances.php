@@ -126,7 +126,7 @@ function mvc_grievance_custom_columns_data($column, $post_id) {
                 }
                 echo '<br><span style="color:#64748B; font-size:11px;">Target: ' . esc_html(gmdate('d M Y', $due_ts)) . '</span>';
             } else {
-                echo '<span style="color:#94A3B8; font-size:12px;">15 Working Days</span>';
+                echo '<span style="color:#94A3B8; font-size:12px;">Target date not set</span>';
             }
             break;
 
@@ -310,7 +310,7 @@ function mvc_render_grievance_dossier_box($post) {
                     <div><strong>Contact Phone:</strong> <?php echo esc_html($sub_phone ?: 'Not provided'); ?></div>
                     <div><strong>Submission Portal:</strong> <?php echo esc_html($form_title); ?> (ID: <?php echo esc_html($form_id); ?>)</div>
                     <div><strong>Date Logged:</strong> <?php echo esc_html(get_the_date('d M Y, h:i A', $post_id)); ?></div>
-                    <div><strong>SLA Target:</strong> <?php echo esc_html($due_date ? gmdate('d M Y', strtotime($due_date)) : '15 Working Days'); ?></div>
+                    <div><strong>Target date:</strong> <?php echo esc_html($due_date ? gmdate('d M Y', strtotime($due_date)) : 'Not set'); ?></div>
                 </div>
                 <div style="margin-top:12px; padding-top:10px; border-top:1px dashed #CBD5E1; font-size:12px;">
                     <strong>Live Raiser Tracking URL:</strong>

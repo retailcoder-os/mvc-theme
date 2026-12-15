@@ -275,7 +275,7 @@ function mvc_render_tracking_portal_shortcode() {
                             <div class="mvc-dossier-item"><strong>Case Category:</strong> <?php echo esc_html($category); ?></div>
                             <div class="mvc-dossier-item"><strong>Source Portal:</strong> <?php echo esc_html($form_title); ?></div>
                             <div class="mvc-dossier-item"><strong>Date Registered:</strong> <?php echo esc_html(get_the_date('d M Y, h:i A', $cid)); ?></div>
-                            <div class="mvc-dossier-item"><strong>SLA Target Date:</strong> <?php echo esc_html($due_date ? gmdate('d M Y', strtotime($due_date)) : '15 Working Days'); ?></div>
+                            <div class="mvc-dossier-item"><strong>Target resolution date:</strong> <?php echo esc_html($due_date ? gmdate('d M Y', strtotime($due_date)) : 'Not set'); ?></div>
                         </div>
 
                         <div style="margin-top:14px; padding-top:12px; border-top:1px dashed #CBD5E1; font-size:13.5px;">

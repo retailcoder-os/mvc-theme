@@ -16,6 +16,14 @@ if (!defined('ABSPATH')) {
 }
 
 function mvc_render_static_information_notice() {
+    $notice_enabled = function_exists('mvc_get_global_setting')
+        ? mvc_get_global_setting('static_information_notice_enabled', false)
+        : false;
+
+    if (empty($notice_enabled)) {
+        return;
+    }
+
     $notices_url = esc_url(home_url('/notice/'));
     $contact_url = esc_url(home_url('/contact-us/'));
     ?>

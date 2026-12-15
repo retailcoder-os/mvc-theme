@@ -28,9 +28,11 @@ if (!defined('ABSPATH')) {
  * Can be overridden via post meta 'mvc_sanctioned_teachers_custom_data' on Page ID 258.
  */
 function mvc_get_sanctioned_teachers_data() {
-    $custom = get_post_meta(258, 'mvc_sanctioned_teachers_custom_data', true);
-    if (!empty($custom) && is_array($custom)) {
-        return $custom;
+    if (metadata_exists('post', 258, 'mvc_sanctioned_teachers_custom_data')) {
+        $custom = get_post_meta(258, 'mvc_sanctioned_teachers_custom_data', true);
+        if (is_array($custom)) {
+            return $custom;
+        }
     }
 
     return array(
@@ -235,9 +237,11 @@ function mvc_get_sanctioned_teachers_data() {
  * Can be overridden via post meta 'mvc_sanctioned_non_teachers_custom_data' on Page ID 259.
  */
 function mvc_get_sanctioned_non_teachers_data() {
-    $custom = get_post_meta(259, 'mvc_sanctioned_non_teachers_custom_data', true);
-    if (!empty($custom) && is_array($custom)) {
-        return $custom;
+    if (metadata_exists('post', 259, 'mvc_sanctioned_non_teachers_custom_data')) {
+        $custom = get_post_meta(259, 'mvc_sanctioned_non_teachers_custom_data', true);
+        if (is_array($custom)) {
+            return $custom;
+        }
     }
 
     return array(

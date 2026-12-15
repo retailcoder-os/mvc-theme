@@ -60,6 +60,13 @@ function mvc_save_backup_settings($input) {
     update_option('mvc_backup_settings', $updated, false);
     mvc_sync_backup_cron_schedules($updated);
 
+    foreach (array('daily', 'weekly', 'monthly') as $tier) {
+        $prune_result = mvc_prune_tier_backups($tier, $updated[$tier . '_retention']);
+        if (is_wp_error($prune_result)) {
+            error_log('[MVC Backup Retention] ' . $prune_result->get_error_message());
+        }
+    }
+
     if (function_exists('mvc_audit')) {
         mvc_audit('backup_settings_updated', 'settings', 0, array(
             'daily'   => ($updated['daily_enabled'] ? 'on(' . $updated['daily_retention'] . ')' : 'off'),
@@ -473,7 +480,7 @@ function mvc_run_backup($tier = 'daily', $scope = 'full', $trigger = 'manual') {
     if (is_wp_error($db_res)) {
         mvc_backup_delete_dir($bundle_dir);
         if ($lock_fp) { @flock($lock_fp, LOCK_UN); @fclose($lock_fp); }
-        mvc_backup_send_alert($tier, false, $db_res->get_error_message(), array());
+        mvc_backup_send_alert($tier, false, $db_res->get_error_message(), array('id' => $backup_id));
         return $db_res;
     }
 
@@ -487,7 +494,7 @@ function mvc_run_backup($tier = 'daily', $scope = 'full', $trigger = 'manual') {
         if (is_wp_error($files_res)) {
             mvc_backup_delete_dir($bundle_dir);
             if ($lock_fp) { @flock($lock_fp, LOCK_UN); @fclose($lock_fp); }
-            mvc_backup_send_alert($tier, false, $files_res->get_error_message(), array());
+            mvc_backup_send_alert($tier, false, $files_res->get_error_message(), array('id' => $backup_id));
             return $files_res;
         }
         $files_filename = $files_res['filename'];
@@ -555,7 +562,12 @@ function mvc_run_backup($tier = 'daily', $scope = 'full', $trigger = 'manual') {
     // Retention pruning
     $retention_key = $tier . '_retention';
     $keep_count    = isset($settings[$retention_key]) ? max(1, (int) $settings[$retention_key]) : 7;
-    mvc_prune_tier_backups($tier, $keep_count);
+    $prune_result = mvc_prune_tier_backups($tier, $keep_count);
+    if (is_wp_error($prune_result)) {
+        error_log('[MVC Backup Retention] ' . $prune_result->get_error_message());
+        $manifest['retention_warning'] = $prune_result->get_error_message();
+        @file_put_contents($bundle_dir . '/manifest.json', wp_json_encode($manifest, JSON_PRETTY_PRINT));
+    }
 
     update_option('mvc_last_backup_' . $tier, $manifest, false);
 
@@ -584,19 +596,45 @@ function mvc_run_backup($tier = 'daily', $scope = 'full', $trigger = 'manual') {
  * Prune old backup bundles in a tier beyond retention limit.
  */
 function mvc_prune_tier_backups($tier, $keep_count) {
+    $retention_limits = array('daily' => 60, 'weekly' => 52, 'monthly' => 36);
+    if (!isset($retention_limits[$tier])) {
+        return new WP_Error('mvc_invalid_backup_tier', __('Invalid backup tier for retention pruning.', 'mvc-college'));
+    }
+
+    $keep_count = max(1, min($retention_limits[$tier], (int) $keep_count));
     $bundles = mvc_list_backups($tier);
     if (count($bundles) <= $keep_count) {
-        return;
+        return array('deleted' => 0, 'remaining' => count($bundles), 'limit' => $keep_count);
     }
 
     $to_delete = array_slice($bundles, $keep_count);
     $base_dir  = mvc_get_backup_base_dir();
+    $deleted   = 0;
+    $failed    = array();
+
     foreach ($to_delete as $b) {
         $dir = $base_dir . '/' . $tier . '/' . basename($b['id']);
-        if (is_dir($dir)) {
-            mvc_backup_delete_dir($dir);
+        if (!is_dir($dir) || mvc_backup_delete_dir($dir)) {
+            $deleted++;
+        } else {
+            $failed[] = $b['id'];
         }
     }
+
+    if ($failed) {
+        return new WP_Error(
+            'mvc_backup_retention_failed',
+            sprintf(
+                __('Could not remove %d old %s backup(s): %s', 'mvc-college'),
+                count($failed),
+                $tier,
+                implode(', ', $failed)
+            ),
+            array('failed' => $failed, 'remaining' => count(mvc_list_backups($tier)), 'limit' => $keep_count)
+        );
+    }
+
+    return array('deleted' => $deleted, 'remaining' => count(mvc_list_backups($tier)), 'limit' => $keep_count);
 }
 
 /**
@@ -698,8 +736,14 @@ function mvc_backup_send_alert($tier, $success, $error_msg = '', $manifest = arr
         ? $settings['notify_email']
         : (get_option('admin_email') ?: (function_exists('mvc_get_principal_email') ? mvc_get_principal_email() : ''));
 
-    if (empty($to) || !is_email($to) || !function_exists('mvc_dispatch_smtp_email')) {
-        return;
+    if (empty($to) || !is_email($to)) {
+        mvc_backup_record_email_status($to, false, 'backup', __('No valid backup alert recipient is configured.', 'mvc-college'), $manifest['id'] ?? '');
+        return false;
+    }
+
+    if (!function_exists('mvc_dispatch_smtp_email')) {
+        mvc_backup_record_email_status($to, false, 'backup', __('The centralized SMTP dispatcher is unavailable.', 'mvc-college'), $manifest['id'] ?? '');
+        return false;
     }
 
     $tier_label = ucfirst($tier);
@@ -724,7 +768,60 @@ function mvc_backup_send_alert($tier, $success, $error_msg = '', $manifest = arr
         );
     }
 
-    mvc_dispatch_smtp_email($to, $subject, $body);
+    $sent = mvc_dispatch_smtp_email($to, $subject, $body);
+    $smtp_error = $sent ? '' : (string) get_option('mvc_last_smtp_error', __('SMTP delivery failed without a reported reason.', 'mvc-college'));
+    mvc_backup_record_email_status($to, $sent, 'backup', $smtp_error, $manifest['id'] ?? '');
+    return $sent;
+}
+
+function mvc_backup_record_email_status($to, $sent, $context, $error = '', $backup_id = '') {
+    $status = array(
+        'status'    => $sent ? 'sent' : 'failed',
+        'recipient' => sanitize_email((string) $to),
+        'context'   => sanitize_key($context),
+        'backup_id' => sanitize_text_field((string) $backup_id),
+        'at'        => current_time('mysql'),
+        'error'     => $sent ? '' : sanitize_text_field((string) $error),
+    );
+    update_option('mvc_last_backup_email_status', $status, false);
+    return $status;
+}
+
+function mvc_send_backup_test_email($recipient) {
+    $recipient = is_string($recipient) ? sanitize_email($recipient) : '';
+    if ($recipient === '') {
+        $recipient = sanitize_email((string) get_option('admin_email'));
+    }
+    if (empty($recipient) || !is_email($recipient)) {
+        return new WP_Error('mvc_invalid_backup_email', __('Enter a valid email address for the test message.', 'mvc-college'), array('status' => 400));
+    }
+
+    if (!function_exists('mvc_dispatch_smtp_email')) {
+        $error = __('The centralized SMTP dispatcher is unavailable.', 'mvc-college');
+        mvc_backup_record_email_status($recipient, false, 'test', $error);
+        return new WP_Error('mvc_backup_email_unavailable', $error, array('status' => 500));
+    }
+
+    $subject = __('Backup email delivery test', 'mvc-college');
+    $body = sprintf(
+        '<p>%s</p><p><strong>%s:</strong> %s</p>',
+        esc_html__('This test confirms the SMTP route used by backup notifications.', 'mvc-college'),
+        esc_html__('Sent', 'mvc-college'),
+        esc_html(current_time('mysql'))
+    );
+    $sent = mvc_dispatch_smtp_email($recipient, $subject, $body);
+    $smtp_error = $sent ? '' : (string) get_option('mvc_last_smtp_error', __('SMTP delivery failed without a reported reason.', 'mvc-college'));
+    mvc_backup_record_email_status($recipient, $sent, 'test', $smtp_error);
+
+    if (!$sent) {
+        return new WP_Error(
+            'mvc_backup_test_email_failed',
+            sprintf(__('Test email could not be sent: %s', 'mvc-college'), $smtp_error),
+            array('status' => 502)
+        );
+    }
+
+    return true;
 }
 
 /**
@@ -817,6 +914,7 @@ function mvc_get_backup_status_summary() {
     return array(
         'settings'     => $settings,
         'tiers'        => $status,
+        'last_email_status' => get_option('mvc_last_backup_email_status', array()),
         'remote'       => mvc_get_remote_backup_settings(true),
         'last_remote'  => get_option('mvc_last_remote_backup_status', null),
         'storage_path' => $base_dir,

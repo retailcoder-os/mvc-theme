@@ -58,6 +58,13 @@ function mvc_handle_global_settings_save() {
     }
 
     check_admin_referer('mvc_save_global_settings_action', 'mvc_global_settings_nonce');
+    $can_manage_infra = current_user_can('manage_options') || current_user_can('mvc_manage_settings');
+    $infrastructure_fields = array(
+        'canonical_site_url',
+        'production_site_url',
+        'maintenance_notice_title',
+        'maintenance_notice_message',
+    );
 
     $text_fields = array(
         'college_name'               => 'sanitize_text_field',
@@ -124,15 +131,41 @@ function mvc_handle_global_settings_save() {
     }
 
     foreach ($text_fields as $field_key => $sanitizer) {
+        if (!$can_manage_infra && in_array($field_key, $infrastructure_fields, true)) {
+            continue;
+        }
+
         if (isset($_POST[$field_key])) {
             $raw_val   = wp_unslash($_POST[$field_key]);
             $clean_val = call_user_func($sanitizer, $raw_val);
+            if ($field_key === 'grievance_sla_days') {
+                $clean_val = min(365, max(1, (int) $clean_val));
+            }
             $settings[$field_key] = $clean_val;
 
             update_option('options_' . $field_key, $clean_val);
             update_option('mvc_' . $field_key, $clean_val);
         }
     }
+
+    if (isset($settings['grievance_sla_days'])) {
+        $workflow_settings = get_option('mvc_settings', array());
+        if (!is_array($workflow_settings)) {
+            $workflow_settings = array();
+        }
+        $workflow_settings['sla_days'] = min(365, max(1, (int) $settings['grievance_sla_days']));
+        update_option('mvc_settings', $workflow_settings);
+
+        if (function_exists('update_field')) {
+            update_field('grievance_sla_days', $workflow_settings['sla_days'], 'option');
+        }
+    }
+
+    $notice_enabled = !empty($_POST['static_information_notice_enabled']) ? 1 : 0;
+    $settings['static_information_notice_enabled'] = $notice_enabled;
+    update_option('options_static_information_notice_enabled', $notice_enabled);
+    update_option('mvc_static_information_notice_enabled', $notice_enabled);
+
     if (isset($settings['campus_address'])) {
         $settings['college_address'] = $settings['campus_address'];
         update_option('mvc_college_address', $settings['campus_address']);
@@ -267,6 +300,7 @@ function mvc_render_global_settings_page() {
     };
 
     $maint_enabled = (bool) $val('maintenance_mode_enabled', false);
+    $information_notice_enabled = (bool) $val('static_information_notice_enabled', false);
 
     $smtp_diag = function_exists('mvc_get_smtp_diagnostics') ? mvc_get_smtp_diagnostics() : array(
         'enabled'         => true,
@@ -1126,6 +1160,16 @@ function mvc_render_global_settings_page() {
                         <div class="mvc-gs-field-group">
                             <label class="mvc-gs-label" for="managed_by_url">Hosting / Operations Partner URL</label>
                             <input type="url" id="managed_by_url" name="managed_by_url" class="mvc-gs-input" value="<?php echo esc_attr($val('managed_by_url')); ?>">
+                        </div>
+                    </div>
+
+                    <h3 class="mvc-gs-subhead mvc-gs-section-spacer">Public Information Notice</h3>
+                    <div class="mvc-gs-switch-box <?php echo $information_notice_enabled ? 'is-enabled' : ''; ?>">
+                        <input type="hidden" name="static_information_notice_enabled" value="0">
+                        <input type="checkbox" id="static_information_notice_enabled" name="static_information_notice_enabled" value="1" <?php checked($information_notice_enabled); ?>>
+                        <div>
+                            <label for="static_information_notice_enabled" class="mvc-gs-switch-label">Show the “Information may change” notice on public pages</label>
+                            <div style="font-size:12px; color:var(--mvc-gs-subtle); margin-top:4px;">Disabled by default. Enable this to show the verification notice across pages that include it.</div>
                         </div>
                     </div>
                 </div>

@@ -184,6 +184,9 @@ add_action('mvc_grievance_logged', function($grievance_id, $ref_no, $student_id,
     // 1. Send acknowledgement to student (Ref number + login link only)
     $student = get_userdata($student_id);
     if ($student && !empty($student->user_email)) {
+        $due_date = get_post_meta($grievance_id, '_mvc_grv_due', true);
+        $due_timestamp = $due_date ? strtotime($due_date) : false;
+        $target_date = $due_timestamp !== false ? gmdate('d M Y', $due_timestamp) : __('Not set', 'mvc-college');
         $subject = sprintf('[Grievance Cell] Acknowledgement: Reference %s', $ref_no);
         $body = '
             <h3 style="color:#002147; margin-top:0;">Grievance Submission Recorded</h3>
@@ -191,7 +194,7 @@ add_action('mvc_grievance_logged', function($grievance_id, $ref_no, $student_id,
             <p>Your official grievance has been securely logged with the M.V. College Grievance Redressal Cell.</p>
             <div style="background:#F8FAFC; border:1px solid #E2E8F0; padding:16px; border-radius:6px; margin:16px 0;">
                 <strong>Official Reference Number:</strong> <span style="font-family:monospace; font-size:16px; color:#002147;">' . esc_html($ref_no) . '</span><br>
-                <strong>Target Resolution Period:</strong> 15 Working Days
+                <strong>Target resolution date:</strong> ' . esc_html($target_date) . '
             </div>
             <p>You can track updates and communication on this matter directly in My Portal.</p>
             <p><a href="' . esc_url(home_url('/portal/grievances/' . $ref_no . '/')) . '" class="mvc-btn-link">Track Grievance &rarr;</a></p>

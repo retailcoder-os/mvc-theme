@@ -1041,7 +1041,7 @@ function mvc_render_single_grievance_view($user, $ref_no) {
                 <div><strong>Category:</strong> <?php echo esc_html($cat); ?></div>
                 <div><strong>Status:</strong> <span class="mvc-grv-status-pill mvc-status-<?php echo esc_attr(sanitize_html_class($status)); ?>"><?php echo esc_html(strtoupper($status)); ?></span></div>
                 <div><strong>Logged On:</strong> <?php echo esc_html(get_the_date('M d, Y', $g->ID)); ?></div>
-                <div><strong>Resolution SLA:</strong> <?php echo esc_html($due ? gmdate('M d, Y', strtotime($due)) : '15 Working Days'); ?></div>
+                <div><strong>Target resolution date:</strong> <?php echo esc_html($due ? gmdate('M d, Y', strtotime($due)) : 'Not set'); ?></div>
             </div>
             <div style="margin-top:14px; padding-top:14px; border-top:1px solid #e2e8f0; font-size:14px; line-height:1.6;">
                 <strong>Scholar Submission Statement:</strong><br>

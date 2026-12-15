@@ -9,7 +9,7 @@
  * 3. IQAC Executive Council & Advisory Leadership Directory
  * 4. Accreditation Document Vault & Media Library Integration
  * 
- * Standard: 10/10 Institutional Aesthetic, ACF Free Compatible, Zero Live-Site Hotlinking.
+ * The dashboard manages NAAC chapters, IQAC contacts, and accreditation documents.
  */
 
 if (!defined('ABSPATH')) {
@@ -540,9 +540,9 @@ function mvc_naac_render_admin_header($active_tab = 'overview') {
                 <div class="mvc-adm-hero-info">
                     <div class="mvc-adm-crest-badge">🏛️</div>
                     <div class="mvc-adm-title-box">
-                        <h1>NAAC &amp; IQAC Institutional Quality Command Center</h1>
+                        <h1>NAAC &amp; IQAC Dashboard</h1>
                         <p class="mvc-adm-subtitle">
-                            Maharshi Vishwamitra Mahavidyalaya (M.V. College, Buxar) • Accredited Statutory Quality Management Suite
+                            Manage accreditation chapters, IQAC contacts, and supporting documents.
                         </p>
                     </div>
                 </div>
@@ -558,15 +558,20 @@ function mvc_naac_render_admin_header($active_tab = 'overview') {
         </header>
 
         <!-- NOTICES -->
-        <?php if (isset($_GET['saved'])): ?>
+        <?php
+        $saved_section = isset($_GET['saved']) && is_string($_GET['saved'])
+            ? sanitize_key(wp_unslash($_GET['saved']))
+            : '';
+        if ($saved_section !== ''):
+        ?>
             <div class="notice notice-success is-dismissible" style="border-left-color: #10b981; padding: 12px 18px; margin-bottom: 20px;">
-                <p><strong>Success!</strong> NAAC <?php echo esc_html(ucfirst($_GET['saved'])); ?> configuration successfully updated and live on front-end.</p>
+                <p><strong>Saved.</strong> NAAC <?php echo esc_html(ucfirst($saved_section)); ?> settings have been updated.</p>
             </div>
         <?php endif; ?>
 
         <?php if (isset($_GET['reset'])): ?>
             <div class="notice notice-info is-dismissible" style="border-left-color: var(--mvc-adm-gold); padding: 12px 18px; margin-bottom: 20px;">
-                <p><strong>Benchmark Restored:</strong> NAAC Suite restored to 100% authentic benchmark institutional defaults.</p>
+                <p><strong>Defaults restored.</strong> The NAAC settings have been reset to their default values.</p>
             </div>
         <?php endif; ?>
 

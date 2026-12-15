@@ -437,12 +437,12 @@
 
         if (filtered.length === 0) {
             const emptyMsg = state.activeNotifFilter === 'unread'
-                ? 'No unread notifications. You are completely caught up!'
-                : 'No alerts match current filter criteria.';
+                ? 'You are all caught up.'
+                : 'No notifications match this filter.';
             trayList.innerHTML = `
                 <div class="mvc-tray-empty">
                     <div style="font-size:32px; margin-bottom:8px;">🏛️✨</div>
-                    <strong style="color:var(--mvc-navy); font-size:14px;">All Institutional Systems Optimal</strong>
+                    <strong style="color:var(--mvc-navy); font-size:14px;">No notifications</strong>
                     <div style="font-size:12px; color:var(--mvc-text-muted); margin-top:4px;">${escapeHtml(emptyMsg)}</div>
                 </div>
             `;
@@ -1377,7 +1377,13 @@
             await mvcApi(`/accounts/${id}/${action}`, {
                 method: 'POST'
             });
-            showToast(`Account successfully ${action}d.`);
+            const actionMessages = {
+                approve: 'approved',
+                reject: 'rejected',
+                suspend: 'suspended',
+                reactivate: 'reactivated'
+            };
+            showToast(`Account ${actionMessages[action] || 'updated'} successfully.`);
             loadAccountsList();
         } catch (e) {
             showToast(`Action failed: ${e.message || 'Error'}`, 'danger');
@@ -1543,9 +1549,9 @@
 
         // Static quick actions list
         const staticActions = [
-            { title: 'Executive Overview', type: 'Section', icon: '📊', action: () => switchSection('overview') },
+            { title: 'Overview', type: 'Section', icon: '📊', action: () => switchSection('overview') },
             { title: 'CMS Content Hub (All Modules)', type: 'Section', icon: '🎨', action: () => switchSection('cms-hub') },
-            { title: 'Quick Dispatch Notice', type: 'Action', icon: '⚡', action: () => switchSection('quick-publish') },
+            { title: 'Quick Publish Notice', type: 'Action', icon: '⚡', action: () => switchSection('quick-publish') },
             { title: 'Quick Publish Event', type: 'Action', icon: '📅', action: () => switchSection('quick-event') },
             { title: 'Quick Publish Tender', type: 'Action', icon: '📑', action: () => switchSection('quick-tender') },
             { title: 'Editorial Review Queue', type: 'Section', icon: '📬', action: () => switchSection('review-queue') },
@@ -2018,7 +2024,7 @@
                 slider.style.backgroundColor = isLocked ? '#002147' : '#CBD5E1';
                 knob.style.left = isLocked ? '28px' : '4px';
                 badge.className = isLocked ? 'mvc-badge mvc-badge-publish' : 'mvc-badge mvc-badge-warning';
-                badge.innerText = isLocked ? '🔒 Safe Mode (Updates Locked)' : '⚠️ Maintenance Mode (Updates Allowed)';
+                badge.innerText = isLocked ? '🔒 Theme updates locked' : '⚠️ Theme updates allowed';
             }
 
             try {
@@ -2028,7 +2034,7 @@
                 });
 
                 if (res && res.success) {
-                    showToast(res.message || (isLocked ? 'Theme updates safely locked.' : 'Maintenance Mode enabled.'));
+                    showToast(res.message || (isLocked ? 'Theme updates locked.' : 'Theme updates allowed.'));
                 } else {
                     throw new Error(res?.message || 'Failed to update lock status.');
                 }
@@ -2041,7 +2047,7 @@
                     slider.style.backgroundColor = !isLocked ? '#002147' : '#CBD5E1';
                     knob.style.left = !isLocked ? '28px' : '4px';
                     badge.className = !isLocked ? 'mvc-badge mvc-badge-publish' : 'mvc-badge mvc-badge-warning';
-                    badge.innerText = !isLocked ? '🔒 Safe Mode (Updates Locked)' : '⚠️ Maintenance Mode (Updates Allowed)';
+                    badge.innerText = !isLocked ? '🔒 Theme updates locked' : '⚠️ Theme updates allowed';
                 }
             }
         });
@@ -2063,7 +2069,7 @@
                 slider.style.backgroundColor = isEnabled ? '#B45309' : '#CBD5E1';
                 knob.style.left = isEnabled ? '28px' : '4px';
                 badge.className = isEnabled ? 'mvc-badge mvc-badge-warning' : 'mvc-badge mvc-badge-publish';
-                badge.innerText = isEnabled ? '⚠️ Maintenance Active (Home Page Only)' : '🟢 Site Live & Operational';
+                badge.innerText = isEnabled ? '⚠️ Maintenance mode active' : 'Maintenance mode disabled';
             }
 
             try {
@@ -2073,7 +2079,7 @@
                 });
 
                 if (res && res.success) {
-                    showToast(res.message || (isEnabled ? 'Maintenance Mode enabled.' : 'Maintenance Mode disabled.'));
+                    showToast(res.message || (isEnabled ? 'Maintenance mode enabled.' : 'Maintenance mode disabled.'));
                 } else {
                     throw new Error(res?.message || 'Failed to update maintenance mode status.');
                 }
@@ -2086,7 +2092,7 @@
                     slider.style.backgroundColor = !isEnabled ? '#B45309' : '#CBD5E1';
                     knob.style.left = !isEnabled ? '28px' : '4px';
                     badge.className = !isEnabled ? 'mvc-badge mvc-badge-warning' : 'mvc-badge mvc-badge-publish';
-                    badge.innerText = !isEnabled ? '⚠️ Maintenance Active (Home Page Only)' : '🟢 Site Live & Operational';
+                    badge.innerText = !isEnabled ? '⚠️ Maintenance mode active' : 'Maintenance mode disabled';
                 }
             }
         });
@@ -2181,9 +2187,41 @@
     function initBackupsDesk() {
         const settingsForm = document.getElementById('mvcBackupSettingsForm');
         const refreshBtn = document.getElementById('mvcRefreshBackupsBtn');
+        const testEmailBtn = document.getElementById('mvcBackupTestEmailBtn');
 
         if (refreshBtn) {
             refreshBtn.addEventListener('click', () => loadBackupsData());
+        }
+
+        if (testEmailBtn) {
+            testEmailBtn.addEventListener('click', async () => {
+                const emailInput = document.getElementById('mvcBackupNotifyEmail');
+                const feedback = document.getElementById('mvcBackupTestEmailFeedback');
+                const recipient = emailInput ? emailInput.value.trim() : '';
+                const originalText = testEmailBtn.innerText;
+                testEmailBtn.disabled = true;
+                testEmailBtn.innerText = 'Sending...';
+
+                try {
+                    const res = await mvcApi('/backups/test-email', { method: 'POST', body: { email: recipient } });
+                    if (feedback) {
+                        feedback.style.color = '#166534';
+                        feedback.innerText = res.message || 'Test email sent.';
+                    }
+                    showToast(res.message || 'Test email sent.');
+                    loadBackupsData();
+                } catch (err) {
+                    if (feedback) {
+                        feedback.style.color = '#B91C1C';
+                        feedback.innerText = err.message || 'Test email failed.';
+                    }
+                    showToast(err.message || 'Test email failed.', 'danger');
+                    loadBackupsData();
+                } finally {
+                    testEmailBtn.disabled = false;
+                    testEmailBtn.innerText = originalText;
+                }
+            });
         }
 
         document.querySelectorAll('.mvc-run-backup-btn').forEach(btn => {
@@ -2206,13 +2244,14 @@
 
                 try {
                     const res = await mvcApi('/backups/run', { method: 'POST', body: { tier, scope } });
+                    const hasWarning = !!(res.retention_warning || res.email_warning);
                     if (fb) {
-                        fb.style.background = '#ECFDF5';
-                        fb.style.color = '#065F46';
-                        fb.style.border = '1px solid #6EE7B7';
-                        fb.innerText = '✅ ' + (res.message || 'Backup completed successfully.');
+                        fb.style.background = hasWarning ? '#FFFBEB' : '#ECFDF5';
+                        fb.style.color = hasWarning ? '#92400E' : '#065F46';
+                        fb.style.border = hasWarning ? '1px solid #FCD34D' : '1px solid #6EE7B7';
+                        fb.innerText = (hasWarning ? '⚠️ ' : '✅ ') + (res.message || 'Backup completed successfully.');
                     }
-                    showToast(res.message || 'Backup completed.');
+                    showToast(res.message || 'Backup completed.', hasWarning ? 'danger' : undefined);
                     loadBackupsData();
                 } catch (err) {
                     if (fb) {
@@ -2222,6 +2261,7 @@
                         fb.innerText = '⚠️ Backup Error: ' + (err.message || 'Backup failed');
                     }
                     showToast(err.message || 'Backup failed', 'danger');
+                    loadBackupsData();
                 } finally {
                     document.querySelectorAll('.mvc-run-backup-btn').forEach(b => { b.disabled = false; });
                     btn.innerText = origText;
@@ -2254,10 +2294,10 @@
                     };
                     const res = await mvcApi('/backups/settings', { method: 'POST', body: payload });
                     if (fb) {
-                        fb.style.color = '#166534';
-                        fb.innerText = '✓ ' + (res.message || 'Backup policy saved.');
+                        fb.style.color = res.retention_warning ? '#B45309' : '#166534';
+                        fb.innerText = (res.retention_warning ? '⚠️ ' : '✓ ') + (res.message || 'Backup policy saved.');
                     }
-                    showToast(res.message || 'Backup policy saved.');
+                    showToast(res.message || 'Backup policy saved.', res.retention_warning ? 'danger' : undefined);
                     loadBackupsData();
                 } catch (err) {
                     if (fb) {
@@ -2460,6 +2500,18 @@
         try {
             const res = await mvcApi('/backups');
             const summary = res.summary || {};
+            const emailStatus = summary.last_email_status || {};
+            const emailStatusEl = document.getElementById('mvcBackupLastEmailStatus');
+            if (emailStatusEl && emailStatus.status) {
+                const context = emailStatus.context || 'backup';
+                if (emailStatus.status === 'sent') {
+                    emailStatusEl.style.color = '#166534';
+                    emailStatusEl.textContent = `Last ${context} email sent to ${emailStatus.recipient || ''} at ${emailStatus.at || ''}.`;
+                } else {
+                    emailStatusEl.style.color = '#B91C1C';
+                    emailStatusEl.textContent = `Last ${context} email failed: ${emailStatus.error || 'SMTP delivery failed.'}`;
+                }
+            }
             if (summary.remote) {
                 applyRemoteSummaryToForm(summary.remote);
             }

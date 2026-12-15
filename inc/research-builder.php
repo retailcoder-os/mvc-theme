@@ -95,9 +95,11 @@ function mvc_handle_ajax_publish_research() {
         wp_send_json_error(array('message' => __('Research title is required.', 'mvc-college')));
     }
 
-    $authors = isset($_POST['research_authors']) ? sanitize_text_field(wp_unslash($_POST['research_authors'])) : '';
+    $authors = isset($_POST['research_authors']) && is_scalar($_POST['research_authors'])
+        ? sanitize_text_field(wp_unslash($_POST['research_authors']))
+        : '';
     if (empty($authors)) {
-        $authors = $current_user->display_name;
+        wp_send_json_error(array('message' => __('Author names are required.', 'mvc-college')));
     }
 
     // Determine Department
@@ -118,10 +120,17 @@ function mvc_handle_ajax_publish_research() {
     $journal       = isset($_POST['research_journal']) ? sanitize_text_field(wp_unslash($_POST['research_journal'])) : '';
     $issn_isbn     = isset($_POST['research_issn_isbn']) ? sanitize_text_field(wp_unslash($_POST['research_issn_isbn'])) : '';
     $volume_issue  = isset($_POST['research_volume_issue']) ? sanitize_text_field(wp_unslash($_POST['research_volume_issue'])) : '';
-    $year          = isset($_POST['research_year']) ? sanitize_text_field(wp_unslash($_POST['research_year'])) : date('Y');
+    $year          = isset($_POST['research_year']) && is_scalar($_POST['research_year'])
+        ? sanitize_text_field(wp_unslash($_POST['research_year']))
+        : '';
+    if (empty($year)) {
+        wp_send_json_error(array('message' => __('Publication or grant year is required.', 'mvc-college')));
+    }
     $doi           = isset($_POST['research_doi']) ? esc_url_raw(wp_unslash($_POST['research_doi'])) : '';
     $pdf_url       = isset($_POST['research_pdf_url']) ? esc_url_raw(wp_unslash($_POST['research_pdf_url'])) : '';
-    $indexing      = isset($_POST['research_indexing']) ? sanitize_text_field(wp_unslash($_POST['research_indexing'])) : 'UGC CARE / Peer-Reviewed';
+    $indexing      = isset($_POST['research_indexing']) && is_scalar($_POST['research_indexing'])
+        ? sanitize_text_field(wp_unslash($_POST['research_indexing']))
+        : '';
     $impact_factor = isset($_POST['research_impact_factor']) ? sanitize_text_field(wp_unslash($_POST['research_impact_factor'])) : '';
     $grant_amount  = isset($_POST['research_grant_amount']) ? sanitize_text_field(wp_unslash($_POST['research_grant_amount'])) : '';
     $abstract      = isset($_POST['research_abstract']) ? wp_kses_post(wp_unslash($_POST['research_abstract'])) : '';
@@ -1822,14 +1831,14 @@ function mvc_render_research_page() {
                         $d_name    = (!empty($d_terms) && !is_wp_error($d_terms)) ? $d_terms[0]->name : 'Multidisciplinary';
                         $d_slug    = (!empty($d_terms) && !is_wp_error($d_terms)) ? $d_terms[0]->slug : 'multidisciplinary';
 
-                        $authors   = get_post_meta($r->ID, 'research_authors', true) ?: 'Faculty Researcher';
+                        $authors   = get_post_meta($r->ID, 'research_authors', true) ?: __('Author not listed', 'mvc-college');
                         $journal   = get_post_meta($r->ID, 'research_journal', true) ?: '';
                         $issn      = get_post_meta($r->ID, 'research_issn_isbn', true) ?: '';
                         $volume    = get_post_meta($r->ID, 'research_volume_issue', true) ?: '';
-                        $year      = get_post_meta($r->ID, 'research_year', true) ?: get_the_date('Y', $r->ID);
+                        $year      = get_post_meta($r->ID, 'research_year', true) ?: __('n.d.', 'mvc-college');
                         $doi       = get_post_meta($r->ID, 'research_doi', true) ?: '';
                         $pdf       = get_post_meta($r->ID, 'research_pdf_url', true) ?: '';
-                        $indexing  = get_post_meta($r->ID, 'research_indexing', true) ?: 'UGC CARE / Peer-Reviewed';
+                        $indexing  = get_post_meta($r->ID, 'research_indexing', true) ?: __('Not specified', 'mvc-college');
                         $if_val    = get_post_meta($r->ID, 'research_impact_factor', true) ?: '';
                         $grant     = get_post_meta($r->ID, 'research_grant_amount', true) ?: '';
                         $abstract  = trim($r->post_content);
@@ -1923,10 +1932,10 @@ function mvc_render_research_page() {
                 <?php
                 if (!empty($researches)):
                     foreach ($researches as $r):
-                        $authors   = get_post_meta($r->ID, 'research_authors', true) ?: 'Faculty Researcher';
+                        $authors   = get_post_meta($r->ID, 'research_authors', true) ?: __('Author not listed', 'mvc-college');
                         $journal   = get_post_meta($r->ID, 'research_journal', true) ?: '';
                         $volume    = get_post_meta($r->ID, 'research_volume_issue', true) ?: '';
-                        $year      = get_post_meta($r->ID, 'research_year', true) ?: get_the_date('Y', $r->ID);
+                        $year      = get_post_meta($r->ID, 'research_year', true) ?: __('n.d.', 'mvc-college');
                         $doi       = get_post_meta($r->ID, 'research_doi', true) ?: '';
 
                         $t_terms   = wp_get_object_terms($r->ID, 'research_type');
@@ -1998,7 +2007,7 @@ function mvc_render_research_page() {
                                 <!-- Authors -->
                                 <div class="mvc-res-form-group">
                                     <label class="mvc-res-label" for="res_authors">Authors <span class="req">*</span></label>
-                                    <input type="text" id="res_authors" name="research_authors" class="mvc-res-input" value="<?php echo esc_attr($current_user->display_name); ?>" placeholder="Enter the author names" required>
+                                    <input type="text" id="res_authors" name="research_authors" class="mvc-res-input" placeholder="Enter all authors in publication order" required>
                                 </div>
 
                                 <!-- Department -->
@@ -2043,7 +2052,7 @@ function mvc_render_research_page() {
                                 <!-- Year -->
                                 <div class="mvc-res-form-group">
                                     <label class="mvc-res-label" for="res_year">Publication or grant year <span class="req">*</span></label>
-                                    <input type="text" id="res_year" name="research_year" class="mvc-res-input" value="<?php echo esc_attr(date('Y')); ?>" placeholder="e.g. 2026" required>
+                                    <input type="text" id="res_year" name="research_year" class="mvc-res-input" placeholder="Enter the publication or grant year" required>
                                 </div>
 
                                 <!-- Journal / Publisher -->
@@ -2067,7 +2076,7 @@ function mvc_render_research_page() {
                                 <!-- Indexing Status -->
                                 <div class="mvc-res-form-group">
                                     <label class="mvc-res-label" for="res_indexing">Indexing (if applicable)</label>
-                                    <input type="text" id="res_indexing" name="research_indexing" class="mvc-res-input" value="UGC CARE List I &bull; Scopus" placeholder="e.g. UGC CARE Group I, Scopus, Web of Science">
+                                    <input type="text" id="res_indexing" name="research_indexing" class="mvc-res-input" placeholder="Enter verified indexing sources, if applicable">
                                 </div>
 
                                 <!-- Impact Factor -->
@@ -2079,7 +2088,7 @@ function mvc_render_research_page() {
                                 <!-- DOI / External Link -->
                                 <div class="mvc-res-form-group">
                                     <label class="mvc-res-label" for="res_doi">DOI or publisher link</label>
-                                    <input type="url" id="res_doi" name="research_doi" class="mvc-res-input" placeholder="https://doi.org/10.1007/s12039-026-02100-x">
+                                    <input type="url" id="res_doi" name="research_doi" class="mvc-res-input" placeholder="https://doi.org/...">
                                 </div>
 
                                 <!-- Full-text PDF Link -->
@@ -2385,14 +2394,13 @@ function mvc_render_research_admin_meta_box($post) {
     $authors       = get_post_meta($post->ID, 'research_authors', true);
     $journal       = get_post_meta($post->ID, 'research_journal', true);
     $volume        = get_post_meta($post->ID, 'research_volume_issue', true);
-    $year          = get_post_meta($post->ID, 'research_year', true) ?: date('Y');
+    $year          = get_post_meta($post->ID, 'research_year', true);
     $issn          = get_post_meta($post->ID, 'research_issn_isbn', true);
     $doi           = get_post_meta($post->ID, 'research_doi', true);
     $pdf_url       = get_post_meta($post->ID, 'research_pdf_url', true);
-    $indexing      = get_post_meta($post->ID, 'research_indexing', true) ?: 'UGC CARE List I &bull; Scopus';
+    $indexing      = get_post_meta($post->ID, 'research_indexing', true);
     $impact_factor = get_post_meta($post->ID, 'research_impact_factor', true);
 
-    $current_user = wp_get_current_user();
     ?>
     <style>
         .mvc-admin-meta-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; padding: 12px 6px; }
@@ -2406,13 +2414,13 @@ function mvc_render_research_admin_meta_box($post) {
     <div class="mvc-admin-meta-grid">
         <div class="mvc-admin-meta-group">
             <label for="research_authors">Authors <span style="color:#dc2626;">*</span></label>
-            <input type="text" id="research_authors" name="research_authors" value="<?php echo esc_attr($authors ?: $current_user->display_name); ?>" placeholder="Enter the author names" required>
-            <div class="mvc-admin-meta-hint">List the authors in order.</div>
+            <input type="text" id="research_authors" name="research_authors" value="<?php echo esc_attr($authors); ?>" placeholder="Enter all authors in publication order" required>
+            <div class="mvc-admin-meta-hint">Use the names and order shown in the source publication.</div>
         </div>
         <div class="mvc-admin-meta-group">
             <label for="research_year">Publication or grant year <span style="color:#dc2626;">*</span></label>
             <input type="text" id="research_year" name="research_year" value="<?php echo esc_attr($year); ?>" placeholder="e.g. 2026" required>
-            <div class="mvc-admin-meta-hint">The year the work was published or funded.</div>
+            <div class="mvc-admin-meta-hint">Enter the year shown in the publication or grant record.</div>
         </div>
         <div class="mvc-admin-meta-group">
             <label for="research_journal">Journal, publisher, or funder</label>
@@ -2432,16 +2440,16 @@ function mvc_render_research_admin_meta_box($post) {
         <div class="mvc-admin-meta-group">
             <label for="research_indexing">Indexing (if applicable)</label>
             <input type="text" id="research_indexing" name="research_indexing" value="<?php echo esc_attr($indexing); ?>" placeholder="e.g. UGC CARE Group I, Scopus Indexed, Web of Science">
-            <div class="mvc-admin-meta-hint">For example, UGC-CARE, Scopus, or Web of Science.</div>
+            <div class="mvc-admin-meta-hint">Enter verified indexing sources only.</div>
         </div>
         <div class="mvc-admin-meta-group">
             <label for="research_impact_factor">Impact factor or grant amount</label>
             <input type="text" id="research_impact_factor" name="research_impact_factor" value="<?php echo esc_attr($impact_factor); ?>" placeholder="e.g. 3.42 or ₹7,20,000 (UGC MRP)">
-            <div class="mvc-admin-meta-hint">Enter the impact factor or amount, if applicable.</div>
+            <div class="mvc-admin-meta-hint">Use a value supported by the source publication or grant record.</div>
         </div>
         <div class="mvc-admin-meta-group">
             <label for="research_doi">DOI or publisher link</label>
-            <input type="url" id="research_doi" name="research_doi" value="<?php echo esc_url($doi); ?>" placeholder="https://doi.org/10.1007/s12039-026-02100-x">
+            <input type="url" id="research_doi" name="research_doi" value="<?php echo esc_url($doi); ?>" placeholder="https://doi.org/...">
             <div class="mvc-admin-meta-hint">Add a DOI or link to the publisher page.</div>
         </div>
         <div class="mvc-admin-meta-group mvc-admin-meta-full">
