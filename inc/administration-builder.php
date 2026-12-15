@@ -132,28 +132,28 @@ function mvc_render_our_administration_page($override_form_id = null) {
 
     $staff_by_cadre = [
         'ministerial' => [
-            'title' => 'Ministerial & Office Administration Cadre',
+            'title' => 'Ministerial & Office Administration',
             'desc'  => 'Accounts, Admissions, University Examination Tabulation, Records & General Secretariat',
             'icon'  => '🏛️',
             'badge' => 'Ministerial Cadre',
             'members' => []
         ],
         'technical' => [
-            'title' => 'Technical, IT & Digital Operations Cadre',
+            'title' => 'Technical, IT & Digital Operations',
             'desc'  => 'Central Digital IT Network, Online Admission Portal, Central Store & Data Terminals',
             'icon'  => '💻',
             'badge' => 'Technical Cadre',
             'members' => []
         ],
         'laboratory' => [
-            'title' => 'Science Laboratories & Academic Support Cadre',
+            'title' => 'Science Laboratories & Academic Support',
             'desc'  => 'Physics, Chemistry, Botany, Zoology Laboratories & Scientific Practical Stations',
             'icon'  => '🔬',
             'badge' => 'Lab Support',
             'members' => []
         ],
         'logistics' => [
-            'title' => 'Campus Watch, Ward, Logistics & Maintenance Cadre',
+            'title' => 'Campus Watch, Ward, Logistics & Maintenance',
             'desc'  => 'Campus Watch & Ward, Security Gates, Cycle Stand, Logistics & Environmental Sanitation',
             'icon'  => '🛡️',
             'badge' => 'Campus Logistics',
@@ -1117,11 +1117,11 @@ function mvc_render_our_administration_page($override_form_id = null) {
                     </div>
                     <div class="mvc-admin-kpi-item">
                         <div class="mvc-admin-kpi-title">Academic Departments</div>
-                        <div class="mvc-admin-kpi-val"><?php echo count($faculty_by_dept); ?> Collegiate Faculties</div>
+                        <div class="mvc-admin-kpi-val"><?php echo count($faculty_by_dept); ?> Faculties</div>
                     </div>
                     <div class="mvc-admin-kpi-item">
                         <div class="mvc-admin-kpi-title">Non-Teaching Staff</div>
-                        <div class="mvc-admin-kpi-val"><?php echo esc_html($total_staff); ?> Ministerial Staff</div>
+                        <div class="mvc-admin-kpi-val"><?php echo esc_html($total_staff); ?> Staff</div>
                     </div>
                     <div class="mvc-admin-kpi-item">
                         <div class="mvc-admin-kpi-title">Statutory Affiliation</div>
@@ -1422,9 +1422,6 @@ function mvc_render_our_administration_page($override_form_id = null) {
                                         <?php endif; ?>
                                     </div>
                                     <div class="mvc-fac-info">
-                                        <span class="mvc-hod-badge" style="background:#F1F5F9; border-color:#CBD5E1; color:#334155;">
-                                            <?php echo esc_html($smem['wing']); ?>
-                                        </span>
                                         <h3 class="mvc-fac-name" title="<?php echo esc_attr($smem['name']); ?>"><?php echo esc_html($smem['name']); ?></h3>
                                         <div class="mvc-fac-desig"><?php echo esc_html($smem['desig']); ?></div>
                                         <div class="mvc-fac-tags">

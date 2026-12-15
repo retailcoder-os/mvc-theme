@@ -314,6 +314,32 @@ function mvc_render_university_administration_page($override_form_id = null) {
             box-sizing: border-box !important;
         }
 
+        .mvc-vksu-update-note {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin: 0 0 24px;
+            padding: 14px 18px;
+            border: 1px solid #F3D889;
+            border-left: 4px solid var(--mvc-gold);
+            border-radius: 10px;
+            background: var(--mvc-gold-light);
+            color: var(--mvc-navy);
+            font-size: 14px;
+            line-height: 1.55;
+        }
+
+        .mvc-vksu-update-note strong {
+            font-weight: 800;
+        }
+
+        .mvc-vksu-update-note a {
+            color: var(--mvc-navy);
+            font-weight: 800;
+            text-decoration: underline;
+            text-underline-offset: 2px;
+        }
+
         /* Apex Governance: Chancellor & Vice Chancellor */
         .mvc-apex-stack {
             display: grid;
@@ -830,6 +856,10 @@ function mvc_render_university_administration_page($override_form_id = null) {
 
         <!-- Main Content -->
         <main class="mvc-univ-container">
+            <aside class="mvc-vksu-update-note" role="note">
+                <strong>For the latest updates to university faculty and administration, please refer to the official VKSU website:</strong>
+                <a href="https://vksu.ac.in/" target="_blank" rel="noopener">vksu.ac.in</a>
+            </aside>
             
             <!-- Apex University Governance (Chancellor & Vice Chancellor) -->
             <div class="mvc-apex-stack">
@@ -915,7 +945,7 @@ function mvc_render_university_administration_page($override_form_id = null) {
                                 <div class="mvc-officer-desig"><?php echo esc_html($off['designation']); ?></div>
                                 <h3 class="mvc-officer-h3"><?php echo esc_html($off['name']); ?></h3>
                                 <div class="mvc-officer-wing">📍 <?php echo esc_html($off['dept']); ?></div>
-                                <div class="mvc-officer-role-desc"><?php echo esc_html($off['desc']); ?></div>
+                                <!-- <div class="mvc-officer-role-desc"><?php echo esc_html($off['desc']); ?></div> -->
                             </div>
                         </div>
                     <?php endforeach; ?>
@@ -937,7 +967,7 @@ function mvc_render_university_administration_page($override_form_id = null) {
                         <div class="mvc-dean-card">
                             <div class="mvc-dean-faculty"><?php echo esc_html($d['faculty']); ?></div>
                             <h3 class="mvc-dean-name"><?php echo esc_html($d['name']); ?></h3>
-                            <p class="mvc-dean-desc"><?php echo esc_html($d['desc']); ?></p>
+                            <!-- <p class="mvc-dean-desc"><?php echo esc_html($d['desc']); ?></p> -->
                             <div class="mvc-dean-contact">
                                 <div><strong>📞 Mobile:</strong> <?php echo esc_html($d['phone']); ?></div>
                                 <div><strong>✉️ Email:</strong> <?php echo esc_html($d['email']); ?></div>

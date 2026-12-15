@@ -1414,11 +1414,11 @@ function mvc_render_principal_desk_page() {
                  ========================================== -->
             <section class="mvc-pd-pillars-sec" aria-label="Core Governance Priorities">
                 <div class="mvc-pd-sec-header">
-                    <span class="mvc-pd-sec-badge">Strategic Governance Roadmap</span>
+                    <!-- <span class="mvc-pd-sec-badge">Strategic Governance Roadmap</span> -->
                     <h2 class="mvc-pd-sec-title">Core Institutional Commitments &amp; Priorities</h2>
-                    <p class="mvc-pd-sec-desc">
+                    <!-- <p class="mvc-pd-sec-desc">
                         Under the executive stewardship of the Principal, M.V. College pursues a four-fold institutional mission focused on student transformation, pedagogical excellence, and ethical leadership.
-                    </p>
+                    </p> -->
                 </div>
 
                 <div class="mvc-pd-pillars-grid">
