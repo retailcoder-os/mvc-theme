@@ -251,11 +251,19 @@ body.admin-bar [id] {
 }
 
 .mvc-translation-notice {
+    position: fixed;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 9999;
+    box-sizing: border-box;
     color: #18324a;
     background: #fff8df;
-    border-bottom: 1px solid #ead58f;
+    border-top: 1px solid #ead58f;
     font-size: 12px;
     line-height: 1.55;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    box-shadow: 0 -4px 16px rgba(0, 26, 56, 0.16);
 }
 .mvc-translation-notice[hidden] {
     display: none !important;
