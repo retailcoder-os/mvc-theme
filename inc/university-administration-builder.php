@@ -936,7 +936,7 @@ function mvc_render_university_administration_page($override_form_id = null) {
                             <div class="mvc-dean-faculty"><?php echo esc_html($d['faculty']); ?></div>
                             <h3 class="mvc-dean-name"><?php echo esc_html($d['name']); ?></h3>
                             <div class="mvc-dean-contact">
-                                <div><strong>📞 Phone / Mobile:</strong> <?php echo !empty($d['phone']) ? esc_html($d['phone']) : 'Not listed on VKSU website'; ?></div>
+                                <div><strong>📞 Phone / Mobile:</strong> <?php echo !empty($d['phone']) ? esc_html($d['phone']) : 'Contact VKSU Office'; ?></div>
                             </div>
                         </div>
                     <?php endforeach; ?>
@@ -971,7 +971,7 @@ function mvc_render_university_administration_page($override_form_id = null) {
                                         <strong><?php echo esc_html($pg['dept']); ?></strong>
                                     </td>
                                     <td data-label="HOD Name"><?php echo esc_html($pg['hod']); ?></td>
-                                    <td data-label="Contact"><?php echo !empty($pg['phone']) ? esc_html($pg['phone']) : 'Not listed on VKSU website'; ?></td>
+                                    <td data-label="Contact"><?php echo !empty($pg['phone']) ? esc_html($pg['phone']) : 'Contact VKSU Office'; ?></td>
                                 </tr>
                             <?php endforeach; ?>
                         </tbody>

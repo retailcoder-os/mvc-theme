@@ -98,14 +98,7 @@ function mvc_render_committees_cells_page($override_form_id = null) {
         wp_reset_postdata();
     }
 
-    // Default active committee is IQAC if exists, otherwise first
-    $active_slug = $committees[0]['slug'] ?? '';
-    foreach ($committees as $c) {
-        if ($c['slug'] === 'internal-quality-assurance-cell-iqac' || stripos($c['title'], 'IQAC') !== false) {
-            $active_slug = $c['slug'];
-            break;
-        }
-    }
+    $active_slug = 'overview';
 
     ob_start();
     ?>
@@ -329,6 +322,46 @@ function mvc_render_committees_cells_page($override_form_id = null) {
             overflow: hidden;
         }
 
+        .mvc-comm-overview-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+            gap: 14px;
+            padding: 24px 28px 30px;
+        }
+
+        .mvc-comm-overview-card {
+            width: 100%;
+            min-width: 0;
+            padding: 16px;
+            border: 1px solid var(--mvc-border);
+            border-radius: 10px;
+            background: #FFFFFF;
+            color: var(--mvc-navy);
+            text-align: left;
+            cursor: pointer;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+        }
+
+        .mvc-comm-overview-card:hover {
+            border-color: var(--mvc-gold);
+            box-shadow: 0 6px 16px rgba(0, 33, 71, 0.08);
+            transform: translateY(-2px);
+        }
+
+        .mvc-comm-overview-card-title {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 14px;
+            font-weight: 800;
+            line-height: 1.4;
+        }
+
+        .mvc-comm-overview-card-action {
+            color: #8A6500;
+            font-size: 12px;
+            font-weight: 800;
+        }
+
         /* Dossier Header */
         .mvc-dossier-header {
             background: linear-gradient(135deg, #F8FAFC 0%, #FFFFFF 100%);
@@ -488,6 +521,10 @@ function mvc_render_committees_cells_page($override_form_id = null) {
             .mvc-dossier-header {
                 padding: 20px;
             }
+            .mvc-comm-overview-grid {
+                grid-template-columns: 1fr;
+                padding: 18px;
+            }
             .mvc-comm-panel {
                 padding: 18px;
             }
@@ -554,6 +591,7 @@ function mvc_render_committees_cells_page($override_form_id = null) {
             <div class="mvc-comm-mobile-select-wrap">
                 <label for="mvcCommSelect" style="display:block; font-size:12px; font-weight:800; text-transform:uppercase; color:var(--mvc-navy); margin-bottom:6px;">Select Committee / Cell:</label>
                 <select id="mvcCommSelect" class="mvc-comm-mobile-select" onchange="mvcSelectCommittee(this.value)">
+                    <option value="overview" <?php selected('overview', $active_slug); ?>>Overview</option>
                     <?php foreach ($committees as $c): ?>
                         <option value="<?php echo esc_attr($c['slug']); ?>" <?php selected($c['slug'], $active_slug); ?>>
                             <?php echo esc_html($c['title']); ?>
@@ -572,6 +610,12 @@ function mvc_render_committees_cells_page($override_form_id = null) {
                         <span class="mvc-comm-sidebar-count"><?php echo count($committees); ?> Active</span>
                     </div>
                     <ul class="mvc-comm-list">
+                        <li>
+                            <button type="button" class="mvc-comm-item-btn active" data-slug="overview" onclick="mvcSelectCommittee('overview')">
+                                <span>Overview</span>
+                                <span class="mvc-bullet">&rarr;</span>
+                            </button>
+                        </li>
                         <?php foreach ($committees as $c): ?>
                             <li>
                                 <button type="button" 
@@ -588,9 +632,27 @@ function mvc_render_committees_cells_page($override_form_id = null) {
 
                 <!-- Right Column: Active Dossier -->
                 <section class="mvc-comm-content" id="mvcActiveDossier">
-                    
+                    <div class="mvc-committee-dossier-wrap" id="dossier-overview">
+                        <div class="mvc-dossier-header">
+                            <h2 class="mvc-dossier-title">Committees &amp; Cells Overview</h2>
+                            <p class="mvc-dossier-desc">Select a committee or cell to view its head, contact details, and member composition.</p>
+                        </div>
+                        <?php if (!empty($committees)): ?>
+                            <div class="mvc-comm-overview-grid">
+                                <?php foreach ($committees as $c): ?>
+                                    <button type="button" class="mvc-comm-overview-card" data-slug="<?php echo esc_attr($c['slug']); ?>" onclick="mvcSelectCommittee(this.getAttribute('data-slug'))">
+                                        <span class="mvc-comm-overview-card-title"><?php echo esc_html($c['title']); ?></span>
+                                        <span class="mvc-comm-overview-card-action">View details &rarr;</span>
+                                    </button>
+                                <?php endforeach; ?>
+                            </div>
+                        <?php else: ?>
+                            <p class="mvc-dossier-desc" style="padding: 24px 28px;">No committees or cells are currently published.</p>
+                        <?php endif; ?>
+                    </div>
+
                     <?php foreach ($committees as $c): ?>
-                        <div class="mvc-committee-dossier-wrap" id="dossier-<?php echo esc_attr($c['slug']); ?>" style="<?php echo ($c['slug'] === $active_slug) ? 'display:block;' : 'display:none;'; ?>">
+                        <div class="mvc-committee-dossier-wrap" id="dossier-<?php echo esc_attr($c['slug']); ?>" style="display:none;">
                             
                             <!-- Header Area -->
                             <div class="mvc-dossier-header">
@@ -644,7 +706,13 @@ function mvc_render_committees_cells_page($override_form_id = null) {
 
     <!-- Client Script for Instant Switching -->
     <script>
-        function mvcSelectCommittee(slug) {
+        function mvcSelectCommittee(slug, updateRoute) {
+            var dossier = document.getElementById('dossier-' + slug);
+            if (slug !== 'overview' && !dossier) {
+                slug = 'overview';
+                dossier = document.getElementById('dossier-overview');
+            }
+
             // Update dropdown
             var select = document.getElementById('mvcCommSelect');
             if (select && select.value !== slug) {
@@ -666,19 +734,32 @@ function mvc_render_committees_cells_page($override_form_id = null) {
             dossiers.forEach(function(d) {
                 d.style.display = 'none';
             });
-            var target = document.getElementById('dossier-' + slug);
-            if (target) {
-                target.style.display = 'block';
+            if (dossier) {
+                dossier.style.display = 'block';
+            }
+
+            if (updateRoute !== false) {
+                var route = '#' + encodeURIComponent(slug);
+                if (window.location.hash !== route) {
+                    window.history.pushState(null, '', route);
+                }
             }
 
             // Scroll gently on mobile
-            if (window.innerWidth <= 900) {
+            if (updateRoute !== false && window.innerWidth <= 900) {
                 var dossierSec = document.getElementById('mvcActiveDossier');
                 if (dossierSec) {
                     dossierSec.scrollIntoView({ behavior: 'smooth', block: 'start' });
                 }
             }
         }
+
+        var initialCommittee = window.location.hash ? window.location.hash.substring(1) : 'overview';
+        mvcSelectCommittee(initialCommittee, false);
+        window.addEventListener('hashchange', function() {
+            var route = window.location.hash ? window.location.hash.substring(1) : 'overview';
+            mvcSelectCommittee(route, false);
+        });
 
         function mvcSwitchTab(triggerBtn, panelId) {
             var parent = triggerBtn.closest('.mvc-committee-dossier-wrap');
