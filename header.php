@@ -214,7 +214,9 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
 
 		<div class="mvc-translation-notice" id="mvcTranslationNotice" role="note" aria-live="polite" hidden>
 			<div class="mvc-container mvc-translation-notice-inner">
-				<span>
+				<span class="mvc-translation-notice-icon" aria-hidden="true">!</span>
+				<span class="mvc-translation-notice-message">
+					<strong class="mvc-translation-notice-label">Translation notice:</strong>
 					Automatic translation may contain errors. Please use the English version as the primary reference.
 					For urgent matters, call the college helpline<?php if ($mvc_hdr_phone !== '') : ?>:
 						<a href="<?php echo esc_url($mvc_hdr_phone_href); ?>"><?php echo esc_html($mvc_hdr_phone); ?></a>

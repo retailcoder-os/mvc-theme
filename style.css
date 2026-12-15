@@ -257,26 +257,68 @@ body.admin-bar [id] {
     left: 0;
     z-index: 9999;
     box-sizing: border-box;
-    color: #18324a;
-    background: #fff8df;
-    border-top: 1px solid #ead58f;
-    font-size: 12px;
-    line-height: 1.55;
+    color: #ffffff;
+    background: linear-gradient(90deg, #001633 0%, #0B2547 50%, #001633 100%);
+    border-top: 4px solid #D4AF37;
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.5;
     padding-bottom: env(safe-area-inset-bottom, 0px);
-    box-shadow: 0 -4px 16px rgba(0, 26, 56, 0.16);
+    box-shadow: 0 -5px 20px rgba(0, 0, 0, 0.28);
 }
 .mvc-translation-notice[hidden] {
     display: none !important;
 }
 .mvc-translation-notice-inner {
-    padding-top: 7px;
-    padding-bottom: 7px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding-top: 12px;
+    padding-bottom: 12px;
+}
+.mvc-translation-notice-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 32px;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    color: #001A38;
+    background: #FFD54F;
+    font-size: 21px;
+    font-weight: 900;
+}
+.mvc-translation-notice-message {
+    flex: 1 1 auto;
+}
+.mvc-translation-notice-label {
+    color: #FFE082;
+    font-weight: 800;
 }
 .mvc-translation-notice a {
-    color: #082846;
+    color: #FFE082;
     font-weight: 800;
     text-decoration: underline;
     text-underline-offset: 2px;
+}
+
+@media (max-width: 600px) {
+    .mvc-translation-notice {
+        font-size: 14px;
+    }
+    .mvc-translation-notice-inner {
+        align-items: flex-start;
+        gap: 10px;
+        padding-top: 10px;
+        padding-bottom: 10px;
+    }
+    .mvc-translation-notice-icon {
+        flex-basis: 27px;
+        width: 27px;
+        height: 27px;
+        font-size: 18px;
+    }
 }
 
 /* Hide mobile actions on desktop */
