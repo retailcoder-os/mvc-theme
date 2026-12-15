@@ -28,176 +28,165 @@ function mvc_render_university_administration_page($override_form_id = null) {
         $vc_img = $site_url . '/wp-content/uploads/governing-body/GOV_1775040375_GOV_1773652806_GOV_1767416782_GOV_1763905952_GOV_1763207314_-image-1761377173-sm-Photoroom-Photoroom.png';
     }
 
-    // 1. Authentic Statutory Administrative Officers (from https://vksu.ac.in/home/officers)
+    // 1. Statutory Administrative Officers (from https://vksu.ac.in/home/officers)
     $officers = [
         [
             'name'        => 'Prof. Dr. Ram Krishna Thakur',
             'designation' => 'Registrar',
-            'dept'        => 'University Central Secretariat',
-            'img'         => $site_url . '/wp-content/uploads/vksu/registrar.jpg',
-            'desc'        => 'Custodian of university records, common seal, statutes, and academic administration.'
-        ],
-        [
-            'name'        => 'Dr. Lal Babu Singh',
-            'designation' => 'Controller of Examinations (CoE)',
-            'dept'        => 'Examination Directorate',
-            'img'         => $site_url . '/wp-content/uploads/vksu/lalbabu.jpeg',
-            'desc'        => 'Conduct of degree examinations, semester tabulation, admit cards, and degrees.'
-        ],
-        [
-            'name'        => 'Dr. Rakesh Kumar Ranjan',
-            'designation' => 'Proctor',
-            'dept'        => 'Proctorial Board',
-            'img'         => '',
-            'desc'        => 'Oversees campus discipline, code of conduct, and statutory anti-ragging security.'
-        ],
-        [
-            'name'        => 'Prof. (Dr.) Narendra Pratap Palit',
-            'designation' => 'Coordinator, College Development Council (CCDC)',
-            'dept'        => 'College Development Council',
-            'img'         => $site_url . '/wp-content/uploads/vksu/ccdc.jpeg',
-            'desc'        => 'Academic planning, UGC coordination, and infrastructure development of constituent units.'
+            'img'         => $site_url . '/wp-content/uploads/vksu/registrar.jpg'
         ],
         [
             'name'        => 'Sri Arun Prasad Sriwastava',
             'designation' => 'Financial Adviser',
-            'dept'        => 'Finance & Accounts Directorate',
-            'img'         => $site_url . '/wp-content/uploads/vksu/favksu.jpg',
-            'desc'        => 'Advises on statutory fiscal policies, state budgetary grants, and financial governance.'
+            'img'         => $site_url . '/wp-content/uploads/vksu/favksu.jpg'
         ],
         [
             'name'        => 'Shri Shailesh Kumar Singh',
             'designation' => 'Finance Officer',
-            'dept'        => 'Finance Department',
-            'img'         => $site_url . '/wp-content/uploads/vksu/fovksu.jpg',
-            'desc'        => 'Management of university treasury, accounts auditing, and collegiate salary disbursements.'
+            'img'         => $site_url . '/wp-content/uploads/vksu/fovksu.jpg'
         ],
         [
-            'name'        => 'Dr. Shambhu Sharam Sharma',
-            'designation' => 'Inspector of Colleges (Arts & Commerce)',
-            'dept'        => 'Affiliation & Academic Standards',
-            'img'         => '',
-            'desc'        => 'Inspection and regulatory compliance for affiliated and constituent collegiate programs.'
+            'name'        => 'Dr. Lal Babu Singh',
+            'designation' => 'Controller of Examinations',
+            'img'         => $site_url . '/wp-content/uploads/vksu/lalbabu.jpeg'
+        ],
+        [
+            'name'        => 'Dr. Rakesh Kumar Ranjan',
+            'designation' => 'Proctor',
+            'img'         => ''
+        ],
+        [
+            'name'        => 'Prof. (Dr.) Narendra Pratap Palit',
+            'designation' => 'CCDC',
+            'img'         => $site_url . '/wp-content/uploads/vksu/ccdc.jpeg'
         ],
         [
             'name'        => 'Dr. Anil Kumar Sinha',
             'designation' => 'Nodal Officer, National Knowledge Network (NKN)',
-            'dept'        => 'IT & Digital Infrastructure',
-            'img'         => $site_url . '/wp-content/uploads/vksu/nkn.jpg',
-            'desc'        => 'High-speed broadband network management and e-governance infrastructure.'
+            'img'         => $site_url . '/wp-content/uploads/vksu/nkn.jpg'
+        ],
+        [
+            'name'        => 'Dr. Shambhu Sharam Sharma',
+            'designation' => 'Inspector of Colleges (Arts & Commerce)',
+            'img'         => ''
+        ],
+        [
+            'name'        => 'Shri Navneet singh',
+            'designation' => 'Assistant Registrar',
+            'img'         => ''
+        ],
+        [
+            'name'        => 'Md.Wakaru Zama',
+            'designation' => 'Nodal Officer (Kanya Utthan)',
+            'img'         => ''
         ],
         [
             'name'        => 'Dr. Anuj Rajak',
-            'designation' => 'Public Information Officer (PIO)',
-            'dept'        => 'RTI & Information Wing',
-            'img'         => $site_url . '/wp-content/uploads/vksu/pio.jpeg',
-            'desc'        => 'Statutory implementation of Right to Information (RTI) Act, 2005.'
-        ],
-        [
-            'name'        => 'Shri Navneet Singh',
-            'designation' => 'Assistant Registrar',
-            'dept'        => 'Administrative Wing',
-            'img'         => '',
-            'desc'        => 'Supports general administration, university establishment, and service records.'
+            'designation' => 'Public Information Officer',
+            'img'         => $site_url . '/wp-content/uploads/vksu/pio.jpeg'
         ],
         [
             'name'        => 'Dr. Sadhna Rawat',
-            'designation' => 'Programme Coordinator, N.S.S.',
-            'dept'        => 'National Service Scheme',
-            'img'         => '',
-            'desc'        => 'Directs youth outreach, social service camps, and community development.'
-        ],
-        [
-            'name'        => 'Md. Wakaru Zama',
-            'designation' => 'Nodal Officer (Kanya Utthan)',
-            'dept'        => 'Chief Minister Kanya Utthan Yojana',
-            'img'         => '',
-            'desc'        => 'Facilitates state government incentive schemes for female graduate scholars.'
+            'designation' => 'Co-ordinator, N.S.S.',
+            'img'         => ''
         ],
         [
             'name'        => 'Dr. Om Prakash Dubey',
             'designation' => 'Nodal Officer (GeM Portal)',
-            'dept'        => 'Procurement Cell',
-            'img'         => '',
-            'desc'        => 'Government e-Marketplace (GeM) public procurement and institutional tenders.'
+            'img'         => ''
+        ],
+        [
+            'name'        => 'Dr. Rakesh Kumar Ranjan',
+            'designation' => 'Director of MCA Department',
+            'img'         => ''
+        ],
+        [
+            'name'        => 'Dr. Anuj Rajak',
+            'designation' => 'Liason Officer (Reservation)',
+            'img'         => ''
+        ],
+        [
+            'name'        => 'Sri Vijay Raj Kumawat',
+            'designation' => 'Nodal (NAD)',
+            'img'         => ''
+        ],
+        [
+            'name'        => 'Dr. Sadhu Sharan Pandey',
+            'designation' => 'University Doctor',
+            'img'         => ''
         ],
         [
             'name'        => 'Sri Vivekanand Pathak',
             'designation' => 'Legal Advisor',
-            'dept'        => 'Legal Cell',
-            'img'         => '',
-            'desc'        => 'Legal counsel and liaison for Hon’ble High Court and judicial proceedings.'
+            'img'         => ''
+        ],
+        [
+            'name'        => 'Dr. M.K. Pandey',
+            'designation' => 'Legal Advisor',
+            'img'         => ''
         ]
     ];
 
-    // 2. Authentic Deans of Faculties (from https://vksu.ac.in/home/dean_faculties)
+    // 2. Deans of Faculties (from https://vksu.ac.in/home/dean_faculties)
     $deans = [
         [
             'sr'      => 1,
             'name'    => 'Prof. (Dr.) Sheo Prasad Singh',
-            'faculty' => 'Dean, Faculty of Science',
-            'phone'   => '*****92112',
-            'email'   => 'deanscience@vksu.ac.in',
-            'desc'    => 'Oversees Physics, Chemistry, Botany, Zoology, Mathematics, and MCA postgraduate research.'
+            'faculty' => 'Dean Faculty of Science',
+            'phone'   => '9939392112'
         ],
         [
             'sr'      => 2,
             'name'    => 'Prof. (Dr.) Awadh Bihari Singh',
-            'faculty' => 'Dean, Faculty of Social Science',
-            'phone'   => '*****63994',
-            'email'   => 'deansocial@vksu.ac.in',
-            'desc'    => 'Directs History, Political Science, Economics, Sociology, Psychology, and Public Administration.'
+            'faculty' => 'Dean Faculty of Social Science',
+            'phone'   => ''
         ],
         [
             'sr'      => 3,
             'name'    => 'Prof. (Dr.) M.N. Pandey',
-            'faculty' => 'Dean, Faculty of Commerce',
-            'phone'   => '*****61029',
-            'email'   => 'deancommerce@vksu.ac.in',
-            'desc'    => 'Heads Commerce studies, MBA management programs, and financial research.'
+            'faculty' => 'Dean Faculty of Commerce',
+            'phone'   => '9470661029'
         ],
         [
             'sr'      => 4,
             'name'    => 'Dr. Shambhu Sharam Sharma',
-            'faculty' => 'Dean, Faculty of Humanities',
-            'phone'   => '*****03911',
-            'email'   => 'deanhumanities@vksu.ac.in',
-            'desc'    => 'Coordinates Hindi, English, Sanskrit, Bhojpuri, Philosophy, Urdu & Persian departments.'
+            'faculty' => 'Dean Faculty of Humanities',
+            'phone'   => '9934033911'
         ]
     ];
 
-    // 3. Authentic P.G. Department Heads (from https://vksu.ac.in/home/pg)
+    // 3. P.G. Department Heads (from https://vksu.ac.in/home/pg)
     $pg_departments = [
-        ['sr' => 1,  'dept' => 'Physics',               'hod' => 'Prof. Binay Kumar Mishra',         'phone' => 'Contact via Office'],
-        ['sr' => 2,  'dept' => 'Chemistry',             'hod' => 'Dr. Abhay Kumar Singh Bhoshala',  'phone' => 'Contact via Office'],
-        ['sr' => 3,  'dept' => 'Botany',                 'hod' => 'Prof. Ahmad Masood',              'phone' => 'Contact via Office'],
-        ['sr' => 4,  'dept' => 'Zoology',                'hod' => 'Prof. Farida Bano',               'phone' => 'Contact via Office'],
-        ['sr' => 5,  'dept' => 'Mathematics',            'hod' => 'Dr. Guru Dayal Singh',            'phone' => 'Contact via Office'],
-        ['sr' => 6,  'dept' => 'Hindi',                  'hod' => 'Prof. Mritunjay Singh',           'phone' => 'Contact via Office'],
-        ['sr' => 7,  'dept' => 'English',                'hod' => 'Prof. Dr. Nikhil Kumar',          'phone' => 'Contact via Office'],
-        ['sr' => 8,  'dept' => 'Sanskrit',               'hod' => 'Dr. Anuj Rajak',                  'phone' => 'Contact via Office'],
-        ['sr' => 9,  'dept' => 'Urdu & Persian',         'hod' => 'Prof. Iqbal Ahmad',               'phone' => 'Contact via Office'],
-        ['sr' => 10, 'dept' => 'Political Science',      'hod' => 'Prof. Kundan Kumar Singh',        'phone' => 'Contact via Office'],
-        ['sr' => 11, 'dept' => 'Public Administration',  'hod' => 'Prof. Ramesh Kumar Singh',        'phone' => 'Contact via Office'],
-        ['sr' => 12, 'dept' => 'History',                'hod' => 'Prof. Deepak Prakash Vardhan',    'phone' => 'Contact via Office'],
-        ['sr' => 13, 'dept' => 'Psychology',             'hod' => 'Dr. Latika Verma',                'phone' => 'Contact via Office'],
-        ['sr' => 14, 'dept' => 'Sociology',              'hod' => 'Dr. Awadh Bihari Singh',          'phone' => 'Contact via Office'],
-        ['sr' => 15, 'dept' => 'Geography',              'hod' => 'Prof. Lalit Sagar',               'phone' => 'Contact via Office'],
-        ['sr' => 16, 'dept' => 'Prakrit & Jainology',    'hod' => 'Prof. D.N. Choudhary',            'phone' => 'Contact via Office'],
-        ['sr' => 17, 'dept' => 'Philosophy',             'hod' => 'Dr. Shambhu Shankar Sharma',      'phone' => 'Contact via Office'],
-        ['sr' => 18, 'dept' => 'Economics',              'hod' => 'Prof. Dhirendra Kumar Singh',     'phone' => 'Contact via Office'],
-        ['sr' => 19, 'dept' => 'Bhojpuri',               'hod' => 'Prof. Diwakar Pandey',            'phone' => 'Contact via Office'],
-        ['sr' => 20, 'dept' => 'Commerce',               'hod' => 'Prof. Dr. Sanjay Kumar Singh',    'phone' => 'Contact via Office'],
-        ['sr' => 21, 'dept' => 'Director (MBA)',         'hod' => 'Prof. Sanjay Kumar Singh',        'phone' => 'Contact via Office'],
-        ['sr' => 22, 'dept' => 'Director (MCA)',         'hod' => 'Dr. Anil Kumar Singh',            'phone' => 'Contact via Office'],
-        ['sr' => 23, 'dept' => 'Incharge (B.Ed.)',       'hod' => 'Prof. K.K. Singh',                'phone' => 'Contact via Office'],
-        ['sr' => 24, 'dept' => 'Ancient Indian History (AI & AS)', 'hod' => 'Prof. Arvind Kumar Singh', 'phone' => 'Contact via Office']
+        ['sr' => 1,  'dept' => 'Physics',               'hod' => 'Prof. Binay kumar Mishra',         'phone' => '9431151996'],
+        ['sr' => 2,  'dept' => 'Chemistry',             'hod' => 'Dr. Abhay Kumar Singh Bhoshala',  'phone' => '9122388437'],
+        ['sr' => 3,  'dept' => 'Botany',                'hod' => 'Prof. Ahmad Masood',              'phone' => '7091817177'],
+        ['sr' => 4,  'dept' => 'Zoology',               'hod' => 'Prof. Farida Bano',               'phone' => ''],
+        ['sr' => 5,  'dept' => 'Mathematics',           'hod' => 'Dr. Guru Dayal Singh',            'phone' => '9931943209'],
+        ['sr' => 6,  'dept' => 'Hindi',                 'hod' => 'Prof. Mritunjay Singh',           'phone' => ''],
+        ['sr' => 7,  'dept' => 'English',               'hod' => 'Prof. Dr. Nikhil Kumar',          'phone' => '9334339265'],
+        ['sr' => 8,  'dept' => 'Sanskrit',              'hod' => 'Dr. Anuj Rajak',                  'phone' => '9934039072'],
+        ['sr' => 9,  'dept' => 'Urdu & Persian',        'hod' => 'Prof. Iqbal Ahmad',               'phone' => ''],
+        ['sr' => 10, 'dept' => 'Pol.Sc.',               'hod' => 'Prof. Kundan Kumar Singh',        'phone' => '9431070230'],
+        ['sr' => 11, 'dept' => 'Public Administration', 'hod' => 'Prof. Ramesh Kumar Singh',        'phone' => ''],
+        ['sr' => 12, 'dept' => 'History',               'hod' => 'Prof. Deepak Prakash Vardhan',    'phone' => ''],
+        ['sr' => 13, 'dept' => 'Psychology',            'hod' => 'Dr. Latika Verma',                'phone' => '9955052040'],
+        ['sr' => 14, 'dept' => 'Sociology',             'hod' => 'Dr. Awadh Bihari Singh',          'phone' => '9431463994'],
+        ['sr' => 15, 'dept' => 'Geography',             'hod' => 'Prof. Lalit Sagar',               'phone' => '9473284239'],
+        ['sr' => 16, 'dept' => 'Prakrit & Jainology',   'hod' => 'Prof. D.N. Choudhary',            'phone' => ''],
+        ['sr' => 17, 'dept' => 'Philosophy',            'hod' => 'Dr. Shambhu Shankar Sharma',      'phone' => '9934033911'],
+        ['sr' => 18, 'dept' => 'Economics',             'hod' => 'Prof. Dhirendra Kumar Singh',     'phone' => ''],
+        ['sr' => 19, 'dept' => 'Bhojpuri',              'hod' => 'Prof. Diwakar Pandey',            'phone' => '9430622134'],
+        ['sr' => 20, 'dept' => 'Commerce',              'hod' => 'Prof. Dr. Sanjay Kumar Singh',    'phone' => ''],
+        ['sr' => 21, 'dept' => 'Director (MBA)',        'hod' => 'Prof. Sanjay Kumar Singh',        'phone' => ''],
+        ['sr' => 22, 'dept' => 'Director (MCA)',        'hod' => 'Dr. Anil Kumar Singh',            'phone' => ''],
+        ['sr' => 23, 'dept' => 'Incharge (B.Ed.)',      'hod' => 'Prof. K.K. Singh',                'phone' => ''],
+        ['sr' => 24, 'dept' => 'AI & AS',               'hod' => 'Prof. Arvid Kumar Singh',         'phone' => '8521819890']
     ];
 
     // Dynamic Database Integration with Authentic Fallbacks
     $officers = mvc_get_page_array(806, 'vksu_officers_data', $officers);
     $deans    = mvc_get_page_array(806, 'vksu_deans_data', $deans);
-    $pg_depts = mvc_get_page_array(806, 'vksu_pg_depts_data', $pg_depts);
+    $pg_departments = mvc_get_page_array(806, 'vksu_pg_depts_data', $pg_departments);
 
     $governor_img   = mvc_get_page_meta(806, 'vksu_governor_img', $governor_img);
     $governor_name  = mvc_get_page_meta(806, 'vksu_governor_name', 'His Excellency the Governor of Bihar');
@@ -609,18 +598,6 @@ function mvc_render_university_administration_page($override_form_id = null) {
             line-height: 1.3;
         }
 
-        .mvc-officer-wing {
-            font-size: 12.5px;
-            color: #475569;
-            margin-bottom: 6px;
-        }
-
-        .mvc-officer-role-desc {
-            font-size: 12px;
-            color: var(--mvc-muted);
-            line-height: 1.45;
-        }
-
         /* 2. Deans Grid */
         .mvc-deans-grid {
             display: grid;
@@ -658,13 +635,6 @@ function mvc_render_university_administration_page($override_form_id = null) {
             font-weight: 800;
             color: var(--mvc-navy);
             margin: 0 0 10px;
-        }
-
-        .mvc-dean-desc {
-            font-size: 13px;
-            color: #475569;
-            line-height: 1.5;
-            margin-bottom: 14px;
         }
 
         .mvc-dean-contact {
@@ -944,8 +914,6 @@ function mvc_render_university_administration_page($override_form_id = null) {
                             <div class="mvc-officer-details">
                                 <div class="mvc-officer-desig"><?php echo esc_html($off['designation']); ?></div>
                                 <h3 class="mvc-officer-h3"><?php echo esc_html($off['name']); ?></h3>
-                                <div class="mvc-officer-wing">📍 <?php echo esc_html($off['dept']); ?></div>
-                                <!-- <div class="mvc-officer-role-desc"><?php echo esc_html($off['desc']); ?></div> -->
                             </div>
                         </div>
                     <?php endforeach; ?>
@@ -967,10 +935,8 @@ function mvc_render_university_administration_page($override_form_id = null) {
                         <div class="mvc-dean-card">
                             <div class="mvc-dean-faculty"><?php echo esc_html($d['faculty']); ?></div>
                             <h3 class="mvc-dean-name"><?php echo esc_html($d['name']); ?></h3>
-                            <!-- <p class="mvc-dean-desc"><?php echo esc_html($d['desc']); ?></p> -->
                             <div class="mvc-dean-contact">
-                                <div><strong>📞 Mobile:</strong> <?php echo esc_html($d['phone']); ?></div>
-                                <div><strong>✉️ Email:</strong> <?php echo esc_html($d['email']); ?></div>
+                                <div><strong>📞 Phone / Mobile:</strong> <?php echo !empty($d['phone']) ? esc_html($d['phone']) : 'Not listed on VKSU website'; ?></div>
                             </div>
                         </div>
                     <?php endforeach; ?>
@@ -1005,7 +971,7 @@ function mvc_render_university_administration_page($override_form_id = null) {
                                         <strong><?php echo esc_html($pg['dept']); ?></strong>
                                     </td>
                                     <td data-label="HOD Name"><?php echo esc_html($pg['hod']); ?></td>
-                                    <td data-label="Contact"><?php echo esc_html($pg['phone']); ?></td>
+                                    <td data-label="Contact"><?php echo !empty($pg['phone']) ? esc_html($pg['phone']) : 'Not listed on VKSU website'; ?></td>
                                 </tr>
                             <?php endforeach; ?>
                         </tbody>
