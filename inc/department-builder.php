@@ -43,6 +43,75 @@ function mvc_clean_sanctioned_seats($raw) {
 }
 
 /**
+ * Put FYUGP syllabus rows in a consistent order and spell out their course codes.
+ */
+function mvc_prepare_department_syllabus($content) {
+    if (!is_string($content) || $content === '') {
+        return $content;
+    }
+
+    $course_labels = array(
+        'MJC' => 'MJC (Major Course)',
+        'MIC' => 'MIC (Minor Course)',
+        'MDC' => 'MDC (Multidisciplinary Course)',
+    );
+
+    return preg_replace_callback('/<table\b[^>]*>.*?<\/table>/is', function($table_match) use ($course_labels) {
+        $table_html = $table_match[0];
+        if (!preg_match_all('/<tr\b[^>]*>.*?<\/tr>/is', $table_html, $row_matches, PREG_OFFSET_CAPTURE)) {
+            return $table_html;
+        }
+
+        $rows_by_course = array_fill_keys(array_keys($course_labels), array());
+        $course_row_positions = array();
+
+        foreach ($row_matches[0] as $row_match) {
+            $row_html = $row_match[0];
+            if (!preg_match('/<td\b[^>]*>(.*?)<\/td>/is', $row_html, $cell_match)) {
+                continue;
+            }
+
+            $course_code = strtoupper(trim(html_entity_decode(strip_tags($cell_match[1]), ENT_QUOTES | ENT_HTML5, 'UTF-8')));
+            if (!isset($course_labels[$course_code])) {
+                continue;
+            }
+
+            $expanded_row = preg_replace_callback('/(<td\b[^>]*>).*?(<\/td>)/is', function($cell_parts) use ($course_labels, $course_code) {
+                return $cell_parts[1] . esc_html($course_labels[$course_code]) . $cell_parts[2];
+            }, $row_html, 1);
+
+            $rows_by_course[$course_code][] = $expanded_row;
+            $course_row_positions[] = array(
+                'offset' => $row_match[1],
+                'length' => strlen($row_html),
+            );
+        }
+
+        if (!$course_row_positions) {
+            return $table_html;
+        }
+
+        $ordered_rows = array();
+        foreach (array_keys($course_labels) as $course_code) {
+            foreach ($rows_by_course[$course_code] as $row_html) {
+                $ordered_rows[] = $row_html;
+            }
+        }
+
+        $ordered_table = '';
+        $cursor = 0;
+        foreach ($course_row_positions as $index => $position) {
+            $ordered_table .= substr($table_html, $cursor, $position['offset'] - $cursor);
+            $ordered_table .= $ordered_rows[$index];
+            $cursor = $position['offset'] + $position['length'];
+        }
+        $ordered_table .= substr($table_html, $cursor);
+
+        return $ordered_table;
+    }, $content);
+}
+
+/**
  * Generate 2-3 letter executive monogram initials from a name (e.g. "Dr. Amarjeet Kumar Singh" -> "AKS")
  */
 function mvc_get_faculty_monogram($name) {
@@ -251,6 +320,7 @@ function mvc_render_department_page($post_or_slug = null) {
     $establishment_year_raw = $dept_id ? get_field('establishment_year', $dept_id) : '';
     $sanctioned_seats_raw = $dept_id ? get_field('sanctioned_seats', $dept_id) : '';
     $syllabus_content = $dept_id ? get_field('syllabus', $dept_id) : '';
+    $syllabus_content = mvc_prepare_department_syllabus($syllabus_content);
 
     $formatted_est_year = mvc_clean_academic_year($establishment_year_raw);
     $formatted_seats = mvc_clean_sanctioned_seats($sanctioned_seats_raw);
@@ -1536,7 +1606,7 @@ function mvc_render_department_page($post_or_slug = null) {
                             <div class="mvc-advisory-note-bar">
                                 <span>ℹ️</span>
                                 <div>
-                                    <strong>Four Year Undergraduate Program (FYUGP) &bull; NEP 2020:</strong> Click any document link or download button to view the official university curriculum scheme.
+                                    <strong>Four Year Undergraduate Program (FYUGP) &bull; NEP 2020:</strong> Syllabi are grouped as MJC (Major Course), MIC (Minor Course), and MDC (Multidisciplinary Course). Select a document below to view the official VKSU curriculum scheme.
                                 </div>
                             </div>
 

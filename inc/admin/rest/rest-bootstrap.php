@@ -574,7 +574,9 @@ function mvc_register_all_rest_routes() {
         'methods'             => WP_REST_Server::CREATABLE,
         'callback'            => 'mvc_rest_test_backup_email',
         'permission_callback' => function() {
-            return current_user_can('mvc_manage_settings') || current_user_can('manage_options');
+            return current_user_can('mvc_manage_settings')
+                || current_user_can('manage_options')
+                || current_user_can('mvc_access_admin');
         },
     ));
 
