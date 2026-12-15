@@ -1805,7 +1805,7 @@ function mvc_render_help_desk_page($override_form_id = null) {
         //     'phone'    => $hotline_phone,
         //     'email'    => mvc_get_global_setting('icc_email'),
         //     'chamber'  => 'Girls Common Room Complex',
-        //     'link'     => '/committees-cells/',
+        //     'link'     => '/committees-cells/#overview',
         //     'icon'     => '🛡️'
         // ],
         [

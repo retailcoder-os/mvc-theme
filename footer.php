@@ -224,7 +224,7 @@ $active_count       = is_array($active_transient) ? count($active_transient) : 0
                             </a>
                         </li>
                         <li class="mvc-footer-nav-item">
-                            <a href="/committees-cells/" class="mvc-footer-nav-link">
+                            <a href="<?php echo esc_url(home_url('/committees-cells/#overview')); ?>" class="mvc-footer-nav-link">
                                 <span class="mvc-footer-nav-link-left">
                                     <span class="mvc-nav-arrow-wrap">
                                         <svg class="mvc-nav-arrow" width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6-1.41-1.41z"/></svg>

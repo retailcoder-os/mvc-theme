@@ -754,10 +754,21 @@ function mvc_render_committees_cells_page($override_form_id = null) {
             }
         }
 
-        var initialCommittee = window.location.hash ? window.location.hash.substring(1) : 'overview';
+        function mvcCommitteeRouteFromHash() {
+            var route = window.location.hash ? window.location.hash.substring(1) : '';
+            return route && document.getElementById('dossier-' + route) ? route : 'overview';
+        }
+
+        var initialCommittee = mvcCommitteeRouteFromHash();
+        if (window.location.hash !== '#' + encodeURIComponent(initialCommittee)) {
+            window.history.replaceState(null, '', '#' + encodeURIComponent(initialCommittee));
+        }
         mvcSelectCommittee(initialCommittee, false);
         window.addEventListener('hashchange', function() {
-            var route = window.location.hash ? window.location.hash.substring(1) : 'overview';
+            var route = mvcCommitteeRouteFromHash();
+            if (window.location.hash !== '#' + encodeURIComponent(route)) {
+                window.history.replaceState(null, '', '#' + encodeURIComponent(route));
+            }
             mvcSelectCommittee(route, false);
         });
 

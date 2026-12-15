@@ -1487,7 +1487,7 @@ function mvc_render_our_administration_page($override_form_id = null) {
                     </div>
                     <span class="mvc-gw-arrow">View Succession &rarr;</span>
                 </a>
-                <a href="<?php echo esc_url($site_url . '/committees-cells/'); ?>" class="mvc-gw-btn-card">
+                <a href="<?php echo esc_url($site_url . '/committees-cells/#overview'); ?>" class="mvc-gw-btn-card">
                     <div>
                         <div class="mvc-gw-title">Statutory Committees</div>
                         <p class="mvc-gw-sub">15 official constituent committees including IQAC, Anti-Ragging, and BOS.</p>
