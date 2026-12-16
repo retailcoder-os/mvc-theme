@@ -9,6 +9,296 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
+function mvc_parse_committee_post($cid) {
+    $cid = (int) $cid;
+    if ($cid <= 0) {
+        return null;
+    }
+
+    $slug        = get_post_field('post_name', $cid);
+    $hindi_title = get_post_meta($cid, 'committee_hindi_title', true);
+    $head        = get_post_meta($cid, 'committee_head', true);
+    $email       = get_post_meta($cid, 'committee_email', true);
+    $desc        = get_post_meta($cid, 'committee_description', true);
+    $members_raw = get_post_meta($cid, 'members_details', true);
+
+    $notif_pdf   = get_post_meta($cid, 'notification_pdf', true);
+    $minutes_pdf = get_post_meta($cid, 'meeting_minutes_pdf', true);
+    $atr_pdf     = get_post_meta($cid, 'atr_pdf', true);
+
+    $default_college_email = mvc_get_global_setting('college_email', get_option('admin_email'));
+    $members = [];
+
+    if ($members_raw) {
+        $lines = explode("\n", strip_tags($members_raw));
+        $sr = 1;
+        foreach ($lines as $line) {
+            $line = trim($line, " \t\n\r\0\x0B•-–*");
+            if (empty($line)) {
+                continue;
+            }
+
+            $parts = array_map('trim', explode('—', str_replace(['-', '|', ':'], '—', $line)));
+            $m_name = $parts[0] ?? $line;
+            $m_role = $parts[1] ?? 'Executive Member';
+            $m_email = $email ?: $default_college_email;
+
+            if (stripos($m_role, 'Convener') !== false || stripos($m_role, 'Chair') !== false || stripos($m_role, 'Officer') !== false) {
+                $m_email = $email ?: $default_college_email;
+            }
+
+            $members[] = [
+                'sr'          => $sr++,
+                'name'        => $m_name,
+                'designation' => $m_role,
+                'email'       => $m_email
+            ];
+        }
+    }
+
+    if (empty($members)) {
+        $members = [
+            ['sr' => 1, 'name' => $head ?: 'Prof. (Dr.) Krishna Kant Singh', 'designation' => 'Chairperson / Head', 'email' => $email ?: $default_college_email],
+            ['sr' => 2, 'name' => 'Dr. Ras Bihari Sharma', 'designation' => 'Senior Faculty Representative', 'email' => $default_college_email],
+            ['sr' => 3, 'name' => 'Dr. Arvind Verma', 'designation' => 'Academic Member', 'email' => $default_college_email]
+        ];
+    }
+
+    return [
+        'id'          => $cid,
+        'slug'        => $slug,
+        'title'       => get_the_title($cid),
+        'hindi_title' => $hindi_title ?: '',
+        'head'        => $head ?: 'Institutional Committee Head',
+        'email'       => $email ?: $default_college_email,
+        'desc'        => $desc ?: 'This committee follows university and regulatory requirements and supports the college community.',
+        'notif_pdf'   => $notif_pdf ?: '',
+        'minutes_pdf' => $minutes_pdf ?: '',
+        'atr_pdf'     => $atr_pdf ?: '',
+        'members'     => $members
+    ];
+}
+
+function mvc_get_committee_by_slug_or_keyword($slugs = array(), $keyword = '') {
+    foreach ((array) $slugs as $slug) {
+        $post = get_page_by_path(sanitize_title($slug), OBJECT, 'committee');
+        if ($post && $post->post_status === 'publish') {
+            return mvc_parse_committee_post($post->ID);
+        }
+    }
+
+    if ($keyword !== '') {
+        $posts = get_posts(mvc_with_display_order([
+            'post_type'      => 'committee',
+            'post_status'    => 'publish',
+            'posts_per_page' => -1,
+            'orderby'        => 'title',
+            'order'          => 'ASC'
+        ]));
+        foreach ($posts as $p) {
+            if (stripos($p->post_name, $keyword) !== false || stripos($p->post_title, $keyword) !== false) {
+                return mvc_parse_committee_post($p->ID);
+            }
+        }
+    }
+
+    return null;
+}
+
+function mvc_get_committee_dossier_styles() {
+    return <<<'CSS'
+        .mvc-comm-content {
+            background: #FFFFFF;
+            border: 1px solid #E2E8F0;
+            border-radius: 14px;
+            box-shadow: 0 4px 20px rgba(0, 33, 71, 0.05);
+            overflow: hidden;
+        }
+        .mvc-dossier-header {
+            background: linear-gradient(135deg, #F8FAFC 0%, #FFFFFF 100%);
+            border-bottom: 2px solid #F1F5F9;
+            padding: 28px 30px 22px;
+        }
+        .mvc-dossier-title {
+            font-size: clamp(20px, 2.5vw, 26px);
+            font-weight: 800;
+            color: #002147;
+            margin: 0 0 6px;
+        }
+        .mvc-dossier-hindi {
+            font-size: 15px;
+            font-weight: 600;
+            color: #800000;
+            margin-bottom: 14px;
+        }
+        .mvc-dossier-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            font-size: 13.5px;
+            color: #475569;
+            margin-bottom: 16px;
+            padding-bottom: 14px;
+            border-bottom: 1px dashed #E2E8F0;
+        }
+        .mvc-dossier-meta strong {
+            color: #002147;
+        }
+        .mvc-dossier-desc {
+            font-size: 14px;
+            line-height: 1.65;
+            color: #334155;
+            margin: 0;
+        }
+        .mvc-comm-members-wrapper {
+            padding: 20px 30px 28px;
+        }
+        .mvc-comm-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            margin-top: 10px;
+            font-size: 13.5px;
+            border: 1px solid #E2E8F0;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        .mvc-comm-table thead th {
+            background: #F8FAFC;
+            color: #002147;
+            font-weight: 800;
+            padding: 12px 16px;
+            text-align: left;
+            border-bottom: 2px solid #E2E8F0;
+            font-size: 12.5px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .mvc-comm-table tbody td {
+            padding: 14px 16px;
+            border-bottom: 1px solid #F1F5F9;
+            color: #334155;
+            vertical-align: middle;
+        }
+        .mvc-comm-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+        .mvc-comm-table tbody tr:hover {
+            background: #F8FAFC;
+        }
+        @media (max-width: 900px) {
+            .mvc-dossier-header {
+                padding: 20px;
+            }
+            .mvc-comm-members-wrapper {
+                padding: 16px 20px 24px;
+            }
+            .mvc-comm-members-wrapper {
+                padding: 16px 20px 24px;
+            }
+            .mvc-comm-table thead {
+                display: none;
+            }
+            .mvc-comm-table, .mvc-comm-table tbody, .mvc-comm-table tr, .mvc-comm-table td {
+                display: block;
+                width: 100%;
+            }
+            .mvc-comm-table tr {
+                background: #FFFFFF;
+                border: 1px solid #E2E8F0;
+                border-radius: 8px;
+                margin-bottom: 14px;
+                padding: 12px;
+                box-sizing: border-box;
+            }
+            .mvc-comm-table td {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                padding: 8px 0;
+                border-bottom: 1px dashed #F1F5F9;
+                font-size: 13px;
+                text-align: right;
+                gap: 12px;
+            }
+            .mvc-comm-table td:last-child {
+                border-bottom: none;
+                padding-top: 10px;
+            }
+            .mvc-comm-table td::before {
+                content: attr(data-label);
+                font-weight: 700;
+                color: #002147;
+                text-align: left;
+                font-size: 12px;
+                text-transform: uppercase;
+                letter-spacing: 0.4px;
+            }
+        }
+CSS;
+}
+
+function mvc_render_committee_dossier_inner($c) {
+    ?>
+    <!-- Header Area -->
+    <div class="mvc-dossier-header">
+        <h2 class="mvc-dossier-title"><?php echo esc_html($c['title']); ?></h2>
+        <?php if (!empty($c['hindi_title'])): ?>
+            <div class="mvc-dossier-hindi"><?php echo esc_html($c['hindi_title']); ?></div>
+        <?php endif; ?>
+
+        <div class="mvc-dossier-meta">
+            <div><strong>Convener / Head:</strong> <?php echo esc_html($c['head']); ?></div>
+            <div><strong>Contact:</strong> <?php echo esc_html($c['email']); ?></div>
+        </div>
+
+        <p class="mvc-dossier-desc"><?php echo esc_html($c['desc']); ?></p>
+    </div>
+
+    <!-- Statutory Committee Members Table -->
+    <div class="mvc-comm-members-wrapper">
+        <h4 style="font-size: 15px; font-weight: 800; color: #002147; margin: 0 0 10px; display: flex; align-items: center; gap: 8px;">
+            <span>👥 Committee Composition &amp; Members</span>
+            <span style="font-size: 12px; font-weight: 700; background: #EEF2F6; color: #475569; padding: 2px 8px; border-radius: 999px;"><?php echo count($c['members']); ?> Members</span>
+        </h4>
+        <table class="mvc-comm-table">
+            <thead>
+                <tr>
+                    <th style="width: 70px; text-align: center;">Sr No</th>
+                    <th>Member Name</th>
+                    <th>Designation / Institutional Role</th>
+                </tr>
+            </thead>
+            <tbody>
+                <?php foreach ($c['members'] as $m): ?>
+                    <tr>
+                        <td data-label="Sr No" style="text-align: center;"><?php echo esc_html($m['sr']); ?></td>
+                        <td data-label="Member Name"><strong><?php echo esc_html($m['name']); ?></strong></td>
+                        <td data-label="Designation"><?php echo esc_html($m['designation']); ?></td>
+                    </tr>
+                <?php endforeach; ?>
+            </tbody>
+        </table>
+    </div>
+    <?php
+}
+
+function mvc_render_committee_dossier_card($c) {
+    if (empty($c)) {
+        return '';
+    }
+    ob_start();
+    ?>
+    <style><?php echo mvc_get_committee_dossier_styles(); ?></style>
+    <div class="mvc-comm-content">
+        <div class="mvc-committee-dossier-wrap" id="dossier-<?php echo esc_attr($c['slug']); ?>">
+            <?php mvc_render_committee_dossier_inner($c); ?>
+        </div>
+    </div>
+    <?php
+    return ob_get_clean();
+}
+
 /**
  * Render Committees & Cells Page
  */
@@ -29,71 +319,10 @@ function mvc_render_committees_cells_page($override_form_id = null) {
     if ($committees_query->have_posts()) {
         while ($committees_query->have_posts()) {
             $committees_query->the_post();
-            $cid = get_the_ID();
-            $slug = get_post_field('post_name', $cid);
-
-            $hindi_title = get_post_meta($cid, 'committee_hindi_title', true);
-            $head        = get_post_meta($cid, 'committee_head', true);
-            $email       = get_post_meta($cid, 'committee_email', true);
-            $desc        = get_post_meta($cid, 'committee_description', true);
-            $members_raw = get_post_meta($cid, 'members_details', true);
-
-            // PDFs
-            $notif_pdf   = get_post_meta($cid, 'notification_pdf', true);
-            $minutes_pdf = get_post_meta($cid, 'meeting_minutes_pdf', true);
-            $atr_pdf     = get_post_meta($cid, 'atr_pdf', true);
-
-            // Format members into structured table rows
-            $members = [];
-            if ($members_raw) {
-                $lines = explode("\n", strip_tags($members_raw));
-                $sr = 1;
-                foreach ($lines as $line) {
-                    $line = trim($line, " \t\n\r\0\x0B•-–*");
-                    if (empty($line)) continue;
-
-                    $parts = array_map('trim', explode('—', str_replace(['-', '|', ':'], '—', $line)));
-                    $m_name = $parts[0] ?? $line;
-                    $m_role = $parts[1] ?? 'Executive Member';
-                    $default_college_email = mvc_get_global_setting('college_email', get_option('admin_email'));
-                    $m_email = $email ?: $default_college_email;
-
-                    if (stripos($m_role, 'Convener') !== false || stripos($m_role, 'Chair') !== false || stripos($m_role, 'Officer') !== false) {
-                        $m_email = $email ?: $default_college_email;
-                    }
-
-                    $members[] = [
-                        'sr'          => $sr++,
-                        'name'        => $m_name,
-                        'designation' => $m_role,
-                        'email'       => $m_email
-                    ];
-                }
+            $parsed = mvc_parse_committee_post(get_the_ID());
+            if ($parsed) {
+                $committees[] = $parsed;
             }
-
-            // Fallback members if empty
-            if (empty($members)) {
-                $default_email = mvc_get_global_setting('college_email', get_option('admin_email'));
-                $members = [
-                    ['sr' => 1, 'name' => $head ?: 'Prof. (Dr.) Krishna Kant Singh', 'designation' => 'Chairperson / Head', 'email' => $email ?: $default_email],
-                    ['sr' => 2, 'name' => 'Dr. Ras Bihari Sharma', 'designation' => 'Senior Faculty Representative', 'email' => $default_email],
-                    ['sr' => 3, 'name' => 'Dr. Arvind Verma', 'designation' => 'Academic Member', 'email' => $default_email]
-                ];
-            }
-
-            $committees[] = [
-                'id'          => $cid,
-                'slug'        => $slug,
-                'title'       => get_the_title(),
-                'hindi_title' => $hindi_title ?: '',
-                'head'        => $head ?: 'Institutional Committee Head',
-                'email'       => $email ?: mvc_get_global_setting('college_email', get_option('admin_email')),
-                'desc'        => $desc ?: 'This committee follows university and regulatory requirements and supports the college community.',
-                'notif_pdf'   => $notif_pdf ?: '',
-                'minutes_pdf' => $minutes_pdf ?: '',
-                'atr_pdf'     => $atr_pdf ?: '',
-                'members'     => $members
-            ];
         }
         wp_reset_postdata();
     }
@@ -449,6 +678,10 @@ function mvc_render_committees_cells_page($override_form_id = null) {
         }
 
         /* Clean Authentic Table (Original Benchmark) */
+        .mvc-comm-members-wrapper {
+            padding: 20px 30px 28px;
+        }
+
         .mvc-comm-table {
             width: 100%;
             border-collapse: separate;
@@ -520,6 +753,9 @@ function mvc_render_committees_cells_page($override_form_id = null) {
             }
             .mvc-dossier-header {
                 padding: 20px;
+            }
+            .mvc-comm-members-wrapper {
+                padding: 16px 20px 24px;
             }
             .mvc-comm-overview-grid {
                 grid-template-columns: 1fr;
@@ -653,48 +889,7 @@ function mvc_render_committees_cells_page($override_form_id = null) {
 
                     <?php foreach ($committees as $c): ?>
                         <div class="mvc-committee-dossier-wrap" id="dossier-<?php echo esc_attr($c['slug']); ?>" style="display:none;">
-                            
-                            <!-- Header Area -->
-                            <div class="mvc-dossier-header">
-                                <h2 class="mvc-dossier-title"><?php echo esc_html($c['title']); ?></h2>
-                                <?php if (!empty($c['hindi_title'])): ?>
-                                    <div class="mvc-dossier-hindi"><?php echo esc_html($c['hindi_title']); ?></div>
-                                <?php endif; ?>
-
-                                <div class="mvc-dossier-meta">
-                                    <div><strong>Convener / Head:</strong> <?php echo esc_html($c['head']); ?></div>
-                                    <div><strong>Contact:</strong> <?php echo esc_html($c['email']); ?></div>
-                                </div>
-
-                                <p class="mvc-dossier-desc"><?php echo esc_html($c['desc']); ?></p>
-                            </div>
-
-                            <!-- Statutory Committee Members Table -->
-                            <div class="mvc-comm-members-wrapper" style="margin-top: 15px;">
-                                <h4 style="font-size: 15px; font-weight: 800; color: var(--mvc-navy); margin: 0 0 10px; display: flex; align-items: center; gap: 8px;">
-                                    <span>👥 Committee Composition &amp; Members</span>
-                                    <span style="font-size: 12px; font-weight: 700; background: #EEF2F6; color: #475569; padding: 2px 8px; border-radius: 999px;"><?php echo count($c['members']); ?> Members</span>
-                                </h4>
-                                <table class="mvc-comm-table">
-                                    <thead>
-                                        <tr>
-                                            <th style="width: 70px; text-align: center;">Sr No</th>
-                                            <th>Member Name</th>
-                                            <th>Designation / Institutional Role</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        <?php foreach ($c['members'] as $m): ?>
-                                            <tr>
-                                                <td data-label="Sr No" style="text-align: center;"><?php echo esc_html($m['sr']); ?></td>
-                                                <td data-label="Member Name"><strong><?php echo esc_html($m['name']); ?></strong></td>
-                                                <td data-label="Designation"><?php echo esc_html($m['designation']); ?></td>
-                                            </tr>
-                                        <?php endforeach; ?>
-                                    </tbody>
-                                </table>
-                            </div>
-
+                            <?php mvc_render_committee_dossier_inner($c); ?>
                         </div>
                     <?php endforeach; ?>
 

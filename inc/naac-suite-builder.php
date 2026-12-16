@@ -4248,7 +4248,16 @@ function mvc_render_naac_suite_page($override_chapter = null) {
         <!-- MAIN BODY CONTENT -->
         <main class="mvc-naac-container" id="mainContent" style="max-width:1200px; margin:30px auto; padding:0 20px;">
             <?php if ($slug === 'iqac') : ?>
-                <?php mvc_render_chapter_people_grid('iqac'); ?>
+                <?php
+                $iqac_committee = function_exists('mvc_get_committee_by_slug_or_keyword')
+                    ? mvc_get_committee_by_slug_or_keyword(array('internal-quality-assurance-cell-iqac', 'iqac'), 'iqac')
+                    : null;
+                if ($iqac_committee && function_exists('mvc_render_committee_dossier_card')) {
+                    echo mvc_render_committee_dossier_card($iqac_committee);
+                } else {
+                    mvc_render_chapter_people_grid('iqac');
+                }
+                ?>
             <?php else : ?>
             <div class="mvc-naac-pdf-card" style="background:#ffffff; border:1px solid #E2E8F0; border-radius:14px; padding:24px 28px; box-shadow:0 4px 16px rgba(0,33,71,0.06); margin-bottom:30px;">
                 <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:16px; margin-bottom:20px; padding-bottom:16px; border-bottom:1.5px solid #F1F5F9;">
