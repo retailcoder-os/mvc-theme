@@ -2664,44 +2664,65 @@ function mvc_get_ec_media_data() {
     return mvc_get_page_array(287, 'ec_media_data', $default);
 }
 
-function mvc_render_ec_media() {
-    $press_items = mvc_get_ec_media_data();
-    $upload_base = home_url('/wp-content');
+/**
+ * Shared renderer for Extra-Curricular Coordinator Card + Committee Governance Table (100% Committee & Faculty CPT Driven).
+ */
+function mvc_render_ec_committee_governance($cfg) {
+    $comm = function_exists('mvc_get_committee_by_slug_or_keyword')
+        ? mvc_get_committee_by_slug_or_keyword($cfg['slugs'] ?? array(), $cfg['keyword'] ?? '')
+        : null;
+    $head = ($comm && function_exists('mvc_resolve_committee_head_profile'))
+        ? mvc_resolve_committee_head_profile($comm, mvc_get_global_setting('college_email'))
+        : null;
+
+    if (!$head && !empty($cfg['fallback_head_name']) && function_exists('mvc_resolve_committee_head_profile')) {
+        $head = mvc_resolve_committee_head_profile(array(
+            'head'    => $cfg['fallback_head_name'] . (!empty($cfg['role_fallback']) ? ' (' . $cfg['role_fallback'] . ')' : ''),
+            'email'   => mvc_get_global_setting('college_email'),
+            'members' => array(),
+        ));
+    }
+
+    $officer_name  = $head['name'] ?? ($comm['head'] ?? 'Unit Coordinator');
+    $officer_role  = $head['role'] ?? ($cfg['role_fallback'] ?? 'Coordinator');
+    $officer_email = $head['email'] ?? mvc_get_global_setting('college_email');
+    $officer_photo = !empty($head['photo'])
+        ? $head['photo']
+        : ('https://ui-avatars.com/api/?name=' . rawurlencode($officer_name) . '&background=002147&color=fff&size=256');
+    $members = ($comm && !empty($comm['members']) && is_array($comm['members'])) ? $comm['members'] : array();
     ?>
-    <!-- Media Cell Coordinator Split Card -->
+    <!-- Coordinator Split Card (100% CPT Driven) -->
     <div class="mvc-ec-officer-grid">
         <div class="mvc-ec-officer-card">
-            <img src="<?php echo esc_url($upload_base . '/uploads/media/media.png'); ?>" alt="Media Cell Crest" class="mvc-ec-dept-logo" />
-            <img src="<?php echo esc_url($upload_base . '/uploads/faculty-images/Profile_1764589583.png'); ?>" alt="Dr. Arvind Verma" class="mvc-ec-officer-photo" />
-            <h3 class="mvc-ec-officer-name">Dr. Arvind Verma</h3>
-            <div class="mvc-ec-officer-email">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
-                <span>abhivemm@gmail.com</span>
-            </div>
-            <div class="mvc-ec-officer-designation">Co-ordinator, Media Cell</div>
+            <?php if (!empty($cfg['emblem_url'])): ?>
+                <img src="<?php echo esc_url($cfg['emblem_url']); ?>" alt="<?php echo esc_attr($cfg['emblem_alt'] ?? ''); ?>" class="mvc-ec-dept-logo" />
+            <?php endif; ?>
+            <img src="<?php echo esc_url($officer_photo); ?>" alt="<?php echo esc_attr($officer_name); ?>" class="mvc-ec-officer-photo" />
+            <h3 class="mvc-ec-officer-name"><?php echo esc_html($officer_name); ?></h3>
+            <?php if ($officer_email !== ''): ?>
+                <div class="mvc-ec-officer-email">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
+                    <span><?php echo esc_html($officer_email); ?></span>
+                </div>
+            <?php endif; ?>
+            <div class="mvc-ec-officer-designation"><?php echo esc_html($officer_role); ?></div>
         </div>
 
         <div class="mvc-ec-officer-narrative">
-            <h3>About Media Cell</h3>
-            <p>
-                The Media Cell of Maharshi Vishwamitra Mahavidyalaya, Buxar serves as an important platform for documenting and promoting the diverse activities and achievements of the College. It plays a key role in communicating institutional events, academic accomplishments, cultural programmes, sports activities, and community outreach initiatives to a wider audience.
-            </p>
-            <p>
-                The Cell is responsible for collecting, organizing, and disseminating information through photographs, videos, reports, newsletters, and digital media content. By effectively covering significant events and milestones, it helps preserve the institutional legacy and showcase the vibrant life of the campus.
-            </p>
-            <p>
-                The Media Cell encourages creativity, innovation, and active student participation in media-related activities. Students gain opportunities to develop skills in communication, photography, videography, content writing, event reporting, and digital media management. Through accurate and timely communication, the Media Cell strengthens the College’s visibility and reputation.
-            </p>
+            <h3><?php echo esc_html($cfg['narrative_title'] ?? 'About'); ?></h3>
+            <?php foreach ((array) ($cfg['paragraphs'] ?? array()) as $para): ?>
+                <p><?php echo wp_kses_post($para); ?></p>
+            <?php endforeach; ?>
         </div>
     </div>
 
-    <!-- Media Committee Table -->
+    <!-- Committee Governance Table (100% Committee CPT Driven) -->
     <div class="mvc-ec-card">
         <div class="mvc-ec-section-title">
             <h2>
-                <span>👥 Media Cell Committee</span>
+                <span>👥 <?php echo esc_html($cfg['table_title'] ?? 'Unit Committee'); ?></span>
             </h2>
-            <span class="mvc-ec-badge">Executive Governance</span>
+            <span class="mvc-ec-badge"><?php echo esc_html($cfg['table_badge'] ?? 'Executive Governance'); ?></span>
         </div>
         <div class="mvc-ec-table-wrap">
             <table class="mvc-ec-table">
@@ -2714,22 +2735,46 @@ function mvc_render_ec_media() {
                     </tr>
                 </thead>
                 <tbody>
-                    <tr>
-                        <td data-label="Sr No" style="text-align: center; font-weight: 700;">01</td>
-                        <td data-label="Member Name" style="font-weight: 700; color: var(--mvc-navy);">Prof. (Dr.) Krishna Kant Singh</td>
-                        <td data-label="Designation"><span class="mvc-ec-badge">Chairperson</span></td>
-                        <td data-label="Official Email">kksingh074@gmail.com</td>
-                    </tr>
-                    <tr>
-                        <td data-label="Sr No" style="text-align: center; font-weight: 700;">02</td>
-                        <td data-label="Member Name" style="font-weight: 700; color: var(--mvc-navy);">Dr. Arvind Verma</td>
-                        <td data-label="Designation"><span class="mvc-ec-badge">Co-ordinator</span></td>
-                        <td data-label="Official Email">abhivemm@gmail.com</td>
-                    </tr>
+                    <?php if (!empty($members)): ?>
+                        <?php foreach ($members as $idx => $m): ?>
+                            <tr>
+                                <td data-label="Sr No" style="text-align: center; font-weight: 700;"><?php echo esc_html(str_pad((string) ($idx + 1), 2, '0', STR_PAD_LEFT)); ?></td>
+                                <td data-label="Member Name" style="font-weight: 700; color: var(--mvc-navy);"><?php echo esc_html($m['name']); ?></td>
+                                <td data-label="Designation"><span class="mvc-ec-badge"><?php echo esc_html($m['designation']); ?></span></td>
+                                <td data-label="Official Email"><?php echo esc_html(!empty($m['email']) ? $m['email'] : $officer_email); ?></td>
+                            </tr>
+                        <?php endforeach; ?>
+                    <?php else: ?>
+                        <tr>
+                            <td colspan="4" style="text-align:center; color:#64748B;">Committee composition is managed under the Committees &amp; Cells CPT.</td>
+                        </tr>
+                    <?php endif; ?>
                 </tbody>
             </table>
         </div>
     </div>
+    <?php
+}
+
+function mvc_render_ec_media() {
+    $press_items = mvc_get_ec_media_data();
+    $upload_base = home_url('/wp-content');
+    mvc_render_ec_committee_governance(array(
+        'emblem_url'      => $upload_base . '/uploads/media/media.png',
+        'emblem_alt'      => 'Media Cell Crest',
+        'slugs'           => array('media-documentation-cell', 'media-cell'),
+        'keyword'         => 'media',
+        'role_fallback'   => 'Co-ordinator, Media Cell',
+        'table_title'     => 'Media Cell Committee',
+        'table_badge'     => 'Executive Governance',
+        'narrative_title' => 'About Media Cell',
+        'paragraphs'      => array(
+            'The Media Cell of Maharshi Vishwamitra Mahavidyalaya, Buxar serves as an important platform for documenting and promoting the diverse activities and achievements of the College. It plays a key role in communicating institutional events, academic accomplishments, cultural programmes, sports activities, and community outreach initiatives to a wider audience.',
+            'The Cell is responsible for collecting, organizing, and disseminating information through photographs, videos, reports, newsletters, and digital media content. By effectively covering significant events and milestones, it helps preserve the institutional legacy and showcase the vibrant life of the campus.',
+            'The Media Cell encourages creativity, innovation, and active student participation in media-related activities. Students gain opportunities to develop skills in communication, photography, videography, content writing, event reporting, and digital media management. Through accurate and timely communication, the Media Cell strengthens the College’s visibility and reputation.',
+        ),
+    ));
+    ?>
 
     <!-- Press Coverage & Media Clippings Gallery -->
     <div class="mvc-ec-card">
@@ -3084,63 +3129,22 @@ function mvc_get_ec_nss_data() {
 function mvc_render_ec_nss() {
     $nss_items = mvc_get_ec_nss_data();
     $upload_base = home_url('/wp-content');
+    mvc_render_ec_committee_governance(array(
+        'emblem_url'      => $upload_base . '/uploads/nss/NSS_1764658519_NSS_1757936647_NSS_1747047941_nsslogo.png',
+        'emblem_alt'      => 'NSS Emblem',
+        'slugs'           => array('national-service-scheme-nss', 'nss'),
+        'keyword'         => 'nss',
+        'role_fallback'   => 'Programme Officer, National Service Scheme',
+        'table_title'     => 'NSS Unit Leadership',
+        'table_badge'     => 'Programme Direction',
+        'narrative_title' => 'About National Service Scheme (NSS Unit)',
+        'paragraphs'      => array(
+            'The NSS Unit of Maharshi Vishwamitra Mahavidyalaya is very active in conducting social activities of National & International importance. The College NSS team regularly visits surrounding areas and villages where people are awakened and made aware of various social, moral, and ethical principles of life.',
+            'The students are motivated by way of special lectures so as to instil moral and ethical values in them. The voluntary organizations NSS have made an annual plan for the social activities under the guidance of our <strong>Dynamic and Innovative Principal</strong> in the outset of the academic session.',
+            'The Volunteers of NSS take out rallies and spread awareness about AIDS and other social evils, organize special residential camps in different rural areas, execute cleanliness drives (Swachhata Abhiyan), tree plantation initiatives, and disaster management relief camps.',
+        ),
+    ));
     ?>
-    <!-- NSS Coordinator Split Card -->
-    <div class="mvc-ec-officer-grid">
-        <div class="mvc-ec-officer-card">
-            <img src="<?php echo esc_url($upload_base . '/uploads/nss/NSS_1764658519_NSS_1757936647_NSS_1747047941_nsslogo.png'); ?>" alt="NSS Emblem" class="mvc-ec-dept-logo" />
-            <img src="<?php echo esc_url($upload_base . '/uploads/faculty-images/Profile_1764589048.png'); ?>" alt="Dr. Birendra Prasad" class="mvc-ec-officer-photo" />
-            <h3 class="mvc-ec-officer-name">Dr. Birendra Prasad</h3>
-            <div class="mvc-ec-officer-email">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
-                <span><?php echo esc_html(mvc_get_global_setting('college_email')); ?></span>
-            </div>
-            <div class="mvc-ec-officer-designation">Programme Officer, National Service Scheme</div>
-        </div>
-
-        <div class="mvc-ec-officer-narrative">
-            <h3>About National Service Scheme (NSS Unit)</h3>
-            <p>
-                The NSS Unit of Maharshi Vishwamitra Mahavidyalaya is very active in conducting social activities of National & International importance. The College NSS team regularly visits surrounding areas and villages where people are awakened and made aware of various social, moral, and ethical principles of life.
-            </p>
-            <p>
-                The students are motivated by way of special lectures so as to instil moral and ethical values in them. The voluntary organizations NSS have made an annual plan for the social activities under the guidance of our <strong>Dynamic and Innovative Principal</strong> in the outset of the academic session.
-            </p>
-            <p>
-                The Volunteers of NSS take out rallies and spread awareness about AIDS and other social evils, organize special residential camps in different rural areas, execute cleanliness drives (Swachhata Abhiyan), tree plantation initiatives, and disaster management relief camps.
-            </p>
-        </div>
-    </div>
-
-    <!-- NSS Governance Table -->
-    <div class="mvc-ec-card">
-        <div class="mvc-ec-section-title">
-            <h2>
-                <span>👥 NSS Unit Leadership</span>
-            </h2>
-            <span class="mvc-ec-badge">Programme Direction</span>
-        </div>
-        <div class="mvc-ec-table-wrap">
-            <table class="mvc-ec-table">
-                <thead>
-                    <tr>
-                        <th style="width: 80px; text-align: center;">Sr No</th>
-                        <th>Member Name</th>
-                        <th>Designation</th>
-                        <th>Contact Email</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr>
-                        <td data-label="Sr No" style="text-align: center; font-weight: 700;">01</td>
-                        <td data-label="Member Name" style="font-weight: 700; color: var(--mvc-navy);">Dr. Birendra Prasad</td>
-                        <td data-label="Designation"><span class="mvc-ec-badge">Programme Officer</span></td>
-                        <td data-label="Contact Email"><?php echo esc_html(mvc_get_global_setting('college_email')); ?></td>
-                    </tr>
-                </tbody>
-            </table>
-        </div>
-    </div>
 
     <!-- NSS Activities Photo Gallery -->
     <div class="mvc-ec-card">
@@ -3377,63 +3381,22 @@ function mvc_get_ec_ncc_data() {
 function mvc_render_ec_ncc() {
     $ncc_items = mvc_get_ec_ncc_data();
     $upload_base = home_url('/wp-content');
+    mvc_render_ec_committee_governance(array(
+        'emblem_url'      => $upload_base . '/uploads/ncc/NCC_1764658971_ncc-logo.jpg',
+        'emblem_alt'      => 'NCC Crest',
+        'slugs'           => array('national-cadet-corps-ncc', 'ncc'),
+        'keyword'         => 'ncc',
+        'role_fallback'   => 'ANO, National Cadet Corps (NCC)',
+        'table_title'     => 'NCC Unit Command',
+        'table_badge'     => 'Military Wing Command',
+        'narrative_title' => 'About National Cadet Corps (NCC)',
+        'paragraphs'      => array(
+            'The NCC is an Indian military cadet corps with its Headquarters at New Delhi, India. It is a Tri-Services Organization, comprising the Army, Navy and Air Force, engaged in grooming the youth of the country into disciplined and patriotic citizens.',
+            'The National Cadet Corps is a voluntary organization which recruits cadets from high schools, colleges, and universities all over India. The Cadets are given basic military training in small arms and parades.',
+            'Over the years, the NCC cadets of Maharshi Vishwamitra Mahavidyalaya, Buxar have performed well, particularly in promotion of human values, discipline, spirit of unity, and national integration, actively taking part in Republic Day camps, Combined Annual Training Camps (CATC), shooting competitions, and adventure expeditions.',
+        ),
+    ));
     ?>
-    <!-- NCC Coordinator Split Card -->
-    <div class="mvc-ec-officer-grid">
-        <div class="mvc-ec-officer-card">
-            <img src="<?php echo esc_url($upload_base . '/uploads/ncc/NCC_1764658971_ncc-logo.jpg'); ?>" alt="NCC Crest" class="mvc-ec-dept-logo" />
-            <img src="<?php echo esc_url($upload_base . '/uploads/faculty-images/Profile_1764231326.png'); ?>" alt="Dr. Yogershi Rajpoot" class="mvc-ec-officer-photo" />
-            <h3 class="mvc-ec-officer-name">Dr. Yogershi Rajpoot</h3>
-            <div class="mvc-ec-officer-email">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
-                <span>yogirshi@gmail.com</span>
-            </div>
-            <div class="mvc-ec-officer-designation">ANO, National Cadet Corps (NCC)</div>
-        </div>
-
-        <div class="mvc-ec-officer-narrative">
-            <h3>About National Cadet Corps (NCC)</h3>
-            <p>
-                The NCC is an Indian military cadet corps with its Headquarters at New Delhi, India. It is a Tri-Services Organization, comprising the Army, Navy and Air Force, engaged in grooming the youth of the country into disciplined and patriotic citizens.
-            </p>
-            <p>
-                The National Cadet Corps is a voluntary organization which recruits cadets from high schools, colleges, and universities all over India. The Cadets are given basic military training in small arms and parades.
-            </p>
-            <p>
-                Over the years, the NCC cadets of Maharshi Vishwamitra Mahavidyalaya, Buxar have performed well, particularly in promotion of human values, discipline, spirit of unity, and national integration, actively taking part in Republic Day camps, Combined Annual Training Camps (CATC), shooting competitions, and adventure expeditions.
-            </p>
-        </div>
-    </div>
-
-    <!-- NCC Committee Table -->
-    <div class="mvc-ec-card">
-        <div class="mvc-ec-section-title">
-            <h2>
-                <span>👥 NCC Unit Command</span>
-            </h2>
-            <span class="mvc-ec-badge">Military Wing Command</span>
-        </div>
-        <div class="mvc-ec-table-wrap">
-            <table class="mvc-ec-table">
-                <thead>
-                    <tr>
-                        <th style="width: 80px; text-align: center;">Sr No</th>
-                        <th>Member Name</th>
-                        <th>Designation</th>
-                        <th>Official Email</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr>
-                        <td data-label="Sr No" style="text-align: center; font-weight: 700;">01</td>
-                        <td data-label="Member Name" style="font-weight: 700; color: var(--mvc-navy);">Dr. Yogershi Rajpoot</td>
-                        <td data-label="Designation"><span class="mvc-ec-badge">ANO (Associate NCC Officer)</span></td>
-                        <td data-label="Official Email">yogirshi@gmail.com</td>
-                    </tr>
-                </tbody>
-            </table>
-        </div>
-    </div>
 
     <!-- NCC Cadet Activities Gallery -->
     <div class="mvc-ec-card">
@@ -3750,63 +3713,22 @@ function mvc_get_ec_sports_data() {
 function mvc_render_ec_sports() {
     $sports_items = mvc_get_ec_sports_data();
     $upload_base = home_url('/wp-content');
+    mvc_render_ec_committee_governance(array(
+        'emblem_url'      => $upload_base . '/uploads/sports/SPORTS_1764659021_sports.png',
+        'emblem_alt'      => 'Sports Emblem',
+        'slugs'           => array('sports-cell', 'sports-committee'),
+        'keyword'         => 'sports',
+        'role_fallback'   => 'Sports Coordinator, Sports & Games',
+        'table_title'     => 'Sports Committee',
+        'table_badge'     => 'Athletic Council',
+        'narrative_title' => 'About Sports & Physical Education',
+        'paragraphs'      => array(
+            'At Maharshi Vishwamitra Mahavidyalaya, Buxar, we believe that sports and physical activity are essential components of a well-rounded education. Our mission is to promote a culture of fitness and well-being among our students, providing ample opportunities to engage in various competitive and recreational disciplines.',
+            'We foster teamwork, leadership, resilience, and high sportsmanship among our student-athletes. The Department actively supports skill development in badminton, volleyball, cricket, athletics, yoga, and martial arts, encouraging a healthy balance between rigorous academic pursuits and physical excellence.',
+            'The college regularly hosts inter-departmental tournaments, inter-college championships, and the flagship <strong>Annual Three-Day Sports Festival (खेल महोत्सव)</strong>, drawing talent from across the state.',
+        ),
+    ));
     ?>
-    <!-- Sports Coordinator Split Card -->
-    <div class="mvc-ec-officer-grid">
-        <div class="mvc-ec-officer-card">
-            <img src="<?php echo esc_url($upload_base . '/uploads/sports/SPORTS_1764659021_sports.png'); ?>" alt="Sports Emblem" class="mvc-ec-dept-logo" />
-            <img src="<?php echo esc_url($upload_base . '/uploads/faculty-images/Profile_1764588422.png'); ?>" alt="Dr. Awanish Kumar Pandey" class="mvc-ec-officer-photo" />
-            <h3 class="mvc-ec-officer-name">Dr. Awanish Kumar Pandey</h3>
-            <div class="mvc-ec-officer-email">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
-                <span><?php echo esc_html(mvc_get_global_setting('college_email')); ?></span>
-            </div>
-            <div class="mvc-ec-officer-designation">Sports Coordinator, Sports & Games</div>
-        </div>
-
-        <div class="mvc-ec-officer-narrative">
-            <h3>About Sports & Physical Education</h3>
-            <p>
-                At Maharshi Vishwamitra Mahavidyalaya, Buxar, we believe that sports and physical activity are essential components of a well-rounded education. Our mission is to promote a culture of fitness and well-being among our students, providing ample opportunities to engage in various competitive and recreational disciplines.
-            </p>
-            <p>
-                We foster teamwork, leadership, resilience, and high sportsmanship among our student-athletes. The Department actively supports skill development in badminton, volleyball, cricket, athletics, yoga, and martial arts, encouraging a healthy balance between rigorous academic pursuits and physical excellence.
-            </p>
-            <p>
-                The college regularly hosts inter-departmental tournaments, inter-college championships, and the flagship <strong>Annual Three-Day Sports Festival (खेल महोत्सव)</strong>, drawing talent from across the state.
-            </p>
-        </div>
-    </div>
-
-    <!-- Sports Committee Table -->
-    <div class="mvc-ec-card">
-        <div class="mvc-ec-section-title">
-            <h2>
-                <span>👥 Sports Committee</span>
-            </h2>
-            <span class="mvc-ec-badge">Athletic Council</span>
-        </div>
-        <div class="mvc-ec-table-wrap">
-            <table class="mvc-ec-table">
-                <thead>
-                    <tr>
-                        <th style="width: 80px; text-align: center;">Sr No</th>
-                        <th>Member Name</th>
-                        <th>Designation</th>
-                        <th>Email</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr>
-                        <td data-label="Sr No" style="text-align: center; font-weight: 700;">01</td>
-                        <td data-label="Member Name" style="font-weight: 700; color: var(--mvc-navy);">Dr. Awanish Kumar Pandey</td>
-                        <td data-label="Designation"><span class="mvc-ec-badge">Sports Coordinator</span></td>
-                        <td data-label="Email"><?php echo esc_html(mvc_get_global_setting('college_email')); ?></td>
-                    </tr>
-                </tbody>
-            </table>
-        </div>
-    </div>
 
     <!-- Sports Event Photo Gallery -->
     <div class="mvc-ec-card">
@@ -4213,63 +4135,23 @@ function mvc_get_ec_cultural_data() {
 function mvc_render_ec_cultural() {
     $cultural_items = mvc_get_ec_cultural_data();
     $upload_base = home_url('/wp-content');
+    mvc_render_ec_committee_governance(array(
+        'emblem_url'         => $upload_base . '/uploads/cultural/cultural-logo.png',
+        'emblem_alt'         => 'Cultural Emblem',
+        'slugs'              => array('cultural-activities-cell', 'cultural-cell', 'cultural-council'),
+        'keyword'            => 'cultural',
+        'fallback_head_name' => function_exists('mvc_get_page_meta') ? mvc_get_page_meta(291, 'cultural_coordinator_name', 'Dr. Arvind Verma') : 'Dr. Arvind Verma',
+        'role_fallback'      => 'Co-ordinator, Cultural Activities',
+        'table_title'        => 'Cultural Council',
+        'table_badge'        => 'Artistic Governance',
+        'narrative_title'    => 'About Cultural Activities',
+        'paragraphs'         => array(
+            'Welcome to the vibrant world of cultural activities at Maharshi Vishwamitra Mahavidyalaya, Buxar. We are committed to celebrating diversity, nurturing creativity, and fostering a deep appreciation for the arts and culture among our students.',
+            'Our mission is to create a platform for artistic expression and creativity, encouraging the exploration of classical music, folk dance, fine arts, theatrical performance, debate, and literary traditions. We provide opportunities for students to showcase their talents and connect with the larger community.',
+            'The College proudly organizes high-impact national and international academic symposiums, including the <strong>Two-Day International Seminar on Indian Knowledge Tradition</strong>, Siddhashram Sahitya Parishad assemblies, youth parliaments, and annual foundation celebrations.',
+        ),
+    ));
     ?>
-    <!-- Cultural Coordinator Split Card -->
-    <div class="mvc-ec-officer-grid">
-        <div class="mvc-ec-officer-card">
-            <img src="<?php echo esc_url($upload_base . '/uploads/cultural/cultural-logo.png'); ?>" alt="Cultural Emblem" class="mvc-ec-dept-logo" />
-            <img src="<?php echo esc_url($upload_base . '/uploads/faculty-images/Profile_1764589583.png'); ?>" alt="Dr. Arvind Verma" class="mvc-ec-officer-photo" />
-            <h3 class="mvc-ec-officer-name">Dr. Arvind Verma</h3>
-            <div class="mvc-ec-officer-email">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
-                <span>abhivemm@gmail.com</span>
-            </div>
-            <div class="mvc-ec-officer-designation">Co-ordinator, Cultural Activities</div>
-        </div>
-
-        <div class="mvc-ec-officer-narrative">
-            <h3>About Cultural Activities</h3>
-            <p>
-                Welcome to the vibrant world of cultural activities at Maharshi Vishwamitra Mahavidyalaya, Buxar. We are committed to celebrating diversity, nurturing creativity, and fostering a deep appreciation for the arts and culture among our students.
-            </p>
-            <p>
-                Our mission is to create a platform for artistic expression and creativity, encouraging the exploration of classical music, folk dance, fine arts, theatrical performance, debate, and literary traditions. We provide opportunities for students to showcase their talents and connect with the larger community.
-            </p>
-            <p>
-                The College proudly organizes high-impact national and international academic symposiums, including the <strong>Two-Day International Seminar on Indian Knowledge Tradition</strong>, Siddhashram Sahitya Parishad assemblies, youth parliaments, and annual foundation celebrations.
-            </p>
-        </div>
-    </div>
-
-    <!-- Cultural Committee Table -->
-    <div class="mvc-ec-card">
-        <div class="mvc-ec-section-title">
-            <h2>
-                <span>👥 Cultural Council</span>
-            </h2>
-            <span class="mvc-ec-badge">Artistic Governance</span>
-        </div>
-        <div class="mvc-ec-table-wrap">
-            <table class="mvc-ec-table">
-                <thead>
-                    <tr>
-                        <th style="width: 80px; text-align: center;">Sr No</th>
-                        <th>Member Name</th>
-                        <th>Designation</th>
-                        <th>Official Email</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr>
-                        <td data-label="Sr No" style="text-align: center; font-weight: 700;">01</td>
-                        <td data-label="Member Name" style="font-weight: 700; color: var(--mvc-navy);">Dr. Arvind Verma</td>
-                        <td data-label="Designation"><span class="mvc-ec-badge">Co-ordinator</span></td>
-                        <td data-label="Official Email">abhivemm@gmail.com</td>
-                    </tr>
-                </tbody>
-            </table>
-        </div>
-    </div>
 
     <!-- Cultural Events Photo Gallery -->
     <div class="mvc-ec-card">

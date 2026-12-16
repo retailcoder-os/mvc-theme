@@ -964,37 +964,33 @@ function mvc_render_anti_ragging_page() {
     $helpline = mvc_get_page_meta($post_id, 'anti_ragging_helpline', mvc_get_global_setting('anti_ragging_phone'));
     $portal_url = mvc_get_page_meta($post_id, 'anti_ragging_portal_url', 'https://www.antiragging.in/');
     
-    $convener_name = mvc_get_page_meta($post_id, 'anti_ragging_convener_name', 'Dr. Ras Bihari Sharma');
-    $convener_role = mvc_get_page_meta($post_id, 'anti_ragging_convener_role', 'Convener & Member, Anti-Ragging Cell & Vigilance Squad');
-    $convener_email = mvc_get_page_meta($post_id, 'anti_ragging_convener_email', mvc_get_global_setting('antiragging_email'));
-    $convener_chamber = mvc_get_page_meta($post_id, 'anti_ragging_convener_chamber', 'Anti-Ragging Cell, Ground Floor');
-    $convener_dept = mvc_get_page_meta($post_id, 'anti_ragging_convener_dept', 'Department of History, Maharshi Vishwamitra Mahavidyalaya, Buxar');
+    // 100% Committee & Faculty CPT driven (with optional explicit page meta overrides)
+    $ar_comm = function_exists('mvc_get_committee_by_slug_or_keyword')
+        ? mvc_get_committee_by_slug_or_keyword(array('anti-ragging-cell', 'anti-ragging', 'anti-ragging-committee'), 'ragging')
+        : null;
+    $ar_head = ($ar_comm && function_exists('mvc_resolve_committee_head_profile'))
+        ? mvc_resolve_committee_head_profile($ar_comm, mvc_get_global_setting('antiragging_email'))
+        : null;
 
-    $default_committee = [
-        ['member' => 'Prof. (Dr.) Krishna Kant Singh', 'capacity' => 'Principal, ' . mvc_get_global_setting('college_short_name'), 'role' => 'Chairman', 'helpline' => mvc_get_global_setting('contact_phone')],
-        ['member' => 'Dr. Ras Bihari Sharma', 'capacity' => 'Assistant Professor, History Department', 'role' => 'Convener', 'helpline' => $convener_email],
-        ['member' => 'Nominee of District Administration', 'capacity' => 'Sub-Divisional Magistrate (SDM), Buxar', 'role' => 'Civil Authority', 'helpline' => 'sdm-buxar-bih@nic.in'],
-        ['member' => 'Station House Officer (SHO)', 'capacity' => 'Town Police Station, Buxar', 'role' => 'Police Liaison', 'helpline' => 'sho-buxar-bih@nic.in'],
-        ['member' => 'Senior Faculty Nominees', 'capacity' => 'Proctorial Board & Women Cell', 'role' => 'Vigilance Squad', 'helpline' => mvc_get_global_setting('proctor_email')],
-        ['member' => 'Elected / Nominated Student Representatives', 'capacity' => 'Meritorious Fresher & Senior Scholars', 'role' => 'Student Monitors', 'helpline' => mvc_get_global_setting('studentrep_email')]
-    ];
-    if (function_exists('mvc_get_committee_by_slug_or_keyword')) {
-        $ar_comm = mvc_get_committee_by_slug_or_keyword(array('anti-ragging-cell', 'anti-ragging', 'anti-ragging-committee'), 'ragging');
-        if ($ar_comm && !empty($ar_comm['members'])) {
-            $convener_name  = mvc_get_page_meta($post_id, 'anti_ragging_convener_name', $ar_comm['head'] ?: 'Dr. Ras Bihari Sharma');
-            $convener_email = mvc_get_page_meta($post_id, 'anti_ragging_convener_email', $ar_comm['email'] ?: mvc_get_global_setting('antiragging_email'));
-            $default_committee = array();
-            foreach ($ar_comm['members'] as $arm) {
-                $default_committee[] = array(
-                    'member'   => $arm['name'],
-                    'capacity' => $ar_comm['title'],
-                    'role'     => $arm['designation'],
-                    'helpline' => !empty($arm['email']) ? $arm['email'] : $convener_email,
-                );
-            }
+    $convener_name  = mvc_get_page_meta($post_id, 'anti_ragging_convener_name', $ar_head['name'] ?? 'Anti-Ragging Convener');
+    $convener_role  = mvc_get_page_meta($post_id, 'anti_ragging_convener_role', ($ar_head['role'] ?? 'Convener') . ' & Member, Anti-Ragging Cell');
+    $convener_email = mvc_get_page_meta($post_id, 'anti_ragging_convener_email', $ar_head['email'] ?? mvc_get_global_setting('antiragging_email'));
+    $convener_dept  = mvc_get_page_meta($post_id, 'anti_ragging_convener_dept', trim((string) (($ar_head['dept'] ?? '') . ($ar_head && !empty($ar_head['dept']) ? ', ' : '') . mvc_get_global_setting('college_name'))));
+    $convener_photo = !empty($ar_head['photo'])
+        ? $ar_head['photo']
+        : ('https://ui-avatars.com/api/?name=' . rawurlencode($convener_name) . '&background=800000&color=fff');
+
+    $committee = array();
+    if ($ar_comm && !empty($ar_comm['members'])) {
+        foreach ($ar_comm['members'] as $arm) {
+            $committee[] = array(
+                'member'   => $arm['name'],
+                'capacity' => $ar_comm['title'],
+                'role'     => $arm['designation'],
+                'helpline' => !empty($arm['email']) ? $arm['email'] : $convener_email,
+            );
         }
     }
-    $committee = mvc_get_page_array($post_id, 'anti_ragging_committee', $default_committee);
     ?>
     <div class="mvc-util-root">
         <!-- Hero Banner -->
@@ -1039,9 +1035,9 @@ function mvc_render_anti_ragging_page() {
                     </div>
                 </div>
 
-                <!-- In-Charge Profile Card -->
+                <!-- In-Charge Profile Card (100% Committee & Faculty CPT Driven) -->
                 <div class="mvc-incharge-card">
-                    <img src="<?php echo esc_url(home_url('/wp-content/uploads/faculty-images/Profile_1764235604.png')); ?>" alt="<?php echo esc_attr($convener_name); ?>" class="mvc-incharge-avatar" onerror="this.src='https://ui-avatars.com/api/?name=<?php echo urlencode($convener_name); ?>&background=800000&color=fff';" />
+                    <img src="<?php echo esc_url($convener_photo); ?>" alt="<?php echo esc_attr($convener_name); ?>" class="mvc-incharge-avatar" onerror="this.src='https://ui-avatars.com/api/?name=<?php echo urlencode($convener_name); ?>&background=800000&color=fff';" />
                     <div class="mvc-incharge-info">
                         <h3><?php echo esc_html($convener_name); ?></h3>
                         <div class="mvc-role"><?php echo esc_html($convener_role); ?></div>
@@ -1102,8 +1098,7 @@ function mvc_render_anti_ragging_page() {
                 <!-- Statutory Anti-Ragging Committee -->
                 <div class="mvc-util-card">
                     <div class="mvc-util-section-header">
-                        <h2 class="mvc-util-section-title">Statutory Anti-Ragging Committee (2026-2027)</h2>
-                        <!-- <span class="mvc-util-badge">UGC Compliance Matrix</span> -->
+                        <h2 class="mvc-util-section-title">Statutory Anti-Ragging Committee</h2>
                     </div>
 
                     <div class="mvc-util-table-wrap">
@@ -1118,21 +1113,26 @@ function mvc_render_anti_ragging_page() {
                                 </tr>
                             </thead>
                             <tbody>
-                                <?php foreach ($committee as $idx => $cm): ?>
+                                <?php if (!empty($committee)): ?>
+                                    <?php foreach ($committee as $idx => $cm): ?>
+                                        <tr>
+                                            <td data-label="Sr. No."><?php echo esc_html($idx + 1); ?></td>
+                                            <td data-label="Member"><strong><?php echo esc_html($cm['member']); ?></strong></td>
+                                            <td data-label="Capacity"><?php echo esc_html($cm['capacity']); ?></td>
+                                            <td data-label="Role">
+                                                <?php if (!empty($cm['role']) && stripos($cm['role'], 'Chairman') !== false): ?>
+                                                    <span class="mvc-util-badge" style="background:#ecfdf5; color:#065f46;"><?php echo esc_html($cm['role']); ?></span>
+                                                <?php else: ?>
+                                                    <?php echo esc_html($cm['role']); ?>
+                                                <?php endif; ?>
+                                            </td>
+                                        </tr>
+                                    <?php endforeach; ?>
+                                <?php else: ?>
                                     <tr>
-                                        <td data-label="Sr. No."><?php echo esc_html($idx + 1); ?></td>
-                                        <td data-label="Member"><strong><?php echo esc_html($cm['member']); ?></strong></td>
-                                        <td data-label="Capacity"><?php echo esc_html($cm['capacity']); ?></td>
-                                        <td data-label="Role">
-                                            <?php if (!empty($cm['role']) && stripos($cm['role'], 'Chairman') !== false): ?>
-                                                <span class="mvc-util-badge" style="background:#ecfdf5; color:#065f46;"><?php echo esc_html($cm['role']); ?></span>
-                                            <?php else: ?>
-                                                <?php echo esc_html($cm['role']); ?>
-                                            <?php endif; ?>
-                                        </td>
-                                        <!-- <td data-label="Helpline"><?php echo esc_html($cm['helpline']); ?></td> -->
+                                        <td colspan="4" style="text-align:center; color:#64748B;">Anti-Ragging Cell composition is managed via the Committees &amp; Cells CPT.</td>
                                     </tr>
-                                <?php endforeach; ?>
+                                <?php endif; ?>
                             </tbody>
                         </table>
                     </div>

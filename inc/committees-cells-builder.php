@@ -99,6 +99,86 @@ function mvc_get_committee_by_slug_or_keyword($slugs = array(), $keyword = '') {
     return null;
 }
 
+/**
+ * Resolve Coordinator / Head profile details (photo, email, department) dynamically
+ * from a parsed committee CPT record and matching faculty CPT post.
+ *
+ * @param array|null $committee      Parsed committee array from mvc_get_committee_by_slug_or_keyword().
+ * @param string     $fallback_email Institutional fallback email if neither committee nor faculty specifies one.
+ * @return array|null
+ */
+function mvc_resolve_committee_head_profile($committee, $fallback_email = '') {
+    if (empty($committee) || !is_array($committee)) {
+        return null;
+    }
+
+    $raw_head = trim((string) ($committee['head'] ?? ''));
+    $role     = '';
+    if (preg_match('/^(.*?)\s*\(([^)]+)\)\s*$/u', $raw_head, $m)) {
+        $name = trim($m[1]);
+        $role = trim($m[2]);
+    } else {
+        $name = $raw_head;
+    }
+
+    if ($name === '' && !empty($committee['members'][0]['name'])) {
+        $name = trim((string) $committee['members'][0]['name']);
+        if ($role === '') {
+            $role = trim((string) ($committee['members'][0]['designation'] ?? 'Coordinator'));
+        }
+    } elseif ($role === '' && !empty($committee['members'][0]['designation'])) {
+        $role = trim((string) $committee['members'][0]['designation']);
+    }
+
+    $email = trim((string) ($committee['email'] ?? ''));
+    $default_college_email = function_exists('mvc_get_global_setting') ? mvc_get_global_setting('college_email', get_option('admin_email')) : get_option('admin_email');
+    if ($email === '' || $email === $default_college_email) {
+        $email = $fallback_email ?: $default_college_email;
+    }
+
+    $photo = '';
+    $dept  = '';
+    $faculty_email = '';
+
+    if ($name !== '' && post_type_exists('faculty')) {
+        $clean_search = trim(preg_replace('/^(?:Prof\.\s*\(Dr\.\)|Prof\.|Dr\.|Sri|Shri|Smt\.)\s+/i', '', $name));
+        $fac_posts = get_posts(array(
+            'post_type'      => 'faculty',
+            'post_status'    => 'publish',
+            'posts_per_page' => 5,
+            's'              => $clean_search !== '' ? $clean_search : $name,
+        ));
+        foreach ($fac_posts as $fp) {
+            if (stripos($fp->post_title, $clean_search) !== false || strcasecmp(trim($fp->post_title), $name) === 0) {
+                $photo = get_the_post_thumbnail_url($fp->ID, 'medium') ?: '';
+                $f_mail = function_exists('get_field') ? get_field('email', $fp->ID) : get_post_meta($fp->ID, 'email', true);
+                if (!empty($f_mail) && is_email($f_mail)) {
+                    $faculty_email = $f_mail;
+                }
+                if (taxonomy_exists('dept_link')) {
+                    $terms = wp_get_object_terms($fp->ID, 'dept_link');
+                    if (!empty($terms) && !is_wp_error($terms)) {
+                        $dept = 'Department of ' . preg_replace('/^Department\s+of\s+/i', '', $terms[0]->name);
+                    }
+                }
+                break;
+            }
+        }
+    }
+
+    if ($faculty_email !== '' && ($email === '' || $email === $default_college_email)) {
+        $email = $faculty_email;
+    }
+
+    return array(
+        'name'  => $name ?: 'Committee Coordinator',
+        'role'  => $role ?: 'Coordinator',
+        'email' => $email,
+        'photo' => $photo,
+        'dept'  => $dept,
+    );
+}
+
 function mvc_get_committee_dossier_styles() {
     return <<<'CSS'
         .mvc-comm-content {
