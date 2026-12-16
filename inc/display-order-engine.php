@@ -505,9 +505,9 @@ function mvc_sync_display_order_term_meta($meta_id, $term_id, $meta_key, $meta_v
 }
 
 foreach (mvc_display_order_post_types() as $mvc_do_pt) {
-    add_filter("manage_{$mvc_do_pt}_posts_columns", 'mvc_add_display_order_column');
+    add_filter("manage_{$mvc_do_pt}_posts_columns", 'mvc_add_display_order_column', 20);
     add_action("manage_{$mvc_do_pt}_posts_custom_column", 'mvc_render_display_order_column', 10, 2);
-    add_filter("manage_edit-{$mvc_do_pt}_sortable_columns", 'mvc_display_order_sortable_column');
+    add_filter("manage_edit-{$mvc_do_pt}_sortable_columns", 'mvc_display_order_sortable_column', 20);
 }
 
 function mvc_add_display_order_column($columns) {

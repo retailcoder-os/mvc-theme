@@ -49,6 +49,10 @@ function mvc_streamline_dept_faculty_menus() {
 
 add_filter('manage_faculty_posts_columns', 'mvc_add_faculty_display_order_column');
 function mvc_add_faculty_display_order_column($columns) {
+    if (function_exists('mvc_add_display_order_column')) {
+        return $columns;
+    }
+
     $ordered_columns = array();
     foreach ($columns as $key => $label) {
         $ordered_columns[$key] = $label;
