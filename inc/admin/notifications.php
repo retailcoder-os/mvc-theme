@@ -285,7 +285,7 @@ function mvc_get_role_notifications($user_id = null) {
         // 1. Pending Editorial Reviews
         $pending_q = new WP_Query(array(
             'post_status'    => 'pending',
-            'post_type'      => array('notice', 'event', 'tender', 'faculty', 'study_material', 'department'),
+            'post_type'      => array('notice', 'event', 'tender', 'faculty', 'study_material', 'syllabus', 'outcome', 'department'),
             'posts_per_page' => 1,
             'fields'         => 'ids',
         ));
@@ -442,8 +442,34 @@ function mvc_get_role_notifications($user_id = null) {
         // 3. NAAC Criterion II & Curriculum Compliance (Auditing Authentic ACF DB Fields)
         $dept_post = get_page_by_path($dept_slug, OBJECT, 'department');
         if ($dept_post) {
-            $has_syl = !empty(get_field('syllabus', $dept_post->ID));
-            $has_co  = !empty(get_field('outcomes', $dept_post->ID));
+            $dept_syl_posts = post_type_exists('syllabus') ? get_posts(array(
+                'post_type'      => 'syllabus',
+                'post_status'    => 'publish',
+                'posts_per_page' => 1,
+                'fields'         => 'ids',
+                'tax_query'      => array(
+                    array(
+                        'taxonomy' => 'dept_link',
+                        'field'    => 'slug',
+                        'terms'    => $dept_slug,
+                    ),
+                ),
+            )) : array();
+            $dept_out_posts = post_type_exists('outcome') ? get_posts(array(
+                'post_type'      => 'outcome',
+                'post_status'    => 'publish',
+                'posts_per_page' => 1,
+                'fields'         => 'ids',
+                'tax_query'      => array(
+                    array(
+                        'taxonomy' => 'dept_link',
+                        'field'    => 'slug',
+                        'terms'    => $dept_slug,
+                    ),
+                ),
+            )) : array();
+            $has_syl = !empty($dept_syl_posts) || !empty(get_field('syllabus', $dept_post->ID));
+            $has_co  = !empty($dept_out_posts) || !empty(get_field('outcomes', $dept_post->ID));
             if (!$has_syl || !$has_co) {
                 $notifications[] = array(
                     'id'             => 'hod_naac_curriculum_action',

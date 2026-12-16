@@ -53,6 +53,8 @@ $counts = array(
     'press_media'        => (int) ((wp_count_posts('press-media')->publish ?? 0) ?: (wp_count_posts('press_media')->publish ?? 0)),
     'press-media'        => (int) ((wp_count_posts('press-media')->publish ?? 0) ?: (wp_count_posts('press_media')->publish ?? 0)),
     'study_material'     => (int) (wp_count_posts('study_material')->publish ?? 0),
+    'syllabus'           => (int) (wp_count_posts('syllabus')->publish ?? 0),
+    'outcome'            => (int) (wp_count_posts('outcome')->publish ?? 0),
     'research'           => (int) (wp_count_posts('research')->publish ?? 0),
     'committee'          => (int) (wp_count_posts('committee')->publish ?? 0),
     'staff_member'       => (int) (wp_count_posts('staff_member')->publish ?? 0),
@@ -507,6 +509,30 @@ if (function_exists('mvc_render_command_center_preloader')) {
                         </div>
                     </div>
 
+                    <!-- Course Syllabi (UG / PG / Other) -->
+                    <div class="mvc-nav-item-has-submenu">
+                        <div class="mvc-cc-nav-item mvc-nav-cpt" data-section="content-desk" data-cpt="syllabus">
+                            <span class="mvc-nav-icon dashicons dashicons-media-document"></span>
+                            <span class="mvc-nav-text">Syllabi (UG / PG / Other)</span>
+                            <span class="mvc-nav-count"><?php echo esc_html($counts['syllabus']); ?></span>
+                        </div>
+                        <div class="mvc-nav-quick-actions">
+                            <a href="<?php echo esc_url(admin_url('post-new.php?post_type=syllabus')); ?>" class="mvc-nav-add-btn" title="Add Syllabus">+ Add</a>
+                        </div>
+                    </div>
+
+                    <!-- Learning Outcomes (CO / PO / PSO) -->
+                    <div class="mvc-nav-item-has-submenu">
+                        <div class="mvc-cc-nav-item mvc-nav-cpt" data-section="content-desk" data-cpt="outcome">
+                            <span class="mvc-nav-icon dashicons dashicons-awards"></span>
+                            <span class="mvc-nav-text">Outcomes (CO / PO / PSO)</span>
+                            <span class="mvc-nav-count"><?php echo esc_html($counts['outcome']); ?></span>
+                        </div>
+                        <div class="mvc-nav-quick-actions">
+                            <a href="<?php echo esc_url(admin_url('post-new.php?post_type=outcome')); ?>" class="mvc-nav-add-btn" title="Add Outcome">+ Add</a>
+                        </div>
+                    </div>
+
                     <!-- Research & Publications -->
                     <div class="mvc-nav-item-has-submenu">
                         <div class="mvc-cc-nav-item mvc-nav-cpt" data-section="content-desk" data-cpt="research">
@@ -581,6 +607,17 @@ if (function_exists('mvc_render_command_center_preloader')) {
                         <span class="mvc-nav-text">NAAC &amp; IQAC Quality Suite</span>
                         <span class="mvc-nav-badge mvc-badge-gold">A++</span>
                     </a>
+
+                    <div class="mvc-cc-nav-item" data-section="sanctioned-hub">
+                        <span class="mvc-nav-icon dashicons dashicons-clipboard"></span>
+                        <span class="mvc-nav-text">Sanctioned Seats &amp; Posts</span>
+                        <span class="mvc-nav-badge">3 Tabs</span>
+                    </div>
+
+                    <div class="mvc-cc-nav-item" data-section="institutional-data">
+                        <span class="mvc-nav-icon dashicons dashicons-admin-generic"></span>
+                        <span class="mvc-nav-text">Pages &amp; Campus Data</span>
+                    </div>
 
                     <?php if ($is_admin) : ?>
                         <div class="mvc-cc-nav-item" data-section="audit-log">
@@ -1065,10 +1102,24 @@ if (function_exists('mvc_render_command_center_preloader')) {
                             <span class="mvc-badge mvc-badge-publish"><?php echo esc_html($counts['study_material']); ?> Files</span>
                         </div>
                         <h3 class="mvc-cms-card-title">Study Materials &amp; E-Notes</h3>
-                        <p class="mvc-cms-card-desc">Departmental lecture notes, syllabi modules, and e-learning resources for scholars.</p>
+                        <p class="mvc-cms-card-desc">Departmental lecture notes, reading modules, and e-learning resources for scholars.</p>
                         <div class="mvc-cms-card-actions">
                             <button type="button" class="mvc-btn mvc-btn-outline mvc-open-desk-btn" data-cpt="study_material">Browse All</button>
                             <a href="<?php echo esc_url(admin_url('post-new.php?post_type=study_material')); ?>" class="mvc-btn mvc-btn-primary">+ Add Material</a>
+                        </div>
+                    </div>
+
+                    <!-- 11A. Course Syllabi (UG / PG / Other) -->
+                    <div class="mvc-cms-card" data-keywords="syllabus syllabi ug pg fyugp cbcs curriculum mjc mic mdc vocational">
+                        <div class="mvc-cms-card-top">
+                            <div class="mvc-cms-card-icon mvc-icon-blue">📘</div>
+                            <span class="mvc-badge mvc-badge-publish"><?php echo esc_html($counts['syllabus']); ?> Syllabi</span>
+                        </div>
+                        <h3 class="mvc-cms-card-title">Syllabi (UG / PG / Other)</h3>
+                        <p class="mvc-cms-card-desc">FYUGP NEP 2020 (MJC, MIC, MDC), PG CBCS, Vocational, and synced department-wise syllabi.</p>
+                        <div class="mvc-cms-card-actions">
+                            <button type="button" class="mvc-btn mvc-btn-outline mvc-open-desk-btn" data-cpt="syllabus">Browse All</button>
+                            <a href="<?php echo esc_url(admin_url('post-new.php?post_type=syllabus')); ?>" class="mvc-btn mvc-btn-primary">+ Add Syllabus</a>
                         </div>
                     </div>
 
@@ -1125,6 +1176,46 @@ if (function_exists('mvc_render_command_center_preloader')) {
                         <div class="mvc-cms-card-actions">
                             <a href="<?php echo esc_url(admin_url('upload.php')); ?>" class="mvc-btn mvc-btn-outline">Open Library</a>
                             <a href="<?php echo esc_url(admin_url('media-new.php')); ?>" class="mvc-btn mvc-btn-primary">+ Upload File</a>
+                        </div>
+                    </div>
+
+                    <!-- 15. Learning Outcomes (CO / PO / PSO) -->
+                    <div class="mvc-cms-card" data-keywords="outcomes co po pso naac learning objectives">
+                        <div class="mvc-cms-card-top">
+                            <div class="mvc-cms-card-icon mvc-icon-gold">🎯</div>
+                            <span class="mvc-badge mvc-badge-publish"><?php echo esc_html($counts['outcome']); ?> Records</span>
+                        </div>
+                        <h3 class="mvc-cms-card-title">Learning Outcomes (CO / PO / PSO)</h3>
+                        <p class="mvc-cms-card-desc">Manage UG, PG, and department-wise Course Outcomes and Program Outcomes PDFs.</p>
+                        <div class="mvc-cms-card-actions">
+                            <button type="button" class="mvc-btn mvc-btn-outline mvc-open-desk-btn" data-cpt="outcome">Browse All</button>
+                            <a href="<?php echo esc_url(admin_url('post-new.php?post_type=outcome')); ?>" class="mvc-btn mvc-btn-primary">+ Add Outcome</a>
+                        </div>
+                    </div>
+
+                    <!-- 16. Central Sanctioned Seats & Posts Hub -->
+                    <div class="mvc-cms-card" data-keywords="sanctioned seats teachers non-teaching faculty quota intake">
+                        <div class="mvc-cms-card-top">
+                            <div class="mvc-cms-card-icon mvc-icon-purple">🏛️</div>
+                            <span class="mvc-badge mvc-badge-publish">3-in-1 Panel</span>
+                        </div>
+                        <h3 class="mvc-cms-card-title">Sanctioned Seats &amp; Staff Posts</h3>
+                        <p class="mvc-cms-card-desc">Central manager for Department intake seats (UG/PG/Vocational), Faculty posts, and Non-Teaching cadres.</p>
+                        <div class="mvc-cms-card-actions">
+                            <button type="button" class="mvc-btn mvc-btn-primary" onclick="if(window.mvcSwitchSection){window.mvcSwitchSection('sanctioned-hub');} return false;">Open 3-Tab Panel &rarr;</button>
+                        </div>
+                    </div>
+
+                    <!-- 17. Pages & Campus Data Hub -->
+                    <div class="mvc-cms-card" data-keywords="enrollment prospectus holidays library e-resources succession campus facilities code of conduct">
+                        <div class="mvc-cms-card-top">
+                            <div class="mvc-cms-card-icon mvc-icon-green">⚙️</div>
+                            <span class="mvc-badge mvc-badge-publish">Config Hub</span>
+                        </div>
+                        <h3 class="mvc-cms-card-title">Pages &amp; Campus Data Hub</h3>
+                        <p class="mvc-cms-card-desc">Configure Enrollment, Prospectus PDF, Holidays, Calendar Matrix, Library, VKSU Officers, Succession &amp; Facilities.</p>
+                        <div class="mvc-cms-card-actions">
+                            <button type="button" class="mvc-btn mvc-btn-primary" onclick="if(window.mvcSwitchSection){window.mvcSwitchSection('institutional-data');} return false;">Open Data Hub &rarr;</button>
                         </div>
                     </div>
                 </div>
@@ -1851,9 +1942,11 @@ if (function_exists('mvc_render_command_center_preloader')) {
 
                 $dept_permalink = $dept_post_id ? get_permalink($dept_post_id) : home_url('/department/' . $hod_dept_slug . '/');
                 $dept_edit_url  = $dept_post_id ? admin_url('post.php?post=' . $dept_post_id . '&action=edit') : admin_url('edit.php?post_type=department');
-                $new_notice_url = admin_url('post-new.php?post_type=notice');
-                $new_faculty_url= admin_url('post-new.php?post_type=faculty');
-                $new_study_url  = admin_url('post-new.php?post_type=study_material');
+                $new_notice_url   = admin_url('post-new.php?post_type=notice');
+                $new_faculty_url  = admin_url('post-new.php?post_type=faculty');
+                $new_study_url    = admin_url('post-new.php?post_type=study_material');
+                $new_syllabus_url = admin_url('post-new.php?post_type=syllabus');
+                $new_outcome_url  = admin_url('post-new.php?post_type=outcome');
 
                 // Query Faculty Scholars for this Department
                 $hod_faculty_posts = get_posts(array(
@@ -1892,7 +1985,7 @@ if (function_exists('mvc_render_command_center_preloader')) {
                 // Query Department Study Materials
                 $hod_study_posts = get_posts(function_exists('mvc_with_display_order') ? mvc_with_display_order(array(
                     'post_type'      => 'study_material',
-                    'posts_per_page' => 5,
+                    'posts_per_page' => -1,
                     'post_status'    => array('publish', 'pending', 'draft'),
                     'tax_query'      => array(
                         array(
@@ -1905,7 +1998,7 @@ if (function_exists('mvc_render_command_center_preloader')) {
                     'order'          => 'DESC',
                 ), 'date') : array(
                     'post_type'      => 'study_material',
-                    'posts_per_page' => 5,
+                    'posts_per_page' => -1,
                     'post_status'    => array('publish', 'pending', 'draft'),
                     'tax_query'      => array(
                         array(
@@ -1919,13 +2012,50 @@ if (function_exists('mvc_render_command_center_preloader')) {
                 ));
                 $hod_study_count = count($hod_study_posts);
 
+                // Query Department Syllabi
+                $hod_syllabi_args = array(
+                    'post_type'      => 'syllabus',
+                    'posts_per_page' => -1,
+                    'post_status'    => array('publish', 'pending', 'draft'),
+                    'tax_query'      => array(
+                        array(
+                            'taxonomy' => 'dept_link',
+                            'field'    => 'slug',
+                            'terms'    => $hod_dept_slug,
+                        ),
+                    ),
+                    'orderby'        => 'title',
+                    'order'          => 'ASC',
+                );
+                if (function_exists('mvc_with_display_order')) {
+                    $hod_syllabi_args = mvc_with_display_order($hod_syllabi_args, 'title');
+                }
+                $hod_syllabi_posts = post_type_exists('syllabus') ? get_posts($hod_syllabi_args) : array();
+                $hod_syllabi_count = count($hod_syllabi_posts);
+
+                // Query Department Learning Outcomes
+                $hod_outcome_posts = post_type_exists('outcome') ? get_posts(array(
+                    'post_type'      => 'outcome',
+                    'posts_per_page' => -1,
+                    'post_status'    => array('publish', 'pending', 'draft'),
+                    'tax_query'      => array(
+                        array(
+                            'taxonomy' => 'dept_link',
+                            'field'    => 'slug',
+                            'terms'    => $hod_dept_slug,
+                        ),
+                    ),
+                    'fields'         => 'ids',
+                )) : array();
+                $hod_outcome_count = count($hod_outcome_posts);
+
                 // Compliance Audit Points
                 $has_about = $dept_post_id ? !empty(get_field('about_text', $dept_post_id)) : false;
                 $has_seats = $dept_post_id ? !empty(get_field('sanctioned_seats', $dept_post_id)) : false;
                 $has_est   = $dept_post_id ? !empty(get_field('establishment_year', $dept_post_id)) : false;
-                $has_syl   = $dept_post_id ? !empty(get_field('syllabus', $dept_post_id)) : false;
-                $has_co    = $dept_post_id ? !empty(get_field('outcomes', $dept_post_id)) : false;
-                $has_sm    = $dept_post_id ? !empty(get_field('study_material', $dept_post_id)) : false;
+                $has_syl   = !empty($hod_syllabi_posts) || ($dept_post_id ? !empty(get_field('syllabus', $dept_post_id)) : false);
+                $has_co    = !empty($hod_outcome_posts) || ($dept_post_id ? !empty(get_field('outcomes', $dept_post_id)) : false);
+                $has_sm    = !empty($hod_study_posts) || ($dept_post_id ? !empty(get_field('study_material', $dept_post_id)) : false);
 
                 $compliance_points = ($has_about ? 1 : 0) + ($has_seats ? 1 : 0) + ($has_est ? 1 : 0) + ($has_syl ? 1 : 0) + ($has_co ? 1 : 0) + ($hod_faculty_count > 0 ? 1 : 0);
                 $compliance_pct = round(($compliance_points / 6) * 100);
@@ -2076,12 +2206,30 @@ if (function_exists('mvc_render_command_center_preloader')) {
                                 </div>
                             </a>
 
-                            <!-- Action 4: Edit Department Profile & Syllabus -->
+                            <!-- Action 4: Upload Department Syllabus (UG / PG / Other) -->
+                            <a href="<?php echo esc_url($new_syllabus_url); ?>" class="mvc-shortcut-card" style="padding: 18px 20px; border-left: 4px solid #6366F1; background: var(--mvc-card-bg);">
+                                <div class="mvc-shortcut-icon" style="background: rgba(99, 102, 241, 0.12); font-size: 26px; width: 48px; height: 48px;">📘</div>
+                                <div class="mvc-shortcut-text">
+                                    <strong style="font-size: 14.5px;">Add Syllabus PDF (<?php echo (int) $hod_syllabi_count; ?>)</strong>
+                                    <span style="font-size: 12px; color: var(--mvc-text-muted); line-height: 1.4; margin-top: 2px;">Publish UG FYUGP (MJC/MIC/MDC), PG CBCS, or add-on syllabi synced automatically to this department &amp; /syllabus/.</span>
+                                </div>
+                            </a>
+
+                            <!-- Action 4B: Upload Learning Outcomes (CO/PO/PSO) -->
+                            <a href="<?php echo esc_url($new_outcome_url); ?>" class="mvc-shortcut-card" style="padding: 18px 20px; border-left: 4px solid #059669; background: var(--mvc-card-bg);">
+                                <div class="mvc-shortcut-icon" style="background: rgba(5, 150, 105, 0.12); font-size: 26px; width: 48px; height: 48px;">🎯</div>
+                                <div class="mvc-shortcut-text">
+                                    <strong style="font-size: 14.5px;">Add CO / PO / PSO Outcomes (<?php echo (int) $hod_outcome_count; ?>)</strong>
+                                    <span style="font-size: 12px; color: var(--mvc-text-muted); line-height: 1.4; margin-top: 2px;">Upload Course, Program &amp; Program Specific Outcomes synced to this department and NAAC compliance.</span>
+                                </div>
+                            </a>
+
+                            <!-- Action 5: Edit Department Profile -->
                             <a href="<?php echo esc_url($dept_edit_url); ?>" class="mvc-shortcut-card" style="padding: 18px 20px; border-left: 4px solid var(--mvc-gold); background: var(--mvc-card-bg);">
                                 <div class="mvc-shortcut-icon" style="background: rgba(212, 175, 55, 0.15); font-size: 26px; width: 48px; height: 48px;">📖</div>
                                 <div class="mvc-shortcut-text">
                                     <strong style="font-size: 14.5px;">Curriculum &amp; NAAC Outcomes</strong>
-                                    <span style="font-size: 12px; color: var(--mvc-text-muted); line-height: 1.4; margin-top: 2px;">Update Program Outcomes (POs), Course Outcomes (COs), foundational ethos story, and official VKSU syllabi.</span>
+                                    <span style="font-size: 12px; color: var(--mvc-text-muted); line-height: 1.4; margin-top: 2px;">Update Program Outcomes (POs), Course Outcomes (COs), foundational ethos story, and department overview.</span>
                                 </div>
                             </a>
                         </div>
@@ -2266,7 +2414,7 @@ if (function_exists('mvc_render_command_center_preloader')) {
                                 <span style="font-size: 18px;"><?php echo $has_syl ? '✅' : '⚠️'; ?></span>
                                 <div>
                                     <div style="font-weight: 700; font-size: 13px; color: var(--mvc-text);">NEP 2020 Course Syllabus</div>
-                                    <div style="font-size: 11.5px; color: var(--mvc-text-muted);"><?php echo $has_syl ? 'Official Syllabus Linked' : 'Pending Syllabus Attachment'; ?></div>
+                                    <div style="font-size: 11.5px; color: var(--mvc-text-muted);"><?php echo $hod_syllabi_count > 0 ? esc_html($hod_syllabi_count . ' Syllabi Synchronized') : ($has_syl ? 'Official Syllabus Linked' : 'Pending Syllabus Attachment'); ?></div>
                                 </div>
                             </div>
 
@@ -2274,7 +2422,7 @@ if (function_exists('mvc_render_command_center_preloader')) {
                                 <span style="font-size: 18px;"><?php echo $has_co ? '✅' : '⚠️'; ?></span>
                                 <div>
                                     <div style="font-weight: 700; font-size: 13px; color: var(--mvc-text);">Learning Outcomes (POs / COs)</div>
-                                    <div style="font-size: 11.5px; color: var(--mvc-text-muted);"><?php echo $has_co ? 'NAAC Criterion II Aligned' : 'Pending Outcomes Articulation'; ?></div>
+                                    <div style="font-size: 11.5px; color: var(--mvc-text-muted);"><?php echo $hod_outcome_count > 0 ? esc_html($hod_outcome_count . ' Outcomes Synchronized') : ($has_co ? 'NAAC Criterion II Aligned' : 'Pending Outcomes Articulation'); ?></div>
                                 </div>
                             </div>
 
@@ -3013,6 +3161,45 @@ if (function_exists('mvc_render_command_center_preloader')) {
 0 3 * * 0 php <?php echo esc_html($backup_status['runner_path']); ?> --tier=weekly >/dev/null 2>&amp;1
 0 4 1 * * php <?php echo esc_html($backup_status['runner_path']); ?> --tier=monthly >/dev/null 2>&amp;1</pre>
                 </div>
+            </div>
+
+            <!-- PANE 10B: CENTRAL 3-TAB SANCTIONED SEATS & POSTS HUB -->
+            <div id="mvc-section-sanctioned-hub" class="mvc-section-pane" style="display:none;">
+                <div class="mvc-cc-header">
+                    <div>
+                        <h2 class="mvc-cc-heading">🏛️ Sanctioned Seats &amp; Staff Strength Hub</h2>
+                        <div class="mvc-cc-desc">Unified control for Department Intake Seats (synced with all Department pages), Sanctioned Faculty Posts, and Sanctioned Non-Teaching Cadres.</div>
+                    </div>
+                </div>
+
+                <div id="mvcSanctionedHubTabs" style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:20px;">
+                    <button type="button" class="mvc-btn mvc-btn-primary" data-sh-tab="seats">1. Department Intake Seats (UG / PG)</button>
+                    <button type="button" class="mvc-btn mvc-btn-outline" data-sh-tab="teachers">2. Sanctioned Faculty Posts</button>
+                    <button type="button" class="mvc-btn mvc-btn-outline" data-sh-tab="non_teachers">3. Sanctioned Non-Teaching Posts</button>
+                </div>
+
+                <div id="mvcSanctionedHubBody"></div>
+            </div>
+
+            <!-- PANE 10C: PAGES & CAMPUS DATA CONFIGURATION HUB -->
+            <div id="mvc-section-institutional-data" class="mvc-section-pane" style="display:none;">
+                <div class="mvc-cc-header">
+                    <div>
+                        <h2 class="mvc-cc-heading">⚙️ Pages &amp; Campus Data Configuration Hub</h2>
+                        <div class="mvc-cc-desc">Edit published tables, document links, calendar matrices, university leadership, and campus facility/activity lists without touching code.</div>
+                    </div>
+                </div>
+
+                <div id="mvcInstDataTabs" style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:20px;">
+                    <button type="button" class="mvc-btn mvc-btn-primary" data-inst-tab="enrollment">Enrollment Position</button>
+                    <button type="button" class="mvc-btn mvc-btn-outline" data-inst-tab="prospectus">College Prospectus</button>
+                    <button type="button" class="mvc-btn mvc-btn-outline" data-inst-tab="holidays">Holidays &amp; Calendar</button>
+                    <button type="button" class="mvc-btn mvc-btn-outline" data-inst-tab="library">Library &amp; e-Resources</button>
+                    <button type="button" class="mvc-btn mvc-btn-outline" data-inst-tab="vksu">University Admin &amp; Succession</button>
+                    <button type="button" class="mvc-btn mvc-btn-outline" data-inst-tab="campus">Campus Facilities &amp; Code</button>
+                </div>
+
+                <div id="mvcInstitutionalDataBody"></div>
             </div>
 
             <!-- PANE 11: UNIVERSAL CONTENT DESK (Modern In-Hub Content Management) -->

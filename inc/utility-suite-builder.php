@@ -660,12 +660,7 @@ function mvc_render_library_page() {
     $opac_url = mvc_get_page_meta($post_id, 'library_opac_url', 'https://mvc.autolib.org/');
     $nlist_url = mvc_get_page_meta($post_id, 'library_nlist_url', 'https://nlist.inflibnet.ac.in/');
     
-    $default_stats = [
-        ['num' => '15,000+', 'label' => 'Print Volumes & Titles', 'desc' => 'Textbooks, reference books, and rare regional chronicles.'],
-        ['num' => '6,000+', 'label' => 'PR Reviewed e-Journals', 'desc' => 'National and international titles via INFLIBNET N-LIST.'],
-        ['num' => '1,99,500+', 'label' => 'Full-Text e-Books', 'desc' => 'Digital scholarly textbooks across Arts, Science & Commerce.'],
-        ['num' => '150+', 'label' => 'Reading Hall Capacity', 'desc' => 'Quiet study carrels, faculty zone, and digital terminal desks.']
-    ];
+    $default_stats = function_exists('mvc_get_default_library_stats') ? mvc_get_default_library_stats() : array();
     $stats = mvc_get_page_array($post_id, 'library_stats', $default_stats);
     ?>
     <div class="mvc-util-root">
@@ -690,8 +685,6 @@ function mvc_render_library_page() {
 
         <main class="mvc-util-main">
             <div class="mvc-util-container">
-                <?php mvc_render_static_information_notice(); ?>
-
                 <!-- Direct Access Action Hub -->
                 <!-- <div style="background: linear-gradient(135deg, #00152e 0%, var(--mvc-navy) 100%); border-radius: 14px; padding: 24px 28px; margin-bottom: 36px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 18px; box-shadow: 0 8px 24px rgba(0, 33, 71, 0.12); border-left: 6px solid var(--mvc-gold);">
                     <div>
@@ -894,117 +887,9 @@ function mvc_render_e_resources_page() {
     $hero_subtitle = mvc_get_page_meta($post_id, 'e_resources_hero_subtitle', 'डिजिटल ई-संसाधन एवं राष्ट्रीय ज्ञान भंडार');
     $hero_desc = mvc_get_page_meta($post_id, 'e_resources_hero_desc', 'Direct access to official Ministry of Education, UGC, and INFLIBNET digital repositories, PR Reviewed journals, doctoral theses, and open-access courseware for M.V. College faculty and scholars.');
     
-    $default_resources = [
-        [
-            'title'       => 'SWAYAM Online Courses',
-            'desc'        => 'Study Webs of Active-Learning for Young Aspiring Minds. 2,000+ interactive courses with college credit transfer by Ministry of Education, Govt. of India.',
-            'sponsor'     => 'Ministry of Education (MoE), GoI',
-            'url'         => 'https://swayam.gov.in/',
-            'badge'       => 'Credit Transfer MOOCs',
-            'icon'        => '🎓'
-        ],
-        [
-            'title'       => 'e-PG Pathshala',
-            'desc'        => 'Curriculum-based, interactive e-content for 70+ postgraduate subjects across Humanities, Social Sciences, Natural Sciences, and Languages.',
-            'sponsor'     => 'UGC & INFLIBNET Centre',
-            'url'         => 'https://epgp.inflibnet.ac.in/',
-            'badge'       => 'PG Digital Curricula',
-            'icon'        => '📚'
-        ],
-        [
-            'title'       => 'e-ShodhSindhu',
-            'desc'        => 'Consortium for Higher Education Electronic Resources offering current and archival access to 10,000+ PR Reviewed e-journals and citation databases.',
-            'sponsor'     => 'MoE & INFLIBNET',
-            'url'         => 'https://ess.inflibnet.ac.in/index.php',
-            'badge'       => 'Scholarly e-Journals',
-            'icon'        => '🔬'
-        ],
-        [
-            'title'       => 'Shodhganga (Indian Theses Repository)',
-            'desc'        => 'National digital repository of 5,00,000+ full-text Ph.D. theses and research dissertations submitted to accredited Indian universities.',
-            'sponsor'     => 'INFLIBNET Centre',
-            'url'         => 'https://shodhganga.inflibnet.ac.in/',
-            'badge'       => 'Doctoral Theses',
-            'icon'        => '📜'
-        ],
-        [
-            'title'       => 'Shodh Shuddhi (Plagiarism Detection)',
-            'desc'        => 'Academic integrity software service providing access to Turnitin/Ouriginal to facilitate authentic, plagiarism-free research publications.',
-            'sponsor'     => 'INFLIBNET Centre / UGC',
-            'url'         => 'https://shodhshuddhi.inflibnet.ac.in/',
-            'badge'       => 'Research Integrity',
-            'icon'        => '🛡️'
-        ],
-        [
-            'title'       => 'Vidwan Database',
-            'desc'        => 'Premier database of profiles of scientists, researchers, and faculty members in top academic and research institutions across India.',
-            'sponsor'     => 'INFLIBNET Centre',
-            'url'         => 'https://vidwan.inflibnet.ac.in/',
-            'badge'       => 'Faculty Profiles',
-            'icon'        => '👨‍🏫'
-        ],
-        [
-            'title'       => 'Saksham (UGC Portal)',
-            'desc'        => 'Centralized digital portal for gender sensitization, women empowerment, safety, and grievance monitoring on college campuses.',
-            'sponsor'     => 'University Grants Commission (UGC)',
-            'url'         => 'https://saksham.ugc.ac.in/Home',
-            'badge'       => 'Women Safety & Equality',
-            'icon'        => '⚖️'
-        ],
-        [
-            'title'       => 'National Digital Library of India (NDLI)',
-            'desc'        => 'Multilingual virtual repository containing 7+ crore educational assets including textbooks, articles, audios, and video lectures developed by IIT Kharagpur.',
-            'sponsor'     => 'Ministry of Education & IIT KGP',
-            'url'         => 'https://ndl.iitkgp.ac.in/',
-            'badge'       => '7+ Crore Digital Assets',
-            'icon'        => '🌐'
-        ],
-        [
-            'title'       => 'e-Adhyayan (e-Books for PG)',
-            'desc'        => '700+ curated electronic books mapped directly to postgraduate university curricula under the e-PG Pathshala digital initiative.',
-            'sponsor'     => 'INFLIBNET Centre',
-            'url'         => 'https://ebooks.inflibnet.ac.in/eadhyayan/',
-            'badge'       => '700+ PG e-Books',
-            'icon'        => '📖'
-        ],
-        [
-            'title'       => 'INFLIBNET N-LIST Consortium',
-            'desc'        => 'College consortium access to 6,000+ electronic journals and 1,99,500+ electronic books for degree colleges.',
-            'sponsor'     => 'UGC-INFONET',
-            'url'         => 'https://nlist.inflibnet.ac.in/',
-            'badge'       => 'Degree College Portal',
-            'icon'        => '🏛️'
-        ]
-    ];
-    $resources = mvc_get_page_array($post_id, 'e_resources_list', $default_resources);
-
-    $default_open_access = [
-        [
-            'title' => 'DOAJ (Directory of Open Access Journals) &rarr;',
-            'desc'  => 'Over 19,000 PR Reviewed journals across all academic disciplines.',
-            'url'   => 'https://doaj.org/',
-            'color' => 'var(--mvc-navy)'
-        ],
-        [
-            'title' => 'arXiv.org (Cornell University) &rarr;',
-            'desc'  => '2+ million scholarly preprints in Physics, Mathematics, and Computer Science.',
-            'url'   => 'https://arxiv.org/',
-            'color' => 'var(--mvc-maroon)'
-        ],
-        [
-            'title' => 'Project Gutenberg &rarr;',
-            'desc'  => '70,000+ free digital eBooks of world classic literature and philosophy.',
-            'url'   => 'https://www.gutenberg.org/',
-            'color' => '#96720d'
-        ],
-        [
-            'title' => 'MIT OpenCourseWare (OCW) &rarr;',
-            'desc'  => 'Open digital publication of virtually all MIT course content and video lectures.',
-            'url'   => 'https://ocw.mit.edu/',
-            'color' => 'var(--mvc-navy)'
-        ]
-    ];
-    $open_access = mvc_get_page_array($post_id, 'e_resources_open_access', $default_open_access);
+    $er_defs = function_exists('mvc_get_default_e_resources_data') ? mvc_get_default_e_resources_data() : array('resources' => array(), 'open_access' => array());
+    $resources = mvc_get_page_array($post_id, 'e_resources_list', $er_defs['resources']);
+    $open_access = mvc_get_page_array($post_id, 'e_resources_open_access', $er_defs['open_access']);
     ?>
     <div class="mvc-util-root">
         <!-- Hero Banner -->
@@ -1027,8 +912,6 @@ function mvc_render_e_resources_page() {
 
         <main class="mvc-util-main">
             <div class="mvc-util-container">
-                <?php mvc_render_static_information_notice(); ?>
-
                 <div class="mvc-util-section-header">
                     <h2 class="mvc-util-section-title">Government & Statutory Digital Learning Repositories</h2>
                     <!-- <span class="mvc-util-badge">National Portals</span> -->
@@ -1095,6 +978,22 @@ function mvc_render_anti_ragging_page() {
         ['member' => 'Senior Faculty Nominees', 'capacity' => 'Proctorial Board & Women Cell', 'role' => 'Vigilance Squad', 'helpline' => mvc_get_global_setting('proctor_email')],
         ['member' => 'Elected / Nominated Student Representatives', 'capacity' => 'Meritorious Fresher & Senior Scholars', 'role' => 'Student Monitors', 'helpline' => mvc_get_global_setting('studentrep_email')]
     ];
+    if (function_exists('mvc_get_committee_by_slug_or_keyword')) {
+        $ar_comm = mvc_get_committee_by_slug_or_keyword(array('anti-ragging-cell', 'anti-ragging', 'anti-ragging-committee'), 'ragging');
+        if ($ar_comm && !empty($ar_comm['members'])) {
+            $convener_name  = mvc_get_page_meta($post_id, 'anti_ragging_convener_name', $ar_comm['head'] ?: 'Dr. Ras Bihari Sharma');
+            $convener_email = mvc_get_page_meta($post_id, 'anti_ragging_convener_email', $ar_comm['email'] ?: mvc_get_global_setting('antiragging_email'));
+            $default_committee = array();
+            foreach ($ar_comm['members'] as $arm) {
+                $default_committee[] = array(
+                    'member'   => $arm['name'],
+                    'capacity' => $ar_comm['title'],
+                    'role'     => $arm['designation'],
+                    'helpline' => !empty($arm['email']) ? $arm['email'] : $convener_email,
+                );
+            }
+        }
+    }
     $committee = mvc_get_page_array($post_id, 'anti_ragging_committee', $default_committee);
     ?>
     <div class="mvc-util-root">
@@ -1118,8 +1017,6 @@ function mvc_render_anti_ragging_page() {
 
         <main class="mvc-util-main">
             <div class="mvc-util-container">
-                <?php mvc_render_static_information_notice(); ?>
-
                 <!-- 24x7 Emergency Helplines Box -->
                 <div style="background: #FFF1F2; border: 2px solid #FDA4AF; border-radius: 14px; padding: 26px 30px; margin-bottom: 36px; box-shadow: 0 4px 18px rgba(225, 29, 72, 0.08);">
                     <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:16px;">

@@ -35,6 +35,8 @@ function mvc_cpt_capability_pairs() {
         'calendar_gazette'   => array('singular' => 'gazette',          'plural' => 'gazettes'),
         'grievance'          => array('singular' => 'grievance',        'plural' => 'grievances'),
         'study_material'     => array('singular' => 'study_material',   'plural' => 'study_materials'),
+        'syllabus'           => array('singular' => 'syllabus',         'plural' => 'syllabi'),
+        'outcome'            => array('singular' => 'outcome',          'plural' => 'outcomes'),
         'research'           => array('singular' => 'research',         'plural' => 'researches'),
     );
 }
@@ -115,8 +117,8 @@ function mvc_role_definitions() {
         'read'         => true,
         'upload_files' => true,
     );
-    // FULL on: notices, events, tenders, faculty, study_material, researches, galleries, videos, press, slider, testimonials, gazettes, milestones
-    $cm_full_cpts = array('notice', 'event', 'tender', 'faculty', 'study_material', 'research', 'gallery-cat', 'video', 'press-media', 'slider', 'testimonial', 'calendar_gazette', 'calendar_milestone');
+    // FULL on: notices, events, tenders, faculty, study_material, syllabus, outcome, researches, galleries, videos, press, slider, testimonials, gazettes, milestones
+    $cm_full_cpts = array('notice', 'event', 'tender', 'faculty', 'study_material', 'syllabus', 'outcome', 'research', 'gallery-cat', 'video', 'press-media', 'slider', 'testimonial', 'calendar_gazette', 'calendar_milestone');
     foreach ($cm_full_cpts as $cpt) {
         $cm_caps = array_merge($cm_caps, mvc_get_full_cpt_caps($cpt_pairs[$cpt]['plural']));
     }
@@ -184,8 +186,8 @@ function mvc_role_definitions() {
         'read'         => true,
         'upload_files' => true,
     );
-    // DEPT on: notice, event, faculty, study_material
-    $dh_dept_cpts = array('notice', 'event', 'faculty', 'study_material');
+    // DEPT on: notice, event, faculty, study_material, syllabus, outcome
+    $dh_dept_cpts = array('notice', 'event', 'faculty', 'study_material', 'syllabus', 'outcome');
     foreach ($dh_dept_cpts as $cpt) {
         $dh_caps = array_merge($dh_caps, mvc_get_dept_cpt_caps($cpt_pairs[$cpt]['plural']));
     }
@@ -371,6 +373,54 @@ function mvc_register_cpts_with_capabilities() {
         'map_meta_cap'       => true,
         'has_archive'        => false,
         'rewrite'            => array('slug' => 'study-material'),
+    ));
+
+    // 1B. Register syllabus CPT (UG FYUGP, PG CBCS, Vocational / Other Syllabi)
+    register_post_type('syllabus', array(
+        'labels' => array(
+            'name'               => __('Syllabi', 'mvc-college'),
+            'singular_name'      => __('Syllabus', 'mvc-college'),
+            'add_new'            => __('Add New Syllabus', 'mvc-college'),
+            'add_new_item'       => __('Add New Syllabus', 'mvc-college'),
+            'edit_item'          => __('Edit Syllabus', 'mvc-college'),
+            'all_items'          => __('All Syllabi', 'mvc-college'),
+            'menu_name'          => __('Syllabi (UG / PG)', 'mvc-college'),
+        ),
+        'public'             => true,
+        'publicly_queryable' => true,
+        'show_ui'            => true,
+        'show_in_menu'       => true,
+        'show_in_rest'       => true,
+        'menu_icon'          => 'dashicons-media-document',
+        'supports'           => array('title', 'author', 'custom-fields'),
+        'capability_type'    => array($cpt_pairs['syllabus']['singular'], $cpt_pairs['syllabus']['plural']),
+        'map_meta_cap'       => true,
+        'has_archive'        => false,
+        'rewrite'            => array('slug' => 'syllabus-item'),
+    ));
+
+    // 1C. Register outcome CPT (CO / PO / PSO Learning Outcomes)
+    register_post_type('outcome', array(
+        'labels' => array(
+            'name'               => __('Learning Outcomes', 'mvc-college'),
+            'singular_name'      => __('Learning Outcome', 'mvc-college'),
+            'add_new'            => __('Add New Outcome', 'mvc-college'),
+            'add_new_item'       => __('Add New Learning Outcome', 'mvc-college'),
+            'edit_item'          => __('Edit Learning Outcome', 'mvc-college'),
+            'all_items'          => __('All Outcomes (CO/PO/PSO)', 'mvc-college'),
+            'menu_name'          => __('Learning Outcomes', 'mvc-college'),
+        ),
+        'public'             => true,
+        'publicly_queryable' => true,
+        'show_ui'            => true,
+        'show_in_menu'       => true,
+        'show_in_rest'       => true,
+        'menu_icon'          => 'dashicons-awards',
+        'supports'           => array('title', 'author', 'custom-fields'),
+        'capability_type'    => array($cpt_pairs['outcome']['singular'], $cpt_pairs['outcome']['plural']),
+        'map_meta_cap'       => true,
+        'has_archive'        => false,
+        'rewrite'            => array('slug' => 'learning-outcome'),
     ));
 
     // 2. Register / configure grievance CPT for Classic & Modern Admin
@@ -586,8 +636,8 @@ function mvc_register_cpts_with_capabilities() {
         }
     }
 
-    // 5. Register dept_link taxonomy (attached to content post types, tenders, research, and grievances)
-    register_taxonomy('dept_link', array('faculty', 'notice', 'event', 'tender', 'study_material', 'grievance', 'research'), array(
+    // 5. Register dept_link taxonomy (attached to content post types, tenders, syllabi, outcomes, research, and grievances)
+    register_taxonomy('dept_link', array('faculty', 'notice', 'event', 'tender', 'study_material', 'syllabus', 'outcome', 'grievance', 'research'), array(
         'labels' => array(
             'name'              => __('Academic Departments', 'mvc-college'),
             'singular_name'     => __('Academic Department', 'mvc-college'),

@@ -182,6 +182,42 @@ if (defined('WP_CLI') && WP_CLI) {
         }
 
         /**
+         * Seed default UG FYUGP and PG CBCS syllabi into the 'syllabus' CPT without overwriting existing items.
+         *
+         * ## EXAMPLES
+         *
+         *     wp mvc seed-syllabi
+         */
+        public function seed_syllabi($args, $assoc_args) {
+            if (!function_exists('mvc_seed_default_syllabi')) {
+                WP_CLI::error('Student zone builder is not loaded.');
+            }
+            $result = mvc_seed_default_syllabi(true);
+            WP_CLI::success(sprintf(
+                'Seeded %d syllabus records into WordPress.',
+                (int) ($result['inserted'] ?? 0)
+            ));
+        }
+
+        /**
+         * Seed default CO/PO/PSO learning outcomes into the 'outcome' CPT without overwriting existing items.
+         *
+         * ## EXAMPLES
+         *
+         *     wp mvc seed-outcomes
+         */
+        public function seed_outcomes($args, $assoc_args) {
+            if (!function_exists('mvc_seed_default_outcomes')) {
+                WP_CLI::error('Student zone builder is not loaded.');
+            }
+            $result = mvc_seed_default_outcomes(true);
+            WP_CLI::success(sprintf(
+                'Seeded %d learning outcome records into WordPress.',
+                (int) ($result['inserted'] ?? 0)
+            ));
+        }
+
+        /**
          * Verify capability matrix against definition.
          * 
          * ## EXAMPLES

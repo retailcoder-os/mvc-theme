@@ -67,6 +67,7 @@ function mvc_enqueue_command_center_assets($hook) {
 
     wp_enqueue_style('mvc-command-center-css', $base_url . '/command-center.css', array('dashicons', 'mvc-cc-fonts'), $ver);
     wp_enqueue_script('mvc-command-center-js', $base_url . '/command-center.js', array('wp-api-fetch'), $ver, true);
+    wp_enqueue_script('mvc-institutional-hubs-js', $base_url . '/institutional-hubs.js', array('wp-api-fetch', 'mvc-command-center-js'), $ver, true);
 
     $current_user = wp_get_current_user();
     $user_role = !empty($current_user->roles) ? reset($current_user->roles) : 'staff';
@@ -90,6 +91,8 @@ function mvc_enqueue_command_center_assets($hook) {
         'video'              => (int) (wp_count_posts('video')->publish ?? 0),
         'testimonial'        => (int) (wp_count_posts('testimonial')->publish ?? 0),
         'study_material'     => (int) (wp_count_posts('study_material')->publish ?? 0),
+        'syllabus'           => (int) (wp_count_posts('syllabus')->publish ?? 0),
+        'outcome'            => (int) (wp_count_posts('outcome')->publish ?? 0),
         'research'           => (int) (wp_count_posts('research')->publish ?? 0),
         'committee'          => (int) (wp_count_posts('committee')->publish ?? 0),
         'staff_member'       => (int) (wp_count_posts('staff_member')->publish ?? 0),
@@ -100,7 +103,7 @@ function mvc_enqueue_command_center_assets($hook) {
     // Pending review count
     $pending_query = new WP_Query(array(
         'post_status'    => 'pending',
-        'post_type'      => array('notice', 'event', 'tender', 'faculty', 'study_material', 'research', 'department'),
+        'post_type'      => array('notice', 'event', 'tender', 'faculty', 'study_material', 'syllabus', 'outcome', 'research', 'department'),
         'posts_per_page' => 1,
         'fields'         => 'ids'
     ));
@@ -175,6 +178,10 @@ function mvc_enqueue_command_center_assets($hook) {
             'testimonials_all'  => admin_url('edit.php?post_type=testimonial'),
             'study_all'         => admin_url('edit.php?post_type=study_material'),
             'study_add'         => admin_url('post-new.php?post_type=study_material'),
+            'syllabi_all'       => admin_url('edit.php?post_type=syllabus'),
+            'syllabi_add'       => admin_url('post-new.php?post_type=syllabus'),
+            'outcomes_all'      => admin_url('edit.php?post_type=outcome'),
+            'outcomes_add'      => admin_url('post-new.php?post_type=outcome'),
             'research_all'      => admin_url('edit.php?post_type=research'),
             'research_add'      => admin_url('post-new.php?post_type=research'),
             'committees_all'    => admin_url('edit.php?post_type=committee'),

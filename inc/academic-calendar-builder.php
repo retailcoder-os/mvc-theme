@@ -243,20 +243,12 @@ function mvc_render_academic_calendar_page() {
     $fs_custom = get_post_meta($post_id, 'calendar_factsheet_wysiwyg', true);
     $fs_notes  = get_post_meta($post_id, 'calendar_factsheet_notes', true) ?: 'Instructional days strictly comply with University Grants Commission (UGC) Degree Regulations mandating a minimum of 180 active teaching days per academic year. Summer recess and notified state holidays are factored into this statutory allocation.';
 
-    $monthly_matrix = array(
-        array('month' => 'July',      'cal_days' => 31, 'sundays_holidays' => 6,  'teaching_days' => 25, 'progress' => 100, 'primary_activity' => 'Admissions, Orientations & Commencement of Classes'),
-        array('month' => 'August',    'cal_days' => 31, 'sundays_holidays' => 7,  'teaching_days' => 24, 'progress' => 96,  'primary_activity' => 'Regular Theory Lectures, NSS/NCC Enrolment & Independence Day'),
-        array('month' => 'September', 'cal_days' => 30, 'sundays_holidays' => 6,  'teaching_days' => 24, 'progress' => 96,  'primary_activity' => 'Continuous Internal Assessment (CIA-I) & Subject Assignments'),
-        array('month' => 'October',   'cal_days' => 31, 'sundays_holidays' => 12, 'teaching_days' => 19, 'progress' => 76,  'primary_activity' => 'Durga Puja Recess, Remedial Lectures & Departmental Seminars'),
-        array('month' => 'November',  'cal_days' => 30, 'sundays_holidays' => 9,  'teaching_days' => 21, 'progress' => 84,  'primary_activity' => 'Diwali/Chhath Recess, Science Practical Labs & CIA-II'),
-        array('month' => 'December',  'cal_days' => 31, 'sundays_holidays' => 8,  'teaching_days' => 23, 'progress' => 92,  'primary_activity' => 'Odd Semester Final University Theory & Practical Exams'),
-        array('month' => 'January',   'cal_days' => 31, 'sundays_holidays' => 7,  'teaching_days' => 24, 'progress' => 96,  'primary_activity' => 'Even Semester Resumption, Republic Day Celebrations'),
-        array('month' => 'February',  'cal_days' => 28, 'sundays_holidays' => 5,  'teaching_days' => 23, 'progress' => 92,  'primary_activity' => 'Annual Athletics, Inter-Department Sports & Science Day'),
-        array('month' => 'March',     'cal_days' => 31, 'sundays_holidays' => 9,  'teaching_days' => 22, 'progress' => 88,  'primary_activity' => 'Holi Break, CIA-I Assessments & Mid-Term Lab Submissions'),
-        array('month' => 'April',     'cal_days' => 30, 'sundays_holidays' => 7,  'teaching_days' => 23, 'progress' => 92,  'primary_activity' => 'Syllabus Completion Verification, CIA-II & Study Leave'),
-        array('month' => 'May',       'cal_days' => 31, 'sundays_holidays' => 6,  'teaching_days' => 25, 'progress' => 100, 'primary_activity' => 'Even Semester Final University Theory & Practical Exams'),
-        array('month' => 'June',      'cal_days' => 30, 'sundays_holidays' => 30, 'teaching_days' => 0,  'progress' => 0,   'primary_activity' => 'Summer Vacation, Faculty Development Programs (FDP) & Planning'),
-    );
+    $monthly_matrix = function_exists('mvc_get_default_monthly_calendar_matrix')
+        ? mvc_get_default_monthly_calendar_matrix()
+        : array();
+    if (function_exists('mvc_get_page_array')) {
+        $monthly_matrix = mvc_get_page_array($post_id, 'mvc_calendar_monthly_matrix', $monthly_matrix);
+    }
 
     // ========================================================
     // 6. DYNAMIC DEPARTMENTS QUERY FROM CPT 'department'

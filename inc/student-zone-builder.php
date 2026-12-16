@@ -968,8 +968,6 @@ function mvc_get_sz_meta($slug) {
 function mvc_render_sz_admission_procedure() {
     ?>
     <div class="mvc-sz-card">
-        <?php mvc_render_static_information_notice(); ?>
-
         <div class="mvc-sz-section-header">
             <h2 class="mvc-sz-section-title">
                 Academic Programs & Disciplines Offered
@@ -1140,47 +1138,26 @@ function mvc_render_sz_admission_procedure() {
  * 2. Sanctioned Seat Page Renderer
  */
 function mvc_render_sz_sanctioned_seat() {
-    $post_id = mvc_get_sz_page_id('sanctioned-seat');
-
-    $default_ug = [
-        ['stream' => 'Science', 'dept' => 'Physics', 'seats' => '200', 'body' => 'Veer Kunwar Singh University, Ara'],
-        ['stream' => 'Science', 'dept' => 'Botany', 'seats' => '60', 'body' => 'Veer Kunwar Singh University, Ara'],
-        ['stream' => 'Science', 'dept' => 'Chemistry', 'seats' => '175', 'body' => 'Veer Kunwar Singh University, Ara'],
-        ['stream' => 'Science', 'dept' => 'Mathematics', 'seats' => '200', 'body' => 'Veer Kunwar Singh University, Ara'],
-        ['stream' => 'Science', 'dept' => 'Zoology', 'seats' => '60', 'body' => 'Veer Kunwar Singh University, Ara'],
-        ['stream' => 'Social Science', 'dept' => 'Political Science', 'seats' => '60', 'body' => 'Veer Kunwar Singh University, Ara'],
-        ['stream' => 'Social Science', 'dept' => 'Psychology', 'seats' => '105', 'body' => 'Veer Kunwar Singh University, Ara'],
-        ['stream' => 'Social Science', 'dept' => 'History', 'seats' => '105', 'body' => 'Veer Kunwar Singh University, Ara'],
-        ['stream' => 'Humanities', 'dept' => 'Hindi', 'seats' => '60', 'body' => 'Veer Kunwar Singh University, Ara'],
-        ['stream' => 'Humanities', 'dept' => 'English', 'seats' => '60', 'body' => 'Veer Kunwar Singh University, Ara'],
-        ['stream' => 'Humanities', 'dept' => 'Philosophy', 'seats' => '60', 'body' => 'Veer Kunwar Singh University, Ara'],
-        ['stream' => 'Humanities', 'dept' => 'Sanskrit', 'seats' => '60', 'body' => 'Veer Kunwar Singh University, Ara'],
-        ['stream' => 'Social Science', 'dept' => 'Economics', 'seats' => '60', 'body' => 'Veer Kunwar Singh University, Ara']
-    ];
-    $ug_data = function_exists('mvc_get_page_array') ? mvc_get_page_array($post_id, 'mvc_ug_sanctioned_seats', $default_ug) : $default_ug;
-
-    $default_pg = [
-        ['program' => 'Master of Arts (M.A.)', 'dept' => 'History', 'seats' => '105', 'body' => 'VKSU Ara / Govt. of Bihar'],
-        ['program' => 'Master of Arts (M.A.)', 'dept' => 'Psychology', 'seats' => '105', 'body' => 'VKSU Ara / Govt. of Bihar'],
-        ['program' => 'Master of Arts (M.A.)', 'dept' => 'Political Science', 'seats' => '60', 'body' => 'VKSU Ara / Govt. of Bihar'],
-        ['program' => 'Master of Arts (M.A.)', 'dept' => 'Hindi', 'seats' => '60', 'body' => 'VKSU Ara / Govt. of Bihar'],
-        ['program' => 'Vocational Degree', 'dept' => 'BCA (Bachelor of Computer Applications)', 'seats' => '60', 'body' => 'VKSU Ara Approved'],
-        ['program' => 'Vocational Degree', 'dept' => 'BBA (Bachelor of Business Administration)', 'seats' => '60', 'body' => 'VKSU Ara Approved']
-    ];
-    $pg_data = function_exists('mvc_get_page_array') ? mvc_get_page_array($post_id, 'mvc_pg_sanctioned_seats', $default_pg) : $default_pg;
+    if (function_exists('mvc_get_sanctioned_seat_matrix')) {
+        $matrix = mvc_get_sanctioned_seat_matrix();
+        $ug_data = $matrix['ug'];
+        $pg_data = $matrix['pg'];
+    } else {
+        $post_id = mvc_get_sz_page_id('sanctioned-seat');
+        $ug_data = function_exists('mvc_get_page_array') ? mvc_get_page_array($post_id, 'mvc_ug_sanctioned_seats', array()) : array();
+        $pg_data = function_exists('mvc_get_page_array') ? mvc_get_page_array($post_id, 'mvc_pg_sanctioned_seats', array()) : array();
+    }
 
     $total_ug = 0;
     foreach ($ug_data as $row) {
-        $total_ug += intval(preg_replace('/[^0-9]/', '', $row['seats'] ?? '0'));
+        $total_ug += intval(preg_replace('/[^0-9]/', '', (string) ($row['seats'] ?? '0')));
     }
     $total_pg = 0;
     foreach ($pg_data as $row) {
-        $total_pg += intval(preg_replace('/[^0-9]/', '', $row['seats'] ?? '0'));
+        $total_pg += intval(preg_replace('/[^0-9]/', '', (string) ($row['seats'] ?? '0')));
     }
     ?>
     <div class="mvc-sz-card">
-        <?php mvc_render_static_information_notice(); ?>
-
         <div class="mvc-sz-section-header">
             <h2 class="mvc-sz-section-title">
                 Undergraduate (UG) Sanctioned Seats
@@ -1276,11 +1253,7 @@ function mvc_render_sz_sanctioned_seat() {
 function mvc_render_sz_enrollment_position() {
     $post_id = mvc_get_sz_page_id('enrollment-position');
 
-    $default_enrollment = [
-        ['session' => '2023-2027', 'level' => 'FYUGP Semester I-II', 'male' => '648', 'female' => '512', 'gen' => '232', 'bc1' => '310', 'bc2' => '348', 'sc' => '214', 'st' => '18', 'minority' => '38', 'total' => '1,160'],
-        ['session' => '2022-2025', 'level' => 'UG Degree (CBCS)', 'male' => '592', 'female' => '488', 'gen' => '218', 'bc1' => '294', 'bc2' => '328', 'sc' => '196', 'st' => '14', 'minority' => '30', 'total' => '1,080'],
-        ['session' => '2023-2025', 'level' => 'Postgraduate (M.A.)', 'male' => '142', 'female' => '168', 'gen' => '62', 'bc1' => '84', 'bc2' => '98', 'sc' => '54', 'st' => '4', 'minority' => '8', 'total' => '310']
-    ];
+    $default_enrollment = function_exists('mvc_get_default_enrollment_records') ? mvc_get_default_enrollment_records() : array();
     $enrollment_data = function_exists('mvc_get_page_array') ? mvc_get_page_array($post_id, 'mvc_enrollment_records', $default_enrollment) : $default_enrollment;
 
     $tot_male = 0;
@@ -1293,8 +1266,6 @@ function mvc_render_sz_enrollment_position() {
     }
     ?>
     <div class="mvc-sz-card">
-        <?php mvc_render_static_information_notice(); ?>
-
         <div class="mvc-sz-section-header">
             <h2 class="mvc-sz-section-title">
                 Category-Wise & Gender Demographic Distribution
@@ -1368,8 +1339,6 @@ function mvc_render_sz_college_prospectus() {
     $prospectus_desc = function_exists('mvc_get_page_meta') ? mvc_get_page_meta($post_id, 'mvc_prospectus_desc', 'Contains institutional charter, Departmental faculty directories, examination schedules, fee charts, student welfare cells, and anti-ragging statutory declarations.') : 'Contains institutional charter, Departmental faculty directories, examination schedules, fee charts, student welfare cells, and anti-ragging statutory declarations.';
     ?>
     <div class="mvc-sz-card">
-        <?php mvc_render_static_information_notice(); ?>
-
         <div class="mvc-sz-section-header">
             <h2 class="mvc-sz-section-title">
                 Official College Information Brochure & Prospectus
@@ -1429,232 +1398,105 @@ function mvc_render_sz_college_prospectus() {
 /**
  * 5. Syllabus Repository Renderer (FYUGP NEP 2020 & PG Syllabi)
  */
-function mvc_render_sz_syllabus($active_tab = 'all') {
-    $is_pg_default = ($active_tab === 'pg');
+function mvc_get_default_syllabi_seed_data() {
+    $fyugp = array(
+        array('stream' => 'Humanities', 'course' => 'B.A.', 'dept' => 'Hindi', 'docs' => array(
+            array('title' => 'MIC I - VIII', 'url' => home_url('/wp-content/uploads/fyugp-syllabus/FYUGP_Syllabus_1763958925.pdf')),
+            array('title' => 'MJC I - VIII', 'url' => home_url('/wp-content/uploads/fyugp-syllabus/FYUGP_Syllabus_1763959128.pdf')),
+        )),
+        array('stream' => 'Humanities', 'course' => 'B.A.', 'dept' => 'English', 'docs' => array(
+            array('title' => 'MIC I - VIII', 'url' => home_url('/wp-content/uploads/fyugp-syllabus/FYUGP_Syllabus_1763959249.pdf')),
+            array('title' => 'MDC I - VIII', 'url' => home_url('/wp-content/uploads/fyugp-syllabus/FYUGP_Syllabus_1763966651.pdf')),
+            array('title' => 'MJC I - VIII', 'url' => home_url('/wp-content/uploads/fyugp-syllabus/FYUGP_Syllabus_1763966735.pdf')),
+        )),
+        array('stream' => 'Humanities', 'course' => 'B.A.', 'dept' => 'Sanskrit', 'docs' => array(
+            array('title' => 'MIC I - VIII', 'url' => home_url('/wp-content/uploads/fyugp-syllabus/FYUGP_Syllabus_1763966797.pdf')),
+            array('title' => 'MDC I - VIII', 'url' => home_url('/wp-content/uploads/fyugp-syllabus/FYUGP_Syllabus_1763966869.pdf')),
+            array('title' => 'MJC I - VIII', 'url' => home_url('/wp-content/uploads/fyugp-syllabus/FYUGP_Syllabus_1763966922.pdf')),
+        )),
+        array('stream' => 'Humanities', 'course' => 'B.A.', 'dept' => 'Philosophy', 'docs' => array(
+            array('title' => 'MIC I - VIII', 'url' => home_url('/wp-content/uploads/fyugp-syllabus/FYUGP_Syllabus_1763969112.pdf')),
+            array('title' => 'MJC I - VIII', 'url' => home_url('/wp-content/uploads/fyugp-syllabus/FYUGP_Syllabus_1763969204.pdf')),
+        )),
+        array('stream' => 'Social Science', 'course' => 'B.A.', 'dept' => 'History', 'docs' => array(
+            array('title' => 'MIC I - VIII', 'url' => home_url('/wp-content/uploads/fyugp-syllabus/FYUGP_Syllabus_1763967813.pdf')),
+            array('title' => 'MJC I - VIII', 'url' => home_url('/wp-content/uploads/fyugp-syllabus/FYUGP_Syllabus_1763967959.pdf')),
+        )),
+        array('stream' => 'Social Science', 'course' => 'B.A.', 'dept' => 'Psychology', 'docs' => array(
+            array('title' => 'MIC I - VIII', 'url' => home_url('/wp-content/uploads/fyugp-syllabus/FYUGP_Syllabus_1763968048.pdf')),
+            array('title' => 'MJC I - VIII', 'url' => home_url('/wp-content/uploads/fyugp-syllabus/FYUGP_Syllabus_1763968135.pdf')),
+        )),
+        array('stream' => 'Social Science', 'course' => 'B.A.', 'dept' => 'Economics', 'docs' => array(
+            array('title' => 'MIC I - VIII', 'url' => home_url('/wp-content/uploads/fyugp-syllabus/FYUGP_Syllabus_1763968187.pdf')),
+            array('title' => 'MDC I - VIII', 'url' => home_url('/wp-content/uploads/fyugp-syllabus/FYUGP_Syllabus_1763968344.pdf')),
+            array('title' => 'MJC I - VIII', 'url' => home_url('/wp-content/uploads/fyugp-syllabus/FYUGP_Syllabus_1763968818.pdf')),
+        )),
+        array('stream' => 'Social Science', 'course' => 'B.A.', 'dept' => 'Political Science', 'docs' => array(
+            array('title' => 'MIC I - VIII', 'url' => home_url('/wp-content/uploads/fyugp-syllabus/FYUGP_Syllabus_1763969306.pdf')),
+            array('title' => 'MJC I - VIII', 'url' => home_url('/wp-content/uploads/fyugp-syllabus/FYUGP_Syllabus_1763969581.pdf')),
+        )),
+        array('stream' => 'Science', 'course' => 'B.Sc.', 'dept' => 'Mathematics', 'docs' => array(
+            array('title' => 'MIC I - VIII', 'url' => home_url('/wp-content/uploads/fyugp-syllabus/FYUGP_Syllabus_1763969695.pdf')),
+            array('title' => 'MJC I - VIII', 'url' => home_url('/wp-content/uploads/fyugp-syllabus/FYUGP_Syllabus_1763969802.pdf')),
+        )),
+        array('stream' => 'Science', 'course' => 'B.Sc.', 'dept' => 'Botany', 'docs' => array(
+            array('title' => 'MIC I - VIII', 'url' => home_url('/wp-content/uploads/fyugp-syllabus/FYUGP_Syllabus_1763969874.pdf')),
+            array('title' => 'MDC I - VIII', 'url' => home_url('/wp-content/uploads/fyugp-syllabus/FYUGP_Syllabus_1763969929.pdf')),
+            array('title' => 'MJC I - VIII', 'url' => home_url('/wp-content/uploads/fyugp-syllabus/FYUGP_Syllabus_1763970577.pdf')),
+        )),
+        array('stream' => 'Science', 'course' => 'B.Sc.', 'dept' => 'Chemistry', 'docs' => array(
+            array('title' => 'MIC I - VIII', 'url' => home_url('/wp-content/uploads/fyugp-syllabus/FYUGP_Syllabus_1763970653.pdf')),
+            array('title' => 'MDC I - VIII', 'url' => home_url('/wp-content/uploads/fyugp-syllabus/FYUGP_Syllabus_1763970742.pdf')),
+            array('title' => 'MJC I - VIII', 'url' => home_url('/wp-content/uploads/fyugp-syllabus/FYUGP_Syllabus_1763972217.pdf')),
+        )),
+        array('stream' => 'Science', 'course' => 'B.Sc.', 'dept' => 'Physics', 'docs' => array(
+            array('title' => 'MIC I - VIII', 'url' => home_url('/wp-content/uploads/fyugp-syllabus/FYUGP_Syllabus_1763972708.pdf')),
+            array('title' => 'MDC I - VIII', 'url' => home_url('/wp-content/uploads/fyugp-syllabus/FYUGP_Syllabus_1763972823.pdf')),
+            array('title' => 'MJC I - VIII', 'url' => home_url('/wp-content/uploads/fyugp-syllabus/FYUGP_Syllabus_1763973299.pdf')),
+        )),
+        array('stream' => 'Science', 'course' => 'B.Sc.', 'dept' => 'Zoology', 'docs' => array(
+            array('title' => 'MIC I - VIII', 'url' => home_url('/wp-content/uploads/fyugp-syllabus/FYUGP_Syllabus_1763973356.pdf')),
+            array('title' => 'MDC I - VIII', 'url' => home_url('/wp-content/uploads/fyugp-syllabus/FYUGP_Syllabus_1763973488.pdf')),
+            array('title' => 'MJC I - VIII', 'url' => home_url('/wp-content/uploads/fyugp-syllabus/FYUGP_Syllabus_1763973537.pdf')),
+        )),
+    );
+
+    $pg = array(
+        array('dept' => 'Hindi', 'title' => 'M.A. Hindi CBCS Curriculum (Sem I - IV)', 'url' => home_url('/wp-content/uploads/syllabus/Syllabus_1764932657.pdf')),
+        array('dept' => 'Psychology', 'title' => 'M.A. Psychology CBCS Curriculum (Sem I - IV)', 'url' => home_url('/wp-content/uploads/syllabus/Syllabus_1764935674.pdf')),
+        array('dept' => 'Political Science', 'title' => 'M.A. Political Science CBCS Curriculum (Sem I - IV)', 'url' => home_url('/wp-content/uploads/syllabus/Syllabus_1764935845.pdf')),
+        array('dept' => 'History', 'title' => 'M.A. History CBCS Curriculum (Sem I - IV)', 'url' => home_url('/wp-content/uploads/syllabus/Syllabus_1764936735.pdf')),
+    );
 
     $post_id = mvc_get_sz_page_id('ug-syllabus');
     if ($post_id <= 0) {
         $post_id = mvc_get_sz_page_id('syllabus');
     }
+    if ($post_id > 0 && function_exists('mvc_get_page_array')) {
+        $custom_fyugp = mvc_get_page_array($post_id, 'mvc_fyugp_syllabus_data', array());
+        if (!empty($custom_fyugp) && is_array($custom_fyugp)) {
+            $fyugp = $custom_fyugp;
+        }
+        $custom_pg = mvc_get_page_array($post_id, 'mvc_pg_syllabus_data', array());
+        if (!empty($custom_pg) && is_array($custom_pg)) {
+            $pg = $custom_pg;
+        }
+    }
 
-    // Authentic FYUGP data matrix
-    $default_fyugp = [
-        ['stream' => 'Humanities', 'course' => 'B.A.', 'dept' => 'Hindi', 'docs' => [
-            ['title' => 'MIC I - VIII', 'url' => home_url('/wp-content/uploads/fyugp-syllabus/FYUGP_Syllabus_1763958925.pdf')],
-            ['title' => 'MJC I - VIII', 'url' => home_url('/wp-content/uploads/fyugp-syllabus/FYUGP_Syllabus_1763959128.pdf')]
-        ]],
-        ['stream' => 'Humanities', 'course' => 'B.A.', 'dept' => 'English', 'docs' => [
-            ['title' => 'MIC I - VIII', 'url' => home_url('/wp-content/uploads/fyugp-syllabus/FYUGP_Syllabus_1763959249.pdf')],
-            ['title' => 'MDC I - VIII', 'url' => home_url('/wp-content/uploads/fyugp-syllabus/FYUGP_Syllabus_1763966651.pdf')],
-            ['title' => 'MJC I - VIII', 'url' => home_url('/wp-content/uploads/fyugp-syllabus/FYUGP_Syllabus_1763966735.pdf')]
-        ]],
-        ['stream' => 'Humanities', 'course' => 'B.A.', 'dept' => 'Sanskrit', 'docs' => [
-            ['title' => 'MIC I - VIII', 'url' => home_url('/wp-content/uploads/fyugp-syllabus/FYUGP_Syllabus_1763966797.pdf')],
-            ['title' => 'MDC I - VIII', 'url' => home_url('/wp-content/uploads/fyugp-syllabus/FYUGP_Syllabus_1763966869.pdf')],
-            ['title' => 'MJC I - VIII', 'url' => home_url('/wp-content/uploads/fyugp-syllabus/FYUGP_Syllabus_1763966922.pdf')]
-        ]],
-        ['stream' => 'Humanities', 'course' => 'B.A.', 'dept' => 'Philosophy', 'docs' => [
-            ['title' => 'MIC I - VIII', 'url' => home_url('/wp-content/uploads/fyugp-syllabus/FYUGP_Syllabus_1763969112.pdf')],
-            ['title' => 'MJC I - VIII', 'url' => home_url('/wp-content/uploads/fyugp-syllabus/FYUGP_Syllabus_1763969204.pdf')]
-        ]],
-        ['stream' => 'Social Science', 'course' => 'B.A.', 'dept' => 'History', 'docs' => [
-            ['title' => 'MIC I - VIII', 'url' => home_url('/wp-content/uploads/fyugp-syllabus/FYUGP_Syllabus_1763967813.pdf')],
-            ['title' => 'MJC I - VIII', 'url' => home_url('/wp-content/uploads/fyugp-syllabus/FYUGP_Syllabus_1763967959.pdf')]
-        ]],
-        ['stream' => 'Social Science', 'course' => 'B.A.', 'dept' => 'Psychology', 'docs' => [
-            ['title' => 'MIC I - VIII', 'url' => home_url('/wp-content/uploads/fyugp-syllabus/FYUGP_Syllabus_1763968048.pdf')],
-            ['title' => 'MJC I - VIII', 'url' => home_url('/wp-content/uploads/fyugp-syllabus/FYUGP_Syllabus_1763968135.pdf')]
-        ]],
-        ['stream' => 'Social Science', 'course' => 'B.A.', 'dept' => 'Economics', 'docs' => [
-            ['title' => 'MIC I - VIII', 'url' => home_url('/wp-content/uploads/fyugp-syllabus/FYUGP_Syllabus_1763968187.pdf')],
-            ['title' => 'MDC I - VIII', 'url' => home_url('/wp-content/uploads/fyugp-syllabus/FYUGP_Syllabus_1763968344.pdf')],
-            ['title' => 'MJC I - VIII', 'url' => home_url('/wp-content/uploads/fyugp-syllabus/FYUGP_Syllabus_1763968818.pdf')]
-        ]],
-        ['stream' => 'Social Science', 'course' => 'B.A.', 'dept' => 'Political Science', 'docs' => [
-            ['title' => 'MIC I - VIII', 'url' => home_url('/wp-content/uploads/fyugp-syllabus/FYUGP_Syllabus_1763969306.pdf')],
-            ['title' => 'MJC I - VIII', 'url' => home_url('/wp-content/uploads/fyugp-syllabus/FYUGP_Syllabus_1763969581.pdf')]
-        ]],
-        ['stream' => 'Science', 'course' => 'B.Sc.', 'dept' => 'Mathematics', 'docs' => [
-            ['title' => 'MIC I - VIII', 'url' => home_url('/wp-content/uploads/fyugp-syllabus/FYUGP_Syllabus_1763969695.pdf')],
-            ['title' => 'MJC I - VIII', 'url' => home_url('/wp-content/uploads/fyugp-syllabus/FYUGP_Syllabus_1763969802.pdf')]
-        ]],
-        ['stream' => 'Science', 'course' => 'B.Sc.', 'dept' => 'Botany', 'docs' => [
-            ['title' => 'MIC I - VIII', 'url' => home_url('/wp-content/uploads/fyugp-syllabus/FYUGP_Syllabus_1763969874.pdf')],
-            ['title' => 'MDC I - VIII', 'url' => home_url('/wp-content/uploads/fyugp-syllabus/FYUGP_Syllabus_1763969929.pdf')],
-            ['title' => 'MJC I - VIII', 'url' => home_url('/wp-content/uploads/fyugp-syllabus/FYUGP_Syllabus_1763970577.pdf')]
-        ]],
-        ['stream' => 'Science', 'course' => 'B.Sc.', 'dept' => 'Chemistry', 'docs' => [
-            ['title' => 'MIC I - VIII', 'url' => home_url('/wp-content/uploads/fyugp-syllabus/FYUGP_Syllabus_1763970653.pdf')],
-            ['title' => 'MDC I - VIII', 'url' => home_url('/wp-content/uploads/fyugp-syllabus/FYUGP_Syllabus_1763970742.pdf')],
-            ['title' => 'MJC I - VIII', 'url' => home_url('/wp-content/uploads/fyugp-syllabus/FYUGP_Syllabus_1763972217.pdf')]
-        ]],
-        ['stream' => 'Science', 'course' => 'B.Sc.', 'dept' => 'Physics', 'docs' => [
-            ['title' => 'MIC I - VIII', 'url' => home_url('/wp-content/uploads/fyugp-syllabus/FYUGP_Syllabus_1763972708.pdf')],
-            ['title' => 'MDC I - VIII', 'url' => home_url('/wp-content/uploads/fyugp-syllabus/FYUGP_Syllabus_1763972823.pdf')],
-            ['title' => 'MJC I - VIII', 'url' => home_url('/wp-content/uploads/fyugp-syllabus/FYUGP_Syllabus_1763973299.pdf')]
-        ]],
-        ['stream' => 'Science', 'course' => 'B.Sc.', 'dept' => 'Zoology', 'docs' => [
-            ['title' => 'MIC I - VIII', 'url' => home_url('/wp-content/uploads/fyugp-syllabus/FYUGP_Syllabus_1763973356.pdf')],
-            ['title' => 'MDC I - VIII', 'url' => home_url('/wp-content/uploads/fyugp-syllabus/FYUGP_Syllabus_1763973488.pdf')],
-            ['title' => 'MJC I - VIII', 'url' => home_url('/wp-content/uploads/fyugp-syllabus/FYUGP_Syllabus_1763973537.pdf')]
-        ]]
-    ];
-    $fyugp_data = function_exists('mvc_get_page_array') ? mvc_get_page_array($post_id, 'mvc_fyugp_syllabus_data', $default_fyugp) : $default_fyugp;
-
-    // Authentic PG Syllabi
-    $default_pg = [
-        ['dept' => 'Hindi', 'title' => 'M.A. Hindi CBCS Curriculum (Sem I - IV)', 'url' => home_url('/wp-content/uploads/syllabus/Syllabus_1764932657.pdf')],
-        ['dept' => 'Psychology', 'title' => 'M.A. Psychology CBCS Curriculum (Sem I - IV)', 'url' => home_url('/wp-content/uploads/syllabus/Syllabus_1764935674.pdf')],
-        ['dept' => 'Political Science', 'title' => 'M.A. Political Science CBCS Curriculum (Sem I - IV)', 'url' => home_url('/wp-content/uploads/syllabus/Syllabus_1764935845.pdf')],
-        ['dept' => 'History', 'title' => 'M.A. History CBCS Curriculum (Sem I - IV)', 'url' => home_url('/wp-content/uploads/syllabus/Syllabus_1764936735.pdf')]
-    ];
-    $pg_data = function_exists('mvc_get_page_array') ? mvc_get_page_array($post_id, 'mvc_pg_syllabus_data', $default_pg) : $default_pg;
-    ?>
-    <div class="mvc-sz-card" id="syllabus-tabs-group">
-        <?php mvc_render_static_information_notice(); ?>
-
-        <div class="mvc-sz-section-header">
-            <h2 class="mvc-sz-section-title">
-                Academic Curriculum & Course Syllabi
-            </h2>
-            <span class="mvc-sz-badge">NEP 2020 & CBCS Framework</span>
-        </div>
-
-        <!-- Tab Controls -->
-        <div class="mvc-tab-nav">
-            <button type="button" class="mvc-tab-btn <?php echo !$is_pg_default ? 'active' : ''; ?>" onclick="mvcSwitchTab('syllabus-tabs-group', 'tab-fyugp', this)">
-                FYUGP 4-Year UG Syllabi (NEP 2020)
-            </button>
-            <button type="button" class="mvc-tab-btn <?php echo $is_pg_default ? 'active' : ''; ?>" onclick="mvcSwitchTab('syllabus-tabs-group', 'tab-pg', this)">
-                Postgraduate (M.A.) CBCS Syllabi
-            </button>
-            <button type="button" class="mvc-tab-btn" onclick="mvcSwitchTab('syllabus-tabs-group', 'tab-regulations', this)">
-                Academic Regulations & Course Nomenclature
-            </button>
-        </div>
-
-        <!-- Tab 1: FYUGP -->
-        <div id="tab-fyugp" class="mvc-tab-pane <?php echo !$is_pg_default ? 'active' : ''; ?>">
-            <p style="color:var(--mvc-slate-light); font-size:14.5px; line-height:1.6; margin-bottom:20px;">
-                Download the official course syllabi for Four-Year Undergraduate Programs under NEP-2020. Major (MJC), Minor (MIC), and Multidisciplinary (MDC) papers across all semesters are physically archived in the local repository:
-            </p>
-
-            <div class="mvc-sz-table-wrap">
-                <table class="mvc-sz-table">
-                    <thead>
-                        <tr>
-                            <th style="width:60px;">Sr.</th>
-                            <th>Stream</th>
-                            <th>Program</th>
-                            <th>Department</th>
-                            <th>Curriculum Papers & Direct Downloads</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <?php foreach ($fyugp_data as $idx => $row): ?>
-                            <tr>
-                                <td data-label="Sr."><?php echo esc_html($idx + 1); ?></td>
-                                <td data-label="Stream"><span class="mvc-sz-badge"><?php echo esc_html($row['stream']); ?></span></td>
-                                <td data-label="Program"><strong><?php echo esc_html($row['course']); ?></strong></td>
-                                <td data-label="Department"><strong><?php echo esc_html($row['dept']); ?></strong></td>
-                                <td data-label="Curriculum Papers">
-                                    <div style="display:flex; gap:8px; flex-wrap:wrap;">
-                                        <?php foreach ($row['docs'] as $d): ?>
-                                            <a href="<?php echo esc_url($d['url']); ?>" target="_blank" rel="noopener" class="mvc-btn mvc-btn-primary" style="padding:6px 12px; font-size:12px;">
-                                                <?php echo esc_html($d['title']); ?> (PDF) &darr;
-                                            </a>
-                                        <?php endforeach; ?>
-                                    </div>
-                                </td>
-                            </tr>
-                        <?php endforeach; ?>
-                    </tbody>
-                </table>
-            </div>
-        </div>
-
-        <!-- Tab 2: PG Syllabi -->
-        <div id="tab-pg" class="mvc-tab-pane <?php echo $is_pg_default ? 'active' : ''; ?>">
-            <p style="color:var(--mvc-slate-light); font-size:14.5px; line-height:1.6; margin-bottom:20px;">
-                Veer Kunwar Singh University Choice Based Credit System (CBCS) postgraduate syllabi for Semesters I through IV:
-            </p>
-
-            <div class="mvc-sz-table-wrap">
-                <table class="mvc-sz-table">
-                    <thead>
-                        <tr>
-                            <th style="width:60px;">Sr.</th>
-                            <th>Department</th>
-                            <th>Degree Program & Title</th>
-                            <th>Coverage</th>
-                            <th>Action</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <?php foreach ($pg_data as $idx => $pg): ?>
-                            <tr>
-                                <td data-label="Sr."><?php echo esc_html($idx + 1); ?></td>
-                                <td data-label="Department"><strong><?php echo esc_html($pg['dept']); ?></strong></td>
-                                <td data-label="Program"><?php echo esc_html($pg['title']); ?></td>
-                                <td data-label="Coverage">Semesters I - IV</td>
-                                <td data-label="Action">
-                                    <a href="<?php echo esc_url($pg['url']); ?>" target="_blank" rel="noopener" class="mvc-btn mvc-btn-maroon" style="padding:6px 12px; font-size:12px;">
-                                        View / Download PDF &darr;
-                                    </a>
-                                </td>
-                            </tr>
-                        <?php endforeach; ?>
-                    </tbody>
-                </table>
-            </div>
-        </div>
-
-        <!-- Tab 3: Regulations -->
-        <div id="tab-regulations" class="mvc-tab-pane">
-            <h3 style="margin:0 0 12px; color:var(--mvc-navy); font-size:18px;">FYUGP Course Structure & Credit Breakdown (NEP 2020)</h3>
-            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:20px; margin-top:16px;">
-                <div style="background:var(--mvc-bg-alt); padding:20px; border-radius:10px; border:1px solid var(--mvc-border);">
-                    <h4 style="margin:0 0 8px; color:var(--mvc-navy);">MJC (Major Course)</h4>
-                    <p style="font-size:13px; color:var(--mvc-slate-light); margin:0; line-height:1.5;">
-                        Primary discipline of in-depth study, providing core competencies and research preparation over 8 semesters (80 credits).
-                    </p>
-                </div>
-                <div style="background:var(--mvc-bg-alt); padding:20px; border-radius:10px; border:1px solid var(--mvc-border);">
-                    <h4 style="margin:0 0 8px; color:var(--mvc-maroon);">MIC (Minor Course)</h4>
-                    <p style="font-size:13px; color:var(--mvc-slate-light); margin:0; line-height:1.5;">
-                        Complementary discipline broadening knowledge base and inter-disciplinary perspectives (32 credits).
-                    </p>
-                </div>
-                <div style="background:var(--mvc-bg-alt); padding:20px; border-radius:10px; border:1px solid var(--mvc-border);">
-                    <h4 style="margin:0 0 8px; color:var(--mvc-gold);">&#9733; MDC & SEC</h4>
-                    <p style="font-size:13px; color:var(--mvc-slate-light); margin:0; line-height:1.5;">
-                        Multidisciplinary Courses (MDC), Skill Enhancement Courses (SEC), and Ability Enhancement Courses (AEC) ensuring holistic development.
-                    </p>
-                </div>
-            </div>
-        </div>
-    </div>
-    <?php
+    return array('ug' => $fyugp, 'pg' => $pg);
 }
 
-/**
- * 6. Study Material Seed & Dynamic Renderer
- */
-function mvc_resolve_study_material_url($post_id) {
+function mvc_resolve_cpt_document_url($post_id, $meta_keys = array()) {
     $post_id = (int) $post_id;
     if ($post_id <= 0) {
         return '';
     }
 
-    $candidates = array(
-        function_exists('get_field') ? get_field('material_file', $post_id) : get_post_meta($post_id, 'material_file', true),
-        get_post_meta($post_id, 'material_file_url', true),
-        function_exists('get_field') ? get_field('pdf_file', $post_id) : get_post_meta($post_id, 'pdf_file', true),
-        get_post_meta($post_id, '_pdf_url', true),
-        get_post_meta($post_id, 'certified_pdf', true),
-    );
-
-    foreach ($candidates as $val) {
+    foreach ($meta_keys as $meta_key) {
+        $val = function_exists('get_field') ? get_field($meta_key, $post_id) : get_post_meta($post_id, $meta_key, true);
+        if (empty($val)) {
+            $val = get_post_meta($post_id, $meta_key, true);
+        }
         if (empty($val)) {
             continue;
         }
@@ -1676,6 +1518,529 @@ function mvc_resolve_study_material_url($post_id) {
     }
 
     return '';
+}
+
+function mvc_assign_dept_link_term_by_label($post_id, $dept_label) {
+    $dept_label = trim((string) $dept_label);
+    if ($post_id <= 0 || $dept_label === '' || !taxonomy_exists('dept_link')) {
+        return 0;
+    }
+
+    $candidates = array(
+        sanitize_title($dept_label),
+        sanitize_title('Department of ' . $dept_label),
+    );
+    foreach ($candidates as $slug) {
+        $term = get_term_by('slug', $slug, 'dept_link');
+        if ($term && !is_wp_error($term)) {
+            wp_set_object_terms($post_id, array((int) $term->term_id), 'dept_link', false);
+            return (int) $term->term_id;
+        }
+    }
+
+    foreach (array($dept_label, 'Department of ' . $dept_label) as $name_candidate) {
+        $term = get_term_by('name', $name_candidate, 'dept_link');
+        if ($term && !is_wp_error($term)) {
+            wp_set_object_terms($post_id, array((int) $term->term_id), 'dept_link', false);
+            return (int) $term->term_id;
+        }
+    }
+
+    return 0;
+}
+
+function mvc_resolve_syllabus_url($post_id) {
+    return mvc_resolve_cpt_document_url($post_id, array(
+        'syllabus_file',
+        'syllabus_file_url',
+        'pdf_file',
+        '_pdf_url',
+        'certified_pdf',
+    ));
+}
+
+function mvc_get_syllabi_records($args = array()) {
+    if (!post_type_exists('syllabus')) {
+        return array();
+    }
+
+    $query_args = array(
+        'post_type'      => 'syllabus',
+        'post_status'    => !empty($args['post_status']) ? $args['post_status'] : 'publish',
+        'posts_per_page' => -1,
+        'orderby'        => 'title',
+        'order'          => 'ASC',
+    );
+
+    if (!empty($args['level'])) {
+        $query_args['meta_query'] = array(
+            array(
+                'key'   => 'syllabus_level',
+                'value' => sanitize_key($args['level']),
+            ),
+        );
+    }
+
+    if (!empty($args['dept_terms']) && taxonomy_exists('dept_link')) {
+        $dept_terms = array_values(array_filter(array_unique((array) $args['dept_terms'])));
+        if (!empty($dept_terms)) {
+            $query_args['tax_query'] = array(
+                array(
+                    'taxonomy' => 'dept_link',
+                    'field'    => is_int($dept_terms[0]) ? 'term_id' : 'slug',
+                    'terms'    => $dept_terms,
+                ),
+            );
+        }
+    }
+
+    if (function_exists('mvc_with_display_order')) {
+        $query_args = mvc_with_display_order($query_args, 'title');
+    }
+
+    $posts = get_posts($query_args);
+    $records = array();
+
+    foreach ($posts as $sp) {
+        $sid = $sp->ID;
+        $level = sanitize_key(get_post_meta($sid, 'syllabus_level', true) ?: 'ug');
+        if (!in_array($level, array('ug', 'pg', 'other'), true)) {
+            $level = 'other';
+        }
+
+        $dept_terms = taxonomy_exists('dept_link') ? wp_get_object_terms($sid, 'dept_link') : array();
+        $dept_name = get_post_meta($sid, 'syllabus_department', true);
+        $dept_slug = '';
+        if (!empty($dept_terms) && !is_wp_error($dept_terms)) {
+            $dept_slug = $dept_terms[0]->slug;
+            if (empty($dept_name)) {
+                $dept_name = preg_replace('/^Department\s+of\s+/i', '', $dept_terms[0]->name);
+            }
+        }
+
+        $stream     = get_post_meta($sid, 'syllabus_stream', true);
+        $course     = get_post_meta($sid, 'syllabus_course', true);
+        $paper_code = get_post_meta($sid, 'syllabus_paper_code', true);
+        $coverage   = get_post_meta($sid, 'syllabus_coverage', true);
+
+        $records[] = array(
+            'id'         => $sid,
+            'title'      => get_the_title($sid),
+            'level'      => $level,
+            'stream'     => $stream ?: 'General',
+            'course'     => $course ?: ($level === 'pg' ? 'M.A.' : 'UG'),
+            'dept'       => $dept_name ?: 'Institutional',
+            'dept_slug'  => $dept_slug,
+            'paper_code' => $paper_code ?: get_the_title($sid),
+            'coverage'   => $coverage ?: ($level === 'pg' ? 'Semesters I - IV' : 'Semesters I - VIII'),
+            'url'        => mvc_resolve_syllabus_url($sid),
+        );
+    }
+
+    return $records;
+}
+
+function mvc_seed_default_syllabi($force = false) {
+    if (!post_type_exists('syllabus')) {
+        return array('skipped' => true, 'inserted' => 0);
+    }
+
+    if (!$force) {
+        $counts = wp_count_posts('syllabus');
+        $existing_total = (int) (($counts->publish ?? 0) + ($counts->draft ?? 0) + ($counts->pending ?? 0) + ($counts->trash ?? 0));
+        if ($existing_total > 0) {
+            update_option('mvc_syllabi_seeded_v1', 1);
+            return array('skipped' => true, 'inserted' => 0);
+        }
+    }
+
+    $seed_data = mvc_get_default_syllabi_seed_data();
+
+    $existing_posts = get_posts(array(
+        'post_type'      => 'syllabus',
+        'post_status'    => 'any',
+        'posts_per_page' => -1,
+        'fields'         => 'ids',
+    ));
+    $existing_urls = array();
+    foreach ($existing_posts as $eid) {
+        $u = mvc_resolve_syllabus_url($eid);
+        if ($u !== '') {
+            $existing_urls[$u] = true;
+        }
+    }
+
+    $inserted = 0;
+    $order = 1;
+
+    foreach ($seed_data['ug'] as $row) {
+        $stream = !empty($row['stream']) ? sanitize_text_field($row['stream']) : 'General';
+        $course = !empty($row['course']) ? sanitize_text_field($row['course']) : 'UG';
+        $dept   = !empty($row['dept']) ? sanitize_text_field($row['dept']) : '';
+        $docs   = !empty($row['docs']) && is_array($row['docs']) ? $row['docs'] : array();
+
+        foreach ($docs as $doc) {
+            $paper = !empty($doc['title']) ? sanitize_text_field($doc['title']) : 'Curriculum PDF';
+            $url   = !empty($doc['url']) ? esc_url_raw($doc['url']) : '';
+            if ($url !== '' && isset($existing_urls[$url])) {
+                continue;
+            }
+
+            $post_title = trim(implode(' — ', array_filter(array($dept, $course . ' FYUGP', $paper))));
+            $new_id = wp_insert_post(array(
+                'post_type'   => 'syllabus',
+                'post_title'  => $post_title,
+                'post_status' => 'publish',
+                'menu_order'  => $order,
+            ));
+            if (is_wp_error($new_id) || $new_id <= 0) {
+                continue;
+            }
+
+            update_post_meta($new_id, 'mvc_display_order', $order);
+            update_post_meta($new_id, 'syllabus_level', 'ug');
+            update_post_meta($new_id, 'syllabus_stream', $stream);
+            update_post_meta($new_id, 'syllabus_course', $course);
+            update_post_meta($new_id, 'syllabus_department', $dept);
+            update_post_meta($new_id, 'syllabus_paper_code', $paper);
+            update_post_meta($new_id, 'syllabus_coverage', 'Semesters I - VIII');
+            if ($url !== '') {
+                update_post_meta($new_id, 'syllabus_file_url', $url);
+                update_post_meta($new_id, 'pdf_file', $url);
+                $existing_urls[$url] = true;
+            }
+            mvc_assign_dept_link_term_by_label($new_id, $dept);
+
+            $order++;
+            $inserted++;
+        }
+    }
+
+    foreach ($seed_data['pg'] as $pg) {
+        $dept  = !empty($pg['dept']) ? sanitize_text_field($pg['dept']) : '';
+        $title = !empty($pg['title']) ? sanitize_text_field($pg['title']) : ('M.A. ' . $dept . ' CBCS Curriculum');
+        $url   = !empty($pg['url']) ? esc_url_raw($pg['url']) : '';
+        if ($url !== '' && isset($existing_urls[$url])) {
+            continue;
+        }
+
+        $new_id = wp_insert_post(array(
+            'post_type'   => 'syllabus',
+            'post_title'  => $title,
+            'post_status' => 'publish',
+            'menu_order'  => $order,
+        ));
+        if (is_wp_error($new_id) || $new_id <= 0) {
+            continue;
+        }
+
+        update_post_meta($new_id, 'mvc_display_order', $order);
+        update_post_meta($new_id, 'syllabus_level', 'pg');
+        update_post_meta($new_id, 'syllabus_stream', 'Postgraduate');
+        update_post_meta($new_id, 'syllabus_course', 'M.A.');
+        update_post_meta($new_id, 'syllabus_department', $dept);
+        update_post_meta($new_id, 'syllabus_paper_code', 'CBCS Curriculum');
+        update_post_meta($new_id, 'syllabus_coverage', 'Semesters I - IV');
+        if ($url !== '') {
+            update_post_meta($new_id, 'syllabus_file_url', $url);
+            update_post_meta($new_id, 'pdf_file', $url);
+            $existing_urls[$url] = true;
+        }
+        mvc_assign_dept_link_term_by_label($new_id, $dept);
+
+        $order++;
+        $inserted++;
+    }
+
+    update_option('mvc_syllabi_seeded_v1', 1);
+
+    if (function_exists('mvc_flush_all_performance_caches')) {
+        mvc_flush_all_performance_caches();
+    }
+
+    return array('skipped' => false, 'inserted' => $inserted);
+}
+
+add_action('init', 'mvc_maybe_seed_syllabi', 108);
+function mvc_maybe_seed_syllabi() {
+    if (get_option('mvc_syllabi_seeded_v1') || !post_type_exists('syllabus')) {
+        return;
+    }
+    mvc_seed_default_syllabi(false);
+}
+
+add_action('save_post_syllabus', 'mvc_sync_syllabus_department_link', 20, 2);
+function mvc_sync_syllabus_department_link($post_id, $post) {
+    if (wp_is_post_revision($post_id) || (defined('DOING_AUTOSAVE') && DOING_AUTOSAVE)) {
+        return;
+    }
+    if (!taxonomy_exists('dept_link')) {
+        return;
+    }
+
+    $assigned = wp_get_object_terms($post_id, 'dept_link');
+    if (!empty($assigned) && !is_wp_error($assigned)) {
+        $existing_label = trim((string) get_post_meta($post_id, 'syllabus_department', true));
+        if ($existing_label === '') {
+            $clean_label = preg_replace('/^Department\s+of\s+/i', '', $assigned[0]->name);
+            update_post_meta($post_id, 'syllabus_department', $clean_label);
+        }
+        return;
+    }
+
+    $dept_label = trim((string) get_post_meta($post_id, 'syllabus_department', true));
+    if ($dept_label !== '') {
+        mvc_assign_dept_link_term_by_label($post_id, $dept_label);
+    }
+}
+
+function mvc_render_sz_syllabus($active_tab = 'all') {
+    $is_pg_default    = ($active_tab === 'pg');
+    $is_other_default = ($active_tab === 'other');
+
+    $all_syllabi = mvc_get_syllabi_records();
+    $fyugp_grouped = array();
+    $pg_data       = array();
+    $other_data    = array();
+
+    foreach ($all_syllabi as $item) {
+        if ($item['level'] === 'pg') {
+            $pg_data[] = $item;
+        } elseif ($item['level'] === 'other') {
+            $other_data[] = $item;
+        } else {
+            $group_key = strtolower($item['stream'] . '|' . $item['course'] . '|' . $item['dept']);
+            if (!isset($fyugp_grouped[$group_key])) {
+                $fyugp_grouped[$group_key] = array(
+                    'stream' => $item['stream'],
+                    'course' => $item['course'],
+                    'dept'   => $item['dept'],
+                    'docs'   => array(),
+                );
+            }
+            $fyugp_grouped[$group_key]['docs'][] = array(
+                'title' => $item['paper_code'],
+                'url'   => $item['url'],
+            );
+        }
+    }
+
+    $fyugp_data = array_values($fyugp_grouped);
+    $show_other_tab = !empty($other_data) || $is_other_default;
+    ?>
+    <div class="mvc-sz-card" id="syllabus-tabs-group">
+        <div class="mvc-sz-section-header">
+            <h2 class="mvc-sz-section-title">
+                Academic Curriculum &amp; Course Syllabi
+            </h2>
+            <span class="mvc-sz-badge">NEP 2020 &amp; CBCS Framework</span>
+        </div>
+
+        <!-- Tab Controls -->
+        <div class="mvc-tab-nav">
+            <button type="button" class="mvc-tab-btn <?php echo (!$is_pg_default && !$is_other_default) ? 'active' : ''; ?>" onclick="mvcSwitchTab('syllabus-tabs-group', 'tab-fyugp', this)">
+                FYUGP 4-Year UG Syllabi (NEP 2020)
+            </button>
+            <button type="button" class="mvc-tab-btn <?php echo $is_pg_default ? 'active' : ''; ?>" onclick="mvcSwitchTab('syllabus-tabs-group', 'tab-pg', this)">
+                Postgraduate (M.A.) CBCS Syllabi
+            </button>
+            <?php if ($show_other_tab): ?>
+                <button type="button" class="mvc-tab-btn <?php echo $is_other_default ? 'active' : ''; ?>" onclick="mvcSwitchTab('syllabus-tabs-group', 'tab-other', this)">
+                    Other / Vocational &amp; Add-on Syllabi
+                </button>
+            <?php endif; ?>
+            <button type="button" class="mvc-tab-btn" onclick="mvcSwitchTab('syllabus-tabs-group', 'tab-regulations', this)">
+                Academic Regulations &amp; Course Nomenclature
+            </button>
+        </div>
+
+        <!-- Tab 1: FYUGP -->
+        <div id="tab-fyugp" class="mvc-tab-pane <?php echo (!$is_pg_default && !$is_other_default) ? 'active' : ''; ?>">
+            <p style="color:var(--mvc-slate-light); font-size:14.5px; line-height:1.6; margin-bottom:20px;">
+                Download the official course syllabi for Four-Year Undergraduate Programs under NEP-2020. Major (MJC), Minor (MIC), and Multidisciplinary (MDC) papers across all semesters are archived and managed directly in the collegiate repository:
+            </p>
+
+            <?php if (!empty($fyugp_data)): ?>
+                <div class="mvc-sz-table-wrap">
+                    <table class="mvc-sz-table">
+                        <thead>
+                            <tr>
+                                <th style="width:60px;">Sr.</th>
+                                <th>Stream</th>
+                                <th>Program</th>
+                                <th>Department</th>
+                                <th>Curriculum Papers &amp; Direct Downloads</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <?php foreach ($fyugp_data as $idx => $row): ?>
+                                <tr>
+                                    <td data-label="Sr."><?php echo esc_html($idx + 1); ?></td>
+                                    <td data-label="Stream"><span class="mvc-sz-badge"><?php echo esc_html($row['stream']); ?></span></td>
+                                    <td data-label="Program"><strong><?php echo esc_html($row['course']); ?></strong></td>
+                                    <td data-label="Department"><strong><?php echo esc_html($row['dept']); ?></strong></td>
+                                    <td data-label="Curriculum Papers">
+                                        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                                            <?php foreach ($row['docs'] as $d): ?>
+                                                <?php if (!empty($d['url'])): ?>
+                                                    <a href="<?php echo esc_url($d['url']); ?>" target="_blank" rel="noopener" class="mvc-btn mvc-btn-primary" style="padding:6px 12px; font-size:12px;">
+                                                        <?php echo esc_html($d['title']); ?> (PDF) &darr;
+                                                    </a>
+                                                <?php else: ?>
+                                                    <span class="mvc-sz-badge" style="background:#f1f5f9; color:#64748b;"><?php echo esc_html($d['title']); ?></span>
+                                                <?php endif; ?>
+                                            <?php endforeach; ?>
+                                        </div>
+                                    </td>
+                                </tr>
+                            <?php endforeach; ?>
+                        </tbody>
+                    </table>
+                </div>
+            <?php else: ?>
+                <div style="padding: 36px 20px; text-align: center; background: var(--mvc-bg-alt); border: 1px dashed var(--mvc-border); border-radius: 10px; color: var(--mvc-slate-light);">
+                    No undergraduate syllabi are currently published.
+                </div>
+            <?php endif; ?>
+        </div>
+
+        <!-- Tab 2: PG Syllabi -->
+        <div id="tab-pg" class="mvc-tab-pane <?php echo $is_pg_default ? 'active' : ''; ?>">
+            <p style="color:var(--mvc-slate-light); font-size:14.5px; line-height:1.6; margin-bottom:20px;">
+                Veer Kunwar Singh University Choice Based Credit System (CBCS) postgraduate syllabi for Semesters I through IV:
+            </p>
+
+            <?php if (!empty($pg_data)): ?>
+                <div class="mvc-sz-table-wrap">
+                    <table class="mvc-sz-table">
+                        <thead>
+                            <tr>
+                                <th style="width:60px;">Sr.</th>
+                                <th>Department</th>
+                                <th>Degree Program &amp; Title</th>
+                                <th>Coverage</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <?php foreach ($pg_data as $idx => $pg): ?>
+                                <tr>
+                                    <td data-label="Sr."><?php echo esc_html($idx + 1); ?></td>
+                                    <td data-label="Department"><strong><?php echo esc_html($pg['dept']); ?></strong></td>
+                                    <td data-label="Program"><?php echo esc_html($pg['title']); ?></td>
+                                    <td data-label="Coverage"><?php echo esc_html($pg['coverage']); ?></td>
+                                    <td data-label="Action">
+                                        <?php if (!empty($pg['url'])): ?>
+                                            <a href="<?php echo esc_url($pg['url']); ?>" target="_blank" rel="noopener" class="mvc-btn mvc-btn-maroon" style="padding:6px 12px; font-size:12px;">
+                                                View / Download PDF &darr;
+                                            </a>
+                                        <?php else: ?>
+                                            <span style="color:#94a3b8; font-size:12px;">File pending</span>
+                                        <?php endif; ?>
+                                    </td>
+                                </tr>
+                            <?php endforeach; ?>
+                        </tbody>
+                    </table>
+                </div>
+            <?php else: ?>
+                <div style="padding: 36px 20px; text-align: center; background: var(--mvc-bg-alt); border: 1px dashed var(--mvc-border); border-radius: 10px; color: var(--mvc-slate-light);">
+                    No postgraduate syllabi are currently published.
+                </div>
+            <?php endif; ?>
+        </div>
+
+        <?php if ($show_other_tab): ?>
+            <!-- Tab 2B: Other / Vocational & Add-on Syllabi -->
+            <div id="tab-other" class="mvc-tab-pane <?php echo $is_other_default ? 'active' : ''; ?>">
+                <p style="color:var(--mvc-slate-light); font-size:14.5px; line-height:1.6; margin-bottom:20px;">
+                    Vocational, certificate, add-on, and supplementary institutional course syllabi:
+                </p>
+
+                <?php if (!empty($other_data)): ?>
+                    <div class="mvc-sz-table-wrap">
+                        <table class="mvc-sz-table">
+                            <thead>
+                                <tr>
+                                    <th style="width:60px;">Sr.</th>
+                                    <th>Stream / Category</th>
+                                    <th>Course</th>
+                                    <th>Department</th>
+                                    <th>Syllabus Title / Paper</th>
+                                    <th>Coverage</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <?php foreach ($other_data as $idx => $oth): ?>
+                                    <tr>
+                                        <td data-label="Sr."><?php echo esc_html($idx + 1); ?></td>
+                                        <td data-label="Stream"><span class="mvc-sz-badge"><?php echo esc_html($oth['stream']); ?></span></td>
+                                        <td data-label="Course"><strong><?php echo esc_html($oth['course']); ?></strong></td>
+                                        <td data-label="Department"><?php echo esc_html($oth['dept']); ?></td>
+                                        <td data-label="Syllabus"><?php echo esc_html($oth['title']); ?></td>
+                                        <td data-label="Coverage"><?php echo esc_html($oth['coverage']); ?></td>
+                                        <td data-label="Action">
+                                            <?php if (!empty($oth['url'])): ?>
+                                                <a href="<?php echo esc_url($oth['url']); ?>" target="_blank" rel="noopener" class="mvc-btn mvc-btn-primary" style="padding:6px 12px; font-size:12px;">
+                                                    View / Download PDF &darr;
+                                                </a>
+                                            <?php else: ?>
+                                                <span style="color:#94a3b8; font-size:12px;">File pending</span>
+                                            <?php endif; ?>
+                                        </td>
+                                    </tr>
+                                <?php endforeach; ?>
+                            </tbody>
+                        </table>
+                    </div>
+                <?php else: ?>
+                    <div style="padding: 36px 20px; text-align: center; background: var(--mvc-bg-alt); border: 1px dashed var(--mvc-border); border-radius: 10px; color: var(--mvc-slate-light);">
+                        No other / vocational syllabi are currently published.
+                    </div>
+                <?php endif; ?>
+            </div>
+        <?php endif; ?>
+
+        <!-- Tab 3: Regulations -->
+        <div id="tab-regulations" class="mvc-tab-pane">
+            <h3 style="margin:0 0 12px; color:var(--mvc-navy); font-size:18px;">FYUGP Course Structure &amp; Credit Breakdown (NEP 2020)</h3>
+            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:20px; margin-top:16px;">
+                <div style="background:var(--mvc-bg-alt); padding:20px; border-radius:10px; border:1px solid var(--mvc-border);">
+                    <h4 style="margin:0 0 8px; color:var(--mvc-navy);">MJC (Major Course)</h4>
+                    <p style="font-size:13px; color:var(--mvc-slate-light); margin:0; line-height:1.5;">
+                        Primary discipline of in-depth study, providing core competencies and research preparation over 8 semesters (80 credits).
+                    </p>
+                </div>
+                <div style="background:var(--mvc-bg-alt); padding:20px; border-radius:10px; border:1px solid var(--mvc-border);">
+                    <h4 style="margin:0 0 8px; color:var(--mvc-maroon);">MIC (Minor Course)</h4>
+                    <p style="font-size:13px; color:var(--mvc-slate-light); margin:0; line-height:1.5;">
+                        Complementary discipline broadening knowledge base and inter-disciplinary perspectives (32 credits).
+                    </p>
+                </div>
+                <div style="background:var(--mvc-bg-alt); padding:20px; border-radius:10px; border:1px solid var(--mvc-border);">
+                    <h4 style="margin:0 0 8px; color:var(--mvc-gold);">&#9733; MDC &amp; SEC</h4>
+                    <p style="font-size:13px; color:var(--mvc-slate-light); margin:0; line-height:1.5;">
+                        Multidisciplinary Courses (MDC), Skill Enhancement Courses (SEC), and Ability Enhancement Courses (AEC) ensuring holistic development.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+    <?php
+}
+
+/**
+ * 6. Study Material Seed & Dynamic Renderer
+ */
+function mvc_resolve_study_material_url($post_id) {
+    return mvc_resolve_cpt_document_url($post_id, array(
+        'material_file',
+        'material_file_url',
+        'pdf_file',
+        '_pdf_url',
+        'certified_pdf',
+    ));
 }
 
 function mvc_seed_default_study_materials($force = false) {
@@ -1774,15 +2139,7 @@ function mvc_seed_default_study_materials($force = false) {
             $existing_urls[$url] = true;
         }
 
-        if ($dept !== '' && taxonomy_exists('dept_link')) {
-            $term = get_term_by('slug', sanitize_title($dept), 'dept_link');
-            if (!$term || is_wp_error($term)) {
-                $term = get_term_by('name', $dept, 'dept_link');
-            }
-            if ($term && !is_wp_error($term)) {
-                wp_set_object_terms($new_id, array((int) $term->term_id), 'dept_link', false);
-            }
-        }
+        mvc_assign_dept_link_term_by_label($new_id, $dept);
 
         $inserted++;
     }
@@ -1804,14 +2161,32 @@ function mvc_maybe_seed_study_materials() {
     mvc_seed_default_study_materials(false);
 }
 
-function mvc_render_sz_study_material() {
+function mvc_get_study_material_records($args = array()) {
+    if (!post_type_exists('study_material')) {
+        return array();
+    }
+
     $query_args = array(
         'post_type'      => 'study_material',
-        'post_status'    => 'publish',
+        'post_status'    => !empty($args['post_status']) ? $args['post_status'] : 'publish',
         'posts_per_page' => -1,
         'orderby'        => 'date',
         'order'          => 'DESC',
     );
+
+    if (!empty($args['dept_terms']) && taxonomy_exists('dept_link')) {
+        $dept_terms = array_values(array_filter(array_unique((array) $args['dept_terms'])));
+        if (!empty($dept_terms)) {
+            $query_args['tax_query'] = array(
+                array(
+                    'taxonomy' => 'dept_link',
+                    'field'    => is_int($dept_terms[0]) ? 'term_id' : 'slug',
+                    'terms'    => $dept_terms,
+                ),
+            );
+        }
+    }
+
     if (function_exists('mvc_with_display_order')) {
         $query_args = mvc_with_display_order($query_args, 'date');
     }
@@ -1824,7 +2199,7 @@ function mvc_render_sz_study_material() {
         $dept_terms = taxonomy_exists('dept_link') ? wp_get_object_terms($mid, 'dept_link') : array();
         $dept_name = get_post_meta($mid, 'material_department', true);
         if (empty($dept_name) && !empty($dept_terms) && !is_wp_error($dept_terms)) {
-            $dept_name = $dept_terms[0]->name;
+            $dept_name = preg_replace('/^Department\s+of\s+/i', '', $dept_terms[0]->name);
         }
 
         $author = get_userdata($mp->post_author);
@@ -1845,6 +2220,12 @@ function mvc_render_sz_study_material() {
             'url'     => $url,
         );
     }
+
+    return $materials;
+}
+
+function mvc_render_sz_study_material() {
+    $materials = mvc_get_study_material_records();
     ?>
     <div class="mvc-sz-card">
         <div class="mvc-sz-section-header">
@@ -1905,84 +2286,281 @@ function mvc_render_sz_study_material() {
 }
 
 /**
- * 7. Learning Outcomes Renderer (PO / PSO / CO)
+ * 7. Learning Outcomes Seed & Dynamic Renderer (PO / PSO / CO)
  */
-function mvc_render_sz_outcomes() {
+function mvc_get_default_outcomes_seed_data() {
+    $ug = array(
+        array('stream' => 'Humanities',     'dept' => 'Hindi',             'co' => '', 'po' => home_url('/wp-content/uploads/outcomes/PO_1763982458.pdf'), 'pso' => ''),
+        array('stream' => 'Humanities',     'dept' => 'English',           'co' => home_url('/wp-content/uploads/outcomes/CO_1763978465.pdf'), 'po' => home_url('/wp-content/uploads/outcomes/PO_1764325211.pdf'), 'pso' => home_url('/wp-content/uploads/outcomes/PSO_1763982567.pdf')),
+        array('stream' => 'Humanities',     'dept' => 'Philosophy',        'co' => home_url('/wp-content/uploads/outcomes/CO_1767590176.pdf'), 'po' => home_url('/wp-content/uploads/outcomes/PO_1767590176.pdf'), 'pso' => ''),
+        array('stream' => 'Social Science', 'dept' => 'History',           'co' => home_url('/wp-content/uploads/outcomes/CO_1763978290.pdf'), 'po' => home_url('/wp-content/uploads/outcomes/PO_1764325418.pdf'), 'pso' => home_url('/wp-content/uploads/outcomes/PSO_1763982367.pdf')),
+        array('stream' => 'Social Science', 'dept' => 'Political Science', 'co' => home_url('/wp-content/uploads/outcomes/CO_1763978164.pdf'), 'po' => home_url('/wp-content/uploads/outcomes/PO_1764325563.pdf'), 'pso' => home_url('/wp-content/uploads/outcomes/PSO_1763982325.pdf')),
+        array('stream' => 'Social Science', 'dept' => 'Psychology',        'co' => home_url('/wp-content/uploads/outcomes/CO_1763977331.pdf'), 'po' => home_url('/wp-content/uploads/outcomes/PO_1764325514.pdf'), 'pso' => home_url('/wp-content/uploads/outcomes/PSO_1764930509.pdf')),
+        array('stream' => 'Social Science', 'dept' => 'Economics',         'co' => home_url('/wp-content/uploads/outcomes/CO_1763976247.pdf'), 'po' => home_url('/wp-content/uploads/outcomes/PO_1763979098.pdf'), 'pso' => ''),
+    );
+
+    $pg = array(
+        array('stream' => 'Humanities',     'dept' => 'Hindi (M.A.)',             'dept_slug' => 'hindi',             'co' => home_url('/wp-content/uploads/outcomes/CO_1763979006.pdf'), 'po' => home_url('/wp-content/uploads/outcomes/PO_1763983065.pdf'), 'pso' => home_url('/wp-content/uploads/outcomes/PSO_1764928554.pdf')),
+        array('stream' => 'Social Science', 'dept' => 'History (M.A.)',           'dept_slug' => 'history',           'co' => home_url('/wp-content/uploads/outcomes/CO_1763978953.pdf'), 'po' => '',                                                              'pso' => home_url('/wp-content/uploads/outcomes/PSO_1763982966.pdf')),
+        array('stream' => 'Social Science', 'dept' => 'Political Science (M.A.)', 'dept_slug' => 'political-science', 'co' => home_url('/wp-content/uploads/outcomes/CO_1763978771.pdf'), 'po' => home_url('/wp-content/uploads/outcomes/PO_1764929462.pdf'), 'pso' => home_url('/wp-content/uploads/outcomes/PSO_1763982934.pdf')),
+    );
+
     $post_id = mvc_get_sz_page_id('outcomes');
+    if ($post_id > 0 && function_exists('mvc_get_page_array')) {
+        $custom_ug = mvc_get_page_array($post_id, 'mvc_outcomes_ug', array());
+        if (!empty($custom_ug) && is_array($custom_ug)) {
+            $ug = $custom_ug;
+        }
+        $custom_pg = mvc_get_page_array($post_id, 'mvc_outcomes_pg', array());
+        if (!empty($custom_pg) && is_array($custom_pg)) {
+            $pg = $custom_pg;
+        }
+    }
 
-    $default_ug = [
-        ['stream' => 'Humanities', 'dept' => 'Hindi', 'co' => '', 'po' => home_url('/wp-content/uploads/outcomes/PO_1763982458.pdf'), 'pso' => ''],
-        ['stream' => 'Humanities', 'dept' => 'English', 'co' => home_url('/wp-content/uploads/outcomes/CO_1763978465.pdf'), 'po' => home_url('/wp-content/uploads/outcomes/PO_1764325211.pdf'), 'pso' => home_url('/wp-content/uploads/outcomes/PSO_1763982567.pdf')],
-        ['stream' => 'Humanities', 'dept' => 'Philosophy', 'co' => home_url('/wp-content/uploads/outcomes/CO_1767590176.pdf'), 'po' => home_url('/wp-content/uploads/outcomes/PO_1767590176.pdf'), 'pso' => ''],
-        ['stream' => 'Social Science', 'dept' => 'History', 'co' => home_url('/wp-content/uploads/outcomes/CO_1763978290.pdf'), 'po' => home_url('/wp-content/uploads/outcomes/PO_1764325418.pdf'), 'pso' => home_url('/wp-content/uploads/outcomes/PSO_1763982367.pdf')],
-        ['stream' => 'Social Science', 'dept' => 'Political Science', 'co' => home_url('/wp-content/uploads/outcomes/CO_1763978164.pdf'), 'po' => home_url('/wp-content/uploads/outcomes/PO_1764325563.pdf'), 'pso' => home_url('/wp-content/uploads/outcomes/PSO_1763982325.pdf')],
-        ['stream' => 'Social Science', 'dept' => 'Psychology', 'co' => home_url('/wp-content/uploads/outcomes/CO_1763977331.pdf'), 'po' => home_url('/wp-content/uploads/outcomes/PO_1764325514.pdf'), 'pso' => home_url('/wp-content/uploads/outcomes/PSO_1764930509.pdf')],
-        ['stream' => 'Social Science', 'dept' => 'Economics', 'co' => home_url('/wp-content/uploads/outcomes/CO_1763976247.pdf'), 'po' => home_url('/wp-content/uploads/outcomes/PO_1763979098.pdf'), 'pso' => '']
-    ];
-    $outcomes_ug = function_exists('mvc_get_page_array') ? mvc_get_page_array($post_id, 'mvc_outcomes_ug', $default_ug) : $default_ug;
+    return array('ug' => $ug, 'pg' => $pg);
+}
 
-    $default_pg = [
-        ['stream' => 'Humanities', 'dept' => 'Hindi (M.A.)', 'co' => home_url('/wp-content/uploads/outcomes/CO_1763979006.pdf'), 'po' => home_url('/wp-content/uploads/outcomes/PO_1763983065.pdf'), 'pso' => home_url('/wp-content/uploads/outcomes/PSO_1764928554.pdf')],
-        ['stream' => 'Social Science', 'dept' => 'History (M.A.)', 'co' => home_url('/wp-content/uploads/outcomes/CO_1763978953.pdf'), 'po' => '', 'pso' => home_url('/wp-content/uploads/outcomes/PSO_1763982966.pdf')],
-        ['stream' => 'Social Science', 'dept' => 'Political Science (M.A.)', 'co' => home_url('/wp-content/uploads/outcomes/CO_1763978771.pdf'), 'po' => home_url('/wp-content/uploads/outcomes/PO_1764929462.pdf'), 'pso' => home_url('/wp-content/uploads/outcomes/PSO_1763982934.pdf')]
-    ];
-    $outcomes_pg = function_exists('mvc_get_page_array') ? mvc_get_page_array($post_id, 'mvc_outcomes_pg', $default_pg) : $default_pg;
+function mvc_get_outcome_records($args = array()) {
+    if (!post_type_exists('outcome')) {
+        return array();
+    }
+
+    $query_args = array(
+        'post_type'      => 'outcome',
+        'post_status'    => !empty($args['post_status']) ? $args['post_status'] : 'publish',
+        'posts_per_page' => -1,
+        'orderby'        => 'title',
+        'order'          => 'ASC',
+    );
+
+    if (!empty($args['dept_terms']) && taxonomy_exists('dept_link')) {
+        $dept_terms = array_values(array_filter(array_unique((array) $args['dept_terms'])));
+        if (!empty($dept_terms)) {
+            $query_args['tax_query'] = array(
+                array(
+                    'taxonomy' => 'dept_link',
+                    'field'    => is_int($dept_terms[0]) ? 'term_id' : 'slug',
+                    'terms'    => $dept_terms,
+                ),
+            );
+        }
+    }
+
+    if (function_exists('mvc_with_display_order')) {
+        $query_args = mvc_with_display_order($query_args, 'title');
+    }
+
+    $posts = get_posts($query_args);
+    $records = array();
+
+    foreach ($posts as $op) {
+        $oid = $op->ID;
+        $level = sanitize_key(get_post_meta($oid, 'outcome_level', true) ?: 'ug');
+        if (!in_array($level, array('ug', 'pg', 'other'), true)) {
+            $level = 'other';
+        }
+        $dept_terms = taxonomy_exists('dept_link') ? wp_get_object_terms($oid, 'dept_link') : array();
+        $dept_name = get_post_meta($oid, 'outcome_department', true);
+        if (empty($dept_name) && !empty($dept_terms) && !is_wp_error($dept_terms)) {
+            $dept_name = preg_replace('/^Department\s+of\s+/i', '', $dept_terms[0]->name);
+        }
+
+        $records[] = array(
+            'id'     => $oid,
+            'title'  => get_the_title($oid),
+            'level'  => $level,
+            'stream' => get_post_meta($oid, 'outcome_stream', true) ?: 'Academic',
+            'dept'   => $dept_name ?: get_the_title($oid),
+            'co'     => mvc_resolve_cpt_document_url($oid, array('outcome_co_file', 'outcome_co_url')),
+            'po'     => mvc_resolve_cpt_document_url($oid, array('outcome_po_file', 'outcome_po_url')),
+            'pso'    => mvc_resolve_cpt_document_url($oid, array('outcome_pso_file', 'outcome_pso_url')),
+        );
+    }
+
+    return $records;
+}
+
+function mvc_seed_default_outcomes($force = false) {
+    if (!post_type_exists('outcome')) {
+        return array('skipped' => true, 'inserted' => 0);
+    }
+
+    if (!$force) {
+        $counts = wp_count_posts('outcome');
+        $existing_total = (int) (($counts->publish ?? 0) + ($counts->draft ?? 0) + ($counts->pending ?? 0) + ($counts->trash ?? 0));
+        if ($existing_total > 0) {
+            update_option('mvc_outcomes_seeded_v1', 1);
+            return array('skipped' => true, 'inserted' => 0);
+        }
+    }
+
+    $seed = mvc_get_default_outcomes_seed_data();
+    $existing_titles = array();
+    foreach (get_posts(array('post_type' => 'outcome', 'post_status' => 'any', 'posts_per_page' => -1)) as $ep) {
+        $existing_titles[strtolower(trim($ep->post_title))] = true;
+    }
+
+    $inserted = 0;
+    $order = 1;
+
+    foreach (array('ug' => $seed['ug'], 'pg' => $seed['pg']) as $lvl => $rows) {
+        foreach ($rows as $row) {
+            $dept_label = sanitize_text_field((string) ($row['dept'] ?? ''));
+            if ($dept_label === '') {
+                continue;
+            }
+            $stream = sanitize_text_field((string) ($row['stream'] ?? 'Academic'));
+            $post_title = ($lvl === 'pg' && stripos($dept_label, 'M.A.') === false)
+                ? ($dept_label . ' (M.A.) Outcomes')
+                : ($dept_label . ($lvl === 'ug' ? ' (UG FYUGP) Outcomes' : ' Outcomes'));
+
+            if (isset($existing_titles[strtolower($post_title)])) {
+                continue;
+            }
+
+            $new_id = wp_insert_post(array(
+                'post_type'   => 'outcome',
+                'post_title'  => $post_title,
+                'post_status' => 'publish',
+                'menu_order'  => $order,
+            ));
+            if (is_wp_error($new_id) || $new_id <= 0) {
+                continue;
+            }
+
+            update_post_meta($new_id, 'mvc_display_order', $order);
+            update_post_meta($new_id, 'outcome_level', $lvl);
+            update_post_meta($new_id, 'outcome_stream', $stream);
+            update_post_meta($new_id, 'outcome_department', $dept_label);
+            if (!empty($row['co'])) {
+                update_post_meta($new_id, 'outcome_co_url', esc_url_raw($row['co']));
+            }
+            if (!empty($row['po'])) {
+                update_post_meta($new_id, 'outcome_po_url', esc_url_raw($row['po']));
+            }
+            if (!empty($row['pso'])) {
+                update_post_meta($new_id, 'outcome_pso_url', esc_url_raw($row['pso']));
+            }
+
+            $term_label = !empty($row['dept_slug']) ? $row['dept_slug'] : preg_replace('/\s*\([^)]*\)/', '', $dept_label);
+            mvc_assign_dept_link_term_by_label($new_id, $term_label);
+
+            $existing_titles[strtolower($post_title)] = true;
+            $order++;
+            $inserted++;
+        }
+    }
+
+    update_option('mvc_outcomes_seeded_v1', 1);
+    if (function_exists('mvc_flush_all_performance_caches')) {
+        mvc_flush_all_performance_caches();
+    }
+
+    return array('skipped' => false, 'inserted' => $inserted);
+}
+
+add_action('init', 'mvc_maybe_seed_outcomes', 110);
+function mvc_maybe_seed_outcomes() {
+    if (get_option('mvc_outcomes_seeded_v1') || !post_type_exists('outcome')) {
+        return;
+    }
+    mvc_seed_default_outcomes(false);
+}
+
+add_action('save_post_outcome', 'mvc_sync_outcome_department_link', 20, 2);
+function mvc_sync_outcome_department_link($post_id, $post) {
+    if (wp_is_post_revision($post_id) || (defined('DOING_AUTOSAVE') && DOING_AUTOSAVE) || !taxonomy_exists('dept_link')) {
+        return;
+    }
+    $assigned = wp_get_object_terms($post_id, 'dept_link');
+    if (!empty($assigned) && !is_wp_error($assigned)) {
+        if (trim((string) get_post_meta($post_id, 'outcome_department', true)) === '') {
+            update_post_meta($post_id, 'outcome_department', preg_replace('/^Department\s+of\s+/i', '', $assigned[0]->name));
+        }
+        return;
+    }
+    $label = trim((string) get_post_meta($post_id, 'outcome_department', true));
+    if ($label !== '') {
+        mvc_assign_dept_link_term_by_label($post_id, preg_replace('/\s*\([^)]*\)/', '', $label));
+    }
+}
+
+function mvc_render_sz_outcomes() {
+    $all_outcomes = mvc_get_outcome_records();
+    $outcomes_ug  = array();
+    $outcomes_pg  = array();
+    $outcomes_other = array();
+
+    foreach ($all_outcomes as $rec) {
+        if ($rec['level'] === 'pg') {
+            $outcomes_pg[] = $rec;
+        } elseif ($rec['level'] === 'other') {
+            $outcomes_other[] = $rec;
+        } else {
+            $outcomes_ug[] = $rec;
+        }
+    }
     ?>
     <div class="mvc-sz-card">
         <div class="mvc-sz-section-header">
             <h2 class="mvc-sz-section-title">
                 Undergraduate Outcomes Matrix (PO / PSO / CO)
             </h2>
-            <!-- <span class="mvc-sz-badge">NAAC Criterion 2.6 Mandate</span> -->
         </div>
         <p style="color:var(--mvc-slate-light); font-size:14.5px; line-height:1.6; margin-bottom:20px;">
             Articulated Course Outcomes (CO), Program Specific Outcomes (PSO), and Program Outcomes (PO) defining expected graduate attributes upon completion of degree programs:
         </p>
 
-        <div class="mvc-sz-table-wrap">
-            <table class="mvc-sz-table">
-                <thead>
-                    <tr>
-                        <th style="width:60px;">Sr.</th>
-                        <th>Stream</th>
-                        <th>Department</th>
-                        <th>Course Outcomes (CO)</th>
-                        <th>Program Outcomes (PO)</th>
-                        <th>Program Specific Outcomes (PSO)</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <?php foreach ($outcomes_ug as $idx => $o): ?>
+        <?php if (!empty($outcomes_ug)): ?>
+            <div class="mvc-sz-table-wrap">
+                <table class="mvc-sz-table">
+                    <thead>
                         <tr>
-                            <td data-label="Sr."><?php echo esc_html($idx + 1); ?></td>
-                            <td data-label="Stream"><span class="mvc-sz-badge"><?php echo esc_html($o['stream']); ?></span></td>
-                            <td data-label="Department"><strong><?php echo esc_html($o['dept']); ?></strong></td>
-                            <td data-label="Course Outcomes (CO)">
-                                <?php if (!empty($o['co'])): ?>
-                                    <a href="<?php echo esc_url($o['co']); ?>" target="_blank" rel="noopener" class="mvc-btn mvc-btn-primary" style="padding:5px 10px; font-size:11.5px;">Download CO (PDF)</a>
-                                <?php else: ?>
-                                    <span style="color:#94a3b8; font-size:12px;">Mapped in Syllabi</span>
-                                <?php endif; ?>
-                            </td>
-                            <td data-label="Program Outcomes (PO)">
-                                <?php if (!empty($o['po'])): ?>
-                                    <a href="<?php echo esc_url($o['po']); ?>" target="_blank" rel="noopener" class="mvc-btn mvc-btn-gold" style="padding:5px 10px; font-size:11.5px;">Download PO (PDF)</a>
-                                <?php else: ?>
-                                    <span style="color:#94a3b8; font-size:12px;">Institutional Matrix</span>
-                                <?php endif; ?>
-                            </td>
-                            <td data-label="Program Specific Outcomes (PSO)">
-                                <?php if (!empty($o['pso'])): ?>
-                                    <a href="<?php echo esc_url($o['pso']); ?>" target="_blank" rel="noopener" class="mvc-btn mvc-btn-maroon" style="padding:5px 10px; font-size:11.5px;">Download PSO (PDF)</a>
-                                <?php else: ?>
-                                    <span style="color:#94a3b8; font-size:12px;">Core Curriculum</span>
-                                <?php endif; ?>
-                            </td>
+                            <th style="width:60px;">Sr.</th>
+                            <th>Stream</th>
+                            <th>Department</th>
+                            <th>Course Outcomes (CO)</th>
+                            <th>Program Outcomes (PO)</th>
+                            <th>Program Specific Outcomes (PSO)</th>
                         </tr>
-                    <?php endforeach; ?>
-                </tbody>
-            </table>
-        </div>
+                    </thead>
+                    <tbody>
+                        <?php foreach ($outcomes_ug as $idx => $o): ?>
+                            <tr>
+                                <td data-label="Sr."><?php echo esc_html($idx + 1); ?></td>
+                                <td data-label="Stream"><span class="mvc-sz-badge"><?php echo esc_html($o['stream']); ?></span></td>
+                                <td data-label="Department"><strong><?php echo esc_html($o['dept']); ?></strong></td>
+                                <td data-label="Course Outcomes (CO)">
+                                    <?php if (!empty($o['co'])): ?>
+                                        <a href="<?php echo esc_url($o['co']); ?>" target="_blank" rel="noopener" class="mvc-btn mvc-btn-primary" style="padding:5px 10px; font-size:11.5px;">Download CO (PDF)</a>
+                                    <?php else: ?>
+                                        <span style="color:#94a3b8; font-size:12px;">Mapped in Syllabi</span>
+                                    <?php endif; ?>
+                                </td>
+                                <td data-label="Program Outcomes (PO)">
+                                    <?php if (!empty($o['po'])): ?>
+                                        <a href="<?php echo esc_url($o['po']); ?>" target="_blank" rel="noopener" class="mvc-btn mvc-btn-gold" style="padding:5px 10px; font-size:11.5px;">Download PO (PDF)</a>
+                                    <?php else: ?>
+                                        <span style="color:#94a3b8; font-size:12px;">Institutional Matrix</span>
+                                    <?php endif; ?>
+                                </td>
+                                <td data-label="Program Specific Outcomes (PSO)">
+                                    <?php if (!empty($o['pso'])): ?>
+                                        <a href="<?php echo esc_url($o['pso']); ?>" target="_blank" rel="noopener" class="mvc-btn mvc-btn-maroon" style="padding:5px 10px; font-size:11.5px;">Download PSO (PDF)</a>
+                                    <?php else: ?>
+                                        <span style="color:#94a3b8; font-size:12px;">Core Curriculum</span>
+                                    <?php endif; ?>
+                                </td>
+                            </tr>
+                        <?php endforeach; ?>
+                    </tbody>
+                </table>
+            </div>
+        <?php else: ?>
+            <div style="padding: 32px 20px; text-align: center; background: var(--mvc-bg-alt); border: 1px dashed var(--mvc-border); border-radius: 10px; color: var(--mvc-slate-light);">
+                Undergraduate learning outcomes have not been published yet.
+            </div>
+        <?php endif; ?>
     </div>
 
     <!-- PG Outcomes Matrix -->
@@ -1991,54 +2569,93 @@ function mvc_render_sz_outcomes() {
             <h2 class="mvc-sz-section-title">
                 Postgraduate (M.A.) Learning Outcomes Matrix
             </h2>
-            <!-- <span class="mvc-sz-badge">Postgraduate Studies</span> -->
         </div>
 
-        <div class="mvc-sz-table-wrap">
-            <table class="mvc-sz-table">
-                <thead>
-                    <tr>
-                        <th style="width:60px;">Sr.</th>
-                        <th>Stream</th>
-                        <th>Postgraduate Department</th>
-                        <th>Course Outcomes (CO)</th>
-                        <th>Program Outcomes (PO)</th>
-                        <th>Program Specific Outcomes (PSO)</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <?php foreach ($outcomes_pg as $idx => $op): ?>
+        <?php if (!empty($outcomes_pg)): ?>
+            <div class="mvc-sz-table-wrap">
+                <table class="mvc-sz-table">
+                    <thead>
                         <tr>
-                            <td data-label="Sr."><?php echo esc_html($idx + 1); ?></td>
-                            <td data-label="Stream"><span class="mvc-sz-badge"><?php echo esc_html($op['stream']); ?></span></td>
-                            <td data-label="Department"><strong><?php echo esc_html($op['dept']); ?></strong></td>
-                            <td data-label="Course Outcomes (CO)">
-                                <?php if (!empty($op['co'])): ?>
-                                    <a href="<?php echo esc_url($op['co']); ?>" target="_blank" rel="noopener" class="mvc-btn mvc-btn-primary" style="padding:5px 10px; font-size:11.5px;">Download CO (PDF)</a>
-                                <?php else: ?>
-                                    <span style="color:#94a3b8; font-size:12px;">-</span>
-                                <?php endif; ?>
-                            </td>
-                            <td data-label="Program Outcomes (PO)">
-                                <?php if (!empty($op['po'])): ?>
-                                    <a href="<?php echo esc_url($op['po']); ?>" target="_blank" rel="noopener" class="mvc-btn mvc-btn-gold" style="padding:5px 10px; font-size:11.5px;">Download PO (PDF)</a>
-                                <?php else: ?>
-                                    <span style="color:#94a3b8; font-size:12px;">Institutional Matrix</span>
-                                <?php endif; ?>
-                            </td>
-                            <td data-label="Program Specific Outcomes (PSO)">
-                                <?php if (!empty($op['pso'])): ?>
-                                    <a href="<?php echo esc_url($op['pso']); ?>" target="_blank" rel="noopener" class="mvc-btn mvc-btn-maroon" style="padding:5px 10px; font-size:11.5px;">Download PSO (PDF)</a>
-                                <?php else: ?>
-                                    <span style="color:#94a3b8; font-size:12px;">-</span>
-                                <?php endif; ?>
-                            </td>
+                            <th style="width:60px;">Sr.</th>
+                            <th>Stream</th>
+                            <th>Postgraduate Department</th>
+                            <th>Course Outcomes (CO)</th>
+                            <th>Program Outcomes (PO)</th>
+                            <th>Program Specific Outcomes (PSO)</th>
                         </tr>
-                    <?php endforeach; ?>
-                </tbody>
-            </table>
-        </div>
+                    </thead>
+                    <tbody>
+                        <?php foreach ($outcomes_pg as $idx => $op): ?>
+                            <tr>
+                                <td data-label="Sr."><?php echo esc_html($idx + 1); ?></td>
+                                <td data-label="Stream"><span class="mvc-sz-badge"><?php echo esc_html($op['stream']); ?></span></td>
+                                <td data-label="Department"><strong><?php echo esc_html($op['dept']); ?></strong></td>
+                                <td data-label="Course Outcomes (CO)">
+                                    <?php if (!empty($op['co'])): ?>
+                                        <a href="<?php echo esc_url($op['co']); ?>" target="_blank" rel="noopener" class="mvc-btn mvc-btn-primary" style="padding:5px 10px; font-size:11.5px;">Download CO (PDF)</a>
+                                    <?php else: ?>
+                                        <span style="color:#94a3b8; font-size:12px;">-</span>
+                                    <?php endif; ?>
+                                </td>
+                                <td data-label="Program Outcomes (PO)">
+                                    <?php if (!empty($op['po'])): ?>
+                                        <a href="<?php echo esc_url($op['po']); ?>" target="_blank" rel="noopener" class="mvc-btn mvc-btn-gold" style="padding:5px 10px; font-size:11.5px;">Download PO (PDF)</a>
+                                    <?php else: ?>
+                                        <span style="color:#94a3b8; font-size:12px;">Institutional Matrix</span>
+                                    <?php endif; ?>
+                                </td>
+                                <td data-label="Program Specific Outcomes (PSO)">
+                                    <?php if (!empty($op['pso'])): ?>
+                                        <a href="<?php echo esc_url($op['pso']); ?>" target="_blank" rel="noopener" class="mvc-btn mvc-btn-maroon" style="padding:5px 10px; font-size:11.5px;">Download PSO (PDF)</a>
+                                    <?php else: ?>
+                                        <span style="color:#94a3b8; font-size:12px;">-</span>
+                                    <?php endif; ?>
+                                </td>
+                            </tr>
+                        <?php endforeach; ?>
+                    </tbody>
+                </table>
+            </div>
+        <?php else: ?>
+            <div style="padding: 32px 20px; text-align: center; background: var(--mvc-bg-alt); border: 1px dashed var(--mvc-border); border-radius: 10px; color: var(--mvc-slate-light);">
+                Postgraduate learning outcomes have not been published yet.
+            </div>
+        <?php endif; ?>
     </div>
+
+    <?php if (!empty($outcomes_other)): ?>
+        <div class="mvc-sz-card">
+            <div class="mvc-sz-section-header">
+                <h2 class="mvc-sz-section-title">Vocational &amp; Additional Outcomes</h2>
+            </div>
+            <div class="mvc-sz-table-wrap">
+                <table class="mvc-sz-table">
+                    <thead>
+                        <tr>
+                            <th style="width:60px;">Sr.</th>
+                            <th>Stream</th>
+                            <th>Department / Program</th>
+                            <th>Course Outcomes (CO)</th>
+                            <th>Program Outcomes (PO)</th>
+                            <th>Program Specific Outcomes (PSO)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <?php foreach ($outcomes_other as $idx => $oo): ?>
+                            <tr>
+                                <td data-label="Sr."><?php echo esc_html($idx + 1); ?></td>
+                                <td data-label="Stream"><span class="mvc-sz-badge"><?php echo esc_html($oo['stream']); ?></span></td>
+                                <td data-label="Department"><strong><?php echo esc_html($oo['dept']); ?></strong></td>
+                                <td data-label="CO"><?php echo !empty($oo['co']) ? '<a href="' . esc_url($oo['co']) . '" target="_blank" rel="noopener" class="mvc-btn mvc-btn-primary" style="padding:5px 10px; font-size:11.5px;">Download CO</a>' : '—'; ?></td>
+                                <td data-label="PO"><?php echo !empty($oo['po']) ? '<a href="' . esc_url($oo['po']) . '" target="_blank" rel="noopener" class="mvc-btn mvc-btn-gold" style="padding:5px 10px; font-size:11.5px;">Download PO</a>' : '—'; ?></td>
+                                <td data-label="PSO"><?php echo !empty($oo['pso']) ? '<a href="' . esc_url($oo['pso']) . '" target="_blank" rel="noopener" class="mvc-btn mvc-btn-maroon" style="padding:5px 10px; font-size:11.5px;">Download PSO</a>' : '—'; ?></td>
+                            </tr>
+                        <?php endforeach; ?>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    <?php endif; ?>
     <?php
 }
 
@@ -2102,20 +2719,7 @@ function mvc_render_sz_result() {
 function mvc_render_sz_holiday_calendar() {
     $post_id = mvc_get_sz_page_id('holiday-calendar');
 
-    $default_holidays = [
-        ['occasion' => 'Republic Day (गणतंत्र दिवस)', 'nature' => 'National Holiday / Flag Hoisting', 'period' => '26th January', 'sanction' => 'Gazetted'],
-        ['occasion' => 'Basant Panchami / Saraswati Puja', 'nature' => 'Cultural & Academic Puja', 'period' => 'Spring Festival', 'sanction' => 'University Approved'],
-        ['occasion' => 'Maha Shivratri (महाशिवरात्रि)', 'nature' => 'Religious Observance', 'period' => 'March', 'sanction' => 'Executive Holiday'],
-        ['occasion' => 'Holi Festival (होली / धुलेंडी)', 'nature' => 'Spring Festival Recess', 'period' => 'March (Multi-day)', 'sanction' => 'Gazetted Recess'],
-        ['occasion' => 'Bihar Diwas (बिहार दिवस)', 'nature' => 'State Foundation Day', 'period' => '22nd March', 'sanction' => 'State Celebration'],
-        ['occasion' => 'Dr. B.R. Ambedkar Jayanti', 'nature' => 'National Commemoration', 'period' => '14th April', 'sanction' => 'Gazetted'],
-        ['occasion' => 'Summer Vacation (ग्रीष्मावकाश)', 'nature' => 'Annual Academic Recess', 'period' => 'June (Academic Break)', 'sanction' => 'VKSU Calendar'],
-        ['occasion' => 'Independence Day (स्वतंत्रता दिवस)', 'nature' => 'National Holiday / Celebration', 'period' => '15th August', 'sanction' => 'National Observance'],
-        ['occasion' => 'Mahatma Gandhi Jayanti', 'nature' => 'National Commemoration', 'period' => '2nd October', 'sanction' => 'National Holiday'],
-        ['occasion' => 'Durga Puja & Vijayadashami', 'nature' => 'Autumn Festival Break', 'period' => 'October (Multi-day)', 'sanction' => 'University Recess'],
-        ['occasion' => 'Diwali & Chhath Puja (दीपावली एवं छठ पूजा)', 'nature' => 'Mahaparv Recess', 'period' => 'October / November', 'sanction' => 'Bihar State Gazetted'],
-        ['occasion' => 'Christmas Day (क्रिसमस दिवस)', 'nature' => 'Winter Holiday', 'period' => '25th December', 'sanction' => 'Gazetted']
-    ];
+    $default_holidays = function_exists('mvc_get_default_holiday_schedule') ? mvc_get_default_holiday_schedule() : array();
     $holidays = function_exists('mvc_get_page_array') ? mvc_get_page_array($post_id, 'mvc_holiday_schedule', $default_holidays) : $default_holidays;
     ?>
     <div class="mvc-sz-card">
@@ -2128,8 +2732,6 @@ function mvc_render_sz_holiday_calendar() {
         <p style="color:var(--mvc-slate-light); font-size:14.5px; line-height:1.6; margin-bottom:20px;">
             The list of gazetted, executive, and academic recess holidays observed by Maharshi Vishwamitra Mahavidyalaya as officially approved by Raj Bhavan, Patna and Veer Kunwar Singh University, Ara:
         </p>
-
-        <?php mvc_render_static_information_notice(); ?>
 
         <div class="mvc-sz-table-wrap">
             <table class="mvc-sz-table">
@@ -2170,7 +2772,42 @@ function mvc_render_sz_holiday_calendar() {
  */
 function mvc_render_sz_student_testimonial() {
     $post_id = mvc_get_sz_page_id('student-testimonial');
-    $testimonials = mvc_get_page_array($post_id, 'mvc_student_testimonials');
+    $testimonials = array();
+
+    if (post_type_exists('testimonial')) {
+        $t_args = array(
+            'post_type'      => 'testimonial',
+            'post_status'    => 'publish',
+            'posts_per_page' => -1,
+            'orderby'        => 'date',
+            'order'          => 'DESC',
+        );
+        if (function_exists('mvc_with_display_order')) {
+            $t_args = mvc_with_display_order($t_args, 'date');
+        }
+        foreach (get_posts($t_args) as $tp) {
+            $quote = function_exists('get_field') ? get_field('quote', $tp->ID) : get_post_meta($tp->ID, 'quote', true);
+            if (empty($quote)) {
+                $quote = wp_strip_all_tags($tp->post_content);
+            }
+            $course = function_exists('get_field') ? get_field('course', $tp->ID) : get_post_meta($tp->ID, 'course', true);
+            $batch  = get_post_meta($tp->ID, 'batch', true) ?: get_the_date('Y', $tp->ID);
+            $ach    = get_post_meta($tp->ID, 'achievement', true) ?: 'Verified Student / Scholar';
+            if (trim((string) $quote) !== '') {
+                $testimonials[] = array(
+                    'name'    => get_the_title($tp->ID),
+                    'quote'   => $quote,
+                    'course'  => $course ?: 'M.V. College Scholar',
+                    'batch'   => $batch,
+                    'achieve' => $ach,
+                );
+            }
+        }
+    }
+
+    if (empty($testimonials) && function_exists('mvc_get_page_array')) {
+        $testimonials = mvc_get_page_array($post_id, 'mvc_student_testimonials');
+    }
     ?>
     <div class="mvc-sz-card">
         <div class="mvc-sz-section-header">
@@ -2228,6 +2865,20 @@ function mvc_render_sz_alumni_registration() {
         ['name' => 'Senior Faculty Nominee', 'role' => 'Coordinator / Convener', 'capacity' => 'Convener, Alumni Liaison Cell', 'email' => $a_email],
         ['name' => 'Sri Arvind Kumar', 'role' => 'Executive Member', 'capacity' => 'Alumni Representative', 'email' => $a_email]
     ];
+    if (function_exists('mvc_get_committee_by_slug_or_keyword')) {
+        $alumni_comm = mvc_get_committee_by_slug_or_keyword(array('alumni-association', 'alumni-liaison-cell', 'alumni'), 'alumni');
+        if ($alumni_comm && !empty($alumni_comm['members'])) {
+            $default_committee = array();
+            foreach ($alumni_comm['members'] as $am) {
+                $default_committee[] = array(
+                    'name'     => $am['name'],
+                    'role'     => $am['designation'],
+                    'capacity' => $alumni_comm['title'],
+                    'email'    => !empty($am['email']) ? $am['email'] : $a_email,
+                );
+            }
+        }
+    }
     $committee = function_exists('mvc_get_page_array') ? mvc_get_page_array($post_id, 'mvc_alumni_committee', $default_committee) : $default_committee;
     ?>
     <div class="mvc-sz-card">

@@ -16,7 +16,7 @@ if (!defined('ABSPATH')) {
 
 // 1. Define Architecture Constants
 if (!defined('MVC_ROLES_VERSION')) {
-    define('MVC_ROLES_VERSION', '1.3.0');
+    define('MVC_ROLES_VERSION', '1.5.0');
 }
 if (!defined('MVC_DB_VERSION')) {
     define('MVC_DB_VERSION', '1.0.0');
@@ -44,6 +44,8 @@ require_once MVC_ADMIN_DIR . 'update-lock.php';
 require_once MVC_ADMIN_DIR . 'maintenance-mode.php';
 require_once MVC_ADMIN_DIR . 'global-settings.php';
 require_once MVC_ADMIN_DIR . 'sanctioned-posts-editor.php';
+require_once MVC_ADMIN_DIR . 'sanctioned-hub.php';
+require_once MVC_ADMIN_DIR . 'institutional-data-hub.php';
 require_once MVC_ADMIN_DIR . 'backup-engine.php';
 
 // 3. Load REST API Subsystem

@@ -33,6 +33,8 @@ function mvc_display_order_post_types() {
         'press_release',
         'research',
         'study_material',
+        'syllabus',
+        'outcome',
         'post',
         'page',
     );
@@ -81,6 +83,8 @@ function mvc_display_order_is_chrono_type($post_type) {
         'video',
         'research',
         'study_material',
+        'syllabus',
+        'outcome',
         'post',
     );
     if (is_array($post_type)) {

@@ -324,6 +324,17 @@ function mvc_render_department_page($post_or_slug = null) {
     $sanctioned_seats_raw = $dept_id ? get_field('sanctioned_seats', $dept_id) : '';
     $syllabus_content = $dept_id ? get_field('syllabus', $dept_id) : '';
     $syllabus_content = mvc_prepare_department_syllabus($syllabus_content);
+    $study_material_legacy = $dept_id ? get_field('study_material', $dept_id) : '';
+    $outcomes_legacy = $dept_id ? get_field('outcomes', $dept_id) : '';
+    $dept_syllabi = function_exists('mvc_get_syllabi_records')
+        ? mvc_get_syllabi_records(array('dept_terms' => array_unique(array($dept_slug, $dept_term_slug))))
+        : array();
+    $dept_study_materials = function_exists('mvc_get_study_material_records')
+        ? mvc_get_study_material_records(array('dept_terms' => array_unique(array($dept_slug, $dept_term_slug))))
+        : array();
+    $dept_outcomes = function_exists('mvc_get_outcome_records')
+        ? mvc_get_outcome_records(array('dept_terms' => array_unique(array($dept_slug, $dept_term_slug))))
+        : array();
 
     $formatted_est_year = mvc_clean_academic_year($establishment_year_raw);
     $formatted_seats = mvc_clean_sanctioned_seats($sanctioned_seats_raw);
@@ -442,12 +453,21 @@ function mvc_render_department_page($post_or_slug = null) {
         'count' => $faculty_count > 0 ? (string)$faculty_count : ''
     );
 
-    if (!empty($syllabus_content) && trim(strip_tags($syllabus_content)) !== '') {
+    if (!empty($dept_syllabi) || !empty($dept_outcomes) || (!empty($syllabus_content) && trim(strip_tags($syllabus_content)) !== '') || (!empty($outcomes_legacy) && trim(strip_tags($outcomes_legacy)) !== '')) {
         $tabs['syllabus'] = array(
             'id'    => 'syllabus',
-            'label' => 'Syllabus & Regulations',
+            'label' => 'Syllabus & Outcomes',
             'icon'  => '📚',
-            'count' => ''
+            'count' => !empty($dept_syllabi) ? (string) count($dept_syllabi) : ''
+        );
+    }
+
+    if (!empty($dept_study_materials) || (!empty($study_material_legacy) && strpos((string) $study_material_legacy, 'href=') !== false)) {
+        $tabs['study_material'] = array(
+            'id'    => 'study_material',
+            'label' => 'Study Materials',
+            'icon'  => '📘',
+            'count' => !empty($dept_study_materials) ? (string) count($dept_study_materials) : ''
         );
     }
 
@@ -1590,20 +1610,152 @@ function mvc_render_department_page($post_or_slug = null) {
                         <div class="mvc-pane-head-box">
                             <div>
                                 <h2 class="mvc-pane-title-txt">📚 Syllabus &amp; Academic Regulations</h2>
-                                <p class="mvc-pane-sub-txt">Curriculum prescribed by Veer Kunwar Singh University (VKSU), Ara under NEP 2020</p>
+                                <p class="mvc-pane-sub-txt">Curriculum prescribed by Veer Kunwar Singh University (VKSU), Ara under NEP 2020 &amp; CBCS</p>
                             </div>
+                            <a href="<?php echo esc_url(home_url('/syllabus/')); ?>" class="mvc-hero-badge-pill" style="color: var(--mvc-navy-royal); border-color: #cbd5e1; background: #ffffff; text-decoration: none;">
+                                All College Syllabi &rarr;
+                            </a>
                         </div>
 
                         <div class="mvc-doc-vault-box">
                             <div class="mvc-advisory-note-bar">
                                 <span>ℹ️</span>
                                 <div>
-                                    <strong>Four Year Undergraduate Program (FYUGP) &bull; NEP 2020:</strong> Syllabi are grouped as MJC (Major Course), MIC (Minor Course), and MDC (Multidisciplinary Course). Select a document below to view the official VKSU curriculum scheme.
+                                    <strong>Official Curriculum Repository:</strong> Departmental syllabi for Undergraduate (FYUGP NEP 2020: MJC, MIC, MDC), Postgraduate (CBCS), and Add-on courses are synchronized live with the central Syllabus portal.
                                 </div>
                             </div>
 
                             <div class="mvc-table-touch-container">
-                                <?php echo wp_kses_post($syllabus_content); ?>
+                                <?php if (!empty($dept_syllabi)) :
+                                    $level_labels = array(
+                                        'ug'    => 'UG (FYUGP NEP 2020)',
+                                        'pg'    => 'PG (CBCS)',
+                                        'other' => 'Other / Vocational',
+                                    );
+                                ?>
+                                    <table>
+                                        <thead>
+                                            <tr>
+                                                <th>Program Level</th>
+                                                <th>Course / Paper</th>
+                                                <th>Semester Coverage</th>
+                                                <th>Curriculum PDF</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <?php foreach ($dept_syllabi as $syl) :
+                                                $lvl_label = $level_labels[$syl['level']] ?? 'Curriculum';
+                                                $course_txt = trim(implode(' • ', array_filter(array($syl['course'], $syl['paper_code']))));
+                                            ?>
+                                                <tr>
+                                                    <td><?php echo esc_html($lvl_label); ?></td>
+                                                    <td>
+                                                        <strong><?php echo esc_html($syl['paper_code']); ?></strong>
+                                                        <?php if (!empty($course_txt) && $course_txt !== $syl['paper_code']) : ?>
+                                                            <div style="font-size: 12px; color: var(--mvc-text-muted); margin-top: 2px;"><?php echo esc_html($syl['course'] . (!empty($syl['stream']) ? ' • ' . $syl['stream'] : '')); ?></div>
+                                                        <?php endif; ?>
+                                                    </td>
+                                                    <td><?php echo esc_html($syl['coverage']); ?></td>
+                                                    <td>
+                                                        <?php if (!empty($syl['url'])) : ?>
+                                                            <a href="<?php echo esc_url($syl['url']); ?>" target="_blank" rel="noopener">View / Download PDF &darr;</a>
+                                                        <?php else : ?>
+                                                            <span style="color: #94a3b8; font-size: 12px;">File pending</span>
+                                                        <?php endif; ?>
+                                                    </td>
+                                                </tr>
+                                            <?php endforeach; ?>
+                                        </tbody>
+                                    </table>
+                                <?php else : ?>
+                                    <?php echo wp_kses_post($syllabus_content); ?>
+                                <?php endif; ?>
+                            </div>
+
+                            <?php if (!empty($dept_outcomes)) : ?>
+                                <div style="margin-top: 26px; padding-top: 22px; border-top: 1px dashed #CBD5E1;">
+                                    <h3 style="font-size: 16px; font-weight: 800; color: var(--mvc-navy-royal); margin: 0 0 12px;">
+                                        🎯 Learning Outcomes (CO / PO / PSO)
+                                    </h3>
+                                    <div class="mvc-table-touch-container">
+                                        <table>
+                                            <thead>
+                                                <tr>
+                                                    <th>Program Level</th>
+                                                    <th>Course Outcomes (CO)</th>
+                                                    <th>Program Outcomes (PO)</th>
+                                                    <th>Program Specific Outcomes (PSO)</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <?php foreach ($dept_outcomes as $out_row) :
+                                                    $out_lbl = ($out_row['level'] === 'pg') ? 'PG (M.A.)' : (($out_row['level'] === 'other') ? 'Other / Vocational' : 'UG (FYUGP)');
+                                                ?>
+                                                    <tr>
+                                                        <td><?php echo esc_html($out_lbl); ?></td>
+                                                        <td><?php echo !empty($out_row['co']) ? '<a href="' . esc_url($out_row['co']) . '" target="_blank" rel="noopener">Download CO (PDF) &darr;</a>' : '<span style="color:#94a3b8;">&mdash;</span>'; ?></td>
+                                                        <td><?php echo !empty($out_row['po']) ? '<a href="' . esc_url($out_row['po']) . '" target="_blank" rel="noopener">Download PO (PDF) &darr;</a>' : '<span style="color:#94a3b8;">&mdash;</span>'; ?></td>
+                                                        <td><?php echo !empty($out_row['pso']) ? '<a href="' . esc_url($out_row['pso']) . '" target="_blank" rel="noopener">Download PSO (PDF) &darr;</a>' : '<span style="color:#94a3b8;">&mdash;</span>'; ?></td>
+                                                    </tr>
+                                                <?php endforeach; ?>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            <?php elseif (!empty($outcomes_legacy) && trim(strip_tags((string) $outcomes_legacy)) !== '') : ?>
+                                <div style="margin-top: 26px; padding-top: 22px; border-top: 1px dashed #CBD5E1;">
+                                    <h3 style="font-size: 16px; font-weight: 800; color: var(--mvc-navy-royal); margin: 0 0 12px;">🎯 Learning Outcomes (CO / PO / PSO)</h3>
+                                    <div class="mvc-table-touch-container"><?php echo wp_kses_post($outcomes_legacy); ?></div>
+                                </div>
+                            <?php endif; ?>
+                        </div>
+                    </section>
+                <?php endif; ?>
+
+                <?php if (isset($tabs['study_material'])) : ?>
+                    <section class="mvc-dept-section" id="section-study_material">
+                        <div class="mvc-pane-head-box">
+                            <div>
+                                <h2 class="mvc-pane-title-txt">📘 Departmental Study Materials &amp; Notes</h2>
+                                <p class="mvc-pane-sub-txt">Faculty lecture handouts, digital study modules, and reference readings for <?php echo esc_html($dept_title); ?></p>
+                            </div>
+                            <a href="<?php echo esc_url(home_url('/study-material/')); ?>" class="mvc-hero-badge-pill" style="color: var(--mvc-navy-royal); border-color: #cbd5e1; background: #ffffff; text-decoration: none;">
+                                All Study Materials &rarr;
+                            </a>
+                        </div>
+
+                        <div class="mvc-doc-vault-box">
+                            <div class="mvc-table-touch-container">
+                                <?php if (!empty($dept_study_materials)) : ?>
+                                    <table>
+                                        <thead>
+                                            <tr>
+                                                <th>Resource Title</th>
+                                                <th>Faculty Member</th>
+                                                <th>Course / Semester</th>
+                                                <th>Resource File</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <?php foreach ($dept_study_materials as $sm) : ?>
+                                                <tr>
+                                                    <td><?php echo esc_html($sm['title']); ?></td>
+                                                    <td><?php echo esc_html($sm['faculty']); ?></td>
+                                                    <td><?php echo esc_html(trim($sm['class'] . ' • ' . $sm['sem'], ' •')); ?></td>
+                                                    <td>
+                                                        <?php if (!empty($sm['url'])) : ?>
+                                                            <a href="<?php echo esc_url($sm['url']); ?>" target="_blank" rel="noopener">View / Download PDF &darr;</a>
+                                                        <?php else : ?>
+                                                            <span style="color:#94a3b8; font-size:12px;">File pending</span>
+                                                        <?php endif; ?>
+                                                    </td>
+                                                </tr>
+                                            <?php endforeach; ?>
+                                        </tbody>
+                                    </table>
+                                <?php else : ?>
+                                    <?php echo wp_kses_post($study_material_legacy); ?>
+                                <?php endif; ?>
                             </div>
                         </div>
                     </section>

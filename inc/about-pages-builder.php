@@ -1909,6 +1909,7 @@ function mvc_render_code_of_conduct_page() {
         'The Accounts department should prepare, examine, and analyze accounting and other financial records and statements from time to time.',
         'The Accounts section should ensure that documents and records related to various committees are systematically arranged and free of discrepancies.'
     );
+    $staff_points = mvc_get_page_array($post_id, 'code_conduct_staff_points', $staff_points);
 
     ob_start();
     ?>

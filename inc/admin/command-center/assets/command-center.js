@@ -122,6 +122,8 @@
         testimonial: { title: '💬 Scholar Testimonials Desk', desc: 'Manage student and alumni testimonials and their display order.', addLabel: 'Testimonial' },
         page: { title: '📄 Institutional Pages Desk', desc: 'Manage core institutional static pages, statutory disclosures, and campus overviews.', addLabel: 'Page' },
         study_material: { title: '📚 Study Materials & Notes Desk', desc: 'Manage departmental lecture notes, e-learning resources, and study modules.', addLabel: 'Material' },
+        syllabus: { title: '📘 Course Syllabi Desk (UG / PG / Other)', desc: 'Manage UG FYUGP, PG CBCS, Vocational, and departmental curriculum syllabi.', addLabel: 'Syllabus' },
+        outcome: { title: '🎯 Learning Outcomes Desk (CO / PO / PSO)', desc: 'Manage UG, PG, and departmental Course, Program, and Program Specific Outcomes.', addLabel: 'Outcome' },
         research: { title: '🔬 Research & Publications Desk', desc: 'Manage scholarly journals, faculty papers, book chapters, and research grants.', addLabel: 'Research' },
         committee: { title: '🤝 Committees & Academic Cells Desk', desc: 'Manage statutory committees, Anti-Ragging Cell, ICC, and member rosters.', addLabel: 'Committee' },
         staff_member: { title: '👥 Non-Teaching Staff Roster Desk', desc: 'Manage clerical, technical, laboratory assistants, and administrative cadres.', addLabel: 'Staff Member' },
@@ -735,6 +737,10 @@
             loadContentDeskData();
         } else if (sectionId === 'backups') {
             loadBackupsData();
+        } else if (sectionId === 'sanctioned-hub' && typeof window.mvcLoadSanctionedHub === 'function') {
+            window.mvcLoadSanctionedHub();
+        } else if (sectionId === 'institutional-data' && typeof window.mvcLoadInstitutionalData === 'function') {
+            window.mvcLoadInstitutionalData();
         }
     }
 

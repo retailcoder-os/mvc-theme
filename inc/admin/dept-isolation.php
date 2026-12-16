@@ -59,6 +59,8 @@ function mvc_scoped_types() {
         'event',
         'faculty',
         'study_material',
+        'syllabus',
+        'outcome',
         'department',
         'grievance',
         'research',
@@ -256,6 +258,8 @@ add_filter('rest_notice_query', 'mvc_filter_rest_dept_scope', 10, 2);
 add_filter('rest_event_query', 'mvc_filter_rest_dept_scope', 10, 2);
 add_filter('rest_faculty_query', 'mvc_filter_rest_dept_scope', 10, 2);
 add_filter('rest_study_material_query', 'mvc_filter_rest_dept_scope', 10, 2);
+add_filter('rest_syllabus_query', 'mvc_filter_rest_dept_scope', 10, 2);
+add_filter('rest_outcome_query', 'mvc_filter_rest_dept_scope', 10, 2);
 add_filter('rest_grievance_query', 'mvc_filter_rest_dept_scope', 10, 2);
 
 function mvc_filter_rest_dept_scope($args, $request) {

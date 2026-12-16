@@ -28,10 +28,11 @@ if (!defined('ABSPATH')) {
  * Can be overridden via post meta 'mvc_sanctioned_teachers_custom_data' on Page ID 258.
  */
 function mvc_get_sanctioned_teachers_data() {
-    if (metadata_exists('post', 258, 'mvc_sanctioned_teachers_custom_data')) {
-        $custom = get_post_meta(258, 'mvc_sanctioned_teachers_custom_data', true);
+    $page_id = function_exists('mvc_sanctioned_hub_page_id') ? mvc_sanctioned_hub_page_id('sanctioned-teachers', 258) : 258;
+    if (metadata_exists('post', $page_id, 'mvc_sanctioned_teachers_custom_data')) {
+        $custom = get_post_meta($page_id, 'mvc_sanctioned_teachers_custom_data', true);
         if (is_array($custom)) {
-            return $custom;
+            return function_exists('mvc_sort_ordered_rows_stable') ? mvc_sort_ordered_rows_stable($custom) : $custom;
         }
     }
 
@@ -237,10 +238,11 @@ function mvc_get_sanctioned_teachers_data() {
  * Can be overridden via post meta 'mvc_sanctioned_non_teachers_custom_data' on Page ID 259.
  */
 function mvc_get_sanctioned_non_teachers_data() {
-    if (metadata_exists('post', 259, 'mvc_sanctioned_non_teachers_custom_data')) {
-        $custom = get_post_meta(259, 'mvc_sanctioned_non_teachers_custom_data', true);
+    $page_id = function_exists('mvc_sanctioned_hub_page_id') ? mvc_sanctioned_hub_page_id('sanctioned-non-teachers', 259) : 259;
+    if (metadata_exists('post', $page_id, 'mvc_sanctioned_non_teachers_custom_data')) {
+        $custom = get_post_meta($page_id, 'mvc_sanctioned_non_teachers_custom_data', true);
         if (is_array($custom)) {
-            return $custom;
+            return function_exists('mvc_sort_ordered_rows_stable') ? mvc_sort_ordered_rows_stable($custom) : $custom;
         }
     }
 
@@ -2072,8 +2074,6 @@ function mvc_render_sanctioned_teachers_page() {
             </div>
         </header>
 
-        <?php mvc_render_static_information_notice(); ?>
-
         <!-- 2. INTERACTIVE CONTROL TOOLBAR -->
         <section class="mvc-sp-toolbar-area">
             <div class="mvc-sp-toolbar-card">
@@ -2468,8 +2468,6 @@ function mvc_render_sanctioned_non_teachers_page() {
                 </div>
             </div>
         </header>
-
-        <?php mvc_render_static_information_notice(); ?>
 
         <!-- 2. INTERACTIVE CONTROL TOOLBAR -->
         <section class="mvc-sp-toolbar-area">

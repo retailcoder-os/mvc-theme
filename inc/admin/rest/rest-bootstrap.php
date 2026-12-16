@@ -735,6 +735,8 @@ function mvc_rest_search($request) {
             'event',
             'faculty',
             'study_material',
+            'syllabus',
+            'outcome',
             'research',
             'department',
             'slider',
@@ -2138,6 +2140,8 @@ function mvc_rest_get_content_list($request) {
         'video'              => 'Campus Video Gallery',
         'testimonial'        => 'Student Testimonials',
         'study_material'     => 'Study Materials & Notes',
+        'syllabus'           => 'Course Syllabi (UG / PG / Other)',
+        'outcome'            => 'Learning Outcomes (CO / PO / PSO)',
         'research'           => 'Researches & Publications',
         'committee'          => 'Committees & Cells',
         'staff_member'       => 'Non-Teaching Staff',
@@ -2173,7 +2177,7 @@ function mvc_rest_get_content_list($request) {
     // Role-based scope for department heads, or optional department filter
     if (mvc_is_user_dept_scoped()) {
         $dept_term_id = (int) get_user_meta(get_current_user_id(), 'mvc_dept_term_id', true);
-        if ($dept_term_id && in_array($post_type, array('notice', 'event', 'faculty', 'study_material', 'research', 'department'), true)) {
+        if ($dept_term_id && in_array($post_type, array('notice', 'event', 'faculty', 'study_material', 'syllabus', 'outcome', 'research', 'department'), true)) {
             if ($post_type === 'faculty') {
                 $faculty_dept_term_id = $dept_term_id;
             }
@@ -2231,6 +2235,10 @@ function mvc_rest_get_content_list($request) {
             $dept_name = ($staff_nature === 'contractual') ? 'Contractual' : 'Permanent';
         } elseif ($p->post_type === 'study_material' && $dept_name === 'Institutional') {
             $dept_name = get_post_meta($p->ID, 'material_department', true) ?: 'Institutional';
+        } elseif ($p->post_type === 'syllabus' && $dept_name === 'Institutional') {
+            $dept_name = get_post_meta($p->ID, 'syllabus_department', true) ?: 'Institutional';
+        } elseif ($p->post_type === 'outcome' && $dept_name === 'Institutional') {
+            $dept_name = get_post_meta($p->ID, 'outcome_department', true) ?: 'Institutional';
         } elseif ($p->post_type === 'tender') {
             $t_cats = wp_get_object_terms($p->ID, 'tender_category');
             $dept_name = (!empty($t_cats) && !is_wp_error($t_cats))
@@ -2250,7 +2258,13 @@ function mvc_rest_get_content_list($request) {
             ?: get_post_meta($p->ID, '_pdf_url', true)
             ?: get_post_meta($p->ID, 'event_brochure_pdf', true)
             ?: get_post_meta($p->ID, 'material_file', true)
-            ?: get_post_meta($p->ID, 'material_file_url', true);
+            ?: get_post_meta($p->ID, 'material_file_url', true)
+            ?: get_post_meta($p->ID, 'syllabus_file', true)
+            ?: get_post_meta($p->ID, 'syllabus_file_url', true)
+            ?: get_post_meta($p->ID, 'outcome_co_file', true)
+            ?: get_post_meta($p->ID, 'outcome_co_url', true)
+            ?: get_post_meta($p->ID, 'outcome_po_file', true)
+            ?: get_post_meta($p->ID, 'outcome_po_url', true);
         if (!empty($pdf_id) && $pdf_id !== '0') {
             $has_pdf = true;
         }
@@ -2264,6 +2278,18 @@ function mvc_rest_get_content_list($request) {
             $sm_class = get_post_meta($p->ID, 'material_class', true);
             $sm_sem   = get_post_meta($p->ID, 'material_semester', true);
             $subtitle = implode(' • ', array_filter(array($sm_fac, $sm_class, $sm_sem)));
+        } elseif ($p->post_type === 'syllabus') {
+            $syl_lvl_raw = sanitize_key(get_post_meta($p->ID, 'syllabus_level', true) ?: 'ug');
+            $syl_lvl_map = array('ug' => 'UG (FYUGP)', 'pg' => 'PG (CBCS)', 'other' => 'Other / Vocational');
+            $syl_lvl     = $syl_lvl_map[$syl_lvl_raw] ?? 'Other';
+            $syl_course  = get_post_meta($p->ID, 'syllabus_course', true);
+            $syl_paper   = get_post_meta($p->ID, 'syllabus_paper_code', true);
+            $subtitle    = implode(' • ', array_filter(array($syl_lvl, $syl_course, $syl_paper)));
+        } elseif ($p->post_type === 'outcome') {
+            $out_lvl_raw = sanitize_key(get_post_meta($p->ID, 'outcome_level', true) ?: 'ug');
+            $out_lvl     = ($out_lvl_raw === 'pg') ? 'PG (M.A.)' : (($out_lvl_raw === 'other') ? 'Other' : 'UG (FYUGP)');
+            $out_stream  = get_post_meta($p->ID, 'outcome_stream', true);
+            $subtitle    = implode(' • ', array_filter(array($out_lvl, $out_stream)));
         } elseif ($p->post_type === 'faculty' || $p->post_type === 'leadership') {
             $subtitle = get_post_meta($p->ID, 'designation', true) ?: get_post_meta($p->ID, 'faculty_designation', true);
         } elseif ($p->post_type === 'event') {

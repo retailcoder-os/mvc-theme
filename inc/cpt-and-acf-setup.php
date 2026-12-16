@@ -1023,6 +1023,176 @@ function mvc_register_free_acf_fields() {
         ),
     ));
 
+    // K2. Course Syllabus Details (CPT: 'syllabus')
+    acf_add_local_field_group(array(
+        'key'    => 'group_mvc_syllabus',
+        'title'  => 'Course Syllabus Details (UG / PG / Other)',
+        'fields' => array(
+            array(
+                'key'           => 'field_mvc_syl_level',
+                'label'         => 'Program Level / Category',
+                'name'          => 'syllabus_level',
+                'type'          => 'select',
+                'choices'       => array(
+                    'ug'    => 'UG (FYUGP NEP 2020)',
+                    'pg'    => 'PG (CBCS Postgraduate)',
+                    'other' => 'Other (Vocational / Add-on / Regulations)',
+                ),
+                'default_value' => 'ug',
+                'instructions'  => 'Controls which tab on /syllabus/ displays this entry.',
+            ),
+            array(
+                'key'          => 'field_mvc_syl_stream',
+                'label'        => 'Academic Stream / Faculty',
+                'name'         => 'syllabus_stream',
+                'type'         => 'text',
+                'instructions' => 'e.g., Humanities, Social Science, Science, Commerce, Vocational',
+            ),
+            array(
+                'key'          => 'field_mvc_syl_course',
+                'label'        => 'Degree Program / Course',
+                'name'         => 'syllabus_course',
+                'type'         => 'text',
+                'instructions' => 'e.g., B.A., B.Sc., M.A., BCA, Certificate',
+            ),
+            array(
+                'key'          => 'field_mvc_syl_department',
+                'label'        => 'Department Label (Optional)',
+                'name'         => 'syllabus_department',
+                'type'         => 'text',
+                'instructions' => 'Optional label if different from the assigned Academic Department (dept_link) taxonomy.',
+            ),
+            array(
+                'key'          => 'field_mvc_syl_paper_code',
+                'label'        => 'Paper / Scheme Label',
+                'name'         => 'syllabus_paper_code',
+                'type'         => 'text',
+                'instructions' => 'e.g., MIC I - VIII, MDC I - VIII, MJC I - VIII, CBCS Curriculum',
+            ),
+            array(
+                'key'          => 'field_mvc_syl_coverage',
+                'label'        => 'Semester / Duration Coverage',
+                'name'         => 'syllabus_coverage',
+                'type'         => 'text',
+                'instructions' => 'e.g., Semesters I - VIII, Semesters I - IV',
+            ),
+            array(
+                'key'           => 'field_mvc_syl_file',
+                'label'         => 'Syllabus PDF File',
+                'name'          => 'syllabus_file',
+                'type'          => 'file',
+                'return_format' => 'array',
+                'library'       => 'all',
+                'mime_types'    => 'pdf,doc,docx',
+                'instructions'  => 'Upload or choose the official syllabus PDF from the Media Library.',
+            ),
+            array(
+                'key'          => 'field_mvc_syl_file_url',
+                'label'        => 'Direct Syllabus PDF URL (Optional Fallback)',
+                'name'         => 'syllabus_file_url',
+                'type'         => 'url',
+                'instructions' => 'Used if no Media Library file is attached above.',
+            ),
+        ),
+        'location' => array(
+            array(
+                array(
+                    'param'    => 'post_type',
+                    'operator' => '==',
+                    'value'    => 'syllabus',
+                ),
+            ),
+        ),
+    ));
+
+    // K3. Learning Outcomes Details (CPT: 'outcome')
+    acf_add_local_field_group(array(
+        'key'    => 'group_mvc_outcome',
+        'title'  => 'Learning Outcomes (CO / PO / PSO)',
+        'fields' => array(
+            array(
+                'key'           => 'field_mvc_out_level',
+                'label'         => 'Program Level',
+                'name'          => 'outcome_level',
+                'type'          => 'select',
+                'choices'       => array(
+                    'ug'    => 'Undergraduate (UG)',
+                    'pg'    => 'Postgraduate (PG)',
+                    'other' => 'Other / Vocational',
+                ),
+                'default_value' => 'ug',
+            ),
+            array(
+                'key'          => 'field_mvc_out_stream',
+                'label'        => 'Stream / Faculty',
+                'name'         => 'outcome_stream',
+                'type'         => 'text',
+                'instructions' => 'e.g., Humanities, Social Science, Science, Vocational',
+            ),
+            array(
+                'key'          => 'field_mvc_out_department',
+                'label'        => 'Department Label (Optional)',
+                'name'         => 'outcome_department',
+                'type'         => 'text',
+                'instructions' => 'Optional label if different from the assigned Academic Department (dept_link) taxonomy.',
+            ),
+            array(
+                'key'           => 'field_mvc_out_co_file',
+                'label'         => 'Course Outcomes (CO) PDF',
+                'name'          => 'outcome_co_file',
+                'type'          => 'file',
+                'return_format' => 'array',
+                'library'       => 'all',
+                'mime_types'    => 'pdf,doc,docx',
+            ),
+            array(
+                'key'          => 'field_mvc_out_co_url',
+                'label'        => 'CO PDF URL Fallback',
+                'name'         => 'outcome_co_url',
+                'type'         => 'url',
+            ),
+            array(
+                'key'           => 'field_mvc_out_po_file',
+                'label'         => 'Program Outcomes (PO) PDF',
+                'name'          => 'outcome_po_file',
+                'type'          => 'file',
+                'return_format' => 'array',
+                'library'       => 'all',
+                'mime_types'    => 'pdf,doc,docx',
+            ),
+            array(
+                'key'          => 'field_mvc_out_po_url',
+                'label'        => 'PO PDF URL Fallback',
+                'name'         => 'outcome_po_url',
+                'type'         => 'url',
+            ),
+            array(
+                'key'           => 'field_mvc_out_pso_file',
+                'label'         => 'Program Specific Outcomes (PSO) PDF',
+                'name'          => 'outcome_pso_file',
+                'type'          => 'file',
+                'return_format' => 'array',
+                'library'       => 'all',
+                'mime_types'    => 'pdf,doc,docx',
+            ),
+            array(
+                'key'          => 'field_mvc_out_pso_url',
+                'label'        => 'PSO PDF URL Fallback',
+                'name'         => 'outcome_pso_url',
+                'type'         => 'url',
+            ),
+        ),
+        'location' => array(
+            array(
+                array(
+                    'param'    => 'post_type',
+                    'operator' => '==',
+                    'value'    => 'outcome',
+                ),
+            ),
+        ),
+    ));
+
     // L. Principal Desk Page Fields (on Template: 'template-principal-desk.php' or Page ID: 256)
     acf_add_local_field_group(array(
         'key'    => 'group_mvc_principal_desk',
@@ -2269,6 +2439,9 @@ function mvc_custom_cpt_menu_icons($args, $post_type) {
         'testimonial'        => 'dashicons-format-quote',          // Speech quotation
         'committee'          => 'dashicons-groups',                // Working committee council
         'grievance'          => 'dashicons-shield',                // Protection / grievance redressal
+        'study_material'     => 'dashicons-book-alt',              // Study Materials & Notes
+        'syllabus'           => 'dashicons-book',                  // UG / PG / Other Syllabi
+        'outcome'            => 'dashicons-awards',                // Learning Outcomes (CO / PO / PSO)
         'research'           => 'dashicons-welcome-learn-more',    // Scholarly Research & Publications
     );
 
