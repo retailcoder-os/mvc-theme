@@ -218,6 +218,29 @@ if (defined('WP_CLI') && WP_CLI) {
         }
 
         /**
+         * Clean legacy HTML/text dumps from department records and remove empty duplicate dept_link terms.
+         *
+         * ## EXAMPLES
+         *
+         *     wp mvc clean-depts
+         */
+        public function clean_depts($args, $assoc_args) {
+            if (!function_exists('mvc_clean_department_db_records')) {
+                WP_CLI::error('Department cleaner helper is not loaded.');
+            }
+            $summary = mvc_clean_department_db_records();
+            update_option('mvc_dept_db_cleaned_v1', 1);
+            WP_CLI::success(sprintf(
+                'Processed %d departments: removed %d legacy HTML meta rows, cleaned %d about texts, normalized %d est. years, deleted %d orphan dept_link terms.',
+                (int) $summary['departments_processed'],
+                (int) $summary['legacy_meta_deleted'],
+                (int) $summary['about_cleaned'],
+                (int) $summary['est_cleaned'],
+                (int) $summary['orphan_terms_deleted']
+            ));
+        }
+
+        /**
          * Verify capability matrix against definition.
          * 
          * ## EXAMPLES

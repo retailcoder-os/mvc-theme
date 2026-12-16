@@ -93,20 +93,119 @@ function mvc_annotate_legacy_department_acf_fields($field) {
         return $field;
     }
 
-    $notices = array(
-        'sanctioned_seats' => __('Synced automatically from Sanctioned Seats & Staff Strength Hub. Edit intake seats in the central Hub so Department pages and Student Zone stay in sync.', 'mvc-child'),
-        'syllabus'         => __('Legacy HTML field (no longer rendered). Manage department syllabi via the Syllabi CPT.', 'mvc-child'),
-        'study_material'   => __('Legacy HTML field (no longer rendered). Manage study notes via the Study Materials CPT.', 'mvc-child'),
-        'outcomes'         => __('Legacy HTML field (no longer rendered). Manage PO/PSO/CO via the Learning Outcomes CPT.', 'mvc-child'),
-    );
-    if (isset($notices[$field['name']])) {
+    // Hide superseded legacy HTML boxes on Department edit screen (rendered 100% via dedicated CPTs).
+    if (in_array($field['name'], array('syllabus', 'study_material', 'outcomes'), true)) {
+        return false;
+    }
+
+    if ($field['name'] === 'sanctioned_seats') {
         $existing = !empty($field['instructions']) ? $field['instructions'] . ' — ' : '';
-        $field['instructions'] = $existing . $notices[$field['name']];
-        if ($field['name'] === 'sanctioned_seats') {
-            $field['readonly'] = 1;
-        }
+        $field['instructions'] = $existing . __('Synced automatically from Sanctioned Seats & Staff Strength Hub. Edit intake seats in the central Hub so Department pages and Student Zone stay in sync.', 'mvc-child');
+        $field['readonly'] = 1;
     }
     return $field;
+}
+
+/**
+ * Clean legacy HTML dumps, broken line breaks, obsolete meta keys, and duplicate empty terms for department records.
+ *
+ * @return array Summary counts of cleaned items.
+ */
+function mvc_clean_department_db_records() {
+    $summary = array(
+        'departments_processed' => 0,
+        'legacy_meta_deleted'   => 0,
+        'about_cleaned'         => 0,
+        'est_cleaned'           => 0,
+        'orphan_terms_deleted'  => 0,
+    );
+
+    $depts = get_posts(array(
+        'post_type'      => 'department',
+        'post_status'    => 'any',
+        'posts_per_page' => -1,
+    ));
+
+    $obsolete_keys = array('syllabus', '_syllabus', 'study_material', '_study_material', 'outcomes', '_outcomes');
+
+    foreach ($depts as $dp) {
+        $did = (int) $dp->ID;
+        $summary['departments_processed']++;
+
+        foreach ($obsolete_keys as $mk) {
+            if (metadata_exists('post', $did, $mk)) {
+                delete_post_meta($did, $mk);
+                $summary['legacy_meta_deleted']++;
+            }
+        }
+
+        // Clean legacy scraped HTML wrapper / inline <br> / trailing table metadata from about_text
+        $raw_about = (string) get_post_meta($did, 'about_text', true);
+        if ($raw_about !== '') {
+            $cleaned_about = $raw_about;
+            $cleaned_about = preg_replace('#^\s*<div\b[^>]*class=["\'][^"\']*mvc-dept-prose-extracted[^"\']*["\'][^>]*>\s*#i', '', $cleaned_about);
+            $cleaned_about = preg_replace('#\s*</div>\s*$#i', '', $cleaned_about);
+            $cleaned_about = preg_replace('#(Course\s+Establishment\s+Year|Teacher\s+Sanctioned\s+Seat|Student\s+Sanctioned\s+Seat).*$#is', '', $cleaned_about);
+            $cleaned_about = preg_replace('#(पाठ्यक्रम\s+स्थापना\s+वर्ष|शिक्षक\s+स्वीकृत\s+सीट|छात्र\s+स्वीकृत\s+सीट).*$#is', '', $cleaned_about);
+            $cleaned_about = preg_replace('#<br\s*/?>\s*#i', ' ', $cleaned_about);
+            $parts = preg_split('#</p>\s*<p[^>]*>|\n\s*\n#i', $cleaned_about);
+            $clean_paras = array();
+            foreach ((array) $parts as $p) {
+                $txt = trim(preg_replace('/\s+/u', ' ', html_entity_decode(wp_strip_all_tags((string) $p), ENT_QUOTES | ENT_HTML5, 'UTF-8')));
+                if ($txt !== '') {
+                    $clean_paras[] = '<p>' . esc_html($txt) . '</p>';
+                }
+            }
+            $new_about = implode("\n", $clean_paras);
+            if ($new_about !== '' && $new_about !== $raw_about) {
+                update_post_meta($did, 'about_text', $new_about);
+                $summary['about_cleaned']++;
+            }
+        }
+
+        // Normalize establishment_year trailing dots and stray whitespace
+        $raw_est = (string) get_post_meta($did, 'establishment_year', true);
+        if ($raw_est !== '') {
+            $norm_est = trim(preg_replace('/\s+/', ' ', $raw_est), " .\t\n\r\0\x0B");
+            if ($norm_est !== $raw_est) {
+                update_post_meta($did, 'establishment_year', $norm_est);
+                $summary['est_cleaned']++;
+            }
+        }
+    }
+
+    // Remove empty duplicate dept_link terms when canonical department terms exist
+    if (taxonomy_exists('dept_link')) {
+        $duplicate_map = array(
+            'bba' => 'business-management',
+            'bca' => 'computer-applications',
+        );
+        foreach ($duplicate_map as $old_slug => $canonical_slug) {
+            $old_term = get_term_by('slug', $old_slug, 'dept_link');
+            $can_term = get_term_by('slug', $canonical_slug, 'dept_link');
+            if ($old_term && !is_wp_error($old_term) && $can_term && !is_wp_error($can_term) && (int) $old_term->count === 0) {
+                $res = wp_delete_term((int) $old_term->term_id, 'dept_link');
+                if ($res && !is_wp_error($res)) {
+                    $summary['orphan_terms_deleted']++;
+                }
+            }
+        }
+    }
+
+    if (function_exists('mvc_flush_all_performance_caches')) {
+        mvc_flush_all_performance_caches();
+    }
+
+    return $summary;
+}
+
+add_action('init', 'mvc_maybe_clean_department_db_records', 112);
+function mvc_maybe_clean_department_db_records() {
+    if (get_option('mvc_dept_db_cleaned_v1') || !post_type_exists('department')) {
+        return;
+    }
+    mvc_clean_department_db_records();
+    update_option('mvc_dept_db_cleaned_v1', 1);
 }
 
 /**

@@ -42,74 +42,7 @@ function mvc_clean_sanctioned_seats($raw) {
     return $clean;
 }
 
-/**
- * Put FYUGP syllabus rows in a consistent order and spell out their course codes.
- */
-function mvc_prepare_department_syllabus($content) {
-    if (!is_string($content) || $content === '') {
-        return $content;
-    }
-
-    $course_labels = array(
-        'MJC' => 'MJC (Major Course)',
-        'MIC' => 'MIC (Minor Course)',
-        'MDC' => 'MDC (Multidisciplinary Course)',
-    );
-
-    return preg_replace_callback('/<table\b[^>]*>.*?<\/table>/is', function($table_match) use ($course_labels) {
-        $table_html = $table_match[0];
-        if (!preg_match_all('/<tr\b[^>]*>.*?<\/tr>/is', $table_html, $row_matches, PREG_OFFSET_CAPTURE)) {
-            return $table_html;
-        }
-
-        $rows_by_course = array_fill_keys(array_keys($course_labels), array());
-        $course_row_positions = array();
-
-        foreach ($row_matches[0] as $row_match) {
-            $row_html = $row_match[0];
-            if (!preg_match('/<td\b[^>]*>(.*?)<\/td>/is', $row_html, $cell_match)) {
-                continue;
-            }
-
-            $course_code = strtoupper(trim(html_entity_decode(strip_tags($cell_match[1]), ENT_QUOTES | ENT_HTML5, 'UTF-8')));
-            if (!isset($course_labels[$course_code])) {
-                continue;
-            }
-
-            $expanded_row = preg_replace_callback('/(<td\b[^>]*>).*?(<\/td>)/is', function($cell_parts) use ($course_labels, $course_code) {
-                return $cell_parts[1] . esc_html($course_labels[$course_code]) . $cell_parts[2];
-            }, $row_html, 1);
-
-            $rows_by_course[$course_code][] = $expanded_row;
-            $course_row_positions[] = array(
-                'offset' => $row_match[1],
-                'length' => strlen($row_html),
-            );
-        }
-
-        if (!$course_row_positions) {
-            return $table_html;
-        }
-
-        $ordered_rows = array();
-        foreach (array_keys($course_labels) as $course_code) {
-            foreach ($rows_by_course[$course_code] as $row_html) {
-                $ordered_rows[] = $row_html;
-            }
-        }
-
-        $ordered_table = '';
-        $cursor = 0;
-        foreach ($course_row_positions as $index => $position) {
-            $ordered_table .= substr($table_html, $cursor, $position['offset'] - $cursor);
-            $ordered_table .= $ordered_rows[$index];
-            $cursor = $position['offset'] + $position['length'];
-        }
-        $ordered_table .= substr($table_html, $cursor);
-
-        return $ordered_table;
-    }, $content);
-}
+/* Legacy raw HTML table parser removed: syllabus sections are now 100% driven by the 'syllabus' CPT. */
 
 /**
  * Generate 2-3 letter executive monogram initials from a name (e.g. "Dr. Amarjeet Kumar Singh" -> "AKS")
@@ -1714,13 +1647,16 @@ function mvc_render_department_page($post_or_slug = null) {
                                         <tbody>
                                             <?php foreach ($dept_syllabi as $syl) :
                                                 $lvl_label = $level_labels[$syl['level']] ?? 'Curriculum';
-                                                $course_txt = trim(implode(' • ', array_filter(array($syl['course'], $syl['paper_code']))));
+                                                $paper_display = ($syl['level'] === 'ug' && function_exists('mvc_format_syllabus_paper_label'))
+                                                    ? mvc_format_syllabus_paper_label($syl['paper_code'])
+                                                    : $syl['paper_code'];
+                                                $course_txt = trim(implode(' • ', array_filter(array($syl['course'], $paper_display))));
                                             ?>
                                                 <tr>
                                                     <td><?php echo esc_html($lvl_label); ?></td>
                                                     <td>
-                                                        <strong><?php echo esc_html($syl['paper_code']); ?></strong>
-                                                        <?php if (!empty($course_txt) && $course_txt !== $syl['paper_code']) : ?>
+                                                        <strong><?php echo esc_html($paper_display); ?></strong>
+                                                        <?php if (!empty($course_txt) && $course_txt !== $paper_display) : ?>
                                                             <div style="font-size: 12px; color: var(--mvc-text-muted); margin-top: 2px;"><?php echo esc_html($syl['course'] . (!empty($syl['stream']) ? ' • ' . $syl['stream'] : '')); ?></div>
                                                         <?php endif; ?>
                                                     </td>

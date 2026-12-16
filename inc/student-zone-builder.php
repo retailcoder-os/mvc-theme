@@ -1449,69 +1449,106 @@ function mvc_render_sz_college_prospectus() {
     <?php
 }
 
+function mvc_syllabus_paper_rank($paper_code) {
+    $code = strtoupper(trim((string) $paper_code));
+    if (preg_match('/\bMJC\b|\bMAJOR\b/', $code)) {
+        return 1;
+    }
+    if (preg_match('/\bMIC\b|\bMINOR\b/', $code)) {
+        return 2;
+    }
+    if (preg_match('/\bMDC\b|MULTI[\s\-]*DISCIPLIN/', $code)) {
+        return 3;
+    }
+    return 4;
+}
+
+function mvc_format_syllabus_paper_label($paper_code) {
+    $raw = trim((string) $paper_code);
+    if ($raw === '') {
+        return 'Curriculum PDF';
+    }
+    if (stripos($raw, 'Major') !== false || stripos($raw, 'Minor') !== false || stripos($raw, 'Multidisciplin') !== false) {
+        return $raw;
+    }
+    if (preg_match('/^MJC(?:\b|\s+(.*))$/i', $raw, $m)) {
+        $rest = trim((string) ($m[1] ?? ''));
+        return 'MJC [Major]' . ($rest !== '' ? ' ' . $rest : '');
+    }
+    if (preg_match('/^MIC(?:\b|\s+(.*))$/i', $raw, $m)) {
+        $rest = trim((string) ($m[1] ?? ''));
+        return 'MIC [Minor]' . ($rest !== '' ? ' ' . $rest : '');
+    }
+    if (preg_match('/^MDC(?:\b|\s+(.*))$/i', $raw, $m)) {
+        $rest = trim((string) ($m[1] ?? ''));
+        return 'MDC [Multidisciplinary]' . ($rest !== '' ? ' ' . $rest : '');
+    }
+    return $raw;
+}
+
 /**
  * 5. Syllabus Repository Renderer (FYUGP NEP 2020 & PG Syllabi)
  */
 function mvc_get_default_syllabi_seed_data() {
     $fyugp = array(
         array('stream' => 'Humanities', 'course' => 'B.A.', 'dept' => 'Hindi', 'docs' => array(
-            array('title' => 'MIC I - VIII', 'url' => home_url('/wp-content/uploads/fyugp-syllabus/FYUGP_Syllabus_1763958925.pdf')),
             array('title' => 'MJC I - VIII', 'url' => home_url('/wp-content/uploads/fyugp-syllabus/FYUGP_Syllabus_1763959128.pdf')),
+            array('title' => 'MIC I - VIII', 'url' => home_url('/wp-content/uploads/fyugp-syllabus/FYUGP_Syllabus_1763958925.pdf')),
         )),
         array('stream' => 'Humanities', 'course' => 'B.A.', 'dept' => 'English', 'docs' => array(
+            array('title' => 'MJC I - VIII', 'url' => home_url('/wp-content/uploads/fyugp-syllabus/FYUGP_Syllabus_1763966735.pdf')),
             array('title' => 'MIC I - VIII', 'url' => home_url('/wp-content/uploads/fyugp-syllabus/FYUGP_Syllabus_1763959249.pdf')),
             array('title' => 'MDC I - VIII', 'url' => home_url('/wp-content/uploads/fyugp-syllabus/FYUGP_Syllabus_1763966651.pdf')),
-            array('title' => 'MJC I - VIII', 'url' => home_url('/wp-content/uploads/fyugp-syllabus/FYUGP_Syllabus_1763966735.pdf')),
         )),
         array('stream' => 'Humanities', 'course' => 'B.A.', 'dept' => 'Sanskrit', 'docs' => array(
+            array('title' => 'MJC I - VIII', 'url' => home_url('/wp-content/uploads/fyugp-syllabus/FYUGP_Syllabus_1763966922.pdf')),
             array('title' => 'MIC I - VIII', 'url' => home_url('/wp-content/uploads/fyugp-syllabus/FYUGP_Syllabus_1763966797.pdf')),
             array('title' => 'MDC I - VIII', 'url' => home_url('/wp-content/uploads/fyugp-syllabus/FYUGP_Syllabus_1763966869.pdf')),
-            array('title' => 'MJC I - VIII', 'url' => home_url('/wp-content/uploads/fyugp-syllabus/FYUGP_Syllabus_1763966922.pdf')),
         )),
         array('stream' => 'Humanities', 'course' => 'B.A.', 'dept' => 'Philosophy', 'docs' => array(
-            array('title' => 'MIC I - VIII', 'url' => home_url('/wp-content/uploads/fyugp-syllabus/FYUGP_Syllabus_1763969112.pdf')),
             array('title' => 'MJC I - VIII', 'url' => home_url('/wp-content/uploads/fyugp-syllabus/FYUGP_Syllabus_1763969204.pdf')),
+            array('title' => 'MIC I - VIII', 'url' => home_url('/wp-content/uploads/fyugp-syllabus/FYUGP_Syllabus_1763969112.pdf')),
         )),
         array('stream' => 'Social Science', 'course' => 'B.A.', 'dept' => 'History', 'docs' => array(
-            array('title' => 'MIC I - VIII', 'url' => home_url('/wp-content/uploads/fyugp-syllabus/FYUGP_Syllabus_1763967813.pdf')),
             array('title' => 'MJC I - VIII', 'url' => home_url('/wp-content/uploads/fyugp-syllabus/FYUGP_Syllabus_1763967959.pdf')),
+            array('title' => 'MIC I - VIII', 'url' => home_url('/wp-content/uploads/fyugp-syllabus/FYUGP_Syllabus_1763967813.pdf')),
         )),
         array('stream' => 'Social Science', 'course' => 'B.A.', 'dept' => 'Psychology', 'docs' => array(
-            array('title' => 'MIC I - VIII', 'url' => home_url('/wp-content/uploads/fyugp-syllabus/FYUGP_Syllabus_1763968048.pdf')),
             array('title' => 'MJC I - VIII', 'url' => home_url('/wp-content/uploads/fyugp-syllabus/FYUGP_Syllabus_1763968135.pdf')),
+            array('title' => 'MIC I - VIII', 'url' => home_url('/wp-content/uploads/fyugp-syllabus/FYUGP_Syllabus_1763968048.pdf')),
         )),
         array('stream' => 'Social Science', 'course' => 'B.A.', 'dept' => 'Economics', 'docs' => array(
+            array('title' => 'MJC I - VIII', 'url' => home_url('/wp-content/uploads/fyugp-syllabus/FYUGP_Syllabus_1763968818.pdf')),
             array('title' => 'MIC I - VIII', 'url' => home_url('/wp-content/uploads/fyugp-syllabus/FYUGP_Syllabus_1763968187.pdf')),
             array('title' => 'MDC I - VIII', 'url' => home_url('/wp-content/uploads/fyugp-syllabus/FYUGP_Syllabus_1763968344.pdf')),
-            array('title' => 'MJC I - VIII', 'url' => home_url('/wp-content/uploads/fyugp-syllabus/FYUGP_Syllabus_1763968818.pdf')),
         )),
         array('stream' => 'Social Science', 'course' => 'B.A.', 'dept' => 'Political Science', 'docs' => array(
-            array('title' => 'MIC I - VIII', 'url' => home_url('/wp-content/uploads/fyugp-syllabus/FYUGP_Syllabus_1763969306.pdf')),
             array('title' => 'MJC I - VIII', 'url' => home_url('/wp-content/uploads/fyugp-syllabus/FYUGP_Syllabus_1763969581.pdf')),
+            array('title' => 'MIC I - VIII', 'url' => home_url('/wp-content/uploads/fyugp-syllabus/FYUGP_Syllabus_1763969306.pdf')),
         )),
         array('stream' => 'Science', 'course' => 'B.Sc.', 'dept' => 'Mathematics', 'docs' => array(
-            array('title' => 'MIC I - VIII', 'url' => home_url('/wp-content/uploads/fyugp-syllabus/FYUGP_Syllabus_1763969695.pdf')),
             array('title' => 'MJC I - VIII', 'url' => home_url('/wp-content/uploads/fyugp-syllabus/FYUGP_Syllabus_1763969802.pdf')),
+            array('title' => 'MIC I - VIII', 'url' => home_url('/wp-content/uploads/fyugp-syllabus/FYUGP_Syllabus_1763969695.pdf')),
         )),
         array('stream' => 'Science', 'course' => 'B.Sc.', 'dept' => 'Botany', 'docs' => array(
+            array('title' => 'MJC I - VIII', 'url' => home_url('/wp-content/uploads/fyugp-syllabus/FYUGP_Syllabus_1763970577.pdf')),
             array('title' => 'MIC I - VIII', 'url' => home_url('/wp-content/uploads/fyugp-syllabus/FYUGP_Syllabus_1763969874.pdf')),
             array('title' => 'MDC I - VIII', 'url' => home_url('/wp-content/uploads/fyugp-syllabus/FYUGP_Syllabus_1763969929.pdf')),
-            array('title' => 'MJC I - VIII', 'url' => home_url('/wp-content/uploads/fyugp-syllabus/FYUGP_Syllabus_1763970577.pdf')),
         )),
         array('stream' => 'Science', 'course' => 'B.Sc.', 'dept' => 'Chemistry', 'docs' => array(
+            array('title' => 'MJC I - VIII', 'url' => home_url('/wp-content/uploads/fyugp-syllabus/FYUGP_Syllabus_1763972217.pdf')),
             array('title' => 'MIC I - VIII', 'url' => home_url('/wp-content/uploads/fyugp-syllabus/FYUGP_Syllabus_1763970653.pdf')),
             array('title' => 'MDC I - VIII', 'url' => home_url('/wp-content/uploads/fyugp-syllabus/FYUGP_Syllabus_1763970742.pdf')),
-            array('title' => 'MJC I - VIII', 'url' => home_url('/wp-content/uploads/fyugp-syllabus/FYUGP_Syllabus_1763972217.pdf')),
         )),
         array('stream' => 'Science', 'course' => 'B.Sc.', 'dept' => 'Physics', 'docs' => array(
+            array('title' => 'MJC I - VIII', 'url' => home_url('/wp-content/uploads/fyugp-syllabus/FYUGP_Syllabus_1763973299.pdf')),
             array('title' => 'MIC I - VIII', 'url' => home_url('/wp-content/uploads/fyugp-syllabus/FYUGP_Syllabus_1763972708.pdf')),
             array('title' => 'MDC I - VIII', 'url' => home_url('/wp-content/uploads/fyugp-syllabus/FYUGP_Syllabus_1763972823.pdf')),
-            array('title' => 'MJC I - VIII', 'url' => home_url('/wp-content/uploads/fyugp-syllabus/FYUGP_Syllabus_1763973299.pdf')),
         )),
         array('stream' => 'Science', 'course' => 'B.Sc.', 'dept' => 'Zoology', 'docs' => array(
+            array('title' => 'MJC I - VIII', 'url' => home_url('/wp-content/uploads/fyugp-syllabus/FYUGP_Syllabus_1763973537.pdf')),
             array('title' => 'MIC I - VIII', 'url' => home_url('/wp-content/uploads/fyugp-syllabus/FYUGP_Syllabus_1763973356.pdf')),
             array('title' => 'MDC I - VIII', 'url' => home_url('/wp-content/uploads/fyugp-syllabus/FYUGP_Syllabus_1763973488.pdf')),
-            array('title' => 'MJC I - VIII', 'url' => home_url('/wp-content/uploads/fyugp-syllabus/FYUGP_Syllabus_1763973537.pdf')),
         )),
     );
 
@@ -1686,10 +1723,27 @@ function mvc_get_syllabi_records($args = array()) {
             'dept'       => $dept_name ?: 'Institutional',
             'dept_slug'  => $dept_slug,
             'paper_code' => $paper_code ?: get_the_title($sid),
+            'paper_rank' => mvc_syllabus_paper_rank($paper_code ?: get_the_title($sid)),
             'coverage'   => $coverage ?: ($level === 'pg' ? 'Semesters I - IV' : 'Semesters I - VIII'),
             'url'        => mvc_resolve_syllabus_url($sid),
         );
     }
+
+    // Ensure consistent paper sequence MJC [Major] -> MIC [Minor] -> MDC [Multidisciplinary] within each dept/level group
+    $level_rank = array('ug' => 1, 'pg' => 2, 'other' => 3);
+    usort($records, function($a, $b) use ($level_rank) {
+        $la = $level_rank[$a['level']] ?? 9;
+        $lb = $level_rank[$b['level']] ?? 9;
+        if ($la !== $lb) {
+            return $la <=> $lb;
+        }
+        $da = strtolower((string) $a['dept']);
+        $db = strtolower((string) $b['dept']);
+        if ($da === $db && $a['paper_rank'] !== $b['paper_rank']) {
+            return $a['paper_rank'] <=> $b['paper_rank'];
+        }
+        return 0;
+    });
 
     return $records;
 }
@@ -1823,6 +1877,29 @@ function mvc_maybe_seed_syllabi() {
     mvc_seed_default_syllabi(false);
 }
 
+/**
+ * One-time normalization: ensure existing seeded syllabus CPT posts follow MJC -> MIC -> MDC display order.
+ */
+add_action('init', 'mvc_maybe_normalize_syllabus_sequence', 109);
+function mvc_maybe_normalize_syllabus_sequence() {
+    if (get_option('mvc_syllabus_seq_normalized_v1') || !post_type_exists('syllabus')) {
+        return;
+    }
+
+    $records = mvc_get_syllabi_records();
+    $order   = 1;
+    foreach ($records as $rec) {
+        update_post_meta((int) $rec['id'], 'mvc_display_order', $order);
+        wp_update_post(array('ID' => (int) $rec['id'], 'menu_order' => $order));
+        $order++;
+    }
+
+    update_option('mvc_syllabus_seq_normalized_v1', 1);
+    if (function_exists('mvc_flush_all_performance_caches')) {
+        mvc_flush_all_performance_caches();
+    }
+}
+
 add_action('save_post_syllabus', 'mvc_sync_syllabus_department_link', 20, 2);
 function mvc_sync_syllabus_department_link($post_id, $post) {
     if (wp_is_post_revision($post_id) || (defined('DOING_AUTOSAVE') && DOING_AUTOSAVE)) {
@@ -1935,13 +2012,15 @@ function mvc_render_sz_syllabus($active_tab = 'all') {
                                     <td data-label="Department"><strong><?php echo esc_html($row['dept']); ?></strong></td>
                                     <td data-label="Curriculum Papers">
                                         <div style="display:flex; gap:8px; flex-wrap:wrap;">
-                                            <?php foreach ($row['docs'] as $d): ?>
+                                            <?php foreach ($row['docs'] as $d):
+                                                $doc_label = mvc_format_syllabus_paper_label($d['title']);
+                                            ?>
                                                 <?php if (!empty($d['url'])): ?>
                                                     <a href="<?php echo esc_url($d['url']); ?>" target="_blank" rel="noopener" class="mvc-btn mvc-btn-primary" style="padding:6px 12px; font-size:12px;">
-                                                        <?php echo esc_html($d['title']); ?> (PDF) &darr;
+                                                        <?php echo esc_html($doc_label); ?> (PDF) &darr;
                                                     </a>
                                                 <?php else: ?>
-                                                    <span class="mvc-sz-badge" style="background:#f1f5f9; color:#64748b;"><?php echo esc_html($d['title']); ?></span>
+                                                    <span class="mvc-sz-badge" style="background:#f1f5f9; color:#64748b;"><?php echo esc_html($doc_label); ?></span>
                                                 <?php endif; ?>
                                             <?php endforeach; ?>
                                         </div>
