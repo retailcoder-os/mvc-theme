@@ -23,15 +23,92 @@ function mvc_register_command_center_menu() {
         'mvc-command-center',
         'mvc_render_command_center_shell'
     );
-    // Backward compatibility alias for 'mvcollege-command-center'
-    add_submenu_page(
-        null,
-        __('Command Center • M.V. College', 'mvc-college'),
-        __('Command Center', 'mvc-college'),
-        'mvc_access_admin',
-        'mvcollege-command-center',
-        'mvc_render_command_center_shell'
+    // Classic WP Admin menus for Sanctioned Seats Hub & Pages/Campus Data Hub
+    add_menu_page(
+        __('Sanctioned Seats & Staff Posts', 'mvc-college'),
+        __('Sanctioned Seats', 'mvc-college'),
+        'edit_pages',
+        'mvc-sanctioned-hub',
+        'mvc_render_classic_sanctioned_hub_page',
+        'dashicons-clipboard',
+        26
     );
+    add_menu_page(
+        __('Pages & Campus Data Hub', 'mvc-college'),
+        __('Pages & Campus Data', 'mvc-college'),
+        'edit_pages',
+        'mvc-institutional-data',
+        'mvc_render_classic_institutional_data_page',
+        'dashicons-admin-generic',
+        27
+    );
+}
+
+function mvc_render_sanctioned_hub_inner($classic = false) {
+    ?>
+    <div class="mvc-cc-header">
+        <div>
+            <h2 class="mvc-cc-heading">🏛️ Sanctioned Seats &amp; Staff Strength Hub</h2>
+            <div class="mvc-cc-desc">Unified control for Department Intake Seats (synced with all Department pages), Sanctioned Faculty Posts, and Sanctioned Non-Teaching Cadres.</div>
+        </div>
+        <?php if ($classic) : ?>
+            <div>
+                <a href="<?php echo esc_url(admin_url('admin.php?page=mvc-command-center&section=sanctioned-hub')); ?>" class="mvc-btn mvc-btn-outline" style="text-decoration:none;">Open in Command Center &rarr;</a>
+            </div>
+        <?php endif; ?>
+    </div>
+
+    <div id="mvcSanctionedHubTabs" style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:20px;">
+        <button type="button" class="mvc-btn mvc-btn-primary" data-sh-tab="seats">1. Department Intake Seats (UG / PG)</button>
+        <button type="button" class="mvc-btn mvc-btn-outline" data-sh-tab="teachers">2. Sanctioned Faculty Posts</button>
+        <button type="button" class="mvc-btn mvc-btn-outline" data-sh-tab="non_teachers">3. Sanctioned Non-Teaching Posts</button>
+    </div>
+
+    <div id="mvcSanctionedHubBody">
+        <div style="padding:32px; text-align:center; color:#64748B;">Loading Sanctioned Seats &amp; Strength Rosters...</div>
+    </div>
+    <?php
+}
+
+function mvc_render_institutional_data_inner($classic = false) {
+    ?>
+    <div class="mvc-cc-header">
+        <div>
+            <h2 class="mvc-cc-heading">⚙️ Pages &amp; Campus Data Configuration Hub</h2>
+            <div class="mvc-cc-desc">Edit published tables, document links, calendar matrices, university leadership, and campus facility/activity lists without touching code.</div>
+        </div>
+        <?php if ($classic) : ?>
+            <div>
+                <a href="<?php echo esc_url(admin_url('admin.php?page=mvc-command-center&section=institutional-data')); ?>" class="mvc-btn mvc-btn-outline" style="text-decoration:none;">Open in Command Center &rarr;</a>
+            </div>
+        <?php endif; ?>
+    </div>
+
+    <div id="mvcInstDataTabs" style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:20px;">
+        <button type="button" class="mvc-btn mvc-btn-primary" data-inst-tab="enrollment">Enrollment Position</button>
+        <button type="button" class="mvc-btn mvc-btn-outline" data-inst-tab="prospectus">College Prospectus</button>
+        <button type="button" class="mvc-btn mvc-btn-outline" data-inst-tab="holidays">Holidays &amp; Calendar</button>
+        <button type="button" class="mvc-btn mvc-btn-outline" data-inst-tab="library">Library &amp; e-Resources</button>
+        <button type="button" class="mvc-btn mvc-btn-outline" data-inst-tab="vksu">University Admin &amp; Succession</button>
+        <button type="button" class="mvc-btn mvc-btn-outline" data-inst-tab="campus">Campus Facilities &amp; Code</button>
+    </div>
+
+    <div id="mvcInstitutionalDataBody">
+        <div style="padding:32px; text-align:center; color:#64748B;">Loading Campus &amp; Page Configurations...</div>
+    </div>
+    <?php
+}
+
+function mvc_render_classic_sanctioned_hub_page() {
+    echo '<div id="mvcClassicSanctionedApp" class="wrap mvc-classic-hub-wrap" style="max-width:1400px; margin-top:16px;">';
+    mvc_render_sanctioned_hub_inner(true);
+    echo '</div>';
+}
+
+function mvc_render_classic_institutional_data_page() {
+    echo '<div id="mvcClassicInstDataApp" class="wrap mvc-classic-hub-wrap" style="max-width:1400px; margin-top:16px;">';
+    mvc_render_institutional_data_inner(true);
+    echo '</div>';
 }
 
 /**
@@ -47,14 +124,19 @@ function mvc_command_center_admin_body_class($classes) {
 
 add_action('admin_enqueue_scripts', 'mvc_enqueue_command_center_assets');
 function mvc_enqueue_command_center_assets($hook) {
-    if (strpos($hook, 'mvc-command-center') === false && strpos($hook, 'mvcollege-command-center') === false) {
+    $is_cc = (strpos($hook, 'mvc-command-center') !== false || strpos($hook, 'mvcollege-command-center') !== false);
+    $is_classic_hub = (strpos($hook, 'mvc-sanctioned-hub') !== false || strpos($hook, 'mvc-institutional-data') !== false);
+    if (!$is_cc && !$is_classic_hub) {
         return;
     }
 
     // Enqueue native WP media modal for document & file attachments
     wp_enqueue_media();
 
-    $ver = '2.3.4';
+    $assets_dir = dirname(__FILE__) . '/assets';
+    $ver_css = file_exists($assets_dir . '/command-center.css') ? (string) filemtime($assets_dir . '/command-center.css') : '2.4.1';
+    $ver_js  = file_exists($assets_dir . '/command-center.js') ? (string) filemtime($assets_dir . '/command-center.js') : '2.4.1';
+    $ver_hub = file_exists($assets_dir . '/institutional-hubs.js') ? (string) filemtime($assets_dir . '/institutional-hubs.js') : '2.4.1';
     $base_url = get_stylesheet_directory_uri() . '/inc/admin/command-center/assets';
 
     // Google Fonts for 10/10 Executive Typography
@@ -65,9 +147,38 @@ function mvc_enqueue_command_center_assets($hook) {
         null
     );
 
-    wp_enqueue_style('mvc-command-center-css', $base_url . '/command-center.css', array('dashicons', 'mvc-cc-fonts'), $ver);
-    wp_enqueue_script('mvc-command-center-js', $base_url . '/command-center.js', array('wp-api-fetch'), $ver, true);
-    wp_enqueue_script('mvc-institutional-hubs-js', $base_url . '/institutional-hubs.js', array('wp-api-fetch', 'mvc-command-center-js'), $ver, true);
+    if ($is_cc) {
+        wp_enqueue_style('mvc-command-center-css', $base_url . '/command-center.css', array('dashicons', 'mvc-cc-fonts'), $ver_css);
+        wp_enqueue_script('mvc-command-center-js', $base_url . '/command-center.js', array('wp-api-fetch'), $ver_js, true);
+        wp_enqueue_script('mvc-institutional-hubs-js', $base_url . '/institutional-hubs.js', array('wp-api-fetch', 'mvc-command-center-js'), $ver_hub, true);
+        $localize_handle = 'mvc-command-center-js';
+    } else {
+        wp_enqueue_script('mvc-institutional-hubs-js', $base_url . '/institutional-hubs.js', array('wp-api-fetch'), $ver_hub, true);
+        wp_register_style('mvc-classic-hub-style', false);
+        wp_enqueue_style('mvc-classic-hub-style');
+        wp_add_inline_style('mvc-classic-hub-style', '
+            .mvc-classic-hub-wrap { --mvc-navy:#002147; --mvc-text:#0F172A; --mvc-text-muted:#64748B; font-family:"Plus Jakarta Sans",sans-serif; }
+            .mvc-classic-hub-wrap .mvc-cc-header { display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:12px; margin-bottom:18px; background:#fff; padding:18px 22px; border:1px solid #E2E8F0; border-radius:12px; }
+            .mvc-classic-hub-wrap .mvc-cc-heading { margin:0 0 4px; font-size:20px; font-weight:800; color:#002147; }
+            .mvc-classic-hub-wrap .mvc-cc-desc { font-size:13px; color:#64748B; }
+            .mvc-classic-hub-wrap .mvc-card { background:#fff; border:1px solid #E2E8F0; border-radius:12px; box-shadow:0 2px 8px rgba(15,23,42,0.04); }
+            .mvc-classic-hub-wrap .mvc-metric-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:14px; }
+            .mvc-classic-hub-wrap .mvc-metric-card { background:#fff; border:1px solid #E2E8F0; border-top:3px solid #002147; border-radius:10px; padding:14px 16px; }
+            .mvc-classic-hub-wrap .mvc-metric-top { display:flex; justify-content:space-between; align-items:center; font-size:12px; font-weight:700; color:#64748B; margin-bottom:6px; }
+            .mvc-classic-hub-wrap .mvc-metric-val { font-size:24px; font-weight:800; color:#002147; }
+            .mvc-classic-hub-wrap .mvc-metric-foot { margin-top:6px; font-size:11.5px; color:#64748B; }
+            .mvc-classic-hub-wrap .mvc-table { border-collapse:collapse; width:100%; font-size:12.5px; }
+            .mvc-classic-hub-wrap .mvc-table th { background:#F8FAFC; color:#002147; font-weight:700; text-align:left; padding:9px 8px; border-bottom:1px solid #CBD5E1; }
+            .mvc-classic-hub-wrap .mvc-table td { padding:7px 6px; border-bottom:1px solid #F1F5F9; vertical-align:middle; }
+            .mvc-classic-hub-wrap .mvc-input { width:100%; box-sizing:border-box; border:1px solid #CBD5E1; border-radius:6px; padding:6px 8px; font-size:12.5px; background:#fff; }
+            .mvc-classic-hub-wrap .mvc-btn { display:inline-flex; align-items:center; gap:5px; padding:8px 14px; border-radius:8px; font-size:12.5px; font-weight:700; cursor:pointer; border:1px solid transparent; }
+            .mvc-classic-hub-wrap .mvc-btn-primary { background:#002147; color:#fff; border-color:#002147; }
+            .mvc-classic-hub-wrap .mvc-btn-outline { background:#fff; color:#002147; border-color:#CBD5E1; }
+            .mvc-classic-hub-wrap .mvc-btn-danger { background:#FEF2F2; color:#B91C1C; border-color:#FECACA; }
+            .mvc-classic-hub-wrap .mvc-badge { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:#EFF6FF; color:#1D4ED8; }
+        ');
+        $localize_handle = 'mvc-institutional-hubs-js';
+    }
 
     $current_user = wp_get_current_user();
     $user_role = !empty($current_user->roles) ? reset($current_user->roles) : 'staff';
@@ -126,7 +237,7 @@ function mvc_enqueue_command_center_assets($hook) {
     ));
     $pending_accounts_count = is_array($pending_users) ? count($pending_users) : 0;
 
-    wp_localize_script('mvc-command-center-js', 'MVC_DATA', array(
+    wp_localize_script($localize_handle, 'MVC_DATA', array(
         'root'        => esc_url_raw(rest_url()),
         'nonce'       => wp_create_nonce('wp_rest'),
         'user'        => array(

@@ -3165,41 +3165,12 @@ if (function_exists('mvc_render_command_center_preloader')) {
 
             <!-- PANE 10B: CENTRAL 3-TAB SANCTIONED SEATS & POSTS HUB -->
             <div id="mvc-section-sanctioned-hub" class="mvc-section-pane" style="display:none;">
-                <div class="mvc-cc-header">
-                    <div>
-                        <h2 class="mvc-cc-heading">🏛️ Sanctioned Seats &amp; Staff Strength Hub</h2>
-                        <div class="mvc-cc-desc">Unified control for Department Intake Seats (synced with all Department pages), Sanctioned Faculty Posts, and Sanctioned Non-Teaching Cadres.</div>
-                    </div>
-                </div>
-
-                <div id="mvcSanctionedHubTabs" style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:20px;">
-                    <button type="button" class="mvc-btn mvc-btn-primary" data-sh-tab="seats">1. Department Intake Seats (UG / PG)</button>
-                    <button type="button" class="mvc-btn mvc-btn-outline" data-sh-tab="teachers">2. Sanctioned Faculty Posts</button>
-                    <button type="button" class="mvc-btn mvc-btn-outline" data-sh-tab="non_teachers">3. Sanctioned Non-Teaching Posts</button>
-                </div>
-
-                <div id="mvcSanctionedHubBody"></div>
+                <?php if (function_exists('mvc_render_sanctioned_hub_inner')) { mvc_render_sanctioned_hub_inner(false); } ?>
             </div>
 
             <!-- PANE 10C: PAGES & CAMPUS DATA CONFIGURATION HUB -->
             <div id="mvc-section-institutional-data" class="mvc-section-pane" style="display:none;">
-                <div class="mvc-cc-header">
-                    <div>
-                        <h2 class="mvc-cc-heading">⚙️ Pages &amp; Campus Data Configuration Hub</h2>
-                        <div class="mvc-cc-desc">Edit published tables, document links, calendar matrices, university leadership, and campus facility/activity lists without touching code.</div>
-                    </div>
-                </div>
-
-                <div id="mvcInstDataTabs" style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:20px;">
-                    <button type="button" class="mvc-btn mvc-btn-primary" data-inst-tab="enrollment">Enrollment Position</button>
-                    <button type="button" class="mvc-btn mvc-btn-outline" data-inst-tab="prospectus">College Prospectus</button>
-                    <button type="button" class="mvc-btn mvc-btn-outline" data-inst-tab="holidays">Holidays &amp; Calendar</button>
-                    <button type="button" class="mvc-btn mvc-btn-outline" data-inst-tab="library">Library &amp; e-Resources</button>
-                    <button type="button" class="mvc-btn mvc-btn-outline" data-inst-tab="vksu">University Admin &amp; Succession</button>
-                    <button type="button" class="mvc-btn mvc-btn-outline" data-inst-tab="campus">Campus Facilities &amp; Code</button>
-                </div>
-
-                <div id="mvcInstitutionalDataBody"></div>
+                <?php if (function_exists('mvc_render_institutional_data_inner')) { mvc_render_institutional_data_inner(false); } ?>
             </div>
 
             <!-- PANE 11: UNIVERSAL CONTENT DESK (Modern In-Hub Content Management) -->

@@ -3,6 +3,8 @@
 
     let sanctionedState = null;
     let instState = null;
+    let sanctionedLoading = false;
+    let instLoading = false;
     let activeSanctionedTab = 'seats';
     let activeInstTab = 'enrollment';
     let activeCampusListKey = 'ec_facilities';
@@ -32,17 +34,19 @@
     }
 
     function toast(msg, isError) {
-        const host = document.getElementById('mvcToastContainer');
-        if (host) {
-            const item = document.createElement('div');
-            item.className = 'mvc-toast ' + (isError ? 'mvc-toast-danger' : 'mvc-toast-success');
-            item.style.cssText = 'padding:12px 16px; border-radius:8px; margin-top:8px; font-weight:600; font-size:13px; color:#fff; box-shadow:0 6px 20px rgba(0,0,0,0.15); background:' + (isError ? '#B91C1C' : '#047857') + ';';
-            item.textContent = msg;
-            host.appendChild(item);
-            setTimeout(() => item.remove(), 4000);
-        } else {
-            alert(msg);
+        let host = document.getElementById('mvcToastContainer');
+        if (!host) {
+            host = document.createElement('div');
+            host.id = 'mvcToastContainer';
+            host.style.cssText = 'position:fixed; right:24px; bottom:24px; z-index:99999; max-width:380px;';
+            document.body.appendChild(host);
         }
+        const item = document.createElement('div');
+        item.className = 'mvc-toast ' + (isError ? 'mvc-toast-danger' : 'mvc-toast-success');
+        item.style.cssText = 'padding:12px 16px; border-radius:8px; margin-top:8px; font-weight:600; font-size:13px; color:#fff; box-shadow:0 6px 20px rgba(0,0,0,0.15); background:' + (isError ? '#B91C1C' : '#047857') + ';';
+        item.textContent = msg;
+        host.appendChild(item);
+        setTimeout(() => item.remove(), 4000);
     }
 
     function openMediaPicker(title, type, onSelect) {
@@ -77,15 +81,22 @@
        ===================================================================== */
     window.mvcLoadSanctionedHub = async function () {
         const root = document.getElementById('mvcSanctionedHubBody');
-        if (!root) return;
+        if (!root || sanctionedLoading) return;
+        sanctionedLoading = true;
         if (!sanctionedState) {
             root.innerHTML = '<div style="padding:40px; text-align:center; color:#64748B;">Loading Sanctioned Seats &amp; Strength Rosters...</div>';
         }
         try {
-            sanctionedState = await api('/sanctioned-hub');
+            const res = await api('/sanctioned-hub');
+            if (!res || !Array.isArray(res.ug_rows)) {
+                throw new Error((res && res.message) ? res.message : 'Unexpected server response');
+            }
+            sanctionedState = res;
             renderSanctionedHub();
         } catch (err) {
-            root.innerHTML = '<div style="padding:30px; color:#B91C1C;">Failed to load Sanctioned Hub: ' + esc(err.message || 'Error') + '</div>';
+            root.innerHTML = '<div style="padding:24px; background:#FEF2F2; border:1px solid #FECACA; border-radius:8px; color:#B91C1C; font-weight:600;">Failed to load Sanctioned Hub: ' + esc(err && err.message ? err.message : 'Error') + '</div>';
+        } finally {
+            sanctionedLoading = false;
         }
     };
 
@@ -485,15 +496,22 @@
        ===================================================================== */
     window.mvcLoadInstitutionalData = async function () {
         const root = document.getElementById('mvcInstitutionalDataBody');
-        if (!root) return;
+        if (!root || instLoading) return;
+        instLoading = true;
         if (!instState) {
             root.innerHTML = '<div style="padding:40px; text-align:center; color:#64748B;">Loading Campus &amp; Page Configurations...</div>';
         }
         try {
-            instState = await api('/institutional-data');
+            const res = await api('/institutional-data');
+            if (!res || !res.enrollment) {
+                throw new Error((res && res.message) ? res.message : 'Unexpected server response');
+            }
+            instState = res;
             renderInstitutionalDataHub();
         } catch (err) {
-            root.innerHTML = '<div style="padding:30px; color:#B91C1C;">Failed to load configuration hub: ' + esc(err.message || 'Error') + '</div>';
+            root.innerHTML = '<div style="padding:24px; background:#FEF2F2; border:1px solid #FECACA; border-radius:8px; color:#B91C1C; font-weight:600;">Failed to load configuration hub: ' + esc(err && err.message ? err.message : 'Error') + '</div>';
+        } finally {
+            instLoading = false;
         }
     };
 
@@ -805,5 +823,35 @@
                 saveInstSection(this, { section: 'campus_list', list_key: activeCampusListKey, rows: outRows });
             };
         }
+    }
+    // Self-boot in both Classic WP Admin and Modern Command Center (immune to cached command-center.js)
+    function initHubSelfBoot() {
+        const urlSection = new URLSearchParams(window.location.search).get('section');
+        if (document.getElementById('mvcClassicSanctionedApp') || urlSection === 'sanctioned-hub') {
+            window.mvcLoadSanctionedHub();
+        }
+        if (document.getElementById('mvcClassicInstDataApp') || urlSection === 'institutional-data') {
+            window.mvcLoadInstitutionalData();
+        }
+
+        const sanPane = document.getElementById('mvc-section-sanctioned-hub');
+        if (sanPane && window.MutationObserver) {
+            new MutationObserver(() => {
+                if (sanPane.style.display !== 'none') window.mvcLoadSanctionedHub();
+            }).observe(sanPane, { attributes: true, attributeFilter: ['style'] });
+        }
+
+        const instPane = document.getElementById('mvc-section-institutional-data');
+        if (instPane && window.MutationObserver) {
+            new MutationObserver(() => {
+                if (instPane.style.display !== 'none') window.mvcLoadInstitutionalData();
+            }).observe(instPane, { attributes: true, attributeFilter: ['style'] });
+        }
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initHubSelfBoot);
+    } else {
+        initHubSelfBoot();
     }
 })();
