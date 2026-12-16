@@ -2229,6 +2229,8 @@ function mvc_rest_get_content_list($request) {
         if ($p->post_type === 'staff_member') {
             $staff_nature = get_post_meta($p->ID, 'staff_nature', true) ?: 'permanent';
             $dept_name = ($staff_nature === 'contractual') ? 'Contractual' : 'Permanent';
+        } elseif ($p->post_type === 'study_material' && $dept_name === 'Institutional') {
+            $dept_name = get_post_meta($p->ID, 'material_department', true) ?: 'Institutional';
         } elseif ($p->post_type === 'tender') {
             $t_cats = wp_get_object_terms($p->ID, 'tender_category');
             $dept_name = (!empty($t_cats) && !is_wp_error($t_cats))
@@ -2246,7 +2248,9 @@ function mvc_rest_get_content_list($request) {
             ?: get_post_meta($p->ID, '_pdf_attachment_id', true)
             ?: get_post_meta($p->ID, 'pdf_file', true)
             ?: get_post_meta($p->ID, '_pdf_url', true)
-            ?: get_post_meta($p->ID, 'event_brochure_pdf', true);
+            ?: get_post_meta($p->ID, 'event_brochure_pdf', true)
+            ?: get_post_meta($p->ID, 'material_file', true)
+            ?: get_post_meta($p->ID, 'material_file_url', true);
         if (!empty($pdf_id) && $pdf_id !== '0') {
             $has_pdf = true;
         }
@@ -2255,6 +2259,11 @@ function mvc_rest_get_content_list($request) {
         $subtitle = '';
         if ($p->post_type === 'staff_member') {
             $subtitle = get_post_meta($p->ID, 'staff_designation', true) ?: get_post_meta($p->ID, 'designation', true);
+        } elseif ($p->post_type === 'study_material') {
+            $sm_fac   = get_post_meta($p->ID, 'material_faculty', true);
+            $sm_class = get_post_meta($p->ID, 'material_class', true);
+            $sm_sem   = get_post_meta($p->ID, 'material_semester', true);
+            $subtitle = implode(' • ', array_filter(array($sm_fac, $sm_class, $sm_sem)));
         } elseif ($p->post_type === 'faculty' || $p->post_type === 'leadership') {
             $subtitle = get_post_meta($p->ID, 'designation', true) ?: get_post_meta($p->ID, 'faculty_designation', true);
         } elseif ($p->post_type === 'event') {

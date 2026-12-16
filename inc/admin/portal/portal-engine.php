@@ -244,7 +244,7 @@ function mvc_render_portal_home_view($user, $is_student, $is_alumni, $dept_name,
     // Dynamic counts
     $notices_count = (int) (wp_count_posts('notice')->publish ?? 23);
     $events_count  = (int) (wp_count_posts('event')->publish ?? 6);
-    $study_count   = (int) (wp_count_posts('study_material')->publish ?? 18);
+    $study_count   = (int) (wp_count_posts('study_material')->publish ?? 0);
     $alumni_count  = (int) (count(get_users(array('role' => 'alumni_member'))) ?: 42);
 
     $my_grvs = get_posts(array(
@@ -775,7 +775,7 @@ function mvc_render_portal_study_material_view($user, $dept_name) {
                 <?php
                 $materials_args = array(
                     'post_type'      => 'study_material',
-                    'posts_per_page' => 15,
+                    'posts_per_page' => -1,
                     'post_status'    => 'publish',
                     'orderby'        => 'date',
                     'order'          => 'DESC',
@@ -787,7 +787,21 @@ function mvc_render_portal_study_material_view($user, $dept_name) {
 
                 if (!empty($materials)) {
                     foreach ($materials as $m) {
-                        $pdf = get_field('material_file', $m->ID) ?: get_field('pdf_file', $m->ID);
+                        $pdf = function_exists('mvc_resolve_study_material_url')
+                            ? mvc_resolve_study_material_url($m->ID)
+                            : (get_field('material_file', $m->ID) ?: get_field('pdf_file', $m->ID));
+                        $m_faculty = get_post_meta($m->ID, 'material_faculty', true);
+                        $m_dept    = get_post_meta($m->ID, 'material_department', true);
+                        if (empty($m_dept) && taxonomy_exists('dept_link')) {
+                            $m_terms = wp_get_object_terms($m->ID, 'dept_link');
+                            if (!empty($m_terms) && !is_wp_error($m_terms)) {
+                                $m_dept = $m_terms[0]->name;
+                            }
+                        }
+                        $m_class = get_post_meta($m->ID, 'material_class', true);
+                        $m_sem   = get_post_meta($m->ID, 'material_semester', true);
+                        $m_date  = get_post_meta($m->ID, 'material_date', true) ?: get_the_date('M d, Y', $m->ID);
+                        $meta_parts = array_filter(array($m_faculty, $m_dept, $m_class, $m_sem, 'Added: ' . $m_date));
                         ?>
                         <div class="mvc-pnotice-row">
                             <div class="mvc-pnotice-left">
@@ -795,7 +809,7 @@ function mvc_render_portal_study_material_view($user, $dept_name) {
                                 <div>
                                     <h4 class="mvc-pnotice-heading"><?php echo esc_html($m->post_title); ?></h4>
                                     <div class="mvc-pnotice-meta-line">
-                                        <span>Added: <?php echo esc_html(get_the_date('M d, Y', $m->ID)); ?></span>
+                                        <span><?php echo esc_html(implode(' • ', $meta_parts)); ?></span>
                                     </div>
                                 </div>
                             </div>

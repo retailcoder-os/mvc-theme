@@ -954,6 +954,75 @@ function mvc_register_free_acf_fields() {
         ),
     ));
 
+    // K. Study Material Details (CPT: 'study_material')
+    acf_add_local_field_group(array(
+        'key'    => 'group_mvc_study_material',
+        'title'  => 'Study Material & Resource Details',
+        'fields' => array(
+            array(
+                'key'          => 'field_mvc_sm_faculty',
+                'label'        => 'Faculty Member / Contributor',
+                'name'         => 'material_faculty',
+                'type'         => 'text',
+                'instructions' => 'e.g., Dr. Priyesh Ranjan, Dept. of Botany Faculty',
+            ),
+            array(
+                'key'          => 'field_mvc_sm_department',
+                'label'        => 'Department Label (Optional)',
+                'name'         => 'material_department',
+                'type'         => 'text',
+                'instructions' => 'Optional label if different from the assigned Academic Department (dept_link) taxonomy.',
+            ),
+            array(
+                'key'          => 'field_mvc_sm_class',
+                'label'        => 'Course / Program',
+                'name'         => 'material_class',
+                'type'         => 'text',
+                'instructions' => 'e.g., UG B.A. (FYUGP), UG B.Sc. (FYUGP), PG M.A.',
+            ),
+            array(
+                'key'          => 'field_mvc_sm_semester',
+                'label'        => 'Semester / Year',
+                'name'         => 'material_semester',
+                'type'         => 'text',
+                'instructions' => 'e.g., Semester I, Semester II, Semester VII',
+            ),
+            array(
+                'key'          => 'field_mvc_sm_date',
+                'label'        => 'Published Date Label',
+                'name'         => 'material_date',
+                'type'         => 'text',
+                'instructions' => 'Optional display date (e.g., 02-12-2025). Leave blank to use WordPress post publish date.',
+            ),
+            array(
+                'key'           => 'field_mvc_sm_file',
+                'label'         => 'Study Material PDF File',
+                'name'          => 'material_file',
+                'type'          => 'file',
+                'return_format' => 'array',
+                'library'       => 'all',
+                'mime_types'    => 'pdf,doc,docx,ppt,pptx',
+                'instructions'  => 'Upload or choose the PDF/document file from the Media Library.',
+            ),
+            array(
+                'key'          => 'field_mvc_sm_file_url',
+                'label'        => 'Direct Resource / PDF URL (Optional Fallback)',
+                'name'         => 'material_file_url',
+                'type'         => 'url',
+                'instructions' => 'Used if no Media Library file is attached above.',
+            ),
+        ),
+        'location' => array(
+            array(
+                array(
+                    'param'    => 'post_type',
+                    'operator' => '==',
+                    'value'    => 'study_material',
+                ),
+            ),
+        ),
+    ));
+
     // L. Principal Desk Page Fields (on Template: 'template-principal-desk.php' or Page ID: 256)
     acf_add_local_field_group(array(
         'key'    => 'group_mvc_principal_desk',

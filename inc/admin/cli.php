@@ -164,6 +164,24 @@ if (defined('WP_CLI') && WP_CLI) {
         }
 
         /**
+         * Seed default study materials into the 'study_material' CPT without overwriting existing items.
+         *
+         * ## EXAMPLES
+         *
+         *     wp mvc seed-study-materials
+         */
+        public function seed_study_materials($args, $assoc_args) {
+            if (!function_exists('mvc_seed_default_study_materials')) {
+                WP_CLI::error('Student zone builder is not loaded.');
+            }
+            $result = mvc_seed_default_study_materials(true);
+            WP_CLI::success(sprintf(
+                'Seeded %d study material records into WordPress.',
+                (int) ($result['inserted'] ?? 0)
+            ));
+        }
+
+        /**
          * Verify capability matrix against definition.
          * 
          * ## EXAMPLES

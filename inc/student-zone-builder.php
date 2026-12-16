@@ -1638,70 +1638,266 @@ function mvc_render_sz_syllabus($active_tab = 'all') {
 }
 
 /**
- * 6. Study Material Renderer
+ * 6. Study Material Seed & Dynamic Renderer
  */
-function mvc_render_sz_study_material() {
-    $post_id = mvc_get_sz_page_id('study-material');
+function mvc_resolve_study_material_url($post_id) {
+    $post_id = (int) $post_id;
+    if ($post_id <= 0) {
+        return '';
+    }
 
-    $default_materials = [
-        ['faculty' => 'Dr. Priyesh Ranjan', 'dept' => 'English', 'class' => 'UG B.A. (FYUGP)', 'sem' => 'Semester I', 'date' => '02-12-2025', 'url' => home_url('/wp-content/uploads/study_material/study_material_1764656346.pdf')],
-        ['faculty' => 'Dr. Priyesh Ranjan', 'dept' => 'English', 'class' => 'UG B.A. (FYUGP)', 'sem' => 'Semester II', 'date' => '02-12-2025', 'url' => home_url('/wp-content/uploads/study_material/study_material_1764657005.pdf')],
-        ['faculty' => 'Dr. Priyesh Ranjan', 'dept' => 'English', 'class' => 'UG B.A. (FYUGP)', 'sem' => 'Semester I', 'date' => '02-12-2025', 'url' => home_url('/wp-content/uploads/study_material/study_material_1764657498.pdf')],
-        ['faculty' => 'Dr. Priyesh Ranjan', 'dept' => 'English', 'class' => 'UG B.A. (FYUGP)', 'sem' => 'Semester V', 'date' => '02-12-2025', 'url' => home_url('/wp-content/uploads/study_material/study_material_1764657770.pdf')],
-        ['faculty' => 'Dr. Priyesh Ranjan', 'dept' => 'English', 'class' => 'UG B.A. (FYUGP)', 'sem' => 'Semester I', 'date' => '02-12-2025', 'url' => home_url('/wp-content/uploads/study_material/study_material_1764658052.pdf')],
-        ['faculty' => 'Dept. of Botany Faculty', 'dept' => 'Botany', 'class' => 'UG B.Sc. (FYUGP)', 'sem' => 'Semester VII', 'date' => '02-12-2025', 'url' => home_url('/wp-content/uploads/study_material/study_material_1764659745.pdf')],
-        ['faculty' => 'Dept. of Botany Faculty', 'dept' => 'Botany', 'class' => 'UG B.Sc. (FYUGP)', 'sem' => 'Semester VII', 'date' => '02-12-2025', 'url' => home_url('/wp-content/uploads/study_material/study_material_1764659929.pdf')],
-        ['faculty' => 'Dept. of Botany Faculty', 'dept' => 'Botany', 'class' => 'UG B.Sc. (FYUGP)', 'sem' => 'Semester VII', 'date' => '02-12-2025', 'url' => home_url('/wp-content/uploads/study_material/study_material_1764660071.pdf')],
-        ['faculty' => 'Dept. of Botany Faculty', 'dept' => 'Botany', 'class' => 'UG B.Sc. (FYUGP)', 'sem' => 'Semester VII', 'date' => '02-12-2025', 'url' => home_url('/wp-content/uploads/study_material/study_material_1764660185.pdf')],
-        ['faculty' => 'Dept. of Botany Faculty', 'dept' => 'Botany', 'class' => 'UG B.Sc. (FYUGP)', 'sem' => 'Semester VII', 'date' => '02-12-2025', 'url' => home_url('/wp-content/uploads/study_material/study_material_1764660371.pdf')]
-    ];
-    $materials = function_exists('mvc_get_page_array') ? mvc_get_page_array($post_id, 'mvc_study_materials', $default_materials) : $default_materials;
+    $candidates = array(
+        function_exists('get_field') ? get_field('material_file', $post_id) : get_post_meta($post_id, 'material_file', true),
+        get_post_meta($post_id, 'material_file_url', true),
+        function_exists('get_field') ? get_field('pdf_file', $post_id) : get_post_meta($post_id, 'pdf_file', true),
+        get_post_meta($post_id, '_pdf_url', true),
+        get_post_meta($post_id, 'certified_pdf', true),
+    );
+
+    foreach ($candidates as $val) {
+        if (empty($val)) {
+            continue;
+        }
+        if (is_array($val) && !empty($val['url'])) {
+            return $val['url'];
+        }
+        if (is_numeric($val)) {
+            $url = wp_get_attachment_url((int) $val);
+            if ($url) {
+                return $url;
+            }
+        }
+        if (is_string($val)) {
+            $trimmed = trim($val);
+            if ($trimmed !== '') {
+                return $trimmed;
+            }
+        }
+    }
+
+    return '';
+}
+
+function mvc_seed_default_study_materials($force = false) {
+    if (!post_type_exists('study_material')) {
+        return array('skipped' => true, 'inserted' => 0);
+    }
+
+    if (!$force) {
+        $counts = wp_count_posts('study_material');
+        $existing_total = (int) (($counts->publish ?? 0) + ($counts->draft ?? 0) + ($counts->pending ?? 0) + ($counts->trash ?? 0));
+        if ($existing_total > 0) {
+            update_option('mvc_study_materials_seeded_v1', 1);
+            return array('skipped' => true, 'inserted' => 0);
+        }
+    }
+
+    $legacy_rows = array(
+        array('title' => 'English Study Material — UG B.A. (FYUGP) Semester I (Part 1)', 'faculty' => 'Dr. Priyesh Ranjan', 'dept' => 'English', 'class' => 'UG B.A. (FYUGP)', 'sem' => 'Semester I', 'date' => '02-12-2025', 'url' => home_url('/wp-content/uploads/study_material/study_material_1764656346.pdf')),
+        array('title' => 'English Study Material — UG B.A. (FYUGP) Semester II', 'faculty' => 'Dr. Priyesh Ranjan', 'dept' => 'English', 'class' => 'UG B.A. (FYUGP)', 'sem' => 'Semester II', 'date' => '02-12-2025', 'url' => home_url('/wp-content/uploads/study_material/study_material_1764657005.pdf')),
+        array('title' => 'English Study Material — UG B.A. (FYUGP) Semester I (Part 2)', 'faculty' => 'Dr. Priyesh Ranjan', 'dept' => 'English', 'class' => 'UG B.A. (FYUGP)', 'sem' => 'Semester I', 'date' => '02-12-2025', 'url' => home_url('/wp-content/uploads/study_material/study_material_1764657498.pdf')),
+        array('title' => 'English Study Material — UG B.A. (FYUGP) Semester V', 'faculty' => 'Dr. Priyesh Ranjan', 'dept' => 'English', 'class' => 'UG B.A. (FYUGP)', 'sem' => 'Semester V', 'date' => '02-12-2025', 'url' => home_url('/wp-content/uploads/study_material/study_material_1764657770.pdf')),
+        array('title' => 'English Study Material — UG B.A. (FYUGP) Semester I (Part 3)', 'faculty' => 'Dr. Priyesh Ranjan', 'dept' => 'English', 'class' => 'UG B.A. (FYUGP)', 'sem' => 'Semester I', 'date' => '02-12-2025', 'url' => home_url('/wp-content/uploads/study_material/study_material_1764658052.pdf')),
+        array('title' => 'Botany Study Material — UG B.Sc. (FYUGP) Semester VII (Module 1)', 'faculty' => 'Dept. of Botany Faculty', 'dept' => 'Botany', 'class' => 'UG B.Sc. (FYUGP)', 'sem' => 'Semester VII', 'date' => '02-12-2025', 'url' => home_url('/wp-content/uploads/study_material/study_material_1764659745.pdf')),
+        array('title' => 'Botany Study Material — UG B.Sc. (FYUGP) Semester VII (Module 2)', 'faculty' => 'Dept. of Botany Faculty', 'dept' => 'Botany', 'class' => 'UG B.Sc. (FYUGP)', 'sem' => 'Semester VII', 'date' => '02-12-2025', 'url' => home_url('/wp-content/uploads/study_material/study_material_1764659929.pdf')),
+        array('title' => 'Botany Study Material — UG B.Sc. (FYUGP) Semester VII (Module 3)', 'faculty' => 'Dept. of Botany Faculty', 'dept' => 'Botany', 'class' => 'UG B.Sc. (FYUGP)', 'sem' => 'Semester VII', 'date' => '02-12-2025', 'url' => home_url('/wp-content/uploads/study_material/study_material_1764660071.pdf')),
+        array('title' => 'Botany Study Material — UG B.Sc. (FYUGP) Semester VII (Module 4)', 'faculty' => 'Dept. of Botany Faculty', 'dept' => 'Botany', 'class' => 'UG B.Sc. (FYUGP)', 'sem' => 'Semester VII', 'date' => '02-12-2025', 'url' => home_url('/wp-content/uploads/study_material/study_material_1764660185.pdf')),
+        array('title' => 'Botany Study Material — UG B.Sc. (FYUGP) Semester VII (Module 5)', 'faculty' => 'Dept. of Botany Faculty', 'dept' => 'Botany', 'class' => 'UG B.Sc. (FYUGP)', 'sem' => 'Semester VII', 'date' => '02-12-2025', 'url' => home_url('/wp-content/uploads/study_material/study_material_1764660371.pdf')),
+    );
+
+    $post_id = mvc_get_sz_page_id('study-material');
+    if ($post_id && function_exists('mvc_get_page_array')) {
+        $custom_rows = mvc_get_page_array($post_id, 'mvc_study_materials', array());
+        if (!empty($custom_rows) && is_array($custom_rows)) {
+            $legacy_rows = $custom_rows;
+        }
+    }
+
+    $existing_posts = get_posts(array(
+        'post_type'      => 'study_material',
+        'post_status'    => 'any',
+        'posts_per_page' => -1,
+        'fields'         => 'ids',
+    ));
+    $existing_urls = array();
+    foreach ($existing_posts as $eid) {
+        $u = mvc_resolve_study_material_url($eid);
+        if ($u !== '') {
+            $existing_urls[$u] = true;
+        }
+    }
+
+    $inserted = 0;
+    foreach ($legacy_rows as $idx => $row) {
+        $dept    = !empty($row['dept']) ? sanitize_text_field($row['dept']) : '';
+        $class   = !empty($row['class']) ? sanitize_text_field($row['class']) : '';
+        $sem     = !empty($row['sem']) ? sanitize_text_field($row['sem']) : '';
+        $faculty = !empty($row['faculty']) ? sanitize_text_field($row['faculty']) : '';
+        $date    = !empty($row['date']) ? sanitize_text_field($row['date']) : '';
+        $url     = !empty($row['url']) ? esc_url_raw($row['url']) : '';
+
+        if ($url !== '' && isset($existing_urls[$url])) {
+            continue;
+        }
+
+        $title = !empty($row['title'])
+            ? sanitize_text_field($row['title'])
+            : trim(implode(' — ', array_filter(array($dept, $class, $sem)))) ?: sprintf('Study Material #%d', $idx + 1);
+
+        $ts = $date !== '' ? strtotime($date) : false;
+        $post_date = $ts ? date('Y-m-d H:i:s', $ts) : current_time('mysql');
+
+        $new_id = wp_insert_post(array(
+            'post_type'     => 'study_material',
+            'post_title'    => $title,
+            'post_status'   => 'publish',
+            'post_date'     => $post_date,
+            'post_date_gmt' => get_gmt_from_date($post_date),
+            'menu_order'    => $idx + 1,
+        ));
+
+        if (is_wp_error($new_id) || $new_id <= 0) {
+            continue;
+        }
+
+        update_post_meta($new_id, 'mvc_display_order', $idx + 1);
+        update_post_meta($new_id, 'material_faculty', $faculty);
+        update_post_meta($new_id, 'material_department', $dept);
+        update_post_meta($new_id, 'material_class', $class);
+        update_post_meta($new_id, 'material_semester', $sem);
+        update_post_meta($new_id, 'material_date', $date);
+        if ($url !== '') {
+            update_post_meta($new_id, 'material_file_url', $url);
+            update_post_meta($new_id, 'pdf_file', $url);
+            $existing_urls[$url] = true;
+        }
+
+        if ($dept !== '' && taxonomy_exists('dept_link')) {
+            $term = get_term_by('slug', sanitize_title($dept), 'dept_link');
+            if (!$term || is_wp_error($term)) {
+                $term = get_term_by('name', $dept, 'dept_link');
+            }
+            if ($term && !is_wp_error($term)) {
+                wp_set_object_terms($new_id, array((int) $term->term_id), 'dept_link', false);
+            }
+        }
+
+        $inserted++;
+    }
+
+    update_option('mvc_study_materials_seeded_v1', 1);
+
+    if (function_exists('mvc_flush_all_performance_caches')) {
+        mvc_flush_all_performance_caches();
+    }
+
+    return array('skipped' => false, 'inserted' => $inserted);
+}
+
+add_action('init', 'mvc_maybe_seed_study_materials', 107);
+function mvc_maybe_seed_study_materials() {
+    if (get_option('mvc_study_materials_seeded_v1') || !post_type_exists('study_material')) {
+        return;
+    }
+    mvc_seed_default_study_materials(false);
+}
+
+function mvc_render_sz_study_material() {
+    $query_args = array(
+        'post_type'      => 'study_material',
+        'post_status'    => 'publish',
+        'posts_per_page' => -1,
+        'orderby'        => 'date',
+        'order'          => 'DESC',
+    );
+    if (function_exists('mvc_with_display_order')) {
+        $query_args = mvc_with_display_order($query_args, 'date');
+    }
+
+    $material_posts = get_posts($query_args);
+    $materials = array();
+
+    foreach ($material_posts as $mp) {
+        $mid = $mp->ID;
+        $dept_terms = taxonomy_exists('dept_link') ? wp_get_object_terms($mid, 'dept_link') : array();
+        $dept_name = get_post_meta($mid, 'material_department', true);
+        if (empty($dept_name) && !empty($dept_terms) && !is_wp_error($dept_terms)) {
+            $dept_name = $dept_terms[0]->name;
+        }
+
+        $author = get_userdata($mp->post_author);
+        $faculty = get_post_meta($mid, 'material_faculty', true) ?: ($author ? $author->display_name : '');
+        $class = get_post_meta($mid, 'material_class', true);
+        $sem = get_post_meta($mid, 'material_semester', true);
+        $date = get_post_meta($mid, 'material_date', true) ?: get_the_date('d-m-Y', $mid);
+        $url = mvc_resolve_study_material_url($mid);
+
+        $materials[] = array(
+            'id'      => $mid,
+            'title'   => get_the_title($mid),
+            'faculty' => $faculty ?: 'College Faculty',
+            'dept'    => $dept_name ?: 'General',
+            'class'   => $class ?: '—',
+            'sem'     => $sem ?: '—',
+            'date'    => $date,
+            'url'     => $url,
+        );
+    }
     ?>
     <div class="mvc-sz-card">
-        <?php mvc_render_static_information_notice(); ?>
-
         <div class="mvc-sz-section-header">
             <h2 class="mvc-sz-section-title">
-                e-Learning Resources & Faculty Notes
+                e-Learning Resources &amp; Faculty Notes
             </h2>
-            <!-- <span class="mvc-sz-badge">100% Repository Self-Contained</span> -->
         </div>
         <p style="color:var(--mvc-slate-light); font-size:14.5px; line-height:1.6; margin-bottom:20px;">
             Digital study notes, lecture slide handouts, and reference readings prepared and uploaded by M.V. College faculty members to support students beyond classroom lectures:
         </p>
 
-        <div class="mvc-sz-table-wrap">
-            <table class="mvc-sz-table">
-                <thead>
-                    <tr>
-                        <th style="width:60px;">Sr.</th>
-                        <th>Faculty Member</th>
-                        <th>Department</th>
-                        <th>Course / Program</th>
-                        <th>Semester / Year</th>
-                        <th>Published Date</th>
-                        <th>Resource Access</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <?php foreach ($materials as $idx => $m): ?>
+        <?php if (!empty($materials)): ?>
+            <div class="mvc-sz-table-wrap">
+                <table class="mvc-sz-table">
+                    <thead>
                         <tr>
-                            <td data-label="Sr."><?php echo esc_html($idx + 1); ?></td>
-                            <td data-label="Faculty Member"><strong><?php echo esc_html($m['faculty']); ?></strong></td>
-                            <td data-label="Department"><span class="mvc-sz-badge"><?php echo esc_html($m['dept']); ?></span></td>
-                            <td data-label="Course"><?php echo esc_html($m['class']); ?></td>
-                            <td data-label="Semester"><?php echo esc_html($m['sem']); ?></td>
-                            <td data-label="Published Date"><?php echo esc_html($m['date']); ?></td>
-                            <td data-label="Resource Access">
-                                <a href="<?php echo esc_url($m['url']); ?>" target="_blank" rel="noopener" class="mvc-btn mvc-btn-primary" style="padding:6px 14px; font-size:12px;">
-                                    View / Download PDF &darr;
-                                </a>
-                            </td>
+                            <th style="width:60px;">Sr.</th>
+                            <th>Resource Title</th>
+                            <th>Faculty Member</th>
+                            <th>Department</th>
+                            <th>Course / Program</th>
+                            <th>Semester / Year</th>
+                            <th>Published Date</th>
+                            <th>Resource Access</th>
                         </tr>
-                    <?php endforeach; ?>
-                </tbody>
-            </table>
-        </div>
+                    </thead>
+                    <tbody>
+                        <?php foreach ($materials as $idx => $m): ?>
+                            <tr>
+                                <td data-label="Sr."><?php echo esc_html($idx + 1); ?></td>
+                                <td data-label="Resource Title"><strong><?php echo esc_html($m['title']); ?></strong></td>
+                                <td data-label="Faculty Member"><?php echo esc_html($m['faculty']); ?></td>
+                                <td data-label="Department"><span class="mvc-sz-badge"><?php echo esc_html($m['dept']); ?></span></td>
+                                <td data-label="Course"><?php echo esc_html($m['class']); ?></td>
+                                <td data-label="Semester"><?php echo esc_html($m['sem']); ?></td>
+                                <td data-label="Published Date"><?php echo esc_html($m['date']); ?></td>
+                                <td data-label="Resource Access">
+                                    <?php if (!empty($m['url'])): ?>
+                                        <a href="<?php echo esc_url($m['url']); ?>" target="_blank" rel="noopener" class="mvc-btn mvc-btn-primary" style="padding:6px 14px; font-size:12px;">
+                                            View / Download PDF &darr;
+                                        </a>
+                                    <?php else: ?>
+                                        <span style="color:#94a3b8; font-size:12px;">File pending</span>
+                                    <?php endif; ?>
+                                </td>
+                            </tr>
+                        <?php endforeach; ?>
+                    </tbody>
+                </table>
+            </div>
+        <?php else: ?>
+            <div style="padding: 36px 20px; text-align: center; background: var(--mvc-bg-alt); border: 1px dashed var(--mvc-border); border-radius: 10px; color: var(--mvc-slate-light);">
+                No study materials are currently published.
+            </div>
+        <?php endif; ?>
     </div>
     <?php
 }
