@@ -936,6 +936,15 @@ function mvc_register_free_acf_fields() {
                 'instructions'  => 'Select faculty employment classification (Permanent / Guest Faculty / Contractual)',
             ),
             array(
+                'key'           => 'field_mvc_faculty_display_order',
+                'label'         => 'Display Order',
+                'name'          => 'faculty_display_order',
+                'type'          => 'number',
+                'min'           => 1,
+                'step'          => 1,
+                'instructions'  => 'HODs always appear first. Lower numbers appear earlier; equal orders are alphabetical. Leave blank to place faculty after numbered profiles.',
+            ),
+            array(
                 'key'           => 'field_mvc_faculty_cv_pdf',
                 'label'         => 'Faculty CV (PDF)',
                 'name'          => 'cv_pdf',
@@ -943,7 +952,7 @@ function mvc_register_free_acf_fields() {
                 'return_format' => 'url',
                 'library'       => 'all',
                 'mime_types'    => 'pdf',
-                'instructions'  => 'Upload the faculty member’s official CV as a PDF. The public CV button appears after a file is added.',
+                'instructions'  => 'Upload the faculty member’s official CV as a PDF. It appears as an embedded preview on the public faculty profile.',
             ),
         ),
         'location' => array(

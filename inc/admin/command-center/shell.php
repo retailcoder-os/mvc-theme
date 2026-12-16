@@ -1560,6 +1560,7 @@ if (function_exists('mvc_render_command_center_preloader')) {
                                                     ),
                                                 ),
                                             ));
+                                            $dept_fac_list = mvc_sort_faculty_posts($dept_fac_list, $dterm->term_id);
                                             $fac_options = array();
                                             foreach ($dept_fac_list as $df) {
                                                 $fac_options[] = array('id' => $df->ID, 'name' => $df->post_title);
@@ -1787,6 +1788,7 @@ if (function_exists('mvc_render_command_center_preloader')) {
                     ),
                     'orderby'        => array('menu_order' => 'ASC', 'title' => 'ASC'),
                 ));
+                $hod_faculty_posts = mvc_sort_faculty_posts($hod_faculty_posts, $hod_dept_term_id);
                 $hod_faculty_count = count($hod_faculty_posts);
 
                 // Query Department Notices

@@ -346,24 +346,11 @@ function mvc_render_department_page($post_or_slug = null) {
 
     $dept_term_id = (!empty($dept_terms) && !is_wp_error($dept_terms)) ? (int) $dept_terms[0]->term_id : 0;
 
-    // Sort: HOD first
+    // Keep the department head first, then apply the configured faculty order.
+    $faculty_posts = mvc_sort_faculty_posts($faculty_posts, $dept_term_id);
     $hod_post = null;
-    if (!empty($faculty_posts)) {
-        usort($faculty_posts, function($a, $b) use ($dept_term_id) {
-            $hod_a = function_exists('mvc_is_faculty_post_hod') ? (mvc_is_faculty_post_hod($a->ID, $dept_term_id) ? 1 : 0) : (int) get_field('is_department_head', $a->ID);
-            $hod_b = function_exists('mvc_is_faculty_post_hod') ? (mvc_is_faculty_post_hod($b->ID, $dept_term_id) ? 1 : 0) : (int) get_field('is_department_head', $b->ID);
-            if ($hod_a !== $hod_b) {
-                return $hod_b <=> $hod_a;
-            }
-            return strcmp($a->post_title, $b->post_title);
-        });
-
-        $first_is_hod = function_exists('mvc_is_faculty_post_hod')
-            ? mvc_is_faculty_post_hod($faculty_posts[0]->ID, $dept_term_id)
-            : ((int) get_field('is_department_head', $faculty_posts[0]->ID) === 1);
-        if ($first_is_hod) {
-            $hod_post = $faculty_posts[0];
-        }
+    if (!empty($faculty_posts) && mvc_is_faculty_post_hod($faculty_posts[0]->ID, $dept_term_id)) {
+        $hod_post = $faculty_posts[0];
     }
     $resolved_hod_data = function_exists('mvc_get_department_hod_data') ? mvc_get_department_hod_data($dept_id, $dept_term_slug) : null;
     $faculty_count = count($faculty_posts);

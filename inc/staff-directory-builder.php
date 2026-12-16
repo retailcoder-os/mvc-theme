@@ -1107,6 +1107,7 @@ function mvc_render_teaching_staff_page() {
         'orderby'        => 'title',
         'order'          => 'ASC'
     ));
+    $faculty_posts = mvc_sort_faculty_posts($faculty_posts);
 
     // Collect all departments for filtering
     $dept_tax = taxonomy_exists('dept_link') ? 'dept_link' : 'department';
@@ -1326,7 +1327,7 @@ function mvc_render_teaching_staff_page() {
             <!-- Counter & Status Row -->
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px; font-size:14px; color:#64748B;">
                 <div>Showing <strong id="mvcVisibleFacultyCount" style="color:#002147;"><?php echo esc_html($total_faculty); ?></strong> Faculty Members</div>
-                <div style="font-size:12.5px;">💡 <em>Sorted alphabetically by Academic Discipline</em></div>
+                <div style="font-size:12.5px;">💡 <em>HODs first, then by display order</em></div>
             </div>
 
             <!-- VIEW 1: SCHOLAR CARDS GRID -->

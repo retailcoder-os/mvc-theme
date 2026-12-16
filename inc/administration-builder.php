@@ -45,6 +45,8 @@ function mvc_render_our_administration_page($override_form_id = null) {
         'posts_per_page' => -1,
         'orderby'        => ['menu_order' => 'ASC', 'title' => 'ASC'],
     ]);
+    $faculty_query->posts = mvc_sort_faculty_posts($faculty_query->posts);
+    $faculty_query->rewind_posts();
 
     $faculty_by_dept = [];
     $total_faculty = 0;

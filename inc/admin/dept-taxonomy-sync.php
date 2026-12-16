@@ -47,6 +47,30 @@ function mvc_streamline_dept_faculty_menus() {
     remove_submenu_page('edit.php?post_type=department', 'edit-tags.php?taxonomy=dept_link');
 }
 
+add_filter('manage_faculty_posts_columns', 'mvc_add_faculty_display_order_column');
+function mvc_add_faculty_display_order_column($columns) {
+    $ordered_columns = array();
+    foreach ($columns as $key => $label) {
+        $ordered_columns[$key] = $label;
+        if ($key === 'title') {
+            $ordered_columns['mvc_faculty_display_order'] = __('Display Order', 'mvc-child');
+        }
+    }
+    if (!isset($ordered_columns['mvc_faculty_display_order'])) {
+        $ordered_columns['mvc_faculty_display_order'] = __('Display Order', 'mvc-child');
+    }
+
+    return $ordered_columns;
+}
+
+add_action('manage_faculty_posts_custom_column', 'mvc_render_faculty_display_order_column', 10, 2);
+function mvc_render_faculty_display_order_column($column, $post_id) {
+    if ($column === 'mvc_faculty_display_order') {
+        $display_order = get_post_meta($post_id, 'faculty_display_order', true);
+        echo $display_order !== '' ? esc_html((string) absint($display_order)) : '&mdash;';
+    }
+}
+
 /**
  * 2. Dynamic Synchronization: When a Department post is saved, sync with dept_link term.
  */

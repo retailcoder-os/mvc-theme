@@ -2146,6 +2146,7 @@ function mvc_rest_get_content_list($request) {
         $args['post_status'] = array('publish', 'draft', 'pending');
     }
 
+    $faculty_dept_term_id = 0;
     if (!empty($search)) {
         $args['s'] = $search;
     }
@@ -2154,6 +2155,9 @@ function mvc_rest_get_content_list($request) {
     if (mvc_is_user_dept_scoped()) {
         $dept_term_id = (int) get_user_meta(get_current_user_id(), 'mvc_dept_term_id', true);
         if ($dept_term_id && in_array($post_type, array('notice', 'event', 'faculty', 'study_material', 'research', 'department'), true)) {
+            if ($post_type === 'faculty') {
+                $faculty_dept_term_id = $dept_term_id;
+            }
             $args['tax_query'] = array(
                 array(
                     'taxonomy' => 'dept_link',
@@ -2170,12 +2174,31 @@ function mvc_rest_get_content_list($request) {
                 'terms'    => $dept_slug,
             ),
         );
+        if ($post_type === 'faculty') {
+            $faculty_dept = get_term_by('slug', $dept_slug, 'dept_link');
+            $faculty_dept_term_id = ($faculty_dept && !is_wp_error($faculty_dept)) ? (int) $faculty_dept->term_id : 0;
+        }
+    }
+
+    $faculty_page_size = 20;
+    if ($post_type === 'faculty') {
+        $args['posts_per_page'] = -1;
+        $args['paged'] = 1;
     }
 
     $q = new WP_Query($args);
+    $display_posts = $q->posts;
+    $total = (int) $q->found_posts;
+    $total_pages = (int) $q->max_num_pages;
+    if ($post_type === 'faculty') {
+        $display_posts = mvc_sort_faculty_posts($display_posts, $faculty_dept_term_id);
+        $total = count($display_posts);
+        $total_pages = (int) ceil($total / $faculty_page_size);
+        $display_posts = array_slice($display_posts, ($paged - 1) * $faculty_page_size, $faculty_page_size);
+    }
     $items = array();
 
-    foreach ($q->posts as $p) {
+    foreach ($display_posts as $p) {
         $memo_no = get_post_meta($p->ID, 'memo_number', true)
             ?: get_post_meta($p->ID, 'tender_ref', true)
             ?: get_post_meta($p->ID, 'memo_no', true)
@@ -2265,8 +2288,8 @@ function mvc_rest_get_content_list($request) {
 
     return rest_ensure_response(array(
         'items'            => $items,
-        'total'            => (int) $q->found_posts,
-        'total_pages'      => (int) $q->max_num_pages,
+        'total'            => $total,
+        'total_pages'      => $total_pages,
         'paged'            => $paged,
         'post_type'        => $post_type,
         'post_type_label'  => $labels_map[$post_type] ?? ucfirst($post_type),

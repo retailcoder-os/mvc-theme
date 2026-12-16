@@ -607,6 +607,49 @@ function mvc_is_faculty_post_hod($faculty_id, $dept_term_id = 0) {
     return false;
 }
 
+/**
+ * Put department heads first, then order faculty by their configured display order.
+ */
+function mvc_sort_faculty_posts($faculty_posts, $dept_term_id = 0) {
+    if (!is_array($faculty_posts) || count($faculty_posts) < 2) {
+        return $faculty_posts;
+    }
+
+    $sort_values = array();
+    foreach ($faculty_posts as $faculty_post) {
+        if (!is_object($faculty_post) || empty($faculty_post->ID)) {
+            return $faculty_posts;
+        }
+
+        $faculty_id = (int) $faculty_post->ID;
+        $display_order = get_post_meta($faculty_id, 'faculty_display_order', true);
+        $sort_values[$faculty_id] = array(
+            'is_hod' => mvc_is_faculty_post_hod($faculty_id, $dept_term_id),
+            'order'  => is_numeric($display_order) && (int) $display_order > 0
+                ? (int) $display_order
+                : PHP_INT_MAX,
+            'title'  => (string) $faculty_post->post_title,
+        );
+    }
+
+    usort($faculty_posts, function ($a, $b) use ($sort_values) {
+        $a_values = $sort_values[(int) $a->ID];
+        $b_values = $sort_values[(int) $b->ID];
+
+        if ($a_values['is_hod'] !== $b_values['is_hod']) {
+            return $b_values['is_hod'] <=> $a_values['is_hod'];
+        }
+        if ($a_values['order'] !== $b_values['order']) {
+            return $a_values['order'] <=> $b_values['order'];
+        }
+
+        $title_order = strcasecmp($a_values['title'], $b_values['title']);
+        return $title_order !== 0 ? $title_order : ((int) $a->ID <=> (int) $b->ID);
+    });
+
+    return $faculty_posts;
+}
+
 function mvc_get_faculty_cv_url($faculty_id) {
     $faculty_id = (int) $faculty_id;
     if ($faculty_id <= 0) {
