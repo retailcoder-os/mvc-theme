@@ -880,18 +880,6 @@ function mvc_register_free_acf_fields() {
                 'instructions' => 'Phone or Email (optional)',
             ),
             array(
-                'key'          => 'field_mvc_staff_cadre_badge',
-                'label'        => 'Cadre Classification',
-                'name'         => 'staff_cadre_badge',
-                'type'         => 'select',
-                'choices'      => array(
-                    'clerical'    => 'Ministerial & Clerical Cadre',
-                    'technical'   => 'Laboratory & Technical Cadre',
-                    'subordinate' => 'General Support & Subordinate Cadre',
-                ),
-                'default_value'=> 'clerical',
-            ),
-            array(
                 'key'          => 'field_mvc_staff_nature',
                 'label'        => 'Employment Classification (Tenure)',
                 'name'         => 'staff_nature',

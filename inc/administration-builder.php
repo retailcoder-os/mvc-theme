@@ -137,32 +137,18 @@ function mvc_render_our_administration_page($override_form_id = null) {
     ]));
 
     $staff_by_cadre = [
-        'ministerial' => [
-            'title' => 'Ministerial & Office Administration',
-            'desc'  => 'Accounts, Admissions, University Examination Tabulation, Records & General Secretariat',
-            'icon'  => '🏛️',
-            'badge' => 'Ministerial Cadre',
+        'permanent' => [
+            'title'   => 'Permanent Non-Teaching Staff',
+            'desc'    => 'Regular permanent administrative, library, store, clerical, and support personnel',
+            'icon'    => '🏛️',
+            'badge'   => 'Permanent Staff',
             'members' => []
         ],
-        'technical' => [
-            'title' => 'Technical, IT & Digital Operations',
-            'desc'  => 'Central Digital IT Network, Online Admission Portal, Central Store & Data Terminals',
-            'icon'  => '💻',
-            'badge' => 'Technical Cadre',
-            'members' => []
-        ],
-        'laboratory' => [
-            'title' => 'Science Laboratories & Academic Support',
-            'desc'  => 'Physics, Chemistry, Botany, Zoology Laboratories & Scientific Practical Stations',
-            'icon'  => '🔬',
-            'badge' => 'Lab Support',
-            'members' => []
-        ],
-        'logistics' => [
-            'title' => 'Campus Watch, Ward, Logistics & Maintenance',
-            'desc'  => 'Campus Watch & Ward, Security Gates, Cycle Stand, Logistics & Environmental Sanitation',
-            'icon'  => '🛡️',
-            'badge' => 'Campus Logistics',
+        'contractual' => [
+            'title'   => 'Contractual Non-Teaching Staff',
+            'desc'    => 'Contractual technical, computer operation, security, and campus support personnel',
+            'icon'    => '🤝',
+            'badge'   => 'Contractual Staff',
             'members' => []
         ],
     ];
@@ -176,9 +162,11 @@ function mvc_render_our_administration_page($override_form_id = null) {
             $total_staff++;
 
             $desig = get_post_meta($sid, 'staff_designation', true) ?: get_post_meta($sid, 'designation', true) ?: 'Staff Member';
-            $wing  = get_post_meta($sid, 'staff_wing', true) ?: 'Administrative Office';
-            $qual  = get_post_meta($sid, 'staff_qualification', true) ?: get_post_meta($sid, 'qualification', true) ?: 'Graduate';
-            $nature= get_post_meta($sid, 'staff_nature', true) ?: 'Permanent';
+            $wing  = get_post_meta($sid, 'staff_wing', true) ?: '';
+            $qual  = get_post_meta($sid, 'staff_qualification', true) ?: get_post_meta($sid, 'qualification', true) ?: '';
+            $raw_nature = strtolower((string) (get_post_meta($sid, 'staff_nature', true) ?: 'permanent'));
+            $target_cadre = ($raw_nature === 'contractual') ? 'contractual' : 'permanent';
+            $nature = ($target_cadre === 'contractual') ? 'Contractual' : 'Permanent';
 
             $photo = get_the_post_thumbnail_url($sid, 'medium');
             if (empty($photo)) {
@@ -186,20 +174,6 @@ function mvc_render_our_administration_page($override_form_id = null) {
                 if (!empty($img_url) && stripos($img_url, 'dummy-img') === false) {
                     $photo = $img_url;
                 }
-            }
-
-            // Map staff member into 4 primary cadres
-            $desig_lower = strtolower($desig);
-            $wing_lower  = strtolower($wing);
-
-            if (stripos($desig_lower, 'clerk') !== false || stripos($desig_lower, 'l.d.c') !== false || stripos($desig_lower, 'l.d.a') !== false || stripos($wing_lower, 'accounts') !== false || stripos($wing_lower, 'admission') !== false || stripos($wing_lower, 'office') !== false || stripos($wing_lower, 'dispatch') !== false || stripos($wing_lower, 'registration') !== false || stripos($wing_lower, 'examination') !== false) {
-                $target_cadre = 'ministerial';
-            } elseif (stripos($desig_lower, 'computer') !== false || stripos($desig_lower, 'operator') !== false || stripos($desig_lower, 'store') !== false || stripos($wing_lower, 'portal') !== false || stripos($wing_lower, 'it wing') !== false || stripos($wing_lower, 'digital') !== false) {
-                $target_cadre = 'technical';
-            } elseif (stripos($desig_lower, 'lab') !== false || stripos($wing_lower, 'laborator') !== false || stripos($wing_lower, 'science') !== false) {
-                $target_cadre = 'laboratory';
-            } else {
-                $target_cadre = 'logistics';
             }
 
             $staff_by_cadre[$target_cadre]['members'][] = [
@@ -1337,14 +1311,14 @@ function mvc_render_our_administration_page($override_form_id = null) {
                  TAB 2: NON-TEACHING STAFF (GROUPED BY CADRE / WING)
                  ======================================================== -->
             <div id="mvcNonTeachingStaffView" style="display: none;">
-                <!-- Mobile Cadre Dropdown Filter (Custom Sleek Component) -->
+                <!-- Mobile Staff Category Dropdown Filter -->
                 <div class="mvc-mobile-cadre-dropdown-wrap">
-                    <label class="mvc-mobile-dept-label">Select Staff Cadre / Wing:</label>
+                    <label class="mvc-mobile-dept-label">Select Staff Category:</label>
                     <div class="mvc-custom-dropdown" id="mvcMobileCadreDropdown">
                         <button type="button" class="mvc-dropdown-trigger" onclick="mvcToggleDropdown('mvcMobileCadreDropdown');" aria-haspopup="listbox" aria-expanded="false">
                             <span class="mvc-dropdown-current">
                                 <span class="mvc-dropdown-icon">👥</span>
-                                <span class="mvc-dropdown-label">All Cadres</span>
+                                <span class="mvc-dropdown-label">All Categories</span>
                                 <span class="mvc-dropdown-count">(<?php echo count($staff_by_cadre); ?>)</span>
                             </span>
                             <svg class="mvc-dropdown-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"></polyline></svg>
@@ -1353,7 +1327,7 @@ function mvc_render_our_administration_page($override_form_id = null) {
                             <div class="mvc-dropdown-item is-active" data-value="all" onclick="mvcSelectCadre('all', this);">
                                 <div class="mvc-dd-item-left">
                                     <span class="mvc-dd-icon">👥</span>
-                                    <span class="mvc-dd-name">All Cadres</span>
+                                    <span class="mvc-dd-name">All Categories</span>
                                 </div>
                                 <span class="mvc-dd-pill"><?php echo count($staff_by_cadre); ?></span>
                             </div>
@@ -1370,7 +1344,7 @@ function mvc_render_our_administration_page($override_form_id = null) {
                     </div>
                     <!-- Hidden select for form/state sync -->
                     <select id="mvcMobileCadreSelect" class="mvc-sr-only" onchange="mvcFilterStaffByCadre(this.value, null);">
-                        <option value="all">All Cadres (<?php echo count($staff_by_cadre); ?>)</option>
+                        <option value="all">All Categories (<?php echo count($staff_by_cadre); ?>)</option>
                         <?php foreach ($staff_by_cadre as $ckey => $cdata): ?>
                             <option value="<?php echo esc_attr($ckey); ?>">
                                 <?php echo esc_html($cdata['icon'] . ' ' . $cdata['badge'] . ' (' . count($cdata['members']) . ')'); ?>
@@ -1379,10 +1353,10 @@ function mvc_render_our_administration_page($override_form_id = null) {
                     </select>
                 </div>
 
-                <!-- Cadre Fast-Jump Pills -->
+                <!-- Category Fast-Jump Pills -->
                 <div class="mvc-dept-pill-track">
                     <button type="button" class="mvc-dept-pill-btn is-active" onclick="mvcFilterStaffByCadre('all', this);">
-                        <span>All Cadres (<?php echo count($staff_by_cadre); ?>)</span>
+                        <span>All (<?php echo count($staff_by_cadre); ?>)</span>
                     </button>
                     <?php foreach ($staff_by_cadre as $ckey => $cdata): ?>
                         <button type="button" class="mvc-dept-pill-btn" onclick="mvcFilterStaffByCadre('<?php echo esc_attr($ckey); ?>', this);">
@@ -1431,7 +1405,9 @@ function mvc_render_our_administration_page($override_form_id = null) {
                                         <h3 class="mvc-fac-name" title="<?php echo esc_attr($smem['name']); ?>"><?php echo esc_html($smem['name']); ?></h3>
                                         <div class="mvc-fac-desig"><?php echo esc_html($smem['desig']); ?></div>
                                         <div class="mvc-fac-tags">
-                                            <span class="mvc-fac-qual-pill"><?php echo esc_html($smem['qual']); ?></span>
+                                            <?php if (!empty($smem['qual'])): ?>
+                                                <span class="mvc-fac-qual-pill"><?php echo esc_html($smem['qual']); ?></span>
+                                            <?php endif; ?>
                                             <span class="mvc-fac-nature-pill"><?php echo esc_html($smem['nature']); ?></span>
                                         </div>
                                     </div>
@@ -1445,10 +1421,10 @@ function mvc_render_our_administration_page($override_form_id = null) {
                                 <thead>
                                     <tr>
                                         <th style="width: 40px;">#</th>
-                                        <th style="width: 30%;">Staff Member &amp; Designation</th>
-                                        <th style="width: 25%;">Assigned Department / Wing</th>
-                                        <th style="width: 22%;">Highest Qualification</th>
-                                        <th>Cadre Status</th>
+                                        <th style="width: 34%;">Staff Member &amp; Designation</th>
+                                        <th style="width: 24%;">Assigned Wing</th>
+                                        <th style="width: 22%;">Qualification</th>
+                                        <th>Employment Type</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -1460,10 +1436,14 @@ function mvc_render_our_administration_page($override_form_id = null) {
                                                 <div style="font-size: 12px; color: #64748B;"><?php echo esc_html($smem['desig']); ?></div>
                                             </td>
                                             <td>
-                                                <div style="font-size: 12.5px; font-weight: 600; color: #475569;"><?php echo esc_html($smem['wing']); ?></div>
+                                                <div style="font-size: 12.5px; font-weight: 600; color: #475569;"><?php echo !empty($smem['wing']) ? esc_html($smem['wing']) : '&mdash;'; ?></div>
                                             </td>
                                             <td>
-                                                <span class="mvc-fac-qual-pill"><?php echo esc_html($smem['qual']); ?></span>
+                                                <?php if (!empty($smem['qual'])): ?>
+                                                    <span class="mvc-fac-qual-pill"><?php echo esc_html($smem['qual']); ?></span>
+                                                <?php else: ?>
+                                                    <span style="color:#94A3B8;">&mdash;</span>
+                                                <?php endif; ?>
                                             </td>
                                             <td>
                                                 <span class="mvc-fac-nature-pill"><?php echo esc_html($smem['nature']); ?></span>

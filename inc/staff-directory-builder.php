@@ -1783,6 +1783,122 @@ function mvc_render_teaching_staff_page() {
     return ob_get_clean();
 }
 
+function mvc_get_official_non_teaching_staff_roster() {
+    return array(
+        array('name' => 'Sri Chinmay Prakash Jha', 'designation' => 'Accountant', 'nature' => 'permanent', 'order' => 1),
+        array('name' => 'Dr. Amit Kumar Mishra', 'designation' => 'Librarian', 'nature' => 'permanent', 'order' => 2),
+        array('name' => 'Sri Shailendra Nath Pathak', 'designation' => 'Store Keeper', 'nature' => 'permanent', 'order' => 3),
+        array('name' => 'Sri Rajeev Ranjan Kumar', 'designation' => 'Store Keeper', 'nature' => 'permanent', 'order' => 4),
+        array('name' => 'Smt. Shanti Kumari Devi', 'designation' => 'Store Keeper', 'nature' => 'permanent', 'order' => 5),
+        array('name' => 'Sri Sunil Kumar', 'designation' => 'U.D.C.', 'nature' => 'permanent', 'order' => 6),
+        array('name' => 'Sri Shivam Bhardwaj', 'designation' => 'U.D.C.', 'nature' => 'permanent', 'order' => 7),
+        array('name' => 'Sri Tuntun Mishra', 'designation' => 'UDC', 'nature' => 'permanent', 'order' => 8),
+        array('name' => 'Sri Suresh Singh', 'designation' => 'L.D.C.', 'nature' => 'permanent', 'order' => 9),
+        array('name' => 'Sri Hargobind Singh', 'designation' => 'L.D.C.', 'nature' => 'permanent', 'order' => 10),
+        array('name' => 'Smt. Ranju Devi', 'designation' => 'L.D.C.', 'nature' => 'permanent', 'order' => 11),
+        array('name' => 'Sri Anil Kumar', 'designation' => 'L.D.C.', 'nature' => 'permanent', 'order' => 12),
+        array('name' => 'Sarita Kumari', 'designation' => 'L.D.C.', 'nature' => 'permanent', 'order' => 13),
+        array('name' => 'Smt. Munni Devi', 'designation' => 'Peon', 'nature' => 'permanent', 'order' => 14),
+        array('name' => 'Sri Santosh Kumar', 'designation' => 'Computer Operator', 'nature' => 'contractual', 'order' => 15),
+        array('name' => 'Sri Anant Kumar', 'designation' => 'Computer Operator', 'nature' => 'contractual', 'order' => 16),
+        array('name' => 'Md. Naushad Ansari', 'designation' => 'Computer Operator', 'nature' => 'contractual', 'order' => 17),
+        array('name' => 'Sri Amrendra Kumar Shukla', 'designation' => 'Peon', 'nature' => 'contractual', 'order' => 18),
+        array('name' => 'Sri Bhagwan Singh Yadav', 'designation' => 'Night Guard', 'nature' => 'contractual', 'order' => 19),
+        array('name' => 'Sri Santosh Kumar', 'designation' => 'Sweeper', 'nature' => 'contractual', 'order' => 20),
+        array('name' => 'Sri Binod Chaudhary', 'designation' => 'Sweeper', 'nature' => 'contractual', 'order' => 21),
+        array('name' => 'Sri Dharmendra Kumar Singh', 'designation' => 'Generator Operator Cum Electric Mechanic', 'nature' => 'contractual', 'order' => 22),
+    );
+}
+
+function mvc_sync_official_non_teaching_staff() {
+    if (!post_type_exists('staff_member')) {
+        return array('deleted' => 0, 'inserted' => 0);
+    }
+
+    $existing_ids = get_posts(array(
+        'post_type'      => 'staff_member',
+        'post_status'    => 'any',
+        'posts_per_page' => -1,
+        'fields'         => 'ids',
+    ));
+
+    $deleted = 0;
+    foreach ($existing_ids as $old_id) {
+        if (wp_delete_post((int) $old_id, true)) {
+            $deleted++;
+        }
+    }
+
+    $cadre_term_ids = array();
+    if (taxonomy_exists('staff_cadre')) {
+        $existing_terms = get_terms(array(
+            'taxonomy'   => 'staff_cadre',
+            'hide_empty' => false,
+            'fields'     => 'ids',
+        ));
+        if (!is_wp_error($existing_terms) && !empty($existing_terms)) {
+            foreach ($existing_terms as $old_term_id) {
+                wp_delete_term((int) $old_term_id, 'staff_cadre');
+            }
+        }
+
+        foreach (array(
+            'permanent'   => array('label' => 'Permanent Non-Teaching Staff', 'order' => 1),
+            'contractual' => array('label' => 'Contractual Non-Teaching Staff', 'order' => 2),
+        ) as $slug => $term_def) {
+            $inserted_term = wp_insert_term($term_def['label'], 'staff_cadre', array('slug' => $slug));
+            if (!is_wp_error($inserted_term) && !empty($inserted_term['term_id'])) {
+                $tid = (int) $inserted_term['term_id'];
+                $cadre_term_ids[$slug] = $tid;
+                update_term_meta($tid, 'mvc_display_order', $term_def['order']);
+            }
+        }
+    }
+
+    $inserted = 0;
+    foreach (mvc_get_official_non_teaching_staff_roster() as $entry) {
+        $post_id = wp_insert_post(array(
+            'post_type'   => 'staff_member',
+            'post_title'  => $entry['name'],
+            'post_status' => 'publish',
+            'menu_order'  => (int) $entry['order'],
+        ));
+
+        if (is_wp_error($post_id) || $post_id <= 0) {
+            continue;
+        }
+
+        update_post_meta($post_id, 'mvc_display_order', (int) $entry['order']);
+        update_post_meta($post_id, 'staff_designation', $entry['designation']);
+        update_post_meta($post_id, 'staff_nature', $entry['nature']);
+        delete_post_meta($post_id, 'staff_cadre_badge');
+        delete_post_meta($post_id, 'staff_wing');
+        delete_post_meta($post_id, 'staff_qualification');
+
+        if (!empty($cadre_term_ids[$entry['nature']])) {
+            wp_set_object_terms($post_id, array($cadre_term_ids[$entry['nature']]), 'staff_cadre', false);
+        }
+
+        $inserted++;
+    }
+
+    update_option('mvc_non_teaching_staff_synced_v1', 1);
+
+    if (function_exists('mvc_flush_all_performance_caches')) {
+        mvc_flush_all_performance_caches();
+    }
+
+    return array('deleted' => $deleted, 'inserted' => $inserted);
+}
+
+add_action('init', 'mvc_maybe_sync_official_non_teaching_staff', 106);
+function mvc_maybe_sync_official_non_teaching_staff() {
+    if (get_option('mvc_non_teaching_staff_synced_v1') || !post_type_exists('staff_member')) {
+        return;
+    }
+    mvc_sync_official_non_teaching_staff();
+}
+
 /**
  * Render Master Non-Teaching & Administrative Staff Directory (/non-teaching-staff/)
  */
@@ -1799,20 +1915,11 @@ function mvc_render_non_teaching_staff_page() {
     )));
 
     $total_staff = count($staff_posts);
-    $clerical_count = 0;
-    $technical_count = 0;
-    $support_count = 0;
     $permanent_count = 0;
     $contractual_count = 0;
 
     foreach ($staff_posts as $sp) {
-        $cadre = get_post_meta($sp->ID, 'staff_cadre_badge', true) ?: 'clerical';
         $nat = get_post_meta($sp->ID, 'staff_nature', true) ?: 'permanent';
-
-        if ($cadre === 'clerical') $clerical_count++;
-        elseif ($cadre === 'technical') $technical_count++;
-        else $support_count++;
-
         if ($nat === 'contractual') $contractual_count++;
         else $permanent_count++;
     }
@@ -1849,23 +1956,19 @@ function mvc_render_non_teaching_staff_page() {
                 <!-- Main Titles -->
                 <h1>Non-Teaching &amp; Administrative Staff Directory</h1>
 
-                <!-- 4 KPI Metrics -->
+                <!-- 3 KPI Metrics -->
                 <div class="mvc-staff-kpi-ribbon">
                     <div class="mvc-staff-kpi-item">
                         <div class="mvc-staff-kpi-num"><?php echo esc_html($total_staff); ?></div>
-                        <div class="mvc-staff-kpi-label">Sanctioned Staff Members</div>
+                        <div class="mvc-staff-kpi-label">Total Non-Teaching Staff</div>
                     </div>
                     <div class="mvc-staff-kpi-item">
                         <div class="mvc-staff-kpi-num"><?php echo esc_html($permanent_count); ?></div>
-                        <div class="mvc-staff-kpi-label">Permanent Institutional Cadre</div>
+                        <div class="mvc-staff-kpi-label">Permanent Non-Teaching Staff</div>
                     </div>
                     <div class="mvc-staff-kpi-item">
                         <div class="mvc-staff-kpi-num"><?php echo esc_html($contractual_count); ?></div>
-                        <div class="mvc-staff-kpi-label">Contractual Staff Personnel</div>
-                    </div>
-                    <div class="mvc-staff-kpi-item">
-                        <div class="mvc-staff-kpi-num"><?php echo esc_html($clerical_count); ?></div>
-                        <div class="mvc-staff-kpi-label">Ministerial &amp; Clerical Cadre</div>
+                        <div class="mvc-staff-kpi-label">Contractual Non-Teaching Staff</div>
                     </div>
                 </div>
             </div>
@@ -1896,7 +1999,7 @@ function mvc_render_non_teaching_staff_page() {
                     </div>
                 </div>
 
-                <!-- Employment Nature / Tenure Filter Bar (Live Site Authentic Filter: [All] [Permanent] [Contractual]) -->
+                <!-- Employment Nature / Tenure Filter Bar (All / Permanent / Contractual) -->
                 <div class="mvc-nature-filter-bar" id="mvcStaffNatureFilterBar" role="tablist" aria-label="Staff Employment Tenure Filter">
                     <button type="button" class="mvc-nature-btn active" onclick="mvcSelectStaffNatureFilter('all', this)" id="btnStaffNatureAll">
                         <span>All</span>
@@ -1911,32 +2014,6 @@ function mvc_render_non_teaching_staff_page() {
                         <span class="mvc-nature-count"><?php echo esc_html($contractual_count); ?></span>
                     </button>
                 </div>
-
-                <!-- Cadre Filter Pills Track with < > Scroll Buttons -->
-                <!-- <div class="mvc-pills-nav-wrapper">
-                    <button type="button" class="mvc-nav-arrow-btn mvc-nav-arrow-prev is-disabled" id="mvcStaffArrowPrev" onclick="mvcStaffPillScroll(-1)" aria-label="Scroll Cadres Left" title="Scroll left">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg>
-                    </button>
-
-                    <div class="mvc-dept-pills-track" id="mvcStaffPillsTrack" role="tablist">
-                        <button type="button" class="mvc-dept-pill active" onclick="mvcSelectCadreFilter('all', this)">
-                            All Staff Members (<?php echo esc_html($total_staff); ?>)
-                        </button>
-                        <button type="button" class="mvc-dept-pill" onclick="mvcSelectCadreFilter('clerical', this)">
-                            📑 Ministerial &amp; Clerical (<?php echo esc_html($clerical_count); ?>)
-                        </button>
-                        <button type="button" class="mvc-dept-pill" onclick="mvcSelectCadreFilter('technical', this)">
-                            🔬 Technical &amp; Store (<?php echo esc_html($technical_count); ?>)
-                        </button>
-                        <button type="button" class="mvc-dept-pill" onclick="mvcSelectCadreFilter('subordinate', this)">
-                            🤝 Support &amp; Subordinate (<?php echo esc_html($support_count); ?>)
-                        </button>
-                    </div>
-
-                    <button type="button" class="mvc-nav-arrow-btn mvc-nav-arrow-next" id="mvcStaffArrowNext" onclick="mvcStaffPillScroll(1)" aria-label="Scroll Cadres Right" title="Scroll right">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
-                    </button>
-                </div> -->
             </div>
         </section>
 
@@ -1956,24 +2033,14 @@ function mvc_render_non_teaching_staff_page() {
                     $sp_id = $sp->ID;
                     $s_name = $sp->post_title;
                     $s_desig = get_post_meta($sp_id, 'staff_designation', true) ?: 'Support Personnel';
-                    $s_wing = get_post_meta($sp_id, 'staff_wing', true) ?: 'Administrative Office / Support Wing';
-                    $s_qual = get_post_meta($sp_id, 'staff_qualification', true) ?: 'Matriculation / Graduate';
-                    $s_cadre = get_post_meta($sp_id, 'staff_cadre_badge', true) ?: 'clerical';
                     $s_nature = get_post_meta($sp_id, 'staff_nature', true) ?: 'permanent';
                     $s_photo = get_the_post_thumbnail_url($sp_id, 'medium');
                     $s_mono = strtoupper(substr($s_name, 0, 2));
-
-                    $cadre_labels = array(
-                        'clerical'    => 'Ministerial & Clerical',
-                        'technical'   => 'Technical & Store',
-                        'subordinate' => 'General Support'
-                    );
-                    $cadre_lbl = $cadre_labels[$s_cadre] ?? 'Support Cadre';
                     $nature_lbl = ($s_nature === 'contractual') ? 'Contractual' : 'Permanent';
 
-                    $search_meta = strtolower($s_name . ' ' . $s_desig . ' ' . $s_wing . ' ' . $s_qual . ' ' . $cadre_lbl . ' ' . $nature_lbl);
+                    $search_meta = strtolower($s_name . ' ' . $s_desig . ' ' . $nature_lbl);
                 ?>
-                    <article class="mvc-staff-card" data-cadre="<?php echo esc_attr($s_cadre); ?>" data-nature="<?php echo esc_attr($s_nature); ?>" data-search="<?php echo esc_attr($search_meta); ?>" itemscope itemtype="https://schema.org/Person">
+                    <article class="mvc-staff-card" data-nature="<?php echo esc_attr($s_nature); ?>" data-search="<?php echo esc_attr($search_meta); ?>" itemscope itemtype="https://schema.org/Person">
                         <!-- Cadre & Nature Badges -->
                         <!-- <div style="display:flex; gap:6px; justify-content:center; align-items:center; flex-wrap:wrap; margin-bottom:12px;">
                             <span class="mvc-cadre-tag <?php echo esc_attr($s_cadre); ?>" style="margin-bottom:0;">
@@ -2037,24 +2104,14 @@ function mvc_render_non_teaching_staff_page() {
                                 $sp_id = $sp->ID;
                                 $s_name = $sp->post_title;
                                 $s_desig = get_post_meta($sp_id, 'staff_designation', true) ?: 'Support Personnel';
-                                $s_wing = get_post_meta($sp_id, 'staff_wing', true) ?: 'Administrative Office / Support Wing';
-                                $s_qual = get_post_meta($sp_id, 'staff_qualification', true) ?: 'Matriculation / Graduate';
-                                $s_cadre = get_post_meta($sp_id, 'staff_cadre_badge', true) ?: 'clerical';
                                 $s_nature = get_post_meta($sp_id, 'staff_nature', true) ?: 'permanent';
                                 $s_photo = get_the_post_thumbnail_url($sp_id, 'thumbnail');
                                 $s_mono = strtoupper(substr($s_name, 0, 2));
-
-                                $cadre_labels = array(
-                                    'clerical'    => 'Ministerial & Clerical',
-                                    'technical'   => 'Technical & Store',
-                                    'subordinate' => 'General Support'
-                                );
-                                $cadre_lbl = $cadre_labels[$s_cadre] ?? 'Support Cadre';
                                 $nature_lbl = ($s_nature === 'contractual') ? 'Contractual' : 'Permanent';
 
-                                $search_meta = strtolower($s_name . ' ' . $s_desig . ' ' . $s_wing . ' ' . $s_qual . ' ' . $cadre_lbl . ' ' . $nature_lbl);
+                                $search_meta = strtolower($s_name . ' ' . $s_desig . ' ' . $nature_lbl);
                             ?>
-                                <tr class="mvc-staff-tbl-row" data-cadre="<?php echo esc_attr($s_cadre); ?>" data-nature="<?php echo esc_attr($s_nature); ?>" data-search="<?php echo esc_attr($search_meta); ?>">
+                                <tr class="mvc-staff-tbl-row" data-nature="<?php echo esc_attr($s_nature); ?>" data-search="<?php echo esc_attr($search_meta); ?>">
                                     <td class="mvc-td-sno" data-label="S.No" style="font-weight:700; color:#64748B;"><?php echo $nt_idx++; ?></td>
                                     <td class="mvc-td-avatar" data-label="Photo">
                                         <?php if (!empty($s_photo)) : ?>
@@ -2146,7 +2203,11 @@ function mvc_render_non_teaching_staff_page() {
 
             for (let i = startIndex; i < endIndex; i++) {
                 if (matchedStaffCards[i]) matchedStaffCards[i].style.display = '';
-                if (matchedStaffRows[i]) matchedStaffRows[i].style.display = '';
+                if (matchedStaffRows[i]) {
+                    matchedStaffRows[i].style.display = '';
+                    const snoCell = matchedStaffRows[i].querySelector('.mvc-td-sno');
+                    if (snoCell) snoCell.textContent = String(i + 1);
+                }
             }
 
             const pagBar = document.getElementById('mvcNonTeachingStaffPagination');
@@ -2277,15 +2338,13 @@ function mvc_render_non_teaching_staff_page() {
 
             cards.forEach((card, idx) => {
                 const row = rows[idx];
-                const cardCadre = card.getAttribute('data-cadre') || '';
                 const cardNature = card.getAttribute('data-nature') || '';
                 const cardSearch = card.getAttribute('data-search') || '';
 
-                const matchesCadre = (currentCadreFilter === 'all' || cardCadre === currentCadreFilter);
                 const matchesNature = (currentStaffNatureFilter === 'all' || cardNature === currentStaffNatureFilter);
                 const matchesQuery = (!query || cardSearch.indexOf(query) !== -1);
 
-                if (matchesCadre && matchesNature && matchesQuery) {
+                if (matchesNature && matchesQuery) {
                     matchedStaffCards.push(card);
                     if (row) matchedStaffRows.push(row);
                 }

@@ -145,6 +145,25 @@ if (defined('WP_CLI') && WP_CLI) {
         }
 
         /**
+         * Clear existing non-teaching staff posts/groupings and seed the 22 official records.
+         *
+         * ## EXAMPLES
+         *
+         *     wp mvc sync-non-teaching-staff
+         */
+        public function sync_non_teaching_staff($args, $assoc_args) {
+            if (!function_exists('mvc_sync_official_non_teaching_staff')) {
+                WP_CLI::error('Staff directory builder is not loaded.');
+            }
+            $result = mvc_sync_official_non_teaching_staff();
+            WP_CLI::success(sprintf(
+                'Cleared %d previous staff records and seeded %d official non-teaching staff records.',
+                (int) $result['deleted'],
+                (int) $result['inserted']
+            ));
+        }
+
+        /**
          * Verify capability matrix against definition.
          * 
          * ## EXAMPLES
