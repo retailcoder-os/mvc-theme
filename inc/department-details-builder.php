@@ -16,22 +16,22 @@ function mvc_render_department_details_page() {
         ob_start();
 
     // 1. Query All Published Departments
-    $depts_query = new WP_Query(array(
+    $depts_query = new WP_Query(mvc_with_display_order(array(
         'post_type'      => 'department',
         'posts_per_page' => -1,
         'post_status'    => 'publish',
         'orderby'        => 'title',
         'order'          => 'ASC'
-    ));
+    )));
     $departments = $depts_query->posts;
     $total_depts = count($departments);
 
     // 2. Query All Faculty to Map HODs and Counts
-    $faculty_query = new WP_Query(array(
+    $faculty_query = new WP_Query(mvc_with_display_order(array(
         'post_type'      => 'faculty',
         'posts_per_page' => -1,
         'post_status'    => 'publish'
-    ));
+    )));
     $all_faculty = $faculty_query->posts;
     $total_faculty = count($all_faculty);
 

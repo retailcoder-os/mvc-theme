@@ -188,6 +188,9 @@ function mvc_get_department_group_index($department_posts) {
     if (is_wp_error($terms) || empty($terms)) {
         return array();
     }
+    if (function_exists('mvc_sort_terms_by_display_order')) {
+        $terms = mvc_sort_terms_by_display_order($terms);
+    }
 
     $groups = array();
     foreach ($terms as $term) {
@@ -622,10 +625,12 @@ function mvc_sort_faculty_posts($faculty_posts, $dept_term_id = 0) {
         }
 
         $faculty_id = (int) $faculty_post->ID;
-        $display_order = get_post_meta($faculty_id, 'faculty_display_order', true);
+        $display_order = function_exists('mvc_get_post_display_order')
+            ? mvc_get_post_display_order($faculty_id)
+            : get_post_meta($faculty_id, 'faculty_display_order', true);
         $sort_values[$faculty_id] = array(
             'is_hod' => mvc_is_faculty_post_hod($faculty_id, $dept_term_id),
-            'order'  => is_numeric($display_order) && (int) $display_order > 0
+            'order'  => is_numeric($display_order) && (int) $display_order > 0 && (int) $display_order !== PHP_INT_MAX
                 ? (int) $display_order
                 : PHP_INT_MAX,
             'title'  => (string) $faculty_post->post_title,

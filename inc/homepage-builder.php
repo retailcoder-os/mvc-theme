@@ -80,13 +80,13 @@ function mvc_render_homepage() {
     $hp_accred_text     = function_exists('mvc_get_global_setting') ? mvc_get_global_setting('accreditation_text') : '';
     $hp_aishe_code      = function_exists('mvc_get_global_setting') ? mvc_get_global_setting('aishe_code') : '';
     $hp_parent_univ     = function_exists('mvc_get_global_setting') ? mvc_get_global_setting('parent_university') : '';
-    $homepage_departments = get_posts(array(
+    $homepage_departments = get_posts(mvc_with_display_order(array(
         'post_type'      => 'department',
         'post_status'    => 'publish',
         'posts_per_page' => -1,
         'orderby'        => 'title',
         'order'          => 'ASC',
-    ));
+    )));
     $department_count = count($homepage_departments);
     $department_groups = mvc_get_department_group_index($homepage_departments);
     $department_group_icons = array(
@@ -2794,13 +2794,13 @@ function mvc_render_homepage() {
             
             <?php
             // Pull high-res authentic slider images dynamically
-            $slider_query = new WP_Query(array(
+            $slider_query = new WP_Query(mvc_with_display_order(array(
                 'post_type'      => 'slider',
                 'posts_per_page' => -1,
                 'post_status'    => 'publish',
                 'orderby'        => 'menu_order',
                 'order'          => 'ASC'
-            ));
+            )));
 
             $slides_data = array();
             if ($slider_query->have_posts()) :
@@ -3156,13 +3156,13 @@ function mvc_render_homepage() {
 
                 <div class="mvc-governance-executive-grid">
                     <?php
-                    $lead_query = new WP_Query(array(
+                    $lead_query = new WP_Query(mvc_with_display_order(array(
                         'post_type'      => 'leadership',
                         'posts_per_page' => 3,
                         'post_status'    => 'publish',
                         'orderby'        => 'menu_order',
                         'order'          => 'ASC'
-                    ));
+                    )));
 
                     if ($lead_query->have_posts()) :
                         while ($lead_query->have_posts()) : $lead_query->the_post();
@@ -3752,13 +3752,13 @@ function mvc_render_homepage() {
 
                 <div class="mvc-press-cards-grid">
                     <?php
-                    $press_query = new WP_Query(array(
+                    $press_query = new WP_Query(mvc_with_display_order(array(
                         'post_type'      => array('press-media', 'press_release'),
                         'posts_per_page' => 4,
                         'post_status'    => 'publish',
                         'orderby'        => 'date',
                         'order'          => 'DESC'
-                    ));
+                    ), 'date'));
 
                     if ($press_query->have_posts()) :
                         while ($press_query->have_posts()) : $press_query->the_post();
@@ -3822,13 +3822,13 @@ function mvc_render_homepage() {
             if (!empty($custom_ch)) $yt_channel_url = $custom_ch;
         }
 
-        $v_query = new WP_Query(array(
+        $v_query = new WP_Query(mvc_with_display_order(array(
             'post_type'      => 'video',
             'posts_per_page' => 8,
             'post_status'    => 'publish',
             'orderby'        => 'date',
             'order'          => 'DESC'
-        ));
+        ), 'date'));
 
         $videos_list = array();
         if ($v_query->have_posts()) {
@@ -3967,13 +3967,13 @@ function mvc_render_homepage() {
              10. VERIFIED SCHOLARS & STUDENT TESTIMONIALS (10/10)
              ======================================================== -->
         <?php
-        $testi_query = new WP_Query(array(
+        $testi_query = new WP_Query(mvc_with_display_order(array(
             'post_type'      => 'testimonial',
             'posts_per_page' => 12,
             'post_status'    => 'publish',
             'orderby'        => 'date',
             'order'          => 'ASC'
-        ));
+        )));
 
         // Hidden for the time being per user request
         if (false && $testi_query->have_posts()) :

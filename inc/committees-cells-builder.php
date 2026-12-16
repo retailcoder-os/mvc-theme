@@ -17,13 +17,13 @@ function mvc_render_committees_cells_page($override_form_id = null) {
     $site_url = home_url();
 
     // Query all 15 authentic statutory committees from WordPress
-    $committees_query = new WP_Query([
+    $committees_query = new WP_Query(mvc_with_display_order([
         'post_type'      => 'committee',
         'post_status'    => 'publish',
         'posts_per_page' => 50,
         'orderby'        => 'title',
         'order'          => 'ASC'
-    ]);
+    ]));
 
     $committees = [];
     if ($committees_query->have_posts()) {

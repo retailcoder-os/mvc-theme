@@ -1100,13 +1100,13 @@ function mvc_render_teaching_staff_page() {
     $site_url = home_url();
 
     // Query all published faculty members
-    $faculty_posts = get_posts(array(
+    $faculty_posts = get_posts(mvc_with_display_order(array(
         'post_type'      => 'faculty',
         'posts_per_page' => -1,
         'post_status'    => 'publish',
         'orderby'        => 'title',
         'order'          => 'ASC'
-    ));
+    )));
     $faculty_posts = mvc_sort_faculty_posts($faculty_posts);
 
     // Collect all departments for filtering
@@ -1115,6 +1115,9 @@ function mvc_render_teaching_staff_page() {
         'taxonomy'   => $dept_tax,
         'hide_empty' => true,
     ));
+    if (!is_wp_error($dept_terms) && function_exists('mvc_sort_terms_by_display_order')) {
+        $dept_terms = mvc_sort_terms_by_display_order($dept_terms);
+    }
 
     // Compute metrics & employment tenure nature classifications
     $total_faculty = count($faculty_posts);
@@ -1787,13 +1790,13 @@ function mvc_render_non_teaching_staff_page() {
     $site_url = home_url();
 
     // Query all published staff members
-    $staff_posts = get_posts(array(
+    $staff_posts = get_posts(mvc_with_display_order(array(
         'post_type'      => 'staff_member',
         'posts_per_page' => -1,
         'post_status'    => 'publish',
         'orderby'        => 'menu_order',
         'order'          => 'ASC'
-    ));
+    )));
 
     $total_staff = count($staff_posts);
     $clerical_count = 0;

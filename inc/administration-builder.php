@@ -39,12 +39,12 @@ function mvc_render_our_administration_page($override_form_id = null) {
     $site_url = home_url();
 
     // 1. DYNAMIC QUERY: ALL TEACHING FACULTY (CPT: faculty)
-    $faculty_query = new WP_Query([
+    $faculty_query = new WP_Query(mvc_with_display_order([
         'post_type'      => 'faculty',
         'post_status'    => 'publish',
         'posts_per_page' => -1,
         'orderby'        => ['menu_order' => 'ASC', 'title' => 'ASC'],
-    ]);
+    ]));
     $faculty_query->posts = mvc_sort_faculty_posts($faculty_query->posts);
     $faculty_query->rewind_posts();
 
@@ -121,16 +121,20 @@ function mvc_render_our_administration_page($override_form_id = null) {
         wp_reset_postdata();
     }
 
-    // Sort departments alphabetically with General Admin first if present
-    ksort($faculty_by_dept);
+    // Sort departments by display order (General Admin last)
+    if (function_exists('mvc_sort_named_departments')) {
+        $faculty_by_dept = mvc_sort_named_departments($faculty_by_dept);
+    } else {
+        ksort($faculty_by_dept);
+    }
 
     // 2. DYNAMIC QUERY: ALL NON-TEACHING STAFF (CPT: staff_member)
-    $staff_query = new WP_Query([
+    $staff_query = new WP_Query(mvc_with_display_order([
         'post_type'      => 'staff_member',
         'post_status'    => 'publish',
         'posts_per_page' => -1,
         'orderby'        => ['menu_order' => 'ASC', 'title' => 'ASC'],
-    ]);
+    ]));
 
     $staff_by_cadre = [
         'ministerial' => [

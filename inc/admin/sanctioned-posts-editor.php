@@ -94,6 +94,7 @@ function mvc_render_sanctioned_roster_meta_box($post) {
         .mvc-roster-editor-table input { width: 100%; min-width: 110px; }
         .mvc-roster-editor-table input[type="number"] { min-width: 76px; }
         .mvc-roster-remove-row { color: #b32d2e !important; }
+        .mvc-roster-row-actions { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
         .mvc-roster-editor-actions { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
     </style>
     <div class="mvc-roster-editor" id="<?php echo esc_attr($table_id); ?>" data-next-index="<?php echo esc_attr(count($rows)); ?>">
@@ -101,6 +102,7 @@ function mvc_render_sanctioned_roster_meta_box($post) {
             <table class="widefat striped mvc-roster-editor-table">
                 <thead>
                     <tr>
+                        <th scope="col"><?php esc_html_e('Order', 'mvc-child'); ?></th>
                         <?php foreach ($config['fields'] as $field): ?>
                             <th scope="col"><?php echo esc_html($field['label']); ?></th>
                         <?php endforeach; ?>
@@ -108,8 +110,23 @@ function mvc_render_sanctioned_roster_meta_box($post) {
                     </tr>
                 </thead>
                 <tbody>
-                    <?php foreach ($display_rows as $index => $row): ?>
+                    <?php foreach ($display_rows as $index => $row):
+                        $order_val = isset($row['display_order']) && is_numeric($row['display_order']) && (int) $row['display_order'] > 0
+                            ? (string) absint($row['display_order'])
+                            : '';
+                    ?>
                         <tr>
+                            <td>
+                                <input
+                                    type="number"
+                                    name="mvc_sanctioned_roster_rows[<?php echo esc_attr($index); ?>][display_order]"
+                                    value="<?php echo esc_attr($order_val); ?>"
+                                    placeholder="<?php echo esc_attr((string) ($index + 1)); ?>"
+                                    aria-label="<?php esc_attr_e('Display Order', 'mvc-child'); ?>"
+                                    min="1"
+                                    step="1"
+                                >
+                            </td>
                             <?php foreach ($config['fields'] as $key => $field):
                                 $value = isset($row[$key]) && is_scalar($row[$key]) ? $row[$key] : '';
                                 $input_type = $field['type'] === 'number' ? 'number' : 'text';
@@ -124,7 +141,13 @@ function mvc_render_sanctioned_roster_meta_box($post) {
                                     >
                                 </td>
                             <?php endforeach; ?>
-                            <td><button type="button" class="button mvc-roster-remove-row"><?php esc_html_e('Remove', 'mvc-child'); ?></button></td>
+                            <td>
+                                <div class="mvc-roster-row-actions">
+                                    <button type="button" class="button mvc-roster-move-up" title="<?php esc_attr_e('Move up', 'mvc-child'); ?>">&uarr;</button>
+                                    <button type="button" class="button mvc-roster-move-down" title="<?php esc_attr_e('Move down', 'mvc-child'); ?>">&darr;</button>
+                                    <button type="button" class="button mvc-roster-remove-row"><?php esc_html_e('Remove', 'mvc-child'); ?></button>
+                                </div>
+                            </td>
                         </tr>
                     <?php endforeach; ?>
                 </tbody>
@@ -141,6 +164,16 @@ function mvc_render_sanctioned_roster_meta_box($post) {
         </div>
         <template id="<?php echo esc_attr($template_id); ?>">
             <tr>
+                <td>
+                    <input
+                        type="number"
+                        name="mvc_sanctioned_roster_rows[__INDEX__][display_order]"
+                        value=""
+                        aria-label="<?php esc_attr_e('Display Order', 'mvc-child'); ?>"
+                        min="1"
+                        step="1"
+                    >
+                </td>
                 <?php foreach ($config['fields'] as $key => $field):
                     $input_type = $field['type'] === 'number' ? 'number' : 'text';
                 ?>
@@ -154,7 +187,13 @@ function mvc_render_sanctioned_roster_meta_box($post) {
                         >
                     </td>
                 <?php endforeach; ?>
-                <td><button type="button" class="button mvc-roster-remove-row"><?php esc_html_e('Remove', 'mvc-child'); ?></button></td>
+                <td>
+                    <div class="mvc-roster-row-actions">
+                        <button type="button" class="button mvc-roster-move-up" title="<?php esc_attr_e('Move up', 'mvc-child'); ?>">&uarr;</button>
+                        <button type="button" class="button mvc-roster-move-down" title="<?php esc_attr_e('Move down', 'mvc-child'); ?>">&darr;</button>
+                        <button type="button" class="button mvc-roster-remove-row"><?php esc_html_e('Remove', 'mvc-child'); ?></button>
+                    </div>
+                </td>
             </tr>
         </template>
     </div>
@@ -174,6 +213,24 @@ function mvc_render_sanctioned_roster_meta_box($post) {
                         template.innerHTML.replace(/__INDEX__/g, String(index))
                     );
                     editor.setAttribute('data-next-index', String(index + 1));
+                    return;
+                }
+
+                var moveUpButton = event.target.closest('.mvc-roster-move-up');
+                if (moveUpButton) {
+                    var row = moveUpButton.closest('tr');
+                    if (row && row.previousElementSibling) {
+                        row.parentNode.insertBefore(row, row.previousElementSibling);
+                    }
+                    return;
+                }
+
+                var moveDownButton = event.target.closest('.mvc-roster-move-down');
+                if (moveDownButton) {
+                    var downRow = moveDownButton.closest('tr');
+                    if (downRow && downRow.nextElementSibling) {
+                        downRow.parentNode.insertBefore(downRow.nextElementSibling, downRow);
+                    }
                     return;
                 }
 
@@ -231,6 +288,10 @@ function mvc_save_sanctioned_roster_meta_box($post_id) {
         }
 
         $clean_row = array('sr' => (string) (count($clean_rows) + 1));
+        $raw_order = isset($submitted_row['display_order']) && is_scalar($submitted_row['display_order'])
+            ? (string) $submitted_row['display_order']
+            : '';
+        $clean_row['display_order'] = (is_numeric($raw_order) && (int) $raw_order > 0) ? absint($raw_order) : '';
         foreach ($config['fields'] as $key => $field) {
             $raw_value = isset($submitted_row[$key]) && is_scalar($submitted_row[$key])
                 ? (string) $submitted_row[$key]
@@ -246,6 +307,28 @@ function mvc_save_sanctioned_roster_meta_box($post_id) {
         }
 
         $clean_rows[] = $clean_row;
+    }
+
+    if (count($clean_rows) > 1) {
+        $indexed_rows = array();
+        foreach ($clean_rows as $pos => $row) {
+            $indexed_rows[] = array(
+                'pos'   => $pos,
+                'order' => (!empty($row['display_order']) && (int) $row['display_order'] > 0) ? (int) $row['display_order'] : PHP_INT_MAX,
+                'row'   => $row,
+            );
+        }
+        usort($indexed_rows, function($a, $b) {
+            if ($a['order'] !== $b['order']) {
+                return $a['order'] <=> $b['order'];
+            }
+            return $a['pos'] <=> $b['pos'];
+        });
+        $clean_rows = array();
+        foreach ($indexed_rows as $idx => $entry) {
+            $entry['row']['sr'] = (string) ($idx + 1);
+            $clean_rows[] = $entry['row'];
+        }
     }
 
     update_post_meta($post_id, $config['meta_key'], $clean_rows);

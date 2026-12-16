@@ -160,6 +160,20 @@ function mvc_get_naac_chapters() {
         }
     }
 
+    $chapter_positions = array_flip(array_keys($chapters));
+    uksort($chapters, function($slug_a, $slug_b) use ($chapters, $chapter_positions) {
+        $oa = (isset($chapters[$slug_a]['display_order']) && is_numeric($chapters[$slug_a]['display_order']) && (int) $chapters[$slug_a]['display_order'] > 0)
+            ? (int) $chapters[$slug_a]['display_order']
+            : PHP_INT_MAX;
+        $ob = (isset($chapters[$slug_b]['display_order']) && is_numeric($chapters[$slug_b]['display_order']) && (int) $chapters[$slug_b]['display_order'] > 0)
+            ? (int) $chapters[$slug_b]['display_order']
+            : PHP_INT_MAX;
+        if ($oa !== $ob) {
+            return $oa <=> $ob;
+        }
+        return $chapter_positions[$slug_a] <=> $chapter_positions[$slug_b];
+    });
+
     return $chapters;
 }
 
@@ -3935,6 +3949,22 @@ function mvc_get_chapter_people_config($slug) {
                 }
             }
         }
+    }
+
+    if (!empty($cfg['members']) && is_array($cfg['members'])) {
+        $member_positions = array_flip(array_keys($cfg['members']));
+        uksort($cfg['members'], function($key_a, $key_b) use ($cfg, $member_positions) {
+            $oa = (isset($cfg['members'][$key_a]['display_order']) && is_numeric($cfg['members'][$key_a]['display_order']) && (int) $cfg['members'][$key_a]['display_order'] > 0)
+                ? (int) $cfg['members'][$key_a]['display_order']
+                : PHP_INT_MAX;
+            $ob = (isset($cfg['members'][$key_b]['display_order']) && is_numeric($cfg['members'][$key_b]['display_order']) && (int) $cfg['members'][$key_b]['display_order'] > 0)
+                ? (int) $cfg['members'][$key_b]['display_order']
+                : PHP_INT_MAX;
+            if ($oa !== $ob) {
+                return $oa <=> $ob;
+            }
+            return $member_positions[$key_a] <=> $member_positions[$key_b];
+        });
     }
 
     return $cfg;

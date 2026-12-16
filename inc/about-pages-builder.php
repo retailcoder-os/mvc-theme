@@ -730,13 +730,13 @@ CSS;
 function mvc_render_glance_page() {
     $site_url = home_url();
     $post_id = 248;
-    $about_departments = get_posts(array(
+    $about_departments = get_posts(mvc_with_display_order(array(
         'post_type'      => 'department',
         'post_status'    => 'publish',
         'posts_per_page' => -1,
         'orderby'        => 'title',
         'order'          => 'ASC',
-    ));
+    )));
     $about_department_groups = mvc_get_department_group_index($about_departments);
     $about_department_group_names = array();
     foreach ($about_department_groups as $group_data) {

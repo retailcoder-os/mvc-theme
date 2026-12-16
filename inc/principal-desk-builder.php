@@ -163,21 +163,21 @@ function mvc_render_principal_desk_page() {
     // ========================================================
     // 4. DYNAMIC PHOTO & VIDEO GALLERIES
     // ========================================================
-    $galleries = get_posts(array(
+    $galleries = get_posts(mvc_with_display_order(array(
         'post_type'      => 'gallery-cat',
         'posts_per_page' => 4,
         'post_status'    => 'publish',
         'orderby'        => 'date',
         'order'          => 'DESC'
-    ));
+    ), 'date'));
 
-    $videos = get_posts(array(
+    $videos = get_posts(mvc_with_display_order(array(
         'post_type'      => 'video',
         'posts_per_page' => 4,
         'post_status'    => 'publish',
         'orderby'        => 'date',
         'order'          => 'DESC'
-    ));
+    ), 'date'));
 
     ob_start();
     ?>

@@ -430,11 +430,41 @@ if (function_exists('mvc_render_command_center_preloader')) {
                         <span class="mvc-nav-text">Media Asset Vault</span>
                     </a>
 
-                    <!-- Photo & Video Galleries -->
-                    <a href="<?php echo esc_url(admin_url('edit-tags.php?taxonomy=gallery_category')); ?>" class="mvc-cc-nav-item">
-                        <span class="mvc-nav-icon dashicons dashicons-format-gallery"></span>
-                        <span class="mvc-nav-text">Galleries &amp; Categories</span>
-                    </a>
+                    <!-- Photo Gallery Albums -->
+                    <div class="mvc-nav-item-has-submenu">
+                        <div class="mvc-cc-nav-item mvc-nav-cpt" data-section="content-desk" data-cpt="gallery-cat">
+                            <span class="mvc-nav-icon dashicons dashicons-format-gallery"></span>
+                            <span class="mvc-nav-text">Photo Gallery Albums</span>
+                            <span class="mvc-nav-count"><?php echo esc_html($counts['gallery-cat'] ?? 0); ?></span>
+                        </div>
+                        <div class="mvc-nav-quick-actions">
+                            <a href="<?php echo esc_url(admin_url('post-new.php?post_type=gallery-cat')); ?>" class="mvc-nav-add-btn" title="Add Photo Album">+ Add</a>
+                        </div>
+                    </div>
+
+                    <!-- Campus Video Gallery -->
+                    <div class="mvc-nav-item-has-submenu">
+                        <div class="mvc-cc-nav-item mvc-nav-cpt" data-section="content-desk" data-cpt="video">
+                            <span class="mvc-nav-icon dashicons dashicons-video-alt3"></span>
+                            <span class="mvc-nav-text">Campus Video Gallery</span>
+                            <span class="mvc-nav-count"><?php echo esc_html($counts['video'] ?? 0); ?></span>
+                        </div>
+                        <div class="mvc-nav-quick-actions">
+                            <a href="<?php echo esc_url(admin_url('post-new.php?post_type=video')); ?>" class="mvc-nav-add-btn" title="Add Video">+ Add</a>
+                        </div>
+                    </div>
+
+                    <!-- Student Testimonials -->
+                    <div class="mvc-nav-item-has-submenu">
+                        <div class="mvc-cc-nav-item mvc-nav-cpt" data-section="content-desk" data-cpt="testimonial">
+                            <span class="mvc-nav-icon dashicons dashicons-format-quote"></span>
+                            <span class="mvc-nav-text">Testimonials</span>
+                            <span class="mvc-nav-count"><?php echo esc_html($counts['testimonial'] ?? 0); ?></span>
+                        </div>
+                        <div class="mvc-nav-quick-actions">
+                            <a href="<?php echo esc_url(admin_url('post-new.php?post_type=testimonial')); ?>" class="mvc-nav-add-btn" title="Add Testimonial">+ Add</a>
+                        </div>
+                    </div>
                 </div>
                 <?php endif; ?>
 
@@ -972,6 +1002,48 @@ if (function_exists('mvc_render_command_center_preloader')) {
                         </div>
                     </div>
 
+                    <!-- 9B. Photo Gallery Albums -->
+                    <div class="mvc-cms-card" data-keywords="photo gallery albums images campus moments">
+                        <div class="mvc-cms-card-top">
+                            <div class="mvc-cms-card-icon mvc-icon-purple">📷</div>
+                            <span class="mvc-badge mvc-badge-publish"><?php echo esc_html($counts['gallery-cat'] ?? 0); ?> Albums</span>
+                        </div>
+                        <h3 class="mvc-cms-card-title">Photo Gallery Albums</h3>
+                        <p class="mvc-cms-card-desc">Event photo albums, campus highlights, and curated institutional galleries.</p>
+                        <div class="mvc-cms-card-actions">
+                            <button type="button" class="mvc-btn mvc-btn-outline mvc-open-desk-btn" data-cpt="gallery-cat">Browse Albums</button>
+                            <a href="<?php echo esc_url(admin_url('post-new.php?post_type=gallery-cat')); ?>" class="mvc-btn mvc-btn-primary">+ Add Album</a>
+                        </div>
+                    </div>
+
+                    <!-- 9C. Campus Video Gallery -->
+                    <div class="mvc-cms-card" data-keywords="videos youtube broadcasts lectures gallery">
+                        <div class="mvc-cms-card-top">
+                            <div class="mvc-cms-card-icon mvc-icon-red">🎥</div>
+                            <span class="mvc-badge mvc-badge-publish"><?php echo esc_html($counts['video'] ?? 0); ?> Videos</span>
+                        </div>
+                        <h3 class="mvc-cms-card-title">Campus Video Gallery</h3>
+                        <p class="mvc-cms-card-desc">Official YouTube broadcasts, seminar recordings, and campus video features.</p>
+                        <div class="mvc-cms-card-actions">
+                            <button type="button" class="mvc-btn mvc-btn-outline mvc-open-desk-btn" data-cpt="video">Browse Videos</button>
+                            <a href="<?php echo esc_url(admin_url('post-new.php?post_type=video')); ?>" class="mvc-btn mvc-btn-primary">+ Add Video</a>
+                        </div>
+                    </div>
+
+                    <!-- 9D. Testimonials -->
+                    <div class="mvc-cms-card" data-keywords="testimonials scholars alumni students reviews">
+                        <div class="mvc-cms-card-top">
+                            <div class="mvc-cms-card-icon mvc-icon-gold">💬</div>
+                            <span class="mvc-badge mvc-badge-publish"><?php echo esc_html($counts['testimonial'] ?? 0); ?> Entries</span>
+                        </div>
+                        <h3 class="mvc-cms-card-title">Scholar Testimonials</h3>
+                        <p class="mvc-cms-card-desc">Verified student and scholar testimonials featured across college showcases.</p>
+                        <div class="mvc-cms-card-actions">
+                            <button type="button" class="mvc-btn mvc-btn-outline mvc-open-desk-btn" data-cpt="testimonial">Browse All</button>
+                            <a href="<?php echo esc_url(admin_url('post-new.php?post_type=testimonial')); ?>" class="mvc-btn mvc-btn-primary">+ Add Testimonial</a>
+                        </div>
+                    </div>
+
                     <!-- 10. Institutional Pages -->
                     <div class="mvc-cms-card" data-keywords="pages static about rti admission rules">
                         <div class="mvc-cms-card-top">
@@ -1131,6 +1203,9 @@ if (function_exists('mvc_render_command_center_preloader')) {
                                         'orderby'    => 'name',
                                         'order'      => 'ASC'
                                     ));
+                                    if (!is_wp_error($quick_depts) && function_exists('mvc_sort_terms_by_display_order')) {
+                                        $quick_depts = mvc_sort_terms_by_display_order($quick_depts);
+                                    }
                                     if (!empty($quick_depts) && !is_wp_error($quick_depts)):
                                         foreach ($quick_depts as $qd):
                                             printf('<option value="%d">%s</option>', (int) $qd->term_id, esc_html($qd->name));
@@ -1422,6 +1497,9 @@ if (function_exists('mvc_render_command_center_preloader')) {
                                 <option value="">-- All Departments --</option>
                                 <?php
                                 $all_depts_list = get_terms(array('taxonomy' => 'dept_link', 'hide_empty' => false, 'orderby' => 'name'));
+                                if (!is_wp_error($all_depts_list) && function_exists('mvc_sort_terms_by_display_order')) {
+                                    $all_depts_list = mvc_sort_terms_by_display_order($all_depts_list);
+                                }
                                 if (!empty($all_depts_list) && !is_wp_error($all_depts_list)) {
                                     foreach ($all_depts_list as $d) {
                                         printf('<option value="%d">%s</option>', (int) $d->term_id, esc_html($d->name));
@@ -1533,6 +1611,9 @@ if (function_exists('mvc_render_command_center_preloader')) {
                                         'orderby'    => 'name',
                                         'order'      => 'ASC'
                                     ));
+                                    if (!is_wp_error($dept_terms) && function_exists('mvc_sort_terms_by_display_order')) {
+                                        $dept_terms = mvc_sort_terms_by_display_order($dept_terms);
+                                    }
 
                                     $hod_user_accounts = get_users(array(
                                         'role'    => 'department_head',
@@ -1809,7 +1890,20 @@ if (function_exists('mvc_render_command_center_preloader')) {
                 $hod_notices_count = count($hod_notices_posts);
 
                 // Query Department Study Materials
-                $hod_study_posts = get_posts(array(
+                $hod_study_posts = get_posts(function_exists('mvc_with_display_order') ? mvc_with_display_order(array(
+                    'post_type'      => 'study_material',
+                    'posts_per_page' => 5,
+                    'post_status'    => array('publish', 'pending', 'draft'),
+                    'tax_query'      => array(
+                        array(
+                            'taxonomy' => 'dept_link',
+                            'field'    => 'slug',
+                            'terms'    => $hod_dept_slug,
+                        ),
+                    ),
+                    'orderby'        => 'date',
+                    'order'          => 'DESC',
+                ), 'date') : array(
                     'post_type'      => 'study_material',
                     'posts_per_page' => 5,
                     'post_status'    => array('publish', 'pending', 'draft'),
@@ -2982,6 +3076,7 @@ if (function_exists('mvc_render_command_center_preloader')) {
                                     <th>Department / Category</th>
                                     <th>Status</th>
                                     <th>Date</th>
+                                    <th id="mvcDeskOrderColHeader" style="width: 120px; display:none;">Display Order</th>
                                     <th style="text-align:right; min-width: 170px;">Actions</th>
                                 </tr>
                             </thead>

@@ -175,6 +175,10 @@ if (file_exists(get_stylesheet_directory() . '/inc/cpt-and-acf-setup.php')) {
     require_once get_stylesheet_directory() . '/inc/cpt-and-acf-setup.php';
 }
 
+if (file_exists(get_stylesheet_directory() . '/inc/display-order-engine.php')) {
+    require_once get_stylesheet_directory() . '/inc/display-order-engine.php';
+}
+
 /* ==========================================
    6. HOMEPAGE BUILDER & SHORTCODE
    ========================================== */

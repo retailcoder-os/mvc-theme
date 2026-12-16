@@ -88,13 +88,13 @@ function mvc_render_academic_calendar_page() {
     // ========================================================
     // 3. DYNAMIC GAZETTES FROM CPT 'calendar_gazette' OR SLOTS
     // ========================================================
-    $gazette_posts = get_posts(array(
+    $gazette_posts = get_posts(mvc_with_display_order(array(
         'post_type'      => 'calendar_gazette',
         'posts_per_page' => -1,
         'orderby'        => 'menu_order',
         'order'          => 'ASC',
         'post_status'    => 'publish'
-    ));
+    )));
 
     $gazettes = array();
     $featured_gazette = null;
@@ -188,13 +188,13 @@ function mvc_render_academic_calendar_page() {
     // ========================================================
     // 4. DYNAMIC MILESTONES QUERY FROM CPT 'calendar_milestone'
     // ========================================================
-    $milestone_posts = get_posts(array(
+    $milestone_posts = get_posts(mvc_with_display_order(array(
         'post_type'      => 'calendar_milestone',
         'posts_per_page' => -1,
         'orderby'        => 'menu_order',
         'order'          => 'ASC',
         'post_status'    => 'publish'
-    ));
+    )));
 
     $odd_milestones  = array();
     $even_milestones = array();
@@ -261,13 +261,13 @@ function mvc_render_academic_calendar_page() {
     // ========================================================
     // 6. DYNAMIC DEPARTMENTS QUERY FROM CPT 'department'
     // ========================================================
-    $dept_posts = get_posts(array(
+    $dept_posts = get_posts(mvc_with_display_order(array(
         'post_type'      => 'department',
         'posts_per_page' => -1,
         'orderby'        => 'title',
         'order'          => 'ASC',
         'post_status'    => 'publish'
-    ));
+    )));
 
     // ========================================================
     // 7. DYNAMIC NOTICES QUERY FROM CPT 'notice' (DB REAL)

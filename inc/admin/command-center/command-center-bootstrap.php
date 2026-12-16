@@ -54,7 +54,7 @@ function mvc_enqueue_command_center_assets($hook) {
     // Enqueue native WP media modal for document & file attachments
     wp_enqueue_media();
 
-    $ver = '2.3.3';
+    $ver = '2.3.4';
     $base_url = get_stylesheet_directory_uri() . '/inc/admin/command-center/assets';
 
     // Google Fonts for 10/10 Executive Typography
@@ -86,6 +86,9 @@ function mvc_enqueue_command_center_assets($hook) {
         'event'              => (int) (wp_count_posts('event')->publish ?? 0),
         'press_media'        => (int) ((wp_count_posts('press-media')->publish ?? 0) ?: (wp_count_posts('press_media')->publish ?? 0)),
         'press-media'        => (int) ((wp_count_posts('press-media')->publish ?? 0) ?: (wp_count_posts('press_media')->publish ?? 0)),
+        'gallery-cat'        => (int) (wp_count_posts('gallery-cat')->publish ?? 0),
+        'video'              => (int) (wp_count_posts('video')->publish ?? 0),
+        'testimonial'        => (int) (wp_count_posts('testimonial')->publish ?? 0),
         'study_material'     => (int) (wp_count_posts('study_material')->publish ?? 0),
         'research'           => (int) (wp_count_posts('research')->publish ?? 0),
         'committee'          => (int) (wp_count_posts('committee')->publish ?? 0),
@@ -167,7 +170,9 @@ function mvc_enqueue_command_center_assets($hook) {
             'posts_add'         => admin_url('post-new.php'),
             'media_all'         => admin_url('upload.php'),
             'media_add'         => admin_url('media-new.php'),
-            'galleries_all'     => admin_url('edit-tags.php?taxonomy=gallery_category'),
+            'galleries_all'     => admin_url('edit.php?post_type=gallery-cat'),
+            'videos_all'        => admin_url('edit.php?post_type=video'),
+            'testimonials_all'  => admin_url('edit.php?post_type=testimonial'),
             'study_all'         => admin_url('edit.php?post_type=study_material'),
             'study_add'         => admin_url('post-new.php?post_type=study_material'),
             'research_all'      => admin_url('edit.php?post_type=research'),

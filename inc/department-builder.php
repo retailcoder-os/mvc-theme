@@ -330,7 +330,7 @@ function mvc_render_department_page($post_or_slug = null) {
     $overview_data = mvc_clean_and_structure_about($about_text, $dept_title, $formatted_est_year);
 
     // 2. Query Real Faculty Roster
-    $faculty_query = new WP_Query(array(
+    $faculty_query = new WP_Query(mvc_with_display_order(array(
         'post_type'      => 'faculty',
         'posts_per_page' => -1,
         'post_status'    => 'publish',
@@ -341,7 +341,7 @@ function mvc_render_department_page($post_or_slug = null) {
                 'terms'    => array_unique(array($dept_slug, $dept_term_slug))
             )
         )
-    ));
+    )));
     $faculty_posts = $faculty_query->posts;
 
     $dept_term_id = (!empty($dept_terms) && !is_wp_error($dept_terms)) ? (int) $dept_terms[0]->term_id : 0;
@@ -385,7 +385,7 @@ function mvc_render_department_page($post_or_slug = null) {
     ));
 
     // 5. Query Real Departmental Photo Galleries (via dept_link or title keyword)
-    $dept_galleries_query = new WP_Query(array(
+    $dept_galleries_query = new WP_Query(mvc_with_display_order(array(
         'post_type'      => 'gallery-cat',
         'posts_per_page' => 6,
         'post_status'    => 'publish',
@@ -396,7 +396,7 @@ function mvc_render_department_page($post_or_slug = null) {
                 'terms'    => array_unique(array($dept_slug, $dept_term_slug))
             )
         )
-    ));
+    ), 'date'));
     $dept_galleries = $dept_galleries_query->posts;
 
     if (empty($dept_galleries)) {
@@ -415,15 +415,17 @@ function mvc_render_department_page($post_or_slug = null) {
             }
         }
         if (!empty($like_clauses)) {
-            $sql = "SELECT ID FROM {$wpdb->posts} WHERE post_type = 'gallery-cat' AND post_status = 'publish' AND (" . implode(' OR ', $like_clauses) . ") ORDER BY post_date DESC LIMIT 6";
+            $sql = "SELECT ID FROM {$wpdb->posts} WHERE post_type = 'gallery-cat' AND post_status = 'publish' AND (" . implode(' OR ', $like_clauses) . ") ORDER BY post_date DESC";
             $matched_ids = $wpdb->get_col($sql);
             if (!empty($matched_ids)) {
-                $dept_galleries = get_posts(array(
-                    'post_type'   => 'gallery-cat',
-                    'post__in'    => $matched_ids,
-                    'orderby'     => 'post__in',
-                    'numberposts' => 6
-                ));
+                $dept_galleries = get_posts(mvc_with_display_order(array(
+                    'post_type'      => 'gallery-cat',
+                    'post__in'       => $matched_ids,
+                    'post_status'    => 'publish',
+                    'posts_per_page' => 6,
+                    'orderby'        => 'date',
+                    'order'          => 'DESC',
+                ), 'date'));
             }
         }
     }

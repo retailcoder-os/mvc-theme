@@ -948,14 +948,18 @@ if (function_exists('mvc_print_media_suite_styles')) {
 
         <!-- 5. FULL-WIDTH RELATED PRESS RELEASES ROSTER -->
         <?php
-        $related_query = new WP_Query(array(
+        $related_query_args = array(
             'post_type'      => 'press-media',
             'posts_per_page' => 4,
             'post__not_in'   => array($post_id),
             'post_status'    => 'publish',
             'orderby'        => 'date',
             'order'          => 'DESC'
-        ));
+        );
+        if (function_exists('mvc_with_display_order')) {
+            $related_query_args = mvc_with_display_order($related_query_args, 'date');
+        }
+        $related_query = new WP_Query($related_query_args);
 
         if ($related_query->have_posts()) :
             ?>

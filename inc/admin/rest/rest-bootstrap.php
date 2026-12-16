@@ -146,6 +146,16 @@ function mvc_register_all_rest_routes() {
         ),
     ));
 
+    // 8b. /content/{id}/display-order (Custom Sort)
+    register_rest_route($namespace, '/content/(?P<id>\d+)/display-order', array(
+        'methods'             => WP_REST_Server::CREATABLE,
+        'callback'            => 'mvc_rest_update_content_display_order',
+        'permission_callback' => function($request) {
+            $id = (int) $request['id'];
+            return current_user_can('edit_post', $id);
+        },
+    ));
+
     // 9. /notices - Quick Publish
     register_rest_route($namespace, '/notices', array(
         'methods'             => WP_REST_Server::CREATABLE,
@@ -2124,6 +2134,9 @@ function mvc_rest_get_content_list($request) {
         'event'              => 'Campus Events & Seminars',
         'press-media'        => 'Press Media & Clippings',
         'press_media'        => 'Press Media & Clippings',
+        'gallery-cat'        => 'Photo Gallery Albums',
+        'video'              => 'Campus Video Gallery',
+        'testimonial'        => 'Student Testimonials',
         'study_material'     => 'Study Materials & Notes',
         'research'           => 'Researches & Publications',
         'committee'          => 'Committees & Cells',
@@ -2132,6 +2145,9 @@ function mvc_rest_get_content_list($request) {
         'post'               => 'Articles & Posts',
     );
 
+    $supports_display_order = function_exists('mvc_display_order_is_supported_post_type')
+        && mvc_display_order_is_supported_post_type($post_type);
+
     $args = array(
         'post_type'      => $post_type,
         'posts_per_page' => 20,
@@ -2139,6 +2155,9 @@ function mvc_rest_get_content_list($request) {
         'orderby'        => 'date',
         'order'          => 'DESC',
     );
+    if ($supports_display_order && $post_type !== 'faculty' && function_exists('mvc_with_display_order')) {
+        $args = mvc_with_display_order($args);
+    }
 
     if ($status && $status !== 'any') {
         $args['post_status'] = $status;
@@ -2259,21 +2278,24 @@ function mvc_rest_get_content_list($request) {
             : false;
 
         $items[] = array(
-            'id'          => $p->ID,
-            'title'       => $p->post_title ?: '(Untitled)',
-            'post_type'   => $p->post_type,
-            'status'      => $p->post_status,
-            'date'        => get_the_date('M d, Y', $p->ID),
-            'memo_no'     => $memo_no ?: '',
-            'subtitle'    => $subtitle,
-            'audience'    => $audience,
-            'department'  => $dept_name,
-            'author'      => $author_name,
-            'has_pdf'     => $has_pdf,
-            'is_hod'      => $is_hod,
-            'view_url'    => get_permalink($p->ID),
-            'edit_url'    => get_edit_post_link($p->ID, 'raw'),
-            'thumb'       => get_the_post_thumbnail_url($p->ID, 'thumbnail') ?: '',
+            'id'            => $p->ID,
+            'title'         => $p->post_title ?: '(Untitled)',
+            'post_type'     => $p->post_type,
+            'status'        => $p->post_status,
+            'date'          => get_the_date('M d, Y', $p->ID),
+            'memo_no'       => $memo_no ?: '',
+            'subtitle'      => $subtitle,
+            'audience'      => $audience,
+            'department'    => $dept_name,
+            'author'        => $author_name,
+            'has_pdf'       => $has_pdf,
+            'is_hod'        => $is_hod,
+            'display_order' => ($supports_display_order && function_exists('mvc_get_post_display_order_value'))
+                ? mvc_get_post_display_order_value($p->ID)
+                : null,
+            'view_url'      => get_permalink($p->ID),
+            'edit_url'      => get_edit_post_link($p->ID, 'raw'),
+            'thumb'         => get_the_post_thumbnail_url($p->ID, 'thumbnail') ?: '',
         );
     }
 
@@ -2287,13 +2309,52 @@ function mvc_rest_get_content_list($request) {
     );
 
     return rest_ensure_response(array(
-        'items'            => $items,
-        'total'            => $total,
-        'total_pages'      => $total_pages,
-        'paged'            => $paged,
-        'post_type'        => $post_type,
-        'post_type_label'  => $labels_map[$post_type] ?? ucfirst($post_type),
-        'counts'           => $counts_arr,
+        'items'                  => $items,
+        'total'                  => $total,
+        'total_pages'            => $total_pages,
+        'paged'                  => $paged,
+        'post_type'              => $post_type,
+        'post_type_label'        => $labels_map[$post_type] ?? ucfirst($post_type),
+        'supports_display_order' => $supports_display_order,
+        'counts'                 => $counts_arr,
+    ));
+}
+
+function mvc_rest_update_content_display_order($request) {
+    $post_id = (int) $request['id'];
+    $post = get_post($post_id);
+    if (!$post) {
+        return new WP_Error('not_found', 'Content record not found.', array('status' => 404));
+    }
+
+    if (!function_exists('mvc_set_post_display_order') || !function_exists('mvc_display_order_is_supported_post_type') || !mvc_display_order_is_supported_post_type($post->post_type)) {
+        return new WP_Error('unsupported_post_type', 'Display order is not supported for this content type.', array('status' => 400));
+    }
+
+    $params = $request->get_json_params();
+    if (!is_array($params)) {
+        $params = $request->get_params();
+    }
+    $raw_order = array_key_exists('display_order', $params) ? $params['display_order'] : '';
+    $saved = mvc_set_post_display_order($post_id, $raw_order);
+    if (is_wp_error($saved)) {
+        return new WP_Error($saved->get_error_code(), $saved->get_error_message(), array('status' => 400));
+    }
+
+    if (function_exists('mvc_audit')) {
+        mvc_audit('content_display_order_updated', $post->post_type, $post_id, array(
+            'title'         => $post->post_title,
+            'display_order' => $saved,
+        ));
+    }
+
+    return rest_ensure_response(array(
+        'success'       => true,
+        'id'            => $post_id,
+        'display_order' => $saved,
+        'message'       => $saved !== null
+            ? sprintf('Display order for "%s" set to %d.', $post->post_title ?: ('#' . $post_id), $saved)
+            : sprintf('Display order cleared for "%s".', $post->post_title ?: ('#' . $post_id)),
     ));
 }
 

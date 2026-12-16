@@ -66,6 +66,10 @@ function mvc_add_faculty_display_order_column($columns) {
 add_action('manage_faculty_posts_custom_column', 'mvc_render_faculty_display_order_column', 10, 2);
 function mvc_render_faculty_display_order_column($column, $post_id) {
     if ($column === 'mvc_faculty_display_order') {
+        if (function_exists('mvc_render_inline_display_order_input') && function_exists('mvc_get_post_display_order_value')) {
+            mvc_render_inline_display_order_input('post', (int) $post_id, mvc_get_post_display_order_value($post_id));
+            return;
+        }
         $display_order = get_post_meta($post_id, 'faculty_display_order', true);
         echo $display_order !== '' ? esc_html((string) absint($display_order)) : '&mdash;';
     }
@@ -103,6 +107,10 @@ function mvc_sync_department_post_to_taxonomy($post_id, $post) {
         $term_id = $existing_term->term_id;
         update_term_meta($term_id, 'mvc_department_post_id', $post_id);
         update_post_meta($post_id, 'mvc_dept_term_id', $term_id);
+    }
+
+    if (!empty($term_id) && function_exists('mvc_sync_department_order_to_term')) {
+        mvc_sync_department_order_to_term($post_id);
     }
 
     // Dynamic cascade: If department's faculty-group changed, update all faculty members under this department

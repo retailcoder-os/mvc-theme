@@ -302,15 +302,18 @@ function mvc_render_research_page() {
         'orderby'    => 'name',
         'order'      => 'ASC',
     ));
+    if (!is_wp_error($all_depts) && function_exists('mvc_sort_terms_by_display_order')) {
+        $all_depts = mvc_sort_terms_by_display_order($all_depts);
+    }
 
     // Fetch all published research papers
-    $researches = get_posts(array(
+    $researches = get_posts(mvc_with_display_order(array(
         'post_type'      => 'research',
         'post_status'    => 'publish',
         'posts_per_page' => -1,
         'orderby'        => 'date',
         'order'          => 'DESC',
-    ));
+    ), 'date'));
 
     $total_researches = count($researches);
     $journal_count = 0;

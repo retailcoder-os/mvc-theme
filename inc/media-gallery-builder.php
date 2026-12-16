@@ -1793,13 +1793,13 @@ function mvc_render_photo_gallery_page() {
     mvc_print_media_suite_styles();
 
     // Query all photo album posts (gallery-cat)
-    $albums_query = new WP_Query([
+    $albums_query = new WP_Query(mvc_with_display_order([
         'post_type'      => 'gallery-cat',
         'posts_per_page' => -1,
         'post_status'    => 'publish',
         'orderby'        => 'date',
         'order'          => 'DESC'
-    ]);
+    ], 'date'));
 
     $total_albums = $albums_query->found_posts;
     $total_photos = 0;
@@ -2038,13 +2038,13 @@ function mvc_render_photo_gallery_page() {
 function mvc_render_video_gallery_page() {
     mvc_print_media_suite_styles();
 
-    $videos_query = new WP_Query([
+    $videos_query = new WP_Query(mvc_with_display_order([
         'post_type'      => 'video',
         'posts_per_page' => -1,
         'post_status'    => 'publish',
         'orderby'        => 'date',
         'order'          => 'DESC'
-    ]);
+    ], 'date'));
 
     $videos_data = [];
     $featured_video = null;
@@ -2283,13 +2283,13 @@ function mvc_render_video_gallery_page() {
 function mvc_render_press_media_page() {
     mvc_print_media_suite_styles();
 
-    $press_query = new WP_Query([
+    $press_query = new WP_Query(mvc_with_display_order([
         'post_type'      => 'press-media',
         'posts_per_page' => -1,
         'post_status'    => 'publish',
         'orderby'        => 'date',
         'order'          => 'DESC'
-    ]);
+    ], 'date'));
 
     $press_data = [];
     $all_years = [];

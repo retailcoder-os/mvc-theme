@@ -17,7 +17,7 @@ $term_slug = $current_term ? $current_term->slug : '';
 $term_desc = $current_term ? $current_term->description : '';
 
 // Query all published departments assigned to this department group
-$depts_query = new WP_Query(array(
+$depts_query = new WP_Query(mvc_with_display_order(array(
     'post_type'      => 'department',
     'posts_per_page' => -1,
     'post_status'    => 'publish',
@@ -30,7 +30,7 @@ $depts_query = new WP_Query(array(
             'terms'    => array($term_slug)
         )
     )
-));
+)));
 
 $faculty_icons = array(
     'humanities'     => '📖',

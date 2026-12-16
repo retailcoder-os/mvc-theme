@@ -102,19 +102,23 @@ function mvc_naac_handle_admin_submissions() {
             foreach ($submitted_chapters as $slug => $data) {
                 $clean_slug = sanitize_title($slug);
                 $cleaned_chapters[$clean_slug] = [
-                    'title'     => sanitize_text_field($data['title'] ?? ''),
-                    'title_hi'  => sanitize_text_field($data['title_hi'] ?? ''),
-                    'badge'     => sanitize_text_field($data['badge'] ?? ''),
-                    'code'      => sanitize_text_field($data['code'] ?? ''),
-                    'pdf_file'  => sanitize_text_field($data['pdf_file'] ?? ''),
-                    'pdf_title' => sanitize_text_field($data['pdf_title'] ?? ''),
-                    'filesize'  => sanitize_text_field($data['filesize'] ?? ''),
-                    'authority' => sanitize_text_field($data['authority'] ?? '')
+                    'title'         => sanitize_text_field($data['title'] ?? ''),
+                    'title_hi'      => sanitize_text_field($data['title_hi'] ?? ''),
+                    'badge'         => sanitize_text_field($data['badge'] ?? ''),
+                    'code'          => sanitize_text_field($data['code'] ?? ''),
+                    'display_order' => (isset($data['display_order']) && is_numeric($data['display_order']) && (int) $data['display_order'] > 0) ? absint($data['display_order']) : '',
+                    'pdf_file'      => sanitize_text_field($data['pdf_file'] ?? ''),
+                    'pdf_title'     => sanitize_text_field($data['pdf_title'] ?? ''),
+                    'filesize'      => sanitize_text_field($data['filesize'] ?? ''),
+                    'authority'     => sanitize_text_field($data['authority'] ?? '')
                 ];
             }
         }
 
         update_option('mvc_naac_chapters_settings', $cleaned_chapters);
+        if (function_exists('mvc_flush_all_performance_caches')) {
+            mvc_flush_all_performance_caches();
+        }
         wp_safe_redirect(add_query_arg(['page' => 'mvc-naac-chapters', 'saved' => 'chapters'], admin_url('admin.php')));
         exit;
     }
@@ -130,15 +134,16 @@ function mvc_naac_handle_admin_submissions() {
             foreach ($submitted_council as $role_key => $data) {
                 $clean_key = sanitize_key($role_key);
                 $cleaned_council[$clean_key] = [
-                    'role'        => sanitize_text_field($data['role'] ?? ''),
-                    'name'        => sanitize_text_field($data['name'] ?? ''),
-                    'post'        => sanitize_text_field($data['post'] ?? ''),
-                    'office'      => sanitize_text_field($data['office'] ?? ''),
-                    'phone'       => sanitize_text_field($data['phone'] ?? ''),
-                    'email'       => sanitize_email($data['email'] ?? ''),
-                    'photo'       => esc_url_raw($data['photo'] ?? ''),
-                    'badge_class' => sanitize_html_class($data['badge_class'] ?? 'mvc-iqac-role-coordinator'),
-                    'faculty_id'  => intval($data['faculty_id'] ?? 0)
+                    'role'          => sanitize_text_field($data['role'] ?? ''),
+                    'name'          => sanitize_text_field($data['name'] ?? ''),
+                    'post'          => sanitize_text_field($data['post'] ?? ''),
+                    'office'        => sanitize_text_field($data['office'] ?? ''),
+                    'phone'         => sanitize_text_field($data['phone'] ?? ''),
+                    'email'         => sanitize_email($data['email'] ?? ''),
+                    'photo'         => esc_url_raw($data['photo'] ?? ''),
+                    'badge_class'   => sanitize_html_class($data['badge_class'] ?? 'mvc-iqac-role-coordinator'),
+                    'faculty_id'    => intval($data['faculty_id'] ?? 0),
+                    'display_order' => (isset($data['display_order']) && is_numeric($data['display_order']) && (int) $data['display_order'] > 0) ? absint($data['display_order']) : '',
                 ];
             }
         }
@@ -149,15 +154,19 @@ function mvc_naac_handle_admin_submissions() {
             $cleaned_council['advisors'] = [];
             foreach ($submitted_advisors as $idx => $adv) {
                 $cleaned_council['advisors'][] = [
-                    'name'   => sanitize_text_field($adv['name'] ?? ''),
-                    'dept'   => sanitize_text_field($adv['dept'] ?? ''),
-                    'focus'  => sanitize_text_field($adv['focus'] ?? ''),
-                    'photo'  => esc_url_raw($adv['photo'] ?? '')
+                    'name'          => sanitize_text_field($adv['name'] ?? ''),
+                    'dept'          => sanitize_text_field($adv['dept'] ?? ''),
+                    'focus'         => sanitize_text_field($adv['focus'] ?? ''),
+                    'photo'         => esc_url_raw($adv['photo'] ?? ''),
+                    'display_order' => (isset($adv['display_order']) && is_numeric($adv['display_order']) && (int) $adv['display_order'] > 0) ? absint($adv['display_order']) : '',
                 ];
             }
         }
 
         update_option('mvc_naac_council_settings', $cleaned_council);
+        if (function_exists('mvc_flush_all_performance_caches')) {
+            mvc_flush_all_performance_caches();
+        }
         wp_safe_redirect(add_query_arg(['page' => 'mvc-naac-council', 'saved' => 'council'], admin_url('admin.php')));
         exit;
     }
@@ -168,6 +177,9 @@ function mvc_naac_handle_admin_submissions() {
 
         delete_option('mvc_naac_chapters_settings');
         delete_option('mvc_naac_council_settings');
+        if (function_exists('mvc_flush_all_performance_caches')) {
+            mvc_flush_all_performance_caches();
+        }
 
         $redirect_page = sanitize_key($_POST['current_page'] ?? 'mvc-naac-suite');
         wp_safe_redirect(add_query_arg(['page' => $redirect_page, 'reset' => '1'], admin_url('admin.php')));
@@ -846,6 +858,10 @@ function mvc_naac_render_admin_chapters() {
                         <label>Track ID / Institutional Code</label>
                         <input type="text" name="chapters[<?php echo esc_attr($slug); ?>][code]" value="<?php echo esc_attr($c['code']); ?>">
                     </div>
+                    <div class="mvc-adm-form-group">
+                        <label>Display Order</label>
+                        <input type="number" min="1" step="1" name="chapters[<?php echo esc_attr($slug); ?>][display_order]" value="<?php echo esc_attr($c['display_order'] ?? ''); ?>" placeholder="Default">
+                    </div>
                 </div>
 
                 <div class="mvc-adm-form-grid">
@@ -1002,6 +1018,10 @@ function mvc_naac_render_admin_council() {
                         <label>Badge Role Title</label>
                         <input type="text" name="council[<?php echo esc_attr($key); ?>][role]" value="<?php echo esc_attr($d['role']); ?>">
                     </div>
+                    <div class="mvc-adm-form-group">
+                        <label>Display Order</label>
+                        <input type="number" min="1" step="1" name="council[<?php echo esc_attr($key); ?>][display_order]" value="<?php echo esc_attr($d['display_order'] ?? ''); ?>" placeholder="Default">
+                    </div>
                 </div>
 
                 <!-- PHOTO UPLOADER ROW -->
@@ -1041,6 +1061,10 @@ function mvc_naac_render_admin_council() {
                     <div class="mvc-adm-form-group">
                         <label style="font-size: 11px;">Quality Mandate &amp; Criteria Focus</label>
                         <textarea name="advisors[<?php echo esc_attr($idx); ?>][focus]" rows="2" style="font-size: 12px;"><?php echo esc_textarea($adv['focus']); ?></textarea>
+                    </div>
+                    <div class="mvc-adm-form-group" style="margin-top: 8px;">
+                        <label style="font-size: 11px;">Display Order</label>
+                        <input type="number" min="1" step="1" name="advisors[<?php echo esc_attr($idx); ?>][display_order]" value="<?php echo esc_attr($adv['display_order'] ?? ''); ?>" placeholder="Default" style="font-size: 12px;">
                     </div>
                     <div class="mvc-adm-uploader-row" style="margin-top: 8px;">
                         <input type="text" id="adv_photo_<?php echo esc_attr($idx); ?>" name="advisors[<?php echo esc_attr($idx); ?>][photo]" value="<?php echo esc_attr($adv['photo']); ?>" style="font-size: 11px; flex: 1;">

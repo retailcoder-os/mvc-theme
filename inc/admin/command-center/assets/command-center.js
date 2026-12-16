@@ -117,6 +117,9 @@
         event: { title: '📅 Campus Events & Seminars Desk', desc: 'Manage academic seminars, sports meets, workshops, and institutional ceremonies.', addLabel: 'Event', quickSection: 'quick-event' },
         'press-media': { title: '📰 Press Media & Clippings Desk', desc: 'Manage newspaper coverage clippings, press releases, and print media archives.', addLabel: 'Clipping' },
         press_media: { title: '📰 Press Media & Clippings Desk', desc: 'Manage newspaper coverage clippings, press releases, and print media archives.', addLabel: 'Clipping' },
+        'gallery-cat': { title: '📷 Photo Gallery Albums Desk', desc: 'Manage event photo albums, campus highlights, and curated gallery order.', addLabel: 'Album' },
+        video: { title: '🎥 Campus Video Gallery Desk', desc: 'Manage official YouTube broadcasts, lectures, and featured campus videos.', addLabel: 'Video' },
+        testimonial: { title: '💬 Scholar Testimonials Desk', desc: 'Manage student and alumni testimonials and their display order.', addLabel: 'Testimonial' },
         page: { title: '📄 Institutional Pages Desk', desc: 'Manage core institutional static pages, statutory disclosures, and campus overviews.', addLabel: 'Page' },
         study_material: { title: '📚 Study Materials & Notes Desk', desc: 'Manage departmental lecture notes, e-learning resources, and study modules.', addLabel: 'Material' },
         research: { title: '🔬 Research & Publications Desk', desc: 'Manage scholarly journals, faculty papers, book chapters, and research grants.', addLabel: 'Research' },
@@ -1785,6 +1788,7 @@
 
     async function loadContentDeskData() {
         const tableBody = document.getElementById('mvcContentDeskTableBody');
+        const orderHeader = document.getElementById('mvcDeskOrderColHeader');
         const pageInfo = document.getElementById('mvcContentDeskPageInfo');
         const pageBadge = document.getElementById('mvcContentDeskCurrentPage');
         const prevBtn = document.getElementById('mvcContentDeskPrevBtn');
@@ -1792,9 +1796,15 @@
 
         if (!tableBody) return;
 
+        const likelySupportsOrder = !['notice', 'notices', 'event', 'events', 'tender', 'grievance'].includes(deskState.cpt);
+        if (orderHeader) {
+            orderHeader.style.display = likelySupportsOrder ? '' : 'none';
+        }
+        const loadingColspan = likelySupportsOrder ? 6 : 5;
+
         tableBody.innerHTML = `
             <tr>
-                <td colspan="5" style="text-align:center; padding: 40px; color: var(--mvc-text-muted);">
+                <td colspan="${loadingColspan}" style="text-align:center; padding: 40px; color: var(--mvc-text-muted);">
                     <span class="dashicons dashicons-update mvc-spin" style="font-size:24px; width:24px; height:24px;"></span>
                     <div style="margin-top: 8px;">Loading ${escapeHtml(deskState.cpt)} records from modern repository...</div>
                 </td>
@@ -1811,6 +1821,11 @@
             });
 
             const res = await mvcApi(`/content-list?${queryParams.toString()}`);
+            const supportsOrder = Boolean(res.supports_display_order);
+            if (orderHeader) {
+                orderHeader.style.display = supportsOrder ? '' : 'none';
+            }
+            const colCount = supportsOrder ? 6 : 5;
 
             // Update Counts on Filter Pills
             if (res.counts) {
@@ -1844,7 +1859,7 @@
             if (!res.items || res.items.length === 0) {
                 tableBody.innerHTML = `
                     <tr>
-                        <td colspan="5" style="text-align:center; padding: 50px; color: var(--mvc-text-muted);">
+                        <td colspan="${colCount}" style="text-align:center; padding: 50px; color: var(--mvc-text-muted);">
                             <div style="font-size: 28px; margin-bottom: 8px;">📭</div>
                             <div style="font-weight: 600; font-size: 15px; color: var(--mvc-text);">No ${escapeHtml(deskState.cpt)} records found</div>
                             <div style="font-size: 13px; margin-top: 4px;">Try clearing filters or search keywords, or add a new entry.</div>
@@ -1886,6 +1901,17 @@
                     ? `<button type="button" class="mvc-desk-btn-sm mvc-toggle-faculty-hod-btn" data-id="${item.id}" data-next-hod="${item.is_hod ? '0' : '1'}" style="background:${item.is_hod ? '#FEF3C7' : '#F8FAFC'}; color:${item.is_hod ? '#92400E' : '#334155'}; border:1px solid #CBD5E1; cursor:pointer;">${item.is_hod ? '👑 HOD' : '☆ Set HOD'}</button>`
                     : '';
 
+                const orderVal = (item.display_order !== null && item.display_order !== undefined && item.display_order !== '')
+                    ? String(item.display_order)
+                    : '';
+                const orderCell = supportsOrder
+                    ? `<td data-col="Display Order">
+                            <div class="mvc-desk-order-wrap">
+                                <input type="number" min="1" step="1" class="mvc-desk-order-input" data-id="${item.id}" data-original-value="${escapeHtml(orderVal)}" value="${escapeHtml(orderVal)}" placeholder="—" aria-label="Display Order for ${escapeHtml(item.title)}">
+                            </div>
+                        </td>`
+                    : '';
+
                 html += `
                     <tr>
                         <td data-col="Title &amp; Reference">
@@ -1906,6 +1932,7 @@
                         <td data-col="Date">
                             <span style="font-size: 12.5px; color: var(--mvc-text-muted);">${escapeHtml(item.date)}</span>
                         </td>
+                        ${orderCell}
                         <td data-col="Actions" style="text-align: right;">
                             <div class="mvc-desk-actions">
                                 ${hodActionBtn}
@@ -1924,6 +1951,37 @@
             });
 
             tableBody.innerHTML = html;
+
+            tableBody.querySelectorAll('.mvc-desk-order-input').forEach(input => {
+                const saveOrder = async () => {
+                    const id = input.getAttribute('data-id');
+                    const origVal = input.getAttribute('data-original-value') || '';
+                    const nextVal = input.value.trim();
+                    if (nextVal === origVal) return;
+
+                    input.disabled = true;
+                    try {
+                        const r = await mvcApi(`/content/${id}/display-order`, {
+                            method: 'POST',
+                            body: { display_order: nextVal }
+                        });
+                        showToast(r.message || 'Display order updated');
+                        loadContentDeskData();
+                    } catch (err) {
+                        input.value = origVal;
+                        input.disabled = false;
+                        showToast(err.message || 'Failed to update display order', 'danger');
+                    }
+                };
+
+                input.addEventListener('change', saveOrder);
+                input.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter') {
+                        e.preventDefault();
+                        input.blur();
+                    }
+                });
+            });
 
             tableBody.querySelectorAll('.mvc-toggle-faculty-hod-btn').forEach(btn => {
                 btn.addEventListener('click', async () => {
@@ -1945,7 +2003,7 @@
             console.error('[MVC Content Desk Load Error]', err);
             tableBody.innerHTML = `
                 <tr>
-                    <td colspan="5" style="text-align:center; padding: 40px; color: #EF4444;">
+                    <td colspan="${loadingColspan}" style="text-align:center; padding: 40px; color: #EF4444;">
                         Failed to load records from repository. Please check permissions or network connection.
                     </td>
                 </tr>

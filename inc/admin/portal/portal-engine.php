@@ -773,11 +773,17 @@ function mvc_render_portal_study_material_view($user, $dept_name) {
             <h3 style="color:#002147; font-size:17px; margin-bottom:12px;">📖 Available Departmental Modules</h3>
             <div class="mvc-pnotice-list">
                 <?php
-                $materials = get_posts(array(
+                $materials_args = array(
                     'post_type'      => 'study_material',
                     'posts_per_page' => 15,
                     'post_status'    => 'publish',
-                ));
+                    'orderby'        => 'date',
+                    'order'          => 'DESC',
+                );
+                if (function_exists('mvc_with_display_order')) {
+                    $materials_args = mvc_with_display_order($materials_args, 'date');
+                }
+                $materials = get_posts($materials_args);
 
                 if (!empty($materials)) {
                     foreach ($materials as $m) {
