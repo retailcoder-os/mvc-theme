@@ -122,13 +122,25 @@ function mvc_assign_dept_head($user_id, $term_id) {
         update_user_meta($user_id, 'mvc_dept_term_id', (int) $term_id);
         update_user_meta($user_id, 'mvc_account_status', 'active');
 
-        // Sync display meta on department CPT post
+        // Sync display meta on department CPT post (support both canonical mvc_dept_term_id and legacy dept_term_id)
         $dept_posts = get_posts(array(
             'post_type'   => 'department',
             'numberposts' => 1,
-            'meta_key'    => 'dept_term_id',
-            'meta_value'  => $term_id,
+            'meta_query'  => array(
+                'relation' => 'OR',
+                array('key' => 'mvc_dept_term_id', 'value' => $term_id),
+                array('key' => 'dept_term_id', 'value' => $term_id),
+            ),
         ));
+        if (empty($dept_posts)) {
+            $linked_dept_id = (int) get_term_meta($term_id, 'mvc_department_post_id', true);
+            if ($linked_dept_id > 0) {
+                $linked_dept = get_post($linked_dept_id);
+                if ($linked_dept && $linked_dept->post_type === 'department') {
+                    $dept_posts = array($linked_dept);
+                }
+            }
+        }
 
         if (!empty($dept_posts)) {
             update_post_meta($dept_posts[0]->ID, 'department_hod_user_id', $user_id);
@@ -209,7 +221,10 @@ function mvc_enforce_dept_map_meta_cap($caps, $cap, $uid, $args) {
     if (!has_term($term, 'dept_link', $post)) {
         // Check if it's the department CPT post matching user's term
         if ($post->post_type === 'department') {
-            $post_term_id = (int) get_post_meta($post->ID, 'dept_term_id', true);
+            $post_term_id = (int) get_post_meta($post->ID, 'mvc_dept_term_id', true);
+            if ($post_term_id <= 0) {
+                $post_term_id = (int) get_post_meta($post->ID, 'dept_term_id', true);
+            }
             if ($post_term_id === $term) {
                 return $caps;
             }

@@ -139,47 +139,7 @@ function mvc_render_academic_calendar_page() {
         }
     }
 
-    // Fallback if no gazette CPT posts exist
-    if (empty($gazettes)) {
-        $gazettes = array(
-            array(
-                'id'          => 'gazette-525',
-                'session'     => '2021–2022',
-                'title'       => 'Academic Calendar (Session 2021–22)',
-                'memo_no'     => 'MVC/ADMIN/CAL-2021/412',
-                'notif_date'  => '10 July 2021',
-                'signatory'   => 'Principal, M.V. College, Buxar',
-                'file_url'    => content_url('/uploads/live_imported/docs/Calendar_1763985335_evidence-1699903140-sms_11zon.pdf'),
-                'summary'     => 'Statutory institutional teaching roadmap approved by the Academic Council governing undergraduate semester milestones, continuous evaluations, and university examination cycles.',
-                'is_current'  => true,
-                'file_size'   => '203 KB'
-            ),
-            array(
-                'id'          => 'gazette-526',
-                'session'     => '2019–2020',
-                'title'       => 'Academic Calendar & Progression (Session 2019–20)',
-                'memo_no'     => 'MVC/OFFICE/NOTIF-2019/881',
-                'notif_date'  => '28 June 2019',
-                'signatory'   => 'Academic Council, M.V. College, Buxar',
-                'file_url'    => content_url('/uploads/live_imported/docs/Calendar_1763985225_evidence-1699903092-sms.pdf'),
-                'summary'     => 'Historical academic session schedule detailing lecture distribution, foundation day celebrations, mid-term evaluations, and annual degree examinations.',
-                'is_current'  => false,
-                'file_size'   => '631 KB'
-            ),
-            array(
-                'id'          => 'gazette-527',
-                'session'     => 'Institutional Archive',
-                'title'       => 'Statutory Academic Circular & Evidence Record',
-                'memo_no'     => 'MVC/NOTIF/ACAD-DOC/1782',
-                'notif_date'  => '15 August 2020',
-                'signatory'   => 'Office of the Principal / Exam Cell',
-                'file_url'    => content_url('/uploads/live_imported/notices/Notice_1782542808.pdf'),
-                'summary'     => 'Official statutory circular and curricular evidence archived directly from the university liaison records.',
-                'is_current'  => false,
-                'file_size'   => 'Official Document'
-            )
-        );
-    }
+    // 100% CPT-driven: calendar_gazette posts only (no hardcoded fallback resurrecting trashed items)
 
     if (!$featured_gazette && !empty($gazettes)) {
         $featured_gazette = $gazettes[0];

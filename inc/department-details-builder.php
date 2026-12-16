@@ -1267,7 +1267,7 @@ function mvc_render_department_details_page() {
                         $d_title = $dept->post_title;
                         $d_slug = $dept->post_name;
                         $d_permalink = get_permalink($d_id);
-                        $d_hi = mvc_get_department_hindi_name($d_slug);
+                        $d_hi = mvc_get_department_hindi_name($d_id, $d_slug);
                         $d_glyph = isset($dept_glyphs[$d_slug]) ? $dept_glyphs[$d_slug] : '🏛️';
 
                         $fg_terms = wp_get_object_terms($d_id, 'faculty-group');
@@ -1366,7 +1366,7 @@ function mvc_render_department_details_page() {
                                 <a href="<?php echo esc_url($d_permalink); ?>" class="mvc-hub-btn-primary">
                                     Department Portal &rarr;
                                 </a>
-                                <a href="<?php echo esc_url($d_permalink . '#pane-syllabus'); ?>" class="mvc-hub-btn-secondary">
+                                <a href="<?php echo esc_url($d_permalink . '#section-syllabus'); ?>" class="mvc-hub-btn-secondary">
                                     Syllabus &amp; Roster &nearr;
                                 </a>
                             </div>

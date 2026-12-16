@@ -453,7 +453,7 @@ $dept_glyphs = array(
                             $d_title = get_the_title();
                             $d_slug = get_post_field('post_name', $d_id);
                             $d_permalink = get_permalink($d_id);
-                            $d_hi = function_exists('mvc_get_department_hindi_name') ? mvc_get_department_hindi_name($d_slug) : '';
+                            $d_hi = function_exists('mvc_get_department_hindi_name') ? mvc_get_department_hindi_name($d_id, $d_slug) : '';
                             $d_glyph = isset($dept_glyphs[$d_slug]) ? $dept_glyphs[$d_slug] : '🏛️';
 
                             $est = function_exists('mvc_clean_academic_year') ? mvc_clean_academic_year(get_field('establishment_year', $d_id)) : get_field('establishment_year', $d_id);
@@ -463,9 +463,25 @@ $dept_glyphs = array(
                             $hod_data = function_exists('mvc_get_department_hod_data') ? mvc_get_department_hod_data($d_id, $d_slug) : null;
                             $f_count = ($hod_data && isset($hod_data['faculty_count'])) ? (int) $hod_data['faculty_count'] : 0;
                             if ($f_count === 0) {
-                                $d_tax_terms = wp_get_object_terms($d_id, 'dept_link');
-                                if (!empty($d_tax_terms) && !is_wp_error($d_tax_terms)) {
-                                    $f_count = (int) $d_tax_terms[0]->count;
+                                $fac_tax_query = array();
+                                if (taxonomy_exists('dept_link')) {
+                                    $fac_tax_query[] = array('taxonomy' => 'dept_link', 'field' => 'slug', 'terms' => $d_slug);
+                                }
+                                if (taxonomy_exists('department')) {
+                                    $fac_tax_query[] = array('taxonomy' => 'department', 'field' => 'slug', 'terms' => $d_slug);
+                                }
+                                if (!empty($fac_tax_query)) {
+                                    if (count($fac_tax_query) > 1) {
+                                        $fac_tax_query['relation'] = 'OR';
+                                    }
+                                    $fac_q = new WP_Query(array(
+                                        'post_type'      => 'faculty',
+                                        'post_status'    => 'publish',
+                                        'posts_per_page' => 1,
+                                        'fields'         => 'ids',
+                                        'tax_query'      => $fac_tax_query,
+                                    ));
+                                    $f_count = (int) $fac_q->found_posts;
                                 }
                             }
                             ?>
@@ -517,7 +533,7 @@ $dept_glyphs = array(
                                     <a href="<?php echo esc_url($d_permalink); ?>" class="mvc-fg-btn-primary">
                                         Department Portal &rarr;
                                     </a>
-                                    <a href="<?php echo esc_url($d_permalink . '#pane-syllabus'); ?>" class="mvc-fg-btn-secondary">
+                                    <a href="<?php echo esc_url($d_permalink . '#section-syllabus'); ?>" class="mvc-fg-btn-secondary">
                                         Syllabus &amp; Roster &nearr;
                                     </a>
                                 </div>

@@ -56,13 +56,7 @@ function mvc_parse_committee_post($cid) {
         }
     }
 
-    if (empty($members)) {
-        $members = [
-            ['sr' => 1, 'name' => $head ?: 'Prof. (Dr.) Krishna Kant Singh', 'designation' => 'Chairperson / Head', 'email' => $email ?: $default_college_email],
-            ['sr' => 2, 'name' => 'Dr. Ras Bihari Sharma', 'designation' => 'Senior Faculty Representative', 'email' => $default_college_email],
-            ['sr' => 3, 'name' => 'Dr. Arvind Verma', 'designation' => 'Academic Member', 'email' => $default_college_email]
-        ];
-    }
+    // 100% CPT-driven: only return real parsed committee members (no fabricated defaults)
 
     return [
         'id'          => $cid,
@@ -270,13 +264,19 @@ function mvc_render_committee_dossier_inner($c) {
                 </tr>
             </thead>
             <tbody>
-                <?php foreach ($c['members'] as $m): ?>
+                <?php if (!empty($c['members'])): ?>
+                    <?php foreach ($c['members'] as $m): ?>
+                        <tr>
+                            <td data-label="Sr No" style="text-align: center;"><?php echo esc_html($m['sr']); ?></td>
+                            <td data-label="Member Name"><strong><?php echo esc_html($m['name']); ?></strong></td>
+                            <td data-label="Designation"><?php echo esc_html($m['designation']); ?></td>
+                        </tr>
+                    <?php endforeach; ?>
+                <?php else: ?>
                     <tr>
-                        <td data-label="Sr No" style="text-align: center;"><?php echo esc_html($m['sr']); ?></td>
-                        <td data-label="Member Name"><strong><?php echo esc_html($m['name']); ?></strong></td>
-                        <td data-label="Designation"><?php echo esc_html($m['designation']); ?></td>
+                        <td colspan="3" style="text-align: center; color: #64748B;">Committee composition records are currently being updated.</td>
                     </tr>
-                <?php endforeach; ?>
+                <?php endif; ?>
             </tbody>
         </table>
     </div>

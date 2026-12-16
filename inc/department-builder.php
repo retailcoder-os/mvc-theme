@@ -131,10 +131,14 @@ function mvc_get_faculty_monogram($name) {
 }
 
 /**
- * Map department slugs to authentic Hindi Devanagari titles
+ * One-time seed of Hindi department titles into DB post/term meta, then 100% DB-driven lookup.
  */
-function mvc_get_department_hindi_name($slug) {
-    $map = array(
+function mvc_maybe_seed_department_hindi_names() {
+    if (get_option('mvc_dept_hindi_seeded_v1') || !post_type_exists('department')) {
+        return;
+    }
+
+    $seed_map = array(
         'hindi'                 => 'स्नातकोत्तर हिंदी विभाग',
         'english'               => 'अंग्रेजी विभाग',
         'sanskrit'              => 'संस्कृत विभाग',
@@ -149,9 +153,78 @@ function mvc_get_department_hindi_name($slug) {
         'botany'                => 'वनस्पति विज्ञान विभाग',
         'zoology'               => 'जंतु विज्ञान विभाग',
         'computer-applications' => 'कंप्यूटर अनुप्रयोग विभाग (BCA)',
-        'business-management'   => 'व्यवसाय प्रबंधन विभाग (BBA)'
+        'business-management'   => 'व्यवसाय प्रबंधन विभाग (BBA)',
     );
-    return isset($map[$slug]) ? $map[$slug] : 'शैक्षणिक विभाग';
+
+    $depts = get_posts(array(
+        'post_type'      => 'department',
+        'post_status'    => 'any',
+        'posts_per_page' => -1,
+    ));
+
+    foreach ($depts as $dp) {
+        $existing = trim((string) get_post_meta($dp->ID, 'department_hindi_name', true));
+        if ($existing === '' && isset($seed_map[$dp->post_name])) {
+            update_post_meta($dp->ID, 'department_hindi_name', $seed_map[$dp->post_name]);
+            $existing = $seed_map[$dp->post_name];
+        }
+        if ($existing !== '' && taxonomy_exists('dept_link')) {
+            $terms = wp_get_object_terms($dp->ID, 'dept_link');
+            if (!empty($terms) && !is_wp_error($terms)) {
+                update_term_meta((int) $terms[0]->term_id, 'department_hindi_name', $existing);
+            }
+        }
+    }
+
+    update_option('mvc_dept_hindi_seeded_v1', 1);
+}
+add_action('init', 'mvc_maybe_seed_department_hindi_names', 106);
+
+/**
+ * Resolve Department Hindi Devanagari title from DB post/term meta.
+ *
+ * @param int|string $dept_id_or_slug Department post ID or slug.
+ * @param string     $slug_fallback   Optional slug when first arg is an ID.
+ * @return string
+ */
+function mvc_get_department_hindi_name($dept_id_or_slug, $slug_fallback = '') {
+    $dept_id = is_numeric($dept_id_or_slug) ? (int) $dept_id_or_slug : 0;
+    $slug    = $dept_id > 0 ? sanitize_title((string) $slug_fallback) : sanitize_title((string) $dept_id_or_slug);
+
+    if ($dept_id <= 0 && $slug !== '') {
+        $post_obj = get_page_by_path($slug, OBJECT, 'department');
+        if ($post_obj) {
+            $dept_id = (int) $post_obj->ID;
+        }
+    }
+
+    if ($dept_id > 0) {
+        $val = trim((string) get_post_meta($dept_id, 'department_hindi_name', true));
+        if ($val !== '') {
+            return $val;
+        }
+        if (taxonomy_exists('dept_link')) {
+            $terms = wp_get_object_terms($dept_id, 'dept_link');
+            if (!empty($terms) && !is_wp_error($terms)) {
+                $t_val = trim((string) get_term_meta((int) $terms[0]->term_id, 'department_hindi_name', true));
+                if ($t_val !== '') {
+                    return $t_val;
+                }
+            }
+        }
+    }
+
+    if ($slug !== '' && taxonomy_exists('dept_link')) {
+        $term = get_term_by('slug', $slug, 'dept_link');
+        if ($term && !is_wp_error($term)) {
+            $t_val = trim((string) get_term_meta((int) $term->term_id, 'department_hindi_name', true));
+            if ($t_val !== '') {
+                return $t_val;
+            }
+        }
+    }
+
+    return 'शैक्षणिक विभाग';
 }
 
 /**
@@ -299,7 +372,7 @@ function mvc_render_department_page($post_or_slug = null) {
     $dept_title = $dept_post ? $dept_post->post_title : 'Academic Department';
     $dept_slug = $dept_post ? $dept_post->post_name : 'hindi';
     $dept_permalink = $dept_id ? get_permalink($dept_id) : home_url('/department/' . $dept_slug . '/');
-    $dept_hindi_title = mvc_get_department_hindi_name($dept_slug);
+    $dept_hindi_title = mvc_get_department_hindi_name($dept_id, $dept_slug);
 
     // Department Group Term & URL
     $group_terms = $dept_id ? wp_get_object_terms($dept_id, 'faculty-group') : array();
@@ -318,14 +391,10 @@ function mvc_render_department_page($post_or_slug = null) {
     $dept_term_slug = (!empty($dept_terms) && !is_wp_error($dept_terms)) ? $dept_terms[0]->slug : $dept_slug;
     $dept_tax = taxonomy_exists('dept_link') ? 'dept_link' : 'department';
 
-    // ACF Fields
+    // ACF Core Department Fields + 100% CPT-Driven Academic Assets (No Legacy HTML Fallback)
     $about_text = $dept_id ? get_field('about_text', $dept_id) : '';
     $establishment_year_raw = $dept_id ? get_field('establishment_year', $dept_id) : '';
     $sanctioned_seats_raw = $dept_id ? get_field('sanctioned_seats', $dept_id) : '';
-    $syllabus_content = $dept_id ? get_field('syllabus', $dept_id) : '';
-    $syllabus_content = mvc_prepare_department_syllabus($syllabus_content);
-    $study_material_legacy = $dept_id ? get_field('study_material', $dept_id) : '';
-    $outcomes_legacy = $dept_id ? get_field('outcomes', $dept_id) : '';
     $dept_syllabi = function_exists('mvc_get_syllabi_records')
         ? mvc_get_syllabi_records(array('dept_terms' => array_unique(array($dept_slug, $dept_term_slug))))
         : array();
@@ -453,7 +522,7 @@ function mvc_render_department_page($post_or_slug = null) {
         'count' => $faculty_count > 0 ? (string)$faculty_count : ''
     );
 
-    if (!empty($dept_syllabi) || !empty($dept_outcomes) || (!empty($syllabus_content) && trim(strip_tags($syllabus_content)) !== '') || (!empty($outcomes_legacy) && trim(strip_tags($outcomes_legacy)) !== '')) {
+    if (!empty($dept_syllabi) || !empty($dept_outcomes)) {
         $tabs['syllabus'] = array(
             'id'    => 'syllabus',
             'label' => 'Syllabus & Outcomes',
@@ -462,12 +531,12 @@ function mvc_render_department_page($post_or_slug = null) {
         );
     }
 
-    if (!empty($dept_study_materials) || (!empty($study_material_legacy) && strpos((string) $study_material_legacy, 'href=') !== false)) {
+    if (!empty($dept_study_materials)) {
         $tabs['study_material'] = array(
             'id'    => 'study_material',
             'label' => 'Study Materials',
             'icon'  => '📘',
-            'count' => !empty($dept_study_materials) ? (string) count($dept_study_materials) : ''
+            'count' => (string) count($dept_study_materials)
         );
     }
 
@@ -1668,7 +1737,7 @@ function mvc_render_department_page($post_or_slug = null) {
                                         </tbody>
                                     </table>
                                 <?php else : ?>
-                                    <?php echo wp_kses_post($syllabus_content); ?>
+                                    <p style="color: var(--mvc-text-muted); margin: 0; font-size: 14px;">No departmental syllabi have been published yet. Visit the <a href="<?php echo esc_url(home_url('/syllabus/')); ?>">Central Syllabus Repository</a> for college-wide curricula.</p>
                                 <?php endif; ?>
                             </div>
 
@@ -1702,11 +1771,6 @@ function mvc_render_department_page($post_or_slug = null) {
                                         </table>
                                     </div>
                                 </div>
-                            <?php elseif (!empty($outcomes_legacy) && trim(strip_tags((string) $outcomes_legacy)) !== '') : ?>
-                                <div style="margin-top: 26px; padding-top: 22px; border-top: 1px dashed #CBD5E1;">
-                                    <h3 style="font-size: 16px; font-weight: 800; color: var(--mvc-navy-royal); margin: 0 0 12px;">🎯 Learning Outcomes (CO / PO / PSO)</h3>
-                                    <div class="mvc-table-touch-container"><?php echo wp_kses_post($outcomes_legacy); ?></div>
-                                </div>
                             <?php endif; ?>
                         </div>
                     </section>
@@ -1726,36 +1790,32 @@ function mvc_render_department_page($post_or_slug = null) {
 
                         <div class="mvc-doc-vault-box">
                             <div class="mvc-table-touch-container">
-                                <?php if (!empty($dept_study_materials)) : ?>
-                                    <table>
-                                        <thead>
+                                <table>
+                                    <thead>
+                                        <tr>
+                                            <th>Resource Title</th>
+                                            <th>Faculty Member</th>
+                                            <th>Course / Semester</th>
+                                            <th>Resource File</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <?php foreach ($dept_study_materials as $sm) : ?>
                                             <tr>
-                                                <th>Resource Title</th>
-                                                <th>Faculty Member</th>
-                                                <th>Course / Semester</th>
-                                                <th>Resource File</th>
+                                                <td><?php echo esc_html($sm['title']); ?></td>
+                                                <td><?php echo esc_html($sm['faculty']); ?></td>
+                                                <td><?php echo esc_html(trim($sm['class'] . ' • ' . $sm['sem'], ' •')); ?></td>
+                                                <td>
+                                                    <?php if (!empty($sm['url'])) : ?>
+                                                        <a href="<?php echo esc_url($sm['url']); ?>" target="_blank" rel="noopener">View / Download PDF &darr;</a>
+                                                    <?php else : ?>
+                                                        <span style="color:#94a3b8; font-size:12px;">File pending</span>
+                                                    <?php endif; ?>
+                                                </td>
                                             </tr>
-                                        </thead>
-                                        <tbody>
-                                            <?php foreach ($dept_study_materials as $sm) : ?>
-                                                <tr>
-                                                    <td><?php echo esc_html($sm['title']); ?></td>
-                                                    <td><?php echo esc_html($sm['faculty']); ?></td>
-                                                    <td><?php echo esc_html(trim($sm['class'] . ' • ' . $sm['sem'], ' •')); ?></td>
-                                                    <td>
-                                                        <?php if (!empty($sm['url'])) : ?>
-                                                            <a href="<?php echo esc_url($sm['url']); ?>" target="_blank" rel="noopener">View / Download PDF &darr;</a>
-                                                        <?php else : ?>
-                                                            <span style="color:#94a3b8; font-size:12px;">File pending</span>
-                                                        <?php endif; ?>
-                                                    </td>
-                                                </tr>
-                                            <?php endforeach; ?>
-                                        </tbody>
-                                    </table>
-                                <?php else : ?>
-                                    <?php echo wp_kses_post($study_material_legacy); ?>
-                                <?php endif; ?>
+                                        <?php endforeach; ?>
+                                    </tbody>
+                                </table>
                             </div>
                         </div>
                     </section>
@@ -1953,13 +2013,19 @@ function mvc_render_department_page($post_or_slug = null) {
                             </ul>
                         </div>
 
+                        <?php
+                        $desk_uni_name   = function_exists('mvc_get_global_setting') ? mvc_get_global_setting('parent_university', 'Veer Kunwar Singh University (VKSU), Ara') : 'Veer Kunwar Singh University (VKSU), Ara';
+                        $desk_exam_url   = function_exists('mvc_get_global_setting') ? mvc_get_global_setting('exam_portal_url', 'https://vksuexams.com/') : 'https://vksuexams.com/';
+                        $desk_accred     = function_exists('mvc_get_global_setting') ? mvc_get_global_setting('accreditation_text', 'UGC Recognized') : 'UGC Recognized';
+                        $desk_short_name = function_exists('mvc_get_global_setting') ? mvc_get_global_setting('college_short_name', 'M.V. College') : 'M.V. College';
+                        ?>
                         <div class="mvc-campus-card-box">
                             <span style="font-size: 26px;">🎓</span>
                             <h4>University &amp; Examinations</h4>
-                            <p>Affiliated to Veer Kunwar Singh University (VKSU), Ara for curriculum, semester registrations, and examinations.</p>
+                            <p>Affiliated to <?php echo esc_html($desk_uni_name); ?> for curriculum, semester registrations, and examinations.</p>
                             <ul>
-                                <li>🏛️ <strong>Affiliation:</strong> VKSU Ara (UGC Approved)</li>
-                                <li>📝 <strong>Portal:</strong> <a href="https://vksuexams.com/" target="_blank" rel="noopener">VKSU Examination Portal &rarr;</a></li>
+                                <li>🏛️ <strong>Affiliation:</strong> <?php echo esc_html($desk_uni_name . ' • ' . $desk_accred); ?></li>
+                                <li>📝 <strong>Portal:</strong> <a href="<?php echo esc_url($desk_exam_url); ?>" target="_blank" rel="noopener">Examination Results Portal &rarr;</a></li>
                                 <li>📢 <strong>Notice Board:</strong> <a href="<?php echo esc_url(home_url('/notices/')); ?>">Central Notice Board &rarr;</a></li>
                             </ul>
                         </div>
@@ -1967,11 +2033,11 @@ function mvc_render_department_page($post_or_slug = null) {
                         <div class="mvc-campus-card-box">
                             <span style="font-size: 26px;">🛡️</span>
                             <h4>Student Welfare &amp; IQAC</h4>
-                            <p>Committed to holistic student support, continuous academic quality improvement, and grievance redressal.</p>
+                            <p>Committed to holistic student support at <?php echo esc_html($desk_short_name); ?>, continuous academic quality improvement, and grievance redressal.</p>
                             <ul>
                                 <li>⚖️ <strong>Grievance:</strong> <a href="<?php echo esc_url(home_url('/student-grievance/')); ?>">Grievance Desk &rarr;</a></li>
-                                <li>📖 <strong>Library:</strong> Central College Library Access</li>
-                                <li>💡 <strong>Mentorship:</strong> Departmental Student Advising</li>
+                                <li>📖 <strong>Library:</strong> <a href="<?php echo esc_url(home_url('/library/')); ?>">Central College Library &rarr;</a></li>
+                                <li>💡 <strong>IQAC:</strong> <a href="<?php echo esc_url(home_url('/iqac/')); ?>">Quality Assurance &amp; Advising &rarr;</a></li>
                             </ul>
                         </div>
                     </div>

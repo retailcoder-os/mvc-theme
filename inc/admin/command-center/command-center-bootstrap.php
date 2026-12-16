@@ -90,7 +90,7 @@ function mvc_render_institutional_data_inner($classic = false) {
         <button type="button" class="mvc-btn mvc-btn-outline" data-inst-tab="holidays">Holidays &amp; Calendar</button>
         <button type="button" class="mvc-btn mvc-btn-outline" data-inst-tab="library">Library &amp; e-Resources</button>
         <button type="button" class="mvc-btn mvc-btn-outline" data-inst-tab="vksu">University Admin &amp; Succession</button>
-        <button type="button" class="mvc-btn mvc-btn-outline" data-inst-tab="campus">Campus Facilities &amp; Code</button>
+        <button type="button" class="mvc-btn mvc-btn-outline" data-inst-tab="campus">Campus Lists &amp; Student Zone</button>
     </div>
 
     <div id="mvcInstitutionalDataBody">

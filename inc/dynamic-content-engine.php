@@ -81,6 +81,7 @@ function mvc_get_default_config() {
         'accreditation_text'     => 'UGC 2(f) & 12(B) Recognized • AICTE Approved',
         'parent_university'      => 'Veer Kunwar Singh University (VKSU), Ara',
         'parent_university_url'  => 'https://vksu.ac.in/',
+        'exam_portal_url'        => 'https://vksuexams.com/',
         'college_logo_url'       => '',
         'front_page_id'          => (int) get_option('page_on_front') ?: 209,
         'principal_desk_page_id' => 256,

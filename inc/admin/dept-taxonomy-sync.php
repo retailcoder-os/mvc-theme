@@ -45,38 +45,68 @@ function mvc_streamline_dept_faculty_menus() {
     // Remove duplicate "Departments" taxonomy submenu from Departments menu
     remove_submenu_page('edit.php?post_type=department', 'edit-tags.php?taxonomy=dept_link&amp;post_type=department');
     remove_submenu_page('edit.php?post_type=department', 'edit-tags.php?taxonomy=dept_link');
+    // Display Order column for faculty is owned centrally by inc/display-order-engine.php.
 }
 
-add_filter('manage_faculty_posts_columns', 'mvc_add_faculty_display_order_column');
-function mvc_add_faculty_display_order_column($columns) {
-    if (function_exists('mvc_add_display_order_column')) {
-        return $columns;
-    }
-
-    $ordered_columns = array();
-    foreach ($columns as $key => $label) {
-        $ordered_columns[$key] = $label;
-        if ($key === 'title') {
-            $ordered_columns['mvc_faculty_display_order'] = __('Display Order', 'mvc-child');
-        }
-    }
-    if (!isset($ordered_columns['mvc_faculty_display_order'])) {
-        $ordered_columns['mvc_faculty_display_order'] = __('Display Order', 'mvc-child');
-    }
-
-    return $ordered_columns;
+/**
+ * Department Hindi Title meta box & guidance on superseded legacy ACF fields.
+ */
+add_action('add_meta_boxes_department', 'mvc_register_department_hindi_metabox');
+function mvc_register_department_hindi_metabox($post) {
+    add_meta_box(
+        'mvc-dept-hindi-meta',
+        __('Department Hindi Name & Central Hubs', 'mvc-child'),
+        'mvc_render_department_hindi_metabox',
+        'department',
+        'side',
+        'default'
+    );
 }
 
-add_action('manage_faculty_posts_custom_column', 'mvc_render_faculty_display_order_column', 10, 2);
-function mvc_render_faculty_display_order_column($column, $post_id) {
-    if ($column === 'mvc_faculty_display_order') {
-        if (function_exists('mvc_render_inline_display_order_input') && function_exists('mvc_get_post_display_order_value')) {
-            mvc_render_inline_display_order_input('post', (int) $post_id, mvc_get_post_display_order_value($post_id));
-            return;
-        }
-        $display_order = get_post_meta($post_id, 'faculty_display_order', true);
-        echo $display_order !== '' ? esc_html((string) absint($display_order)) : '&mdash;';
+function mvc_render_department_hindi_metabox($post) {
+    wp_nonce_field('mvc_save_dept_hindi_meta', 'mvc_dept_hindi_meta_nonce');
+    $val = get_post_meta($post->ID, 'department_hindi_name', true);
+    ?>
+    <p>
+        <label for="mvc_department_hindi_name"><strong><?php esc_html_e('Hindi Name (Devanagari)', 'mvc-child'); ?></strong></label><br>
+        <input type="text" id="mvc_department_hindi_name" name="department_hindi_name" class="widefat" value="<?php echo esc_attr((string) $val); ?>" placeholder="उदा. भौतिकी विभाग">
+    </p>
+    <p class="description" style="margin-top:8px;">
+        <?php esc_html_e('Intake seats are managed centrally via Sanctioned Seats Hub. Syllabi, Study Materials, and Outcomes are managed via their own CPTs.', 'mvc-child'); ?>
+    </p>
+    <p style="margin-bottom:0; display:flex; flex-direction:column; gap:6px;">
+        <a class="button button-small" href="<?php echo esc_url(admin_url('admin.php?page=mvc-sanctioned-hub')); ?>"><?php esc_html_e('Open Sanctioned Seats Hub →', 'mvc-child'); ?></a>
+        <a class="button button-small" href="<?php echo esc_url(admin_url('edit.php?post_type=syllabus')); ?>"><?php esc_html_e('Manage Syllabi CPT →', 'mvc-child'); ?></a>
+        <a class="button button-small" href="<?php echo esc_url(admin_url('edit.php?post_type=study_material')); ?>"><?php esc_html_e('Manage Study Materials CPT →', 'mvc-child'); ?></a>
+        <a class="button button-small" href="<?php echo esc_url(admin_url('edit.php?post_type=outcome')); ?>"><?php esc_html_e('Manage Outcomes CPT →', 'mvc-child'); ?></a>
+    </p>
+    <?php
+}
+
+add_filter('acf/prepare_field', 'mvc_annotate_legacy_department_acf_fields');
+function mvc_annotate_legacy_department_acf_fields($field) {
+    if (!is_admin() || empty($field['name'])) {
+        return $field;
     }
+    $screen = function_exists('get_current_screen') ? get_current_screen() : null;
+    if (!$screen || $screen->post_type !== 'department') {
+        return $field;
+    }
+
+    $notices = array(
+        'sanctioned_seats' => __('Synced automatically from Sanctioned Seats & Staff Strength Hub. Edit intake seats in the central Hub so Department pages and Student Zone stay in sync.', 'mvc-child'),
+        'syllabus'         => __('Legacy HTML field (no longer rendered). Manage department syllabi via the Syllabi CPT.', 'mvc-child'),
+        'study_material'   => __('Legacy HTML field (no longer rendered). Manage study notes via the Study Materials CPT.', 'mvc-child'),
+        'outcomes'         => __('Legacy HTML field (no longer rendered). Manage PO/PSO/CO via the Learning Outcomes CPT.', 'mvc-child'),
+    );
+    if (isset($notices[$field['name']])) {
+        $existing = !empty($field['instructions']) ? $field['instructions'] . ' — ' : '';
+        $field['instructions'] = $existing . $notices[$field['name']];
+        if ($field['name'] === 'sanctioned_seats') {
+            $field['readonly'] = 1;
+        }
+    }
+    return $field;
 }
 
 /**
@@ -88,6 +118,17 @@ function mvc_sync_department_post_to_taxonomy($post_id, $post) {
     if (wp_is_post_revision($post_id)) return;
     if (!is_object($post) || $post->post_status === 'trash' || $post->post_status === 'auto-draft') return;
 
+    if (isset($_POST['mvc_dept_hindi_meta_nonce']) && wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['mvc_dept_hindi_meta_nonce'])), 'mvc_save_dept_hindi_meta')) {
+        if (isset($_POST['department_hindi_name'])) {
+            $hi_name = sanitize_text_field(wp_unslash($_POST['department_hindi_name']));
+            if ($hi_name !== '') {
+                update_post_meta($post_id, 'department_hindi_name', $hi_name);
+            } else {
+                delete_post_meta($post_id, 'department_hindi_name');
+            }
+        }
+    }
+
     $dept_slug = $post->post_name;
     if (empty($dept_slug)) {
         $dept_slug = sanitize_title($post->post_title);
@@ -97,20 +138,27 @@ function mvc_sync_department_post_to_taxonomy($post_id, $post) {
 
     // Check if dept_link term exists by slug
     $existing_term = get_term_by('slug', $dept_slug, 'dept_link');
+    $term_id = 0;
     if (!$existing_term) {
         $insert = wp_insert_term($clean_name, 'dept_link', array(
             'slug'        => $dept_slug,
             'description' => sprintf(__('Academic Department: %s', 'mvc-college'), $dept_title),
         ));
         if (!is_wp_error($insert)) {
-            $term_id = $insert['term_id'];
-            update_term_meta($term_id, 'mvc_department_post_id', $post_id);
-            update_post_meta($post_id, 'mvc_dept_term_id', $term_id);
+            $term_id = (int) $insert['term_id'];
         }
     } else {
-        $term_id = $existing_term->term_id;
+        $term_id = (int) $existing_term->term_id;
+    }
+
+    if ($term_id > 0) {
         update_term_meta($term_id, 'mvc_department_post_id', $post_id);
         update_post_meta($post_id, 'mvc_dept_term_id', $term_id);
+        update_post_meta($post_id, 'dept_term_id', $term_id);
+        $saved_hi = get_post_meta($post_id, 'department_hindi_name', true);
+        if (!empty($saved_hi)) {
+            update_term_meta($term_id, 'department_hindi_name', $saved_hi);
+        }
     }
 
     if (!empty($term_id) && function_exists('mvc_sync_department_order_to_term')) {

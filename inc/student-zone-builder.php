@@ -965,171 +965,223 @@ function mvc_get_sz_meta($slug) {
 /**
  * 1. Admission Procedure Page Renderer
  */
+function mvc_sz_accent_border_color($accent) {
+    $map = array(
+        'navy'   => 'var(--mvc-navy)',
+        'maroon' => 'var(--mvc-maroon)',
+        'gold'   => 'var(--mvc-gold)',
+    );
+    $key = sanitize_key((string) $accent);
+    return $map[$key] ?? 'var(--mvc-navy)';
+}
+
+function mvc_sz_accent_heading_color($accent) {
+    $key = sanitize_key((string) $accent);
+    if ($key === 'maroon') {
+        return 'var(--mvc-maroon)';
+    }
+    if ($key === 'gold') {
+        return '#926f0c';
+    }
+    return 'var(--mvc-navy)';
+}
+
+function mvc_sz_resolve_href($raw_url) {
+    $raw_url = trim((string) $raw_url);
+    if ($raw_url === '') {
+        return '';
+    }
+    if (strpos($raw_url, '/') === 0) {
+        return home_url($raw_url);
+    }
+    return $raw_url;
+}
+
 function mvc_render_sz_admission_procedure() {
+    $post_id     = mvc_get_sz_page_id('admission-procedure');
+    $uni_name    = function_exists('mvc_get_global_setting') ? mvc_get_global_setting('parent_university', 'Veer Kunwar Singh University (VKSU), Ara') : 'Veer Kunwar Singh University (VKSU), Ara';
+    $uni_url     = function_exists('mvc_get_global_setting') ? mvc_get_global_setting('parent_university_url', 'https://vksu.ac.in/') : 'https://vksu.ac.in/';
+    $college     = function_exists('mvc_get_global_setting') ? mvc_get_global_setting('college_short_name', 'M.V. College, Buxar') : 'M.V. College, Buxar';
+
+    // 100% CPT-driven Academic Programs matrix from faculty-group taxonomy + department & syllabus CPTs
+    $stream_groups = array();
+    if (taxonomy_exists('faculty-group')) {
+        $fg_args = array('taxonomy' => 'faculty-group', 'hide_empty' => false);
+        $terms   = function_exists('mvc_get_terms_ordered') ? mvc_get_terms_ordered('faculty-group', $fg_args) : get_terms($fg_args);
+        if (!empty($terms) && !is_wp_error($terms)) {
+            $pg_dept_slugs = array();
+            if (function_exists('mvc_get_syllabi_records')) {
+                foreach (mvc_get_syllabi_records(array('level' => 'pg')) as $pg_syl) {
+                    if (!empty($pg_syl['dept_slug'])) {
+                        $pg_dept_slugs[$pg_syl['dept_slug']] = true;
+                    }
+                }
+            }
+            foreach ($terms as $fg) {
+                $dept_args = array(
+                    'post_type'      => 'department',
+                    'post_status'    => 'publish',
+                    'posts_per_page' => -1,
+                    'orderby'        => 'title',
+                    'order'          => 'ASC',
+                    'tax_query'      => array(
+                        array('taxonomy' => 'faculty-group', 'field' => 'term_id', 'terms' => (int) $fg->term_id),
+                    ),
+                );
+                if (function_exists('mvc_with_display_order')) {
+                    $dept_args = mvc_with_display_order($dept_args, 'title');
+                }
+                $depts = get_posts($dept_args);
+                if (empty($depts)) {
+                    continue;
+                }
+                $items = array();
+                foreach ($depts as $dp) {
+                    $clean_name = preg_replace('/^(?:P\.G\.\s+)?Department\s+of\s+/i', '', $dp->post_title);
+                    $has_pg     = !empty($pg_dept_slugs[$dp->post_name]) || stripos($dp->post_title, 'P.G.') !== false;
+                    $is_voc     = ($fg->slug === 'vocational');
+                    if ($fg->slug === 'science') {
+                        $degree_txt = $has_pg ? 'B.Sc. & M.Sc.' : 'B.Sc. Hons / FYUGP';
+                    } elseif ($is_voc) {
+                        $degree_txt = 'Self-Financed UG';
+                    } else {
+                        $degree_txt = $has_pg ? 'B.A. & M.A.' : 'B.A. Hons / FYUGP';
+                    }
+                    $items[] = array(
+                        'name'   => $clean_name,
+                        'degree' => $degree_txt,
+                        'url'    => get_permalink($dp->ID),
+                    );
+                }
+                $stream_groups[] = array(
+                    'label' => preg_replace('/\s+Departments?$/i', '', $fg->name) . ' Stream',
+                    'items' => $items,
+                );
+            }
+        }
+    }
+
+    $max_rows    = 0;
+    foreach ($stream_groups as $sg) {
+        $max_rows = max($max_rows, count($sg['items']));
+    }
+
+    $reservation = function_exists('mvc_get_page_array') ? mvc_get_page_array($post_id, 'mvc_admission_reservation', array()) : array();
+    $steps       = function_exists('mvc_get_page_array') ? mvc_get_page_array($post_id, 'mvc_admission_steps', array()) : array();
+    $checklist   = function_exists('mvc_get_page_array') ? mvc_get_page_array($post_id, 'mvc_admission_checklist', array()) : array();
     ?>
     <div class="mvc-sz-card">
         <div class="mvc-sz-section-header">
             <h2 class="mvc-sz-section-title">
-                Academic Programs & Disciplines Offered
+                Academic Programs &amp; Disciplines Offered
             </h2>
-            <span class="mvc-sz-badge">Approved by VKSU & Govt. of Bihar</span>
+            <span class="mvc-sz-badge"><?php echo esc_html('Approved by ' . $uni_name); ?></span>
         </div>
         <p style="color:var(--mvc-slate-light); font-size:14.5px; line-height:1.6; margin-bottom:20px;">
-            Maharshi Vishwamitra Mahavidyalaya offers comprehensive undergraduate and postgraduate programs across four major academic streams. Admissions are conducted strictly on merit via the centralized VKSU Ara Online Admission Portal.
+            <?php echo esc_html($college); ?> offers undergraduate and postgraduate programs synchronized directly from published academic departments. Admissions are conducted strictly on merit via the centralized <?php echo esc_html($uni_name); ?> Online Admission Portal.
         </p>
 
-        <div class="mvc-sz-table-wrap">
-            <table class="mvc-sz-table">
-                <thead>
-                    <tr>
-                        <th>Humanities Stream</th>
-                        <th>Social Science Stream</th>
-                        <th>Science Stream</th>
-                        <th>Vocational & Professional Courses</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr>
-                        <td data-label="Humanities Stream"><strong>English</strong> (B.A. Hons / FYUGP)</td>
-                        <td data-label="Social Science Stream"><strong>Economics</strong> (B.A. Hons / FYUGP)</td>
-                        <td data-label="Science Stream"><strong>Botany</strong> (B.Sc. Hons / FYUGP)</td>
-                        <td data-label="Vocational Courses"><strong>BBA</strong> (Bachelor of Business Admin)</td>
-                    </tr>
-                    <tr>
-                        <td data-label="Humanities Stream"><strong>Hindi</strong> (B.A. & M.A.)</td>
-                        <td data-label="Social Science Stream"><strong>History</strong> (B.A. & M.A.)</td>
-                        <td data-label="Science Stream"><strong>Chemistry</strong> (B.Sc. Hons / FYUGP)</td>
-                        <td data-label="Vocational Courses"><strong>BCA</strong> (Bachelor of Computer App)</td>
-                    </tr>
-                    <tr>
-                        <td data-label="Humanities Stream"><strong>Philosophy</strong> (B.A. Hons / FYUGP)</td>
-                        <td data-label="Social Science Stream"><strong>Home Science</strong> (B.A. Hons / FYUGP)</td>
-                        <td data-label="Science Stream"><strong>Mathematics</strong> (B.Sc. Hons / FYUGP)</td>
-                        <td data-label="Vocational Courses">Add-on Certificate & ICT Courses</td>
-                    </tr>
-                    <tr>
-                        <td data-label="Humanities Stream"><strong>Sanskrit</strong> (B.A. Hons / FYUGP)</td>
-                        <td data-label="Social Science Stream"><strong>Political Science</strong> (B.A. & M.A.)</td>
-                        <td data-label="Science Stream"><strong>Physics</strong> (B.Sc. Hons / FYUGP)</td>
-                        <td data-label="Vocational Courses">Spoken English & Communication Skills</td>
-                    </tr>
-                    <tr>
-                        <td data-label="Humanities Stream">General & Interdisciplinary Studies</td>
-                        <td data-label="Social Science Stream"><strong>Psychology</strong> (B.A. & M.A.)</td>
-                        <td data-label="Science Stream"><strong>Zoology</strong> (B.Sc. Hons / FYUGP)</td>
-                        <td data-label="Vocational Courses">NSS / NCC Skill Credit Options</td>
-                    </tr>
-                </tbody>
-            </table>
-        </div>
+        <?php if (!empty($stream_groups) && $max_rows > 0): ?>
+            <div class="mvc-sz-table-wrap">
+                <table class="mvc-sz-table">
+                    <thead>
+                        <tr>
+                            <?php foreach ($stream_groups as $sg): ?>
+                                <th><?php echo esc_html($sg['label']); ?></th>
+                            <?php endforeach; ?>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <?php for ($ri = 0; $ri < $max_rows; $ri++): ?>
+                            <tr>
+                                <?php foreach ($stream_groups as $sg): ?>
+                                    <td data-label="<?php echo esc_attr($sg['label']); ?>">
+                                        <?php if (isset($sg['items'][$ri])): $item = $sg['items'][$ri]; ?>
+                                            <a href="<?php echo esc_url($item['url']); ?>" style="color:var(--mvc-navy); text-decoration:none; font-weight:700;"><?php echo esc_html($item['name']); ?></a>
+                                            <span style="color:var(--mvc-slate-light); font-size:13px;"> (<?php echo esc_html($item['degree']); ?>)</span>
+                                        <?php else: ?>
+                                            <span style="color:#94a3b8;">&mdash;</span>
+                                        <?php endif; ?>
+                                    </td>
+                                <?php endforeach; ?>
+                            </tr>
+                        <?php endfor; ?>
+                    </tbody>
+                </table>
+            </div>
+        <?php else: ?>
+            <p style="color:var(--mvc-slate-light); margin:0;">No academic department records are published yet.</p>
+        <?php endif; ?>
     </div>
 
-    <!-- Statutory Reservation Policy -->
+    <!-- Statutory Reservation Policy (Config-Driven via Institutional Data Hub) -->
+    <?php if (!empty($reservation)): ?>
+        <div class="mvc-sz-card">
+            <div class="mvc-sz-section-header">
+                <h2 class="mvc-sz-section-title">
+                    Statutory Reservation Policy
+                </h2>
+                <span class="mvc-sz-badge">Bihar State Govt. Gazette Mandate</span>
+            </div>
+            <p style="color:var(--mvc-slate-light); font-size:14.5px; line-height:1.6; margin-bottom:20px;">
+                Seats across all programs are filled strictly according to the statutory reservation rules formulated by the Department of Education, Government of Bihar, and <?php echo esc_html($uni_name); ?>:
+            </p>
+
+            <div class="mvc-sz-table-wrap">
+                <table class="mvc-sz-table">
+                    <thead>
+                        <tr>
+                            <th>Category Classification</th>
+                            <th>Statutory Reservation Percentage</th>
+                            <th>Mandatory Document / Certificate Required</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <?php foreach ($reservation as $res_row): ?>
+                            <tr>
+                                <td data-label="Category Classification"><strong><?php echo esc_html($res_row['category'] ?? ''); ?></strong></td>
+                                <td data-label="Reservation Percentage"><strong style="color:var(--mvc-maroon);"><?php echo esc_html($res_row['percentage'] ?? ''); ?></strong></td>
+                                <td data-label="Document Required"><?php echo esc_html($res_row['document'] ?? ''); ?></td>
+                            </tr>
+                        <?php endforeach; ?>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    <?php endif; ?>
+
+    <!-- Step-by-Step Procedure & Checklist (Config-Driven via Institutional Data Hub) -->
     <div class="mvc-sz-card">
         <div class="mvc-sz-section-header">
             <h2 class="mvc-sz-section-title">
-                Statutory Reservation Policy
+                Step-by-Step Admission Process &amp; Document Checklist
             </h2>
-            <span class="mvc-sz-badge">Bihar State Govt. Gazette Mandate</span>
-        </div>
-        <p style="color:var(--mvc-slate-light); font-size:14.5px; line-height:1.6; margin-bottom:20px;">
-            Seats across all programs are filled strictly according to the statutory reservation rules formulated by the Department of Education, Government of Bihar, and Veer Kunwar Singh University, Ara:
-        </p>
-
-        <div class="mvc-sz-table-wrap">
-            <table class="mvc-sz-table">
-                <thead>
-                    <tr>
-                        <th>Category Classification</th>
-                        <th>Statutory Reservation Percentage</th>
-                        <th>Mandatory Document / Certificate Required</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr>
-                        <td data-label="Category Classification"><strong>Scheduled Caste (SC)</strong></td>
-                        <td data-label="Reservation Percentage"><strong style="color:var(--mvc-maroon);">16%</strong></td>
-                        <td data-label="Document Required">Caste Certificate issued by Revenue Officer / SDO / DM (Bihar)</td>
-                    </tr>
-                    <tr>
-                        <td data-label="Category Classification"><strong>Scheduled Tribe (ST)</strong></td>
-                        <td data-label="Reservation Percentage"><strong style="color:var(--mvc-maroon);">1%</strong></td>
-                        <td data-label="Document Required">Caste Certificate issued by competent Bihar Revenue Authority</td>
-                    </tr>
-                    <tr>
-                        <td data-label="Category Classification"><strong>Extremely Backward Class (EBC / BC-I)</strong></td>
-                        <td data-label="Reservation Percentage"><strong style="color:var(--mvc-maroon);">18%</strong></td>
-                        <td data-label="Document Required">Non-Creamy Layer (NCL) Certificate issued in current financial year</td>
-                    </tr>
-                    <tr>
-                        <td data-label="Category Classification"><strong>Backward Class (BC / BC-II)</strong></td>
-                        <td data-label="Reservation Percentage"><strong style="color:var(--mvc-maroon);">12%</strong></td>
-                        <td data-label="Document Required">Non-Creamy Layer (NCL) Certificate issued in current financial year</td>
-                    </tr>
-                    <tr>
-                        <td data-label="Category Classification"><strong>Women of Backward Classes (WBC)</strong></td>
-                        <td data-label="Reservation Percentage"><strong style="color:var(--mvc-maroon);">3%</strong></td>
-                        <td data-label="Document Required">Caste and Domicile Certificate issued by Revenue Authority</td>
-                    </tr>
-                    <tr>
-                        <td data-label="Category Classification"><strong>Economically Weaker Section (EWS)</strong></td>
-                        <td data-label="Reservation Percentage"><strong style="color:var(--mvc-maroon);">10%</strong></td>
-                        <td data-label="Document Required">Income & Asset Certificate for EWS issued by competent authority</td>
-                    </tr>
-                    <tr>
-                        <td data-label="Category Classification"><strong>Divyangjan / Persons with Disabilities (PwD)</strong></td>
-                        <td data-label="Reservation Percentage"><strong style="color:var(--mvc-navy);">4% (Horizontal)</strong></td>
-                        <td data-label="Document Required">Disability Certificate (&ge;40%) from District Medical Board</td>
-                    </tr>
-                </tbody>
-            </table>
-        </div>
-    </div>
-
-    <!-- Step-by-Step Procedure & Checklist -->
-    <div class="mvc-sz-card">
-        <div class="mvc-sz-section-header">
-            <h2 class="mvc-sz-section-title">
-                Step-by-Step Admission Process & Document Checklist
-            </h2>
-            <a href="https://vksu.ac.in/" target="_blank" rel="noopener" class="mvc-btn mvc-btn-gold">
-                VKSU Centralized Portal &rarr;
+            <a href="<?php echo esc_url($uni_url); ?>" target="_blank" rel="noopener" class="mvc-btn mvc-btn-gold">
+                University Centralized Portal &rarr;
             </a>
         </div>
 
-        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(280px, 1fr)); gap:24px; margin-top:20px;">
-            <div style="background:var(--mvc-bg-alt); padding:24px; border-radius:10px; border-left:4px solid var(--mvc-navy);">
-                <h4 style="margin:0 0 10px; color:var(--mvc-navy); font-size:16px;">Step 1: Centralized University Registration</h4>
-                <p style="font-size:13.5px; color:var(--mvc-slate-light); margin:0 0 10px; line-height:1.5;">
-                    Visit the official VKSU Ara online portal (<code>vksu.ac.in</code>) during the active admission cycle. Register with candidate details, select Maharshi Vishwamitra Mahavidyalaya (M.V. College, Buxar) as your preferred constituent college, and choose Major (MJC) subjects.
-                </p>
+        <?php if (!empty($steps)): ?>
+            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(280px, 1fr)); gap:24px; margin-top:20px;">
+                <?php foreach ($steps as $st):
+                    $acc = $st['accent'] ?? 'navy';
+                ?>
+                    <div style="background:var(--mvc-bg-alt); padding:24px; border-radius:10px; border-left:4px solid <?php echo esc_attr(mvc_sz_accent_border_color($acc)); ?>;">
+                        <h4 style="margin:0 0 10px; color:<?php echo esc_attr(mvc_sz_accent_heading_color($acc)); ?>; font-size:16px;"><?php echo esc_html($st['title'] ?? ''); ?></h4>
+                        <p style="font-size:13.5px; color:var(--mvc-slate-light); margin:0 0 10px; line-height:1.5;"><?php echo esc_html($st['description'] ?? ''); ?></p>
+                    </div>
+                <?php endforeach; ?>
             </div>
+        <?php endif; ?>
 
-            <div style="background:var(--mvc-bg-alt); padding:24px; border-radius:10px; border-left:4px solid var(--mvc-maroon);">
-                <h4 style="margin:0 0 10px; color:var(--mvc-maroon); font-size:16px;">Step 2: Merit List & College Allotment</h4>
-                <p style="font-size:13.5px; color:var(--mvc-slate-light); margin:0 0 10px; line-height:1.5;">
-                    University publishes cutoff merit lists based on Intermediate (+2) marks and reservation quotas. Download the Provisional Allotment Letter allotted to M.V. College, Buxar.
-                </p>
-            </div>
-
-            <div style="background:var(--mvc-bg-alt); padding:24px; border-radius:10px; border-left:4px solid var(--mvc-gold);">
-                <h4 style="margin:0 0 10px; color:#926f0c; font-size:16px;">Step 3: Document Verification & Fee Deposit</h4>
-                <p style="font-size:13.5px; color:var(--mvc-slate-light); margin:0 0 10px; line-height:1.5;">
-                    Report in person to the M.V. College Admission Desk with original documents and photocopies. Complete online tuition fee payment and obtain official admission receipt and college identity card.
-                </p>
-            </div>
-        </div>
-
-        <h4 style="margin:28px 0 12px; color:var(--mvc-navy); font-size:16px;">Mandatory Documents Required for Physical Verification:</h4>
-        <ul style="color:var(--mvc-slate); font-size:14px; line-height:1.8; margin-bottom:0; padding-left:20px;">
-            <li>Class 10th / Matriculation Marksheet & Passing Certificate (DOB proof).</li>
-            <li>Class 12th / Intermediate (+2) Marksheet, Admit Card & Passing Certificate.</li>
-            <li>Original College Leaving Certificate (CLC) / School Leaving Certificate (SLC).</li>
-            <li>Original Migration Certificate (for students coming from boards other than Bihar School Examination Board).</li>
-            <li>Valid Caste / Category / EWS / Disability Certificate issued by competent Bihar Revenue Authority.</li>
-            <li>Four (4) recent colored passport-size photographs.</li>
-            <li>Copy of online VKSU Allotment Letter and Application Form printout.</li>
-        </ul>
+        <?php if (!empty($checklist)): ?>
+            <h4 style="margin:28px 0 12px; color:var(--mvc-navy); font-size:16px;">Mandatory Documents Required for Physical Verification:</h4>
+            <ul style="color:var(--mvc-slate); font-size:14px; line-height:1.8; margin-bottom:0; padding-left:20px;">
+                <?php foreach ($checklist as $doc_item): ?>
+                    <li><?php echo esc_html(is_array($doc_item) ? ($doc_item['text'] ?? '') : $doc_item); ?></li>
+                <?php endforeach; ?>
+            </ul>
+        <?php endif; ?>
     </div>
     <?php
 }
@@ -1252,9 +1304,7 @@ function mvc_render_sz_sanctioned_seat() {
  */
 function mvc_render_sz_enrollment_position() {
     $post_id = mvc_get_sz_page_id('enrollment-position');
-
-    $default_enrollment = function_exists('mvc_get_default_enrollment_records') ? mvc_get_default_enrollment_records() : array();
-    $enrollment_data = function_exists('mvc_get_page_array') ? mvc_get_page_array($post_id, 'mvc_enrollment_records', $default_enrollment) : $default_enrollment;
+    $enrollment_data = function_exists('mvc_get_page_array') ? mvc_get_page_array($post_id, 'mvc_enrollment_records', array()) : array();
 
     $tot_male = 0;
     $tot_female = 0;
@@ -1277,47 +1327,51 @@ function mvc_render_sz_enrollment_position() {
         </p>
 
         <div class="mvc-sz-table-wrap">
-            <table class="mvc-sz-table">
-                <thead>
-                    <tr>
-                        <th>Academic Session</th>
-                        <th>Program Level</th>
-                        <th>Male</th>
-                        <th>Female</th>
-                        <th>General</th>
-                        <th>BC-I (EBC)</th>
-                        <th>BC-II (OBC)</th>
-                        <th>SC</th>
-                        <th>ST</th>
-                        <th>Minority</th>
-                        <th>Total Enrolled</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <?php foreach ($enrollment_data as $r): ?>
+            <?php if (!empty($enrollment_data)): ?>
+                <table class="mvc-sz-table">
+                    <thead>
                         <tr>
-                            <td data-label="Academic Session"><strong><?php echo esc_html($r['session']); ?></strong></td>
-                            <td data-label="Program Level"><?php echo esc_html($r['level']); ?></td>
-                            <td data-label="Male"><?php echo esc_html($r['male']); ?></td>
-                            <td data-label="Female"><?php echo esc_html($r['female']); ?></td>
-                            <td data-label="General"><?php echo esc_html($r['gen']); ?></td>
-                            <td data-label="BC-I"><?php echo esc_html($r['bc1']); ?></td>
-                            <td data-label="BC-II"><?php echo esc_html($r['bc2']); ?></td>
-                            <td data-label="SC"><?php echo esc_html($r['sc']); ?></td>
-                            <td data-label="ST"><?php echo esc_html($r['st']); ?></td>
-                            <td data-label="Minority"><?php echo esc_html($r['minority']); ?></td>
-                            <td data-label="Total Enrolled"><strong style="color:var(--mvc-navy); font-size:15px;"><?php echo esc_html($r['total']); ?></strong></td>
+                            <th>Academic Session</th>
+                            <th>Program Level</th>
+                            <th>Male</th>
+                            <th>Female</th>
+                            <th>General</th>
+                            <th>BC-I (EBC)</th>
+                            <th>BC-II (OBC)</th>
+                            <th>SC</th>
+                            <th>ST</th>
+                            <th>Minority</th>
+                            <th>Total Enrolled</th>
                         </tr>
-                    <?php endforeach; ?>
-                    <tr style="background:#FAF9F6; font-weight:800;">
-                        <td colspan="2" style="text-align:right; color:var(--mvc-navy);">Aggregated Active Campus Strength:</td>
-                        <td data-label="Male" style="color:var(--mvc-navy);"><?php echo number_format($tot_male); ?></td>
-                        <td data-label="Female" style="color:var(--mvc-navy);"><?php echo number_format($tot_female); ?></td>
-                        <td colspan="6" style="text-align:right; color:var(--mvc-slate-light); font-size:12px;">Combined Gross Total:</td>
-                        <td data-label="Total Enrolled" style="color:var(--mvc-maroon); font-size:16px;"><?php echo number_format($tot_gross); ?> Students</td>
-                    </tr>
-                </tbody>
-            </table>
+                    </thead>
+                    <tbody>
+                        <?php foreach ($enrollment_data as $r): ?>
+                            <tr>
+                                <td data-label="Academic Session"><strong><?php echo esc_html($r['session']); ?></strong></td>
+                                <td data-label="Program Level"><?php echo esc_html($r['level']); ?></td>
+                                <td data-label="Male"><?php echo esc_html($r['male']); ?></td>
+                                <td data-label="Female"><?php echo esc_html($r['female']); ?></td>
+                                <td data-label="General"><?php echo esc_html($r['gen']); ?></td>
+                                <td data-label="BC-I"><?php echo esc_html($r['bc1']); ?></td>
+                                <td data-label="BC-II"><?php echo esc_html($r['bc2']); ?></td>
+                                <td data-label="SC"><?php echo esc_html($r['sc']); ?></td>
+                                <td data-label="ST"><?php echo esc_html($r['st']); ?></td>
+                                <td data-label="Minority"><?php echo esc_html($r['minority']); ?></td>
+                                <td data-label="Total Enrolled"><strong style="color:var(--mvc-navy); font-size:15px;"><?php echo esc_html($r['total']); ?></strong></td>
+                            </tr>
+                        <?php endforeach; ?>
+                        <tr style="background:#FAF9F6; font-weight:800;">
+                            <td colspan="2" style="text-align:right; color:var(--mvc-navy);">Aggregated Active Campus Strength:</td>
+                            <td data-label="Male" style="color:var(--mvc-navy);"><?php echo number_format($tot_male); ?></td>
+                            <td data-label="Female" style="color:var(--mvc-navy);"><?php echo number_format($tot_female); ?></td>
+                            <td colspan="6" style="text-align:right; color:var(--mvc-slate-light); font-size:12px;">Combined Gross Total:</td>
+                            <td data-label="Total Enrolled" style="color:var(--mvc-maroon); font-size:16px;"><?php echo number_format($tot_gross); ?> Students</td>
+                        </tr>
+                    </tbody>
+                </table>
+            <?php else: ?>
+                <p style="color:var(--mvc-slate-light); font-size:14px; margin:0;">No enrollment records configured yet. Add session rows in Pages &amp; Campus Data Hub.</p>
+            <?php endif; ?>
         </div>
 
         <div style="margin-top:20px; display:flex; gap:12px; flex-wrap:wrap;">
@@ -2663,52 +2717,65 @@ function mvc_render_sz_outcomes() {
  * 8. Examination Results Gateway Renderer
  */
 function mvc_render_sz_result() {
+    $post_id  = mvc_get_sz_page_id('result');
+    $uni_name = function_exists('mvc_get_global_setting') ? mvc_get_global_setting('parent_university', 'Veer Kunwar Singh University (VKSU), Ara') : 'Veer Kunwar Singh University (VKSU), Ara';
+    $cards    = function_exists('mvc_get_page_array') ? mvc_get_page_array($post_id, 'mvc_result_notices', array()) : array();
+
+    $portal_cards = array();
+    $notice_cards = array();
+    foreach ($cards as $c) {
+        if (($c['style'] ?? '') === 'notice') {
+            $notice_cards[] = $c;
+        } else {
+            $portal_cards[] = $c;
+        }
+    }
     ?>
     <div class="mvc-sz-card">
         <div class="mvc-sz-section-header">
             <h2 class="mvc-sz-section-title">
-                Veer Kunwar Singh University Examination & Results Portal
+                <?php echo esc_html($uni_name . ' — Examination & Results'); ?>
             </h2>
-            <!-- <span class="mvc-sz-badge">VKSU Ara Centralized Gateway</span> -->
         </div>
         <p style="color:var(--mvc-slate-light); font-size:14.5px; line-height:1.6; margin-bottom:24px;">
-            Semester and annual examination results for undergraduate and postgraduate students are tabulated, verified, and published centrally by the Examination Department of Veer Kunwar Singh University, Ara. Use the verified gateways below:
+            Semester and annual examination results for undergraduate and postgraduate students are tabulated, verified, and published centrally by the Examination Department of <?php echo esc_html($uni_name); ?>. Use the verified gateways below:
         </p>
 
-        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(280px, 1fr)); gap:24px; margin-bottom:30px;">
-            <div style="background:linear-gradient(135deg, #002147 0%, #082d5a 100%); color:#FFFFFF; border-radius:12px; padding:28px;">
-                <div style="color:var(--mvc-gold); font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:1px; margin-bottom:8px;">
-                    Central Portal
-                </div>
-                <h3 style="margin:0 0 10px; color:#FFFFFF; font-size:20px;">VKSU Online Results Portal</h3>
-                <p style="font-size:13.5px; color:rgba(255,255,255,0.85); margin:0 0 20px; line-height:1.5;">
-                    Access published degree marks, provisional marksheets, semester credit point averages (SGPA / CGPA), and rank lists directly with your Roll Number.
-                </p>
-                <a href="http://vksuexams.com/" target="_blank" rel="noopener" class="mvc-btn mvc-btn-gold">
-                    Access VKSU Results (vksuexams.com) &rarr;
-                </a>
+        <?php if (!empty($portal_cards)): ?>
+            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(280px, 1fr)); gap:24px; margin-bottom:30px;">
+                <?php foreach ($portal_cards as $pc):
+                    $is_dark  = (($pc['style'] ?? '') === 'navy');
+                    $href     = mvc_sz_resolve_href($pc['cta_url'] ?? '');
+                    $is_ext   = $href !== '' && strpos($href, home_url()) !== 0;
+                ?>
+                    <div style="<?php echo $is_dark ? 'background:linear-gradient(135deg, #002147 0%, #082d5a 100%); color:#FFFFFF;' : 'background:#FFFFFF; border:2px solid var(--mvc-border);'; ?> border-radius:12px; padding:28px;">
+                        <?php if (!empty($pc['badge'])): ?>
+                            <div style="color:<?php echo $is_dark ? 'var(--mvc-gold)' : 'var(--mvc-maroon)'; ?>; font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:1px; margin-bottom:8px;">
+                                <?php echo esc_html($pc['badge']); ?>
+                            </div>
+                        <?php endif; ?>
+                        <h3 style="margin:0 0 10px; color:<?php echo $is_dark ? '#FFFFFF' : 'var(--mvc-navy)'; ?>; font-size:20px;"><?php echo esc_html($pc['title'] ?? ''); ?></h3>
+                        <p style="font-size:13.5px; color:<?php echo $is_dark ? 'rgba(255,255,255,0.85)' : 'var(--mvc-slate-light)'; ?>; margin:0 0 20px; line-height:1.5;">
+                            <?php echo esc_html($pc['description'] ?? ''); ?>
+                        </p>
+                        <?php if ($href !== '' && !empty($pc['cta_label'])): ?>
+                            <a href="<?php echo esc_url($href); ?>" <?php echo $is_ext ? 'target="_blank" rel="noopener"' : ''; ?> class="mvc-btn <?php echo $is_dark ? 'mvc-btn-gold' : 'mvc-btn-primary'; ?>">
+                                <?php echo esc_html($pc['cta_label']); ?> &rarr;
+                            </a>
+                        <?php endif; ?>
+                    </div>
+                <?php endforeach; ?>
             </div>
+        <?php endif; ?>
 
-            <div style="background:#FFFFFF; border:2px solid var(--mvc-border); border-radius:12px; padding:28px;">
-                <div style="color:var(--mvc-maroon); font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:1px; margin-bottom:8px;">
-                    Institutional Desk
-                </div>
-                <h3 style="margin:0 0 10px; color:var(--mvc-navy); font-size:20px;">Marksheet Scrutiny & Grievances</h3>
-                <p style="font-size:13.5px; color:var(--mvc-slate-light); margin:0 0 20px; line-height:1.5;">
-                    If you observe discrepancies in theory marks, Continuous Internal Assessment (CIA) records, or practical awards, submit an official application via the College Examination Cell.
+        <?php foreach ($notice_cards as $nc): ?>
+            <div style="background:var(--mvc-bg-alt); padding:20px; border-radius:10px; border-left:4px solid var(--mvc-maroon); margin-top:16px;">
+                <h4 style="margin:0 0 6px; color:var(--mvc-maroon); font-size:15px;"><?php echo esc_html($nc['title'] ?? ''); ?></h4>
+                <p style="margin:0; font-size:13.5px; color:var(--mvc-slate-light); line-height:1.5;">
+                    <?php echo esc_html($nc['description'] ?? ''); ?>
                 </p>
-                <a href="<?php echo esc_url(home_url('/student-grievance/')); ?>" class="mvc-btn mvc-btn-primary">
-                    Grievance Cell Details &rarr;
-                </a>
             </div>
-        </div>
-
-        <div style="background:var(--mvc-bg-alt); padding:20px; border-radius:10px; border-left:4px solid var(--mvc-maroon);">
-            <h4 style="margin:0 0 6px; color:var(--mvc-maroon); font-size:15px;">Official Notice Regarding Original Degree & Migration Certificates:</h4>
-            <p style="margin:0; font-size:13.5px; color:var(--mvc-slate-light); line-height:1.5;">
-                Original degree certificates and migration records are issued following formal clearance by the college office. Students must carry their original admit card and final consolidated marksheet during collection.
-            </p>
-        </div>
+        <?php endforeach; ?>
     </div>
     <?php
 }
@@ -2718,9 +2785,7 @@ function mvc_render_sz_result() {
  */
 function mvc_render_sz_holiday_calendar() {
     $post_id = mvc_get_sz_page_id('holiday-calendar');
-
-    $default_holidays = function_exists('mvc_get_default_holiday_schedule') ? mvc_get_default_holiday_schedule() : array();
-    $holidays = function_exists('mvc_get_page_array') ? mvc_get_page_array($post_id, 'mvc_holiday_schedule', $default_holidays) : $default_holidays;
+    $holidays = function_exists('mvc_get_page_array') ? mvc_get_page_array($post_id, 'mvc_holiday_schedule', array()) : array();
     ?>
     <div class="mvc-sz-card">
         <div class="mvc-sz-section-header">
@@ -2734,28 +2799,32 @@ function mvc_render_sz_holiday_calendar() {
         </p>
 
         <div class="mvc-sz-table-wrap">
-            <table class="mvc-sz-table">
-                <thead>
-                    <tr>
-                        <th style="width:70px;">Sr. No.</th>
-                        <th>Occasion / Festival</th>
-                        <th>Nature of Observance</th>
-                        <th>Calendar Period</th>
-                        <th>Statutory Sanction</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <?php foreach ($holidays as $idx => $h): ?>
+            <?php if (!empty($holidays)): ?>
+                <table class="mvc-sz-table">
+                    <thead>
                         <tr>
-                            <td data-label="Sr. No."><?php echo esc_html($idx + 1); ?></td>
-                            <td data-label="Occasion"><strong><?php echo esc_html($h['occasion']); ?></strong></td>
-                            <td data-label="Nature"><?php echo esc_html($h['nature']); ?></td>
-                            <td data-label="Period"><?php echo esc_html($h['period']); ?></td>
-                            <td data-label="Sanction"><?php echo esc_html($h['sanction']); ?></td>
+                            <th style="width:70px;">Sr. No.</th>
+                            <th>Occasion / Festival</th>
+                            <th>Nature of Observance</th>
+                            <th>Calendar Period</th>
+                            <th>Statutory Sanction</th>
                         </tr>
-                    <?php endforeach; ?>
-                </tbody>
-            </table>
+                    </thead>
+                    <tbody>
+                        <?php foreach ($holidays as $idx => $h): ?>
+                            <tr>
+                                <td data-label="Sr. No."><?php echo esc_html($idx + 1); ?></td>
+                                <td data-label="Occasion"><strong><?php echo esc_html($h['occasion']); ?></strong></td>
+                                <td data-label="Nature"><?php echo esc_html($h['nature']); ?></td>
+                                <td data-label="Period"><?php echo esc_html($h['period']); ?></td>
+                                <td data-label="Sanction"><?php echo esc_html($h['sanction']); ?></td>
+                            </tr>
+                        <?php endforeach; ?>
+                    </tbody>
+                </table>
+            <?php else: ?>
+                <p style="color:var(--mvc-slate-light); font-size:14px; margin:0;">No holiday entries configured yet. Manage entries in Pages &amp; Campus Data Hub.</p>
+            <?php endif; ?>
         </div>
 
         <div style="margin-top:20px;">
@@ -2805,9 +2874,7 @@ function mvc_render_sz_student_testimonial() {
         }
     }
 
-    if (empty($testimonials) && function_exists('mvc_get_page_array')) {
-        $testimonials = mvc_get_page_array($post_id, 'mvc_student_testimonials');
-    }
+    // 100% testimonial CPT driven
     ?>
     <div class="mvc-sz-card">
         <div class="mvc-sz-section-header">
@@ -2857,88 +2924,78 @@ function mvc_render_sz_student_testimonial() {
  */
 function mvc_render_sz_alumni_registration() {
     $post_id = mvc_get_sz_page_id('alumni-registration');
-    $p_email   = mvc_get_global_setting('principal_email');
-    $a_email   = mvc_get_global_setting('alumni_email');
+    $a_email = mvc_get_global_setting('alumni_email');
 
-    $default_committee = [
-        ['name' => 'Prof. (Dr.) Krishna Kant Singh', 'role' => 'Principal', 'capacity' => 'Principal, M.V. College, Buxar', 'email' => $p_email],
-        ['name' => 'Senior Faculty Nominee', 'role' => 'Coordinator / Convener', 'capacity' => 'Convener, Alumni Liaison Cell', 'email' => $a_email],
-        ['name' => 'Sri Arvind Kumar', 'role' => 'Executive Member', 'capacity' => 'Alumni Representative', 'email' => $a_email]
-    ];
-    if (function_exists('mvc_get_committee_by_slug_or_keyword')) {
-        $alumni_comm = mvc_get_committee_by_slug_or_keyword(array('alumni-association', 'alumni-liaison-cell', 'alumni'), 'alumni');
-        if ($alumni_comm && !empty($alumni_comm['members'])) {
-            $default_committee = array();
-            foreach ($alumni_comm['members'] as $am) {
-                $default_committee[] = array(
-                    'name'     => $am['name'],
-                    'role'     => $am['designation'],
-                    'capacity' => $alumni_comm['title'],
-                    'email'    => !empty($am['email']) ? $am['email'] : $a_email,
-                );
-            }
+    // 100% Committee CPT driven
+    $committee = array();
+    $alumni_comm = function_exists('mvc_get_committee_by_slug_or_keyword')
+        ? mvc_get_committee_by_slug_or_keyword(array('alumni-association-committee', 'alumni-association', 'alumni-liaison-cell', 'alumni'), 'alumni')
+        : null;
+    if ($alumni_comm && !empty($alumni_comm['members'])) {
+        foreach ($alumni_comm['members'] as $am) {
+            $committee[] = array(
+                'name'     => $am['name'],
+                'role'     => $am['designation'],
+                'capacity' => $alumni_comm['title'],
+                'email'    => !empty($am['email']) ? $am['email'] : $a_email,
+            );
         }
     }
-    $committee = function_exists('mvc_get_page_array') ? mvc_get_page_array($post_id, 'mvc_alumni_committee', $default_committee) : $default_committee;
+    $objectives = function_exists('mvc_get_page_array') ? mvc_get_page_array($post_id, 'mvc_alumni_objectives', array()) : array();
     ?>
     <div class="mvc-sz-card">
         <div class="mvc-sz-section-header">
             <h2 class="mvc-sz-section-title">
                 M.V. College Alumni Association (MVCAA)
             </h2>
-            <!-- <span class="mvc-sz-badge">Lifelong Institutional Bond</span> -->
         </div>
         <p style="color:var(--mvc-slate-light); font-size:14.5px; line-height:1.6; margin-bottom:20px;">
-            Maharshi Vishwamitra Mahavidyalaya takes immense pride in its alumni serving with distinction in judiciary, civil services, academic research, public governance, defense forces, and multinational industries across India and abroad.
+            <?php echo esc_html(!empty($alumni_comm['desc']) ? $alumni_comm['desc'] : 'Connecting distinguished alumni serving across judiciary, civil services, academic research, governance, defense, and industry.'); ?>
         </p>
 
-        <!-- Executive Committee Snapshot -->
-        <div class="mvc-sz-table-wrap">
-            <table class="mvc-sz-table">
-                <thead>
-                    <tr>
-                        <th style="width:70px;">Sr. No.</th>
-                        <th>Committee Member</th>
-                        <th>Association Role</th>
-                        <th>Institutional Capacity</th>
-                        <th>Contact / Official Email</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <?php foreach ($committee as $idx => $m): ?>
+        <!-- Executive Committee Snapshot (100% Committee CPT Driven) -->
+        <?php if (!empty($committee)): ?>
+            <div class="mvc-sz-table-wrap">
+                <table class="mvc-sz-table">
+                    <thead>
                         <tr>
-                            <td data-label="Sr. No."><?php echo esc_html($idx + 1); ?></td>
-                            <td data-label="Member"><strong><?php echo esc_html($m['name']); ?></strong></td>
-                            <td data-label="Association Role"><span class="mvc-sz-badge" style="background:#ecfdf5; color:#065f46;"><?php echo esc_html($m['role']); ?></span></td>
-                            <td data-label="Capacity"><?php echo esc_html($m['capacity']); ?></td>
-                            <td data-label="Email"><?php echo esc_html($m['email']); ?></td>
+                            <th style="width:70px;">Sr. No.</th>
+                            <th>Committee Member</th>
+                            <th>Association Role</th>
+                            <th>Institutional Capacity</th>
+                            <th>Contact / Official Email</th>
                         </tr>
-                    <?php endforeach; ?>
-                </tbody>
-            </table>
-        </div>
+                    </thead>
+                    <tbody>
+                        <?php foreach ($committee as $idx => $m): ?>
+                            <tr>
+                                <td data-label="Sr. No."><?php echo esc_html($idx + 1); ?></td>
+                                <td data-label="Member"><strong><?php echo esc_html($m['name']); ?></strong></td>
+                                <td data-label="Association Role"><span class="mvc-sz-badge" style="background:#ecfdf5; color:#065f46;"><?php echo esc_html($m['role']); ?></span></td>
+                                <td data-label="Capacity"><?php echo esc_html($m['capacity']); ?></td>
+                                <td data-label="Email"><?php echo esc_html($m['email']); ?></td>
+                            </tr>
+                        <?php endforeach; ?>
+                    </tbody>
+                </table>
+            </div>
+        <?php else: ?>
+            <p style="color:var(--mvc-slate-light); font-size:14px;">Alumni Association committee composition is currently being updated.</p>
+        <?php endif; ?>
 
-        <!-- Objectives Grid -->
-        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:20px; margin:28px 0;">
-            <div style="background:var(--mvc-bg-alt); padding:20px; border-radius:10px; border-left:4px solid var(--mvc-navy);">
-                <h4 style="margin:0 0 6px; color:var(--mvc-navy); font-size:15px;">Alumni-Student Mentorship</h4>
-                <p style="margin:0; font-size:13px; color:var(--mvc-slate-light); line-height:1.5;">
-                    Distinguished alumni conduct masterclasses, mock interviews, and career counseling sessions for final-year undergraduate and postgraduate scholars.
-                </p>
+        <!-- Objectives Grid (Config-Driven) -->
+        <?php if (!empty($objectives)): ?>
+            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:20px; margin:28px 0;">
+                <?php foreach ($objectives as $obj):
+                    $acc = $obj['accent'] ?? 'navy';
+                ?>
+                    <div style="background:var(--mvc-bg-alt); padding:20px; border-radius:10px; border-left:4px solid <?php echo esc_attr(mvc_sz_accent_border_color($acc)); ?>;">
+                        <h4 style="margin:0 0 6px; color:<?php echo esc_attr(mvc_sz_accent_heading_color($acc)); ?>; font-size:15px;"><?php echo esc_html($obj['title'] ?? ''); ?></h4>
+                        <p style="margin:0; font-size:13px; color:var(--mvc-slate-light); line-height:1.5;"><?php echo esc_html($obj['description'] ?? ''); ?></p>
+                    </div>
+                <?php endforeach; ?>
             </div>
-            <div style="background:var(--mvc-bg-alt); padding:20px; border-radius:10px; border-left:4px solid var(--mvc-maroon);">
-                <h4 style="margin:0 0 6px; color:var(--mvc-maroon); font-size:15px;">Scholarship & Book Bank</h4>
-                <p style="margin:0; font-size:13px; color:var(--mvc-slate-light); line-height:1.5;">
-                    Supporting meritorious economically underprivileged students through alumni-sponsored textbook donations, awards, and laboratory equipment funding.
-                </p>
-            </div>
-            <div style="background:var(--mvc-bg-alt); padding:20px; border-radius:10px; border-left:4px solid var(--mvc-gold);">
-                <h4 style="margin:0 0 6px; color:#926f0c; font-size:15px;">Annual Alumni Reunion</h4>
-                <p style="margin:0; font-size:13px; color:var(--mvc-slate-light); line-height:1.5;">
-                    Providing a platform to revisit childhood classrooms, reconnect with teachers, and actively contribute to the ongoing modernization of the college.
-                </p>
-            </div>
-        </div>
+        <?php endif; ?>
 
         <!-- Alumni Liaison & Membership Notice -->
         <div style="background:var(--mvc-bg-alt); border:1px solid var(--mvc-border); border-radius:10px; padding:24px; text-align:center; margin-top:28px;">
@@ -2952,44 +3009,35 @@ function mvc_render_sz_alumni_registration() {
 }
 
 /**
- * 12. 360 Degree Feedback Renderer
+ * 12. 360 Degree Feedback Renderer (Config-Driven)
  */
 function mvc_render_sz_360_feedback() {
+    $post_id      = mvc_get_sz_page_id('360-degree-feedback');
+    $stakeholders = function_exists('mvc_get_page_array') ? mvc_get_page_array($post_id, 'mvc_360_stakeholders', array()) : array();
     ?>
     <div class="mvc-sz-card">
         <div class="mvc-sz-section-header">
             <h2 class="mvc-sz-section-title">
                 360° Comprehensive Stakeholder Feedback Mechanism
             </h2>
-            <!-- <span class="mvc-sz-badge">IQAC Quality Enhancement Mandate</span> -->
         </div>
         <p style="color:var(--mvc-slate-light); font-size:14.5px; line-height:1.6; margin-bottom:20px;">
-            In compliance with National Assessment and Accreditation Council (NAAC) Criterion 1.4, Maharshi Vishwamitra Mahavidyalaya operates a structured 360-degree feedback system collecting qualitative and quantitative evaluations from all institutional stakeholders:
+            In compliance with National Assessment and Accreditation Council (NAAC) Criterion 1.4, <?php echo esc_html(mvc_get_global_setting('college_short_name', 'M.V. College, Buxar')); ?> operates a structured 360-degree feedback system collecting qualitative and quantitative evaluations from institutional stakeholders:
         </p>
 
-        <!-- Stakeholder Types Cards -->
-        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:18px; margin-bottom:30px;">
-            <div style="background:#FFFFFF; border:1px solid var(--mvc-border); border-radius:10px; padding:20px; text-align:center; box-shadow:0 2px 8px rgba(0,0,0,0.03);">
-                <div style="font-size:28px; margin-bottom:8px;">&#127891;</div>
-                <h4 style="margin:0 0 6px; color:var(--mvc-navy); font-size:15px;">Current Students</h4>
-                <p style="font-size:12.5px; color:var(--mvc-slate-light); margin:0;">Curriculum delivery, teacher punctuality, lab facilities & exams.</p>
+        <?php if (!empty($stakeholders)): ?>
+            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:18px; margin-bottom:30px;">
+                <?php foreach ($stakeholders as $sk): ?>
+                    <div style="background:#FFFFFF; border:1px solid var(--mvc-border); border-radius:10px; padding:20px; text-align:center; box-shadow:0 2px 8px rgba(0,0,0,0.03);">
+                        <?php if (!empty($sk['icon'])): ?>
+                            <div style="font-size:28px; margin-bottom:8px;"><?php echo esc_html($sk['icon']); ?></div>
+                        <?php endif; ?>
+                        <h4 style="margin:0 0 6px; color:<?php echo esc_attr(mvc_sz_accent_heading_color($sk['color'] ?? 'navy')); ?>; font-size:15px;"><?php echo esc_html($sk['title'] ?? ''); ?></h4>
+                        <p style="font-size:12.5px; color:var(--mvc-slate-light); margin:0;"><?php echo esc_html($sk['description'] ?? ''); ?></p>
+                    </div>
+                <?php endforeach; ?>
             </div>
-            <div style="background:#FFFFFF; border:1px solid var(--mvc-border); border-radius:10px; padding:20px; text-align:center; box-shadow:0 2px 8px rgba(0,0,0,0.03);">
-                <div style="font-size:28px; margin-bottom:8px;">&#128104;&#8205;&#127979;</div>
-                <h4 style="margin:0 0 6px; color:var(--mvc-maroon); font-size:15px;">Faculty Members</h4>
-                <p style="font-size:12.5px; color:var(--mvc-slate-light); margin:0;">Syllabus autonomy, academic freedom, ICT resources & library.</p>
-            </div>
-            <div style="background:#FFFFFF; border:1px solid var(--mvc-border); border-radius:10px; padding:20px; text-align:center; box-shadow:0 2px 8px rgba(0,0,0,0.03);">
-                <div style="font-size:28px; margin-bottom:8px;">&#129309;</div>
-                <h4 style="margin:0 0 6px; color:var(--mvc-navy); font-size:15px;">Alumni Association</h4>
-                <p style="font-size:12.5px; color:var(--mvc-slate-light); margin:0;">Curricular relevance, industry readiness, ethics & placement.</p>
-            </div>
-            <div style="background:#FFFFFF; border:1px solid var(--mvc-border); border-radius:10px; padding:20px; text-align:center; box-shadow:0 2px 8px rgba(0,0,0,0.03);">
-                <div style="font-size:28px; margin-bottom:8px;">&#128106;</div>
-                <h4 style="margin:0 0 6px; color:#926f0c; font-size:15px;">Parents & Guardians</h4>
-                <p style="font-size:12.5px; color:var(--mvc-slate-light); margin:0;">Discipline, security, personal growth & overall transformation.</p>
-            </div>
-        </div>
+        <?php endif; ?>
 
         <!-- Stakeholder Feedback Information -->
         <div style="background:var(--mvc-bg-alt); border:1px solid var(--mvc-border); border-radius:10px; padding:24px; text-align:center; margin-top:28px;">
@@ -3003,72 +3051,48 @@ function mvc_render_sz_360_feedback() {
 }
 
 /**
- * 13. Feedback Report & ATR Renderer
+ * 13. Feedback Report & ATR Renderer (DB Config Driven)
  */
 function mvc_render_sz_feedback_report() {
-    $post_id = mvc_get_sz_page_id('feedback-report');
-
-    $default_atr = [
-        [
-            'year'     => '2023-2024',
-            'feedback' => 'Students requested greater availability of competitive examination reference books and digital journals in the Central Library.',
-            'action'   => 'Library Committee procured 1,200+ new reference textbooks, registered for INFLIBNET N-LIST e-consortium, and set up 10 dedicated computer terminals with high-speed Wi-Fi.',
-            'status'   => 'Implemented ✓'
-        ],
-        [
-            'year'     => '2023-2024',
-            'feedback' => 'Science scholars highlighted the requirement of modern spectrophotometers and advanced apparatus for B.Sc. Chemistry & Physics practicals.',
-            'action'   => 'State Govt. and college lab development funds were sanctioned to upgrade Science Laboratories with standardized analytical equipment.',
-            'status'   => 'Implemented ✓'
-        ],
-        [
-            'year'     => '2022-2023',
-            'feedback' => 'Parents emphasized the need for clean drinking water facilities across all campus wings and improved sanitation facilities for female students.',
-            'action'   => 'Commercial RO water purification plants installed on ground and first floors. Separate Girls Common Room renovated with modern sanitary vending facilities.',
-            'status'   => 'Implemented ✓'
-        ],
-        [
-            'year'     => '2022-2023',
-            'feedback' => 'Alumni recommended initiating dedicated career counseling workshops and competitive exam guidance classes.',
-            'action'   => 'Career and Counseling Cell initiated weekly weekend coaching for UGC-NET, BPSC, and Banking examinations under faculty mentorship.',
-            'status'   => 'Active & Ongoing ✓'
-        ]
-    ];
-    $atr_data = function_exists('mvc_get_page_array') ? mvc_get_page_array($post_id, 'mvc_feedback_atr_records', $default_atr) : $default_atr;
+    $post_id  = mvc_get_sz_page_id('feedback-report');
+    $atr_data = function_exists('mvc_get_page_array') ? mvc_get_page_array($post_id, 'mvc_feedback_atr_records', array()) : array();
     ?>
     <div class="mvc-sz-card">
         <div class="mvc-sz-section-header">
             <h2 class="mvc-sz-section-title">
-                Feedback Analysis & Action Taken Reports (ATR)
+                Feedback Analysis &amp; Action Taken Reports (ATR)
             </h2>
-            <!-- <span class="mvc-sz-badge">IQAC Statutory Resolution</span> -->
         </div>
         <p style="color:var(--mvc-slate-light); font-size:14.5px; line-height:1.6; margin-bottom:20px;">
             Summarized analysis of annual stakeholder feedback and documented Action Taken Reports (ATR) approved by the Internal Quality Assurance Cell (IQAC) and Governing Body:
         </p>
 
-        <div class="mvc-sz-table-wrap">
-            <table class="mvc-sz-table">
-                <thead>
-                    <tr>
-                        <th style="width:70px;">Academic Year</th>
-                        <th>Key Stakeholder Feedback Received</th>
-                        <th>Tangible Action Taken by College Leadership</th>
-                        <th>Resolution Status</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <?php foreach ($atr_data as $row): ?>
+        <?php if (!empty($atr_data)): ?>
+            <div class="mvc-sz-table-wrap">
+                <table class="mvc-sz-table">
+                    <thead>
                         <tr>
-                            <td data-label="Academic Year"><strong><?php echo esc_html($row['year']); ?></strong></td>
-                            <td data-label="Feedback"><?php echo esc_html($row['feedback']); ?></td>
-                            <td data-label="Action Taken"><?php echo esc_html($row['action']); ?></td>
-                            <td data-label="Resolution Status"><span class="mvc-sz-badge" style="background:#ecfdf5; color:#065f46;"><?php echo esc_html($row['status']); ?></span></td>
+                            <th style="width:70px;">Academic Year</th>
+                            <th>Key Stakeholder Feedback Received</th>
+                            <th>Tangible Action Taken by College Leadership</th>
+                            <th>Resolution Status</th>
                         </tr>
-                    <?php endforeach; ?>
-                </tbody>
-            </table>
-        </div>
+                    </thead>
+                    <tbody>
+                        <?php foreach ($atr_data as $row): ?>
+                            <tr>
+                                <td data-label="Academic Year"><strong><?php echo esc_html($row['year'] ?? ''); ?></strong></td>
+                                <td data-label="Feedback"><?php echo esc_html($row['feedback'] ?? ''); ?></td>
+                                <td data-label="Action Taken"><?php echo esc_html($row['action'] ?? ''); ?></td>
+                                <td data-label="Resolution Status"><span class="mvc-sz-badge" style="background:#ecfdf5; color:#065f46;"><?php echo esc_html($row['status'] ?? ''); ?></span></td>
+                            </tr>
+                        <?php endforeach; ?>
+                    </tbody>
+                </table>
+            </div>
+        <?php else: ?>
+            <p style="color:var(--mvc-slate-light); font-size:14px;">Action Taken Report (ATR) records will appear here once published by IQAC.</p>
+        <?php endif; ?>
 
         <div style="margin-top:20px; display:flex; gap:12px; flex-wrap:wrap;">
             <a href="<?php echo esc_url(home_url('/iqac/')); ?>" class="mvc-btn mvc-btn-primary">
@@ -3080,79 +3104,80 @@ function mvc_render_sz_feedback_report() {
 }
 
 /**
- * 14. Student Grievance Redressal Portal Renderer
+ * 14. Student Grievance Redressal Portal Renderer (100% Committee CPT & Config Driven)
  */
 function mvc_render_sz_student_grievance() {
-    $post_id = mvc_get_sz_page_id('student-grievance');
-    $p_email   = mvc_get_global_setting('principal_email');
-    $g_email   = mvc_get_global_setting('grievance_email');
-
-    $default_committee = [
-        ['name' => 'Prof. (Dr.) Krishna Kant Singh', 'dept' => 'Principal, M.V. College', 'role' => 'Chairman', 'email' => $p_email],
-        ['name' => 'Dr. Saikat Debnath', 'dept' => 'Assistant Professor', 'role' => 'Convener', 'email' => 'sktdebnath@gmail.com'],
-        ['name' => 'Senior Faculty Nominees', 'dept' => 'Senior Professors (Arts & Science)', 'role' => 'Members', 'email' => $g_email],
-        ['name' => 'Elected / Nominated Student Representative', 'dept' => 'Meritorious Scholar Nominee', 'role' => 'Special Invitee', 'email' => $g_email]
-    ];
-    $committee = function_exists('mvc_get_page_array') ? mvc_get_page_array($post_id, 'mvc_grievance_committee', $default_committee) : $default_committee;
+    $post_id    = mvc_get_sz_page_id('student-grievance');
+    $g_email    = mvc_get_global_setting('grievance_email');
+    $committee  = array();
+    $grv_comm   = function_exists('mvc_get_committee_by_slug_or_keyword')
+        ? mvc_get_committee_by_slug_or_keyword(array('internal-grievance-and-redressal-cell', 'grievance-redressal-cell', 'student-grievance'), 'grievance')
+        : null;
+    if ($grv_comm && !empty($grv_comm['members'])) {
+        foreach ($grv_comm['members'] as $gm) {
+            $committee[] = array(
+                'name'  => $gm['name'],
+                'dept'  => $grv_comm['title'],
+                'role'  => $gm['designation'],
+                'email' => !empty($gm['email']) ? $gm['email'] : $g_email,
+            );
+        }
+    }
+    $highlights = function_exists('mvc_get_page_array') ? mvc_get_page_array($post_id, 'mvc_grievance_highlights', array()) : array();
     ?>
     <div class="mvc-sz-card">
         <div class="mvc-sz-section-header">
             <h2 class="mvc-sz-section-title">
                 Statutory Student Grievance Redressal Cell
             </h2>
-            <!-- <span class="mvc-sz-badge">UGC (Redress of Grievance) Regulations</span> -->
         </div>
         <p style="color:var(--mvc-slate-light); font-size:14.5px; line-height:1.6; margin-bottom:20px;">
-            Established in accordance with the University Grants Commission (Redress of Grievance of Students) Regulations, the Grievance Redressal Cell provides an impartial, transparent, and confidential platform for resolving grievances relating to admissions, evaluations, fee receipts, or campus facilities:
+            <?php echo esc_html(!empty($grv_comm['desc']) ? $grv_comm['desc'] : 'Established in accordance with UGC (Redress of Grievance of Students) Regulations to provide an impartial, transparent, and confidential dispute resolution platform.'); ?>
         </p>
 
-        <!-- Committee Table -->
-        <div class="mvc-sz-table-wrap">
-            <table class="mvc-sz-table">
-                <thead>
-                    <tr>
-                        <th style="width:70px;">Sr. No.</th>
-                        <th>Committee Member</th>
-                        <th>Designation / Department</th>
-                        <th>Committee Role</th>
-                        <th>Official Email</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <?php foreach ($committee as $idx => $m): ?>
+        <!-- Committee Table (100% Committee CPT Driven) -->
+        <?php if (!empty($committee)): ?>
+            <div class="mvc-sz-table-wrap">
+                <table class="mvc-sz-table">
+                    <thead>
                         <tr>
-                            <td data-label="Sr. No."><?php echo esc_html($idx + 1); ?></td>
-                            <td data-label="Member"><strong><?php echo esc_html($m['name']); ?></strong></td>
-                            <td data-label="Designation"><?php echo esc_html($m['dept']); ?></td>
-                            <td data-label="Role"><span class="mvc-sz-badge" style="background:#ecfdf5; color:#065f46;"><?php echo esc_html($m['role']); ?></span></td>
-                            <td data-label="Email"><?php echo esc_html($m['email']); ?></td>
+                            <th style="width:70px;">Sr. No.</th>
+                            <th>Committee Member</th>
+                            <th>Institutional Body</th>
+                            <th>Committee Role</th>
+                            <th>Official Email</th>
                         </tr>
-                    <?php endforeach; ?>
-                </tbody>
-            </table>
-        </div>
+                    </thead>
+                    <tbody>
+                        <?php foreach ($committee as $idx => $m): ?>
+                            <tr>
+                                <td data-label="Sr. No."><?php echo esc_html($idx + 1); ?></td>
+                                <td data-label="Member"><strong><?php echo esc_html($m['name']); ?></strong></td>
+                                <td data-label="Institutional Body"><?php echo esc_html($m['dept']); ?></td>
+                                <td data-label="Role"><span class="mvc-sz-badge" style="background:#ecfdf5; color:#065f46;"><?php echo esc_html($m['role']); ?></span></td>
+                                <td data-label="Email"><?php echo esc_html($m['email']); ?></td>
+                            </tr>
+                        <?php endforeach; ?>
+                    </tbody>
+                </table>
+            </div>
+        <?php else: ?>
+            <p style="color:var(--mvc-slate-light); font-size:14px;">Grievance Redressal Cell composition is currently being updated.</p>
+        <?php endif; ?>
 
-        <!-- Mechanism & Timeline Cards -->
-        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:20px; margin:28px 0;">
-            <div style="background:var(--mvc-bg-alt); padding:20px; border-radius:10px; border-left:4px solid var(--mvc-navy);">
-                <h4 style="margin:0 0 6px; color:var(--mvc-navy); font-size:15px;">Confidential Inquiry</h4>
-                <p style="margin:0; font-size:13px; color:var(--mvc-slate-light); line-height:1.5;">
-                    Every submission is assigned a unique reference ticket and reviewed maintaining strict applicant confidentiality and zero victimization.
-                </p>
+        <!-- Mechanism & Timeline Cards (Config-Driven) -->
+        <?php if (!empty($highlights)): ?>
+            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:20px; margin:28px 0;">
+                <?php foreach ($highlights as $hl):
+                    $acc = $hl['accent'] ?? 'navy';
+                ?>
+                    <div style="background:var(--mvc-bg-alt); padding:20px; border-radius:10px; border-left:4px solid <?php echo esc_attr(mvc_sz_accent_border_color($acc)); ?>;">
+                        <h4 style="margin:0 0 6px; color:<?php echo esc_attr(mvc_sz_accent_heading_color($acc)); ?>; font-size:15px;"><?php echo esc_html($hl['title'] ?? ''); ?></h4>
+                        <p style="margin:0; font-size:13px; color:var(--mvc-slate-light); line-height:1.5;"><?php echo esc_html($hl['description'] ?? ''); ?></p>
+                    </div>
+                <?php endforeach; ?>
             </div>
-            <div style="background:var(--mvc-bg-alt); padding:20px; border-radius:10px; border-left:4px solid var(--mvc-maroon);">
-                <h4 style="margin:0 0 6px; color:var(--mvc-maroon); font-size:15px;">Mandatory Resolution Timeline</h4>
-                <p style="margin:0; font-size:13px; color:var(--mvc-slate-light); line-height:1.5;">
-                    The Committee is statutorily mandated to deliberate and communicate resolution findings to the student within 15 working days.
-                </p>
-            </div>
-            <div style="background:var(--mvc-bg-alt); padding:20px; border-radius:10px; border-left:4px solid var(--mvc-gold);">
-                <h4 style="margin:0 0 6px; color:#926f0c; font-size:15px;">Appellate Authority</h4>
-                <p style="margin:0; font-size:13px; color:var(--mvc-slate-light); line-height:1.5;">
-                    If not satisfied with internal cell resolution, students can appeal to the Institutional Ombudsman appointed by Veer Kunwar Singh University.
-                </p>
-            </div>
-        </div>
+        <?php endif; ?>
 
         <!-- Grievance Submission Procedure Notice -->
         <div style="background:var(--mvc-bg-alt); border:1px solid var(--mvc-border); border-radius:10px; padding:24px; text-align:center; margin-top:28px;">
@@ -3166,46 +3191,32 @@ function mvc_render_sz_student_grievance() {
 }
 
 /**
- * Fallback Default Overview if accessed directly
+ * Fallback Default Overview if accessed directly (Config-Driven from Page Metadata)
  */
 function mvc_render_sz_default_overview() {
+    $college = function_exists('mvc_get_global_setting') ? mvc_get_global_setting('college_name', 'Maharshi Vishwamitra Mahavidyalaya') : 'Maharshi Vishwamitra Mahavidyalaya';
+    $cards   = array('admission-procedure', 'syllabus', 'college-prospectus', 'student-grievance', 'alumni-registration', 'result');
     ?>
     <div class="mvc-sz-card">
         <div class="mvc-sz-section-header">
             <h2 class="mvc-sz-section-title">
-                Student Zone Academic & Service Directory
+                Student Zone Academic &amp; Service Directory
             </h2>
-            <!-- <span class="mvc-sz-badge">Centralized Student Gateways</span> -->
         </div>
         <p style="color:var(--mvc-slate-light); font-size:15px; line-height:1.6; margin-bottom:28px;">
-            Welcome to the centralized Student Zone portal of Maharshi Vishwamitra Mahavidyalaya (M.V. College, Buxar). Explore academic guidelines, course syllabi, examination notifications, and student welfare services below:
+            Welcome to the centralized Student Zone portal of <?php echo esc_html($college); ?>. Explore academic guidelines, course syllabi, examination notifications, and student welfare services below:
         </p>
 
         <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(280px, 1fr)); gap:20px;">
-            <a href="<?php echo esc_url(home_url('/admission-procedure/')); ?>" style="text-decoration:none; background:#FFFFFF; border:1.5px solid var(--mvc-border); border-radius:12px; padding:22px; transition:all 0.2s;" onmouseover="this.style.borderColor='var(--mvc-navy)'; this.style.transform='translateY(-2px)'" onmouseout="this.style.borderColor='var(--mvc-border)'; this.style.transform='none'">
-                <h3 style="margin:0 0 6px; color:var(--mvc-navy); font-size:17px;">Admission Procedure &rarr;</h3>
-                <p style="margin:0; font-size:13px; color:var(--mvc-slate-light);">Eligibility, reservation rules, and centralized VKSU admission steps.</p>
-            </a>
-            <a href="<?php echo esc_url(home_url('/syllabus/')); ?>" style="text-decoration:none; background:#FFFFFF; border:1.5px solid var(--mvc-border); border-radius:12px; padding:22px; transition:all 0.2s;" onmouseover="this.style.borderColor='var(--mvc-navy)'; this.style.transform='translateY(-2px)'" onmouseout="this.style.borderColor='var(--mvc-border)'; this.style.transform='none'">
-                <h3 style="margin:0 0 6px; color:var(--mvc-navy); font-size:17px;">Syllabus Repository &rarr;</h3>
-                <p style="margin:0; font-size:13px; color:var(--mvc-slate-light);">Download 33+ FYUGP NEP 2020 and PG CBCS syllabi directly in PDF.</p>
-            </a>
-            <a href="<?php echo esc_url(home_url('/college-prospectus/')); ?>" style="text-decoration:none; background:#FFFFFF; border:1.5px solid var(--mvc-border); border-radius:12px; padding:22px; transition:all 0.2s;" onmouseover="this.style.borderColor='var(--mvc-navy)'; this.style.transform='translateY(-2px)'" onmouseout="this.style.borderColor='var(--mvc-border)'; this.style.transform='none'">
-                <h3 style="margin:0 0 6px; color:var(--mvc-navy); font-size:17px;">College Prospectus &rarr;</h3>
-                <p style="margin:0; font-size:13px; color:var(--mvc-slate-light);">View and download official institutional information brochure.</p>
-            </a>
-            <a href="<?php echo esc_url(home_url('/student-grievance/')); ?>" style="text-decoration:none; background:#FFFFFF; border:1.5px solid var(--mvc-border); border-radius:12px; padding:22px; transition:all 0.2s;" onmouseover="this.style.borderColor='var(--mvc-navy)'; this.style.transform='translateY(-2px)'" onmouseout="this.style.borderColor='var(--mvc-border)'; this.style.transform='none'">
-                <h3 style="margin:0 0 6px; color:var(--mvc-maroon); font-size:17px;">Grievance Redressal &rarr;</h3>
-                <p style="margin:0; font-size:13px; color:var(--mvc-slate-light);">Statutory, confidential student dispute and redressal submission portal.</p>
-            </a>
-            <a href="<?php echo esc_url(home_url('/alumni-registration/')); ?>" style="text-decoration:none; background:#FFFFFF; border:1.5px solid var(--mvc-border); border-radius:12px; padding:22px; transition:all 0.2s;" onmouseover="this.style.borderColor='var(--mvc-navy)'; this.style.transform='translateY(-2px)'" onmouseout="this.style.borderColor='var(--mvc-border)'; this.style.transform='none'">
-                <h3 style="margin:0 0 6px; color:var(--mvc-navy); font-size:17px;">Alumni Association &rarr;</h3>
-                <p style="margin:0; font-size:13px; color:var(--mvc-slate-light);">Register for lifelong membership and mentorship networks.</p>
-            </a>
-            <a href="<?php echo esc_url(home_url('/result/')); ?>" style="text-decoration:none; background:#FFFFFF; border:1.5px solid var(--mvc-border); border-radius:12px; padding:22px; transition:all 0.2s;" onmouseover="this.style.borderColor='var(--mvc-navy)'; this.style.transform='translateY(-2px)'" onmouseout="this.style.borderColor='var(--mvc-border)'; this.style.transform='none'">
-                <h3 style="margin:0 0 6px; color:var(--mvc-navy); font-size:17px;">Exam Results Gateway &rarr;</h3>
-                <p style="margin:0; font-size:13px; color:var(--mvc-slate-light);">Access VKSU examination results and marksheet scrutiny guidelines.</p>
-            </a>
+            <?php foreach ($cards as $c_slug):
+                $meta     = mvc_get_sz_meta($c_slug);
+                $is_warn  = ($c_slug === 'student-grievance');
+            ?>
+                <a href="<?php echo esc_url(home_url('/' . $c_slug . '/')); ?>" style="text-decoration:none; background:#FFFFFF; border:1.5px solid var(--mvc-border); border-radius:12px; padding:22px; transition:all 0.2s;" onmouseover="this.style.borderColor='var(--mvc-navy)'; this.style.transform='translateY(-2px)'" onmouseout="this.style.borderColor='var(--mvc-border)'; this.style.transform='none'">
+                    <h3 style="margin:0 0 6px; color:<?php echo $is_warn ? 'var(--mvc-maroon)' : 'var(--mvc-navy)'; ?>; font-size:17px;"><?php echo esc_html($meta['short_title']); ?> &rarr;</h3>
+                    <p style="margin:0; font-size:13px; color:var(--mvc-slate-light);"><?php echo esc_html($meta['desc']); ?></p>
+                </a>
+            <?php endforeach; ?>
         </div>
     </div>
     <?php

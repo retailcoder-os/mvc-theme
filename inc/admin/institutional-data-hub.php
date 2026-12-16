@@ -119,6 +119,108 @@ function mvc_get_default_vksu_officers() {
     );
 }
 
+function mvc_get_default_admission_reservation() {
+    return array(
+        array('category' => 'Scheduled Caste (SC)',                             'percentage' => '16%',             'document' => 'Caste Certificate issued by Revenue Officer / SDO / DM (Bihar)'),
+        array('category' => 'Scheduled Tribe (ST)',                             'percentage' => '1%',              'document' => 'Caste Certificate issued by competent Bihar Revenue Authority'),
+        array('category' => 'Extremely Backward Class (EBC / BC-I)',            'percentage' => '18%',             'document' => 'Non-Creamy Layer (NCL) Certificate issued in current financial year'),
+        array('category' => 'Backward Class (BC / BC-II)',                      'percentage' => '12%',             'document' => 'Non-Creamy Layer (NCL) Certificate issued in current financial year'),
+        array('category' => 'Women of Backward Classes (WBC)',                  'percentage' => '3%',              'document' => 'Caste and Domicile Certificate issued by Revenue Authority'),
+        array('category' => 'Economically Weaker Section (EWS)',                'percentage' => '10%',             'document' => 'Income & Asset Certificate for EWS issued by competent authority'),
+        array('category' => 'Divyangjan / Persons with Disabilities (PwD)',     'percentage' => '4% (Horizontal)', 'document' => 'Disability Certificate (>=40%) from District Medical Board'),
+    );
+}
+
+function mvc_get_default_admission_steps() {
+    $uni_url = function_exists('mvc_get_global_setting') ? mvc_get_global_setting('parent_university_url', 'https://vksu.ac.in/') : 'https://vksu.ac.in/';
+    $uni_host = wp_parse_url($uni_url, PHP_URL_HOST) ?: 'vksu.ac.in';
+    return array(
+        array('title' => 'Step 1: Centralized University Registration',     'description' => 'Visit the official university online portal (' . $uni_host . ') during the active admission cycle. Register with candidate details, select Maharshi Vishwamitra Mahavidyalaya (M.V. College, Buxar) as your preferred constituent college, and choose Major (MJC) subjects.', 'accent' => 'navy'),
+        array('title' => 'Step 2: Merit List & College Allotment',          'description' => 'University publishes cutoff merit lists based on Intermediate (+2) marks and reservation quotas. Download the Provisional Allotment Letter allotted to M.V. College, Buxar.', 'accent' => 'maroon'),
+        array('title' => 'Step 3: Document Verification & Fee Deposit',     'description' => 'Report in person to the M.V. College Admission Desk with original documents and photocopies. Complete online tuition fee payment and obtain official admission receipt and college identity card.', 'accent' => 'gold'),
+    );
+}
+
+function mvc_get_default_admission_checklist() {
+    return array(
+        'Class 10th / Matriculation Marksheet & Passing Certificate (DOB proof).',
+        'Class 12th / Intermediate (+2) Marksheet, Admit Card & Passing Certificate.',
+        'Original College Leaving Certificate (CLC) / School Leaving Certificate (SLC).',
+        'Original Migration Certificate (for students coming from boards other than Bihar School Examination Board).',
+        'Valid Caste / Category / EWS / Disability Certificate issued by competent Bihar Revenue Authority.',
+        'Four (4) recent colored passport-size photographs.',
+        'Copy of online VKSU Allotment Letter and Application Form printout.',
+    );
+}
+
+function mvc_get_default_result_cards() {
+    $exam_url = function_exists('mvc_get_global_setting') ? mvc_get_global_setting('exam_portal_url', 'https://vksuexams.com/') : 'https://vksuexams.com/';
+    return array(
+        array(
+            'badge'       => 'Central Portal',
+            'title'       => 'VKSU Online Results Portal',
+            'description' => 'Access published degree marks, provisional marksheets, semester credit point averages (SGPA / CGPA), and rank lists directly with your Roll Number.',
+            'cta_label'   => 'Access VKSU Results Portal',
+            'cta_url'     => $exam_url,
+            'style'       => 'navy',
+        ),
+        array(
+            'badge'       => 'Institutional Desk',
+            'title'       => 'Marksheet Scrutiny & Grievances',
+            'description' => 'If you observe discrepancies in theory marks, Continuous Internal Assessment (CIA) records, or practical awards, submit an official application via the College Examination Cell.',
+            'cta_label'   => 'Grievance Cell Details',
+            'cta_url'     => '/student-grievance/',
+            'style'       => 'light',
+        ),
+        array(
+            'badge'       => 'Official Notice',
+            'title'       => 'Original Degree & Migration Certificates',
+            'description' => 'Original degree certificates and migration records are issued following formal clearance by the college office. Students must carry their original admit card and final consolidated marksheet during collection.',
+            'cta_label'   => '',
+            'cta_url'     => '',
+            'style'       => 'notice',
+        ),
+    );
+}
+
+function mvc_get_default_360_stakeholders() {
+    return array(
+        array('icon' => '🎓', 'title' => 'Current Students',     'description' => 'Curriculum delivery, teacher punctuality, lab facilities & exams.',  'color' => 'navy'),
+        array('icon' => '👨‍🏫', 'title' => 'Faculty Members',      'description' => 'Syllabus autonomy, academic freedom, ICT resources & library.',     'color' => 'maroon'),
+        array('icon' => '🤝', 'title' => 'Alumni Association',   'description' => 'Curricular relevance, industry readiness, ethics & placement.',     'color' => 'navy'),
+        array('icon' => '👪', 'title' => 'Parents & Guardians',  'description' => 'Discipline, security, personal growth & overall transformation.',   'color' => 'gold'),
+    );
+}
+
+function mvc_get_default_feedback_atr() {
+    return array(
+        array('year' => '2023-2024', 'feedback' => 'Students requested greater availability of competitive examination reference books and digital journals in the Central Library.', 'action' => 'Library Committee procured 1,200+ new reference textbooks, registered for INFLIBNET N-LIST e-consortium, and set up 10 dedicated computer terminals with high-speed Wi-Fi.', 'status' => 'Implemented ✓'),
+        array('year' => '2023-2024', 'feedback' => 'Science scholars highlighted the requirement of modern spectrophotometers and advanced apparatus for B.Sc. Chemistry & Physics practicals.', 'action' => 'State Govt. and college lab development funds were sanctioned to upgrade Science Laboratories with standardized analytical equipment.', 'status' => 'Implemented ✓'),
+        array('year' => '2022-2023', 'feedback' => 'Parents emphasized the need for clean drinking water facilities across all campus wings and improved sanitation facilities for female students.', 'action' => 'Commercial RO water purification plants installed on ground and first floors. Separate Girls Common Room renovated with modern sanitary vending facilities.', 'status' => 'Implemented ✓'),
+        array('year' => '2022-2023', 'feedback' => 'Alumni recommended initiating dedicated career counseling workshops and competitive exam guidance classes.', 'action' => 'Career and Counseling Cell initiated weekly weekend coaching for UGC-NET, BPSC, and Banking examinations under faculty mentorship.', 'status' => 'Active & Ongoing ✓'),
+    );
+}
+
+function mvc_get_default_alumni_objectives() {
+    return array(
+        array('title' => 'Alumni-Student Mentorship', 'description' => 'Distinguished alumni conduct masterclasses, mock interviews, and career counseling sessions for final-year undergraduate and postgraduate scholars.', 'accent' => 'navy'),
+        array('title' => 'Scholarship & Book Bank',   'description' => 'Supporting meritorious economically underprivileged students through alumni-sponsored textbook donations, awards, and laboratory equipment funding.', 'accent' => 'maroon'),
+        array('title' => 'Annual Alumni Reunion',     'description' => 'Providing a platform to revisit classrooms, reconnect with teachers, and actively contribute to the ongoing modernization of the college.', 'accent' => 'gold'),
+    );
+}
+
+function mvc_get_default_grievance_highlights() {
+    $sla_days = function_exists('mvc_get_global_setting') ? absint(mvc_get_global_setting('grievance_sla_days', 15)) : 15;
+    if ($sla_days <= 0) {
+        $sla_days = 15;
+    }
+    return array(
+        array('title' => 'Confidential Inquiry',          'description' => 'Every submission is assigned a unique reference ticket and reviewed maintaining strict applicant confidentiality and zero victimization.', 'accent' => 'navy'),
+        array('title' => 'Mandatory Resolution Timeline', 'description' => sprintf('The Committee is statutorily mandated to deliberate and communicate resolution findings to the student within %d working days.', $sla_days), 'accent' => 'maroon'),
+        array('title' => 'Appellate Authority',           'description' => 'If not satisfied with internal cell resolution, students can appeal to the Institutional Ombudsman appointed by Veer Kunwar Singh University.', 'accent' => 'gold'),
+    );
+}
+
 function mvc_get_campus_lists_catalog() {
     return array(
         'ec_facilities' => array(
@@ -227,7 +329,110 @@ function mvc_get_campus_lists_catalog() {
                 'The Accounts section should ensure committee documents and records are systematically arranged.',
             ),
         ),
+        'sz_reservation' => array(
+            'label'   => 'Admission — Statutory Reservation Policy (/admission-procedure/)',
+            'page'    => array('slug' => 'admission-procedure', 'id' => 273),
+            'key'     => 'mvc_admission_reservation',
+            'mode'    => 'object_rows',
+            'fields'  => array('category', 'percentage', 'document'),
+            'getter'  => 'mvc_get_default_admission_reservation',
+        ),
+        'sz_admission_steps' => array(
+            'label'   => 'Admission — Step-by-Step Procedure (/admission-procedure/)',
+            'page'    => array('slug' => 'admission-procedure', 'id' => 273),
+            'key'     => 'mvc_admission_steps',
+            'mode'    => 'object_rows',
+            'fields'  => array('title', 'description', 'accent'),
+            'getter'  => 'mvc_get_default_admission_steps',
+        ),
+        'sz_admission_docs' => array(
+            'label'   => 'Admission — Document Checklist (/admission-procedure/)',
+            'page'    => array('slug' => 'admission-procedure', 'id' => 273),
+            'key'     => 'mvc_admission_checklist',
+            'mode'    => 'string_list',
+            'fields'  => array('text'),
+            'getter'  => 'mvc_get_default_admission_checklist',
+        ),
+        'sz_result_cards' => array(
+            'label'   => 'Examination Results — Portals & Notices (/result/)',
+            'page'    => array('slug' => 'result', 'id' => 279),
+            'key'     => 'mvc_result_notices',
+            'mode'    => 'object_rows',
+            'fields'  => array('badge', 'title', 'description', 'cta_label', 'cta_url', 'style'),
+            'getter'  => 'mvc_get_default_result_cards',
+        ),
+        'sz_feedback_360' => array(
+            'label'   => '360° Feedback — Stakeholder Categories (/360-degree-feedback/)',
+            'page'    => array('slug' => '360-degree-feedback', 'id' => 284),
+            'key'     => 'mvc_360_stakeholders',
+            'mode'    => 'object_rows',
+            'fields'  => array('icon', 'title', 'description', 'color'),
+            'getter'  => 'mvc_get_default_360_stakeholders',
+        ),
+        'sz_feedback_atr' => array(
+            'label'   => 'Feedback Report — Action Taken Records (/feedback-report/)',
+            'page'    => array('slug' => 'feedback-report', 'id' => 285),
+            'key'     => 'mvc_feedback_atr_records',
+            'mode'    => 'object_rows',
+            'fields'  => array('year', 'feedback', 'action', 'status'),
+            'getter'  => 'mvc_get_default_feedback_atr',
+        ),
+        'sz_alumni_objectives' => array(
+            'label'   => 'Alumni Association — Objectives (/alumni-registration/)',
+            'page'    => array('slug' => 'alumni-registration', 'id' => 283),
+            'key'     => 'mvc_alumni_objectives',
+            'mode'    => 'object_rows',
+            'fields'  => array('title', 'description', 'accent'),
+            'getter'  => 'mvc_get_default_alumni_objectives',
+        ),
+        'sz_grievance_highlights' => array(
+            'label'   => 'Grievance Cell — Process Highlights (/student-grievance/)',
+            'page'    => array('slug' => 'student-grievance', 'id' => 269),
+            'key'     => 'mvc_grievance_highlights',
+            'mode'    => 'object_rows',
+            'fields'  => array('title', 'description', 'accent'),
+            'getter'  => 'mvc_get_default_grievance_highlights',
+        ),
     );
+}
+
+/**
+ * One-time DB seeder for page-backed institutional & Student Zone config arrays.
+ * Preserves existing page post_status (e.g. draft pages remain draft).
+ */
+add_action('init', 'mvc_maybe_seed_institutional_page_configs', 109);
+function mvc_maybe_seed_institutional_page_configs() {
+    if (get_option('mvc_sz_configs_seeded_v1')) {
+        return;
+    }
+
+    $seed_targets = array(
+        array('slug' => 'enrollment-position', 'id' => 272, 'key' => 'mvc_enrollment_records',      'val' => mvc_get_default_enrollment_records()),
+        array('slug' => 'holiday-calendar',    'id' => 280, 'key' => 'mvc_holiday_schedule',        'val' => mvc_get_default_holiday_schedule()),
+        array('slug' => 'academic-calendar',   'id' => 281, 'key' => 'mvc_calendar_monthly_matrix', 'val' => mvc_get_default_monthly_calendar_matrix()),
+    );
+
+    foreach ($seed_targets as $t) {
+        $pid = mvc_inst_hub_page_id($t['slug'], $t['id']);
+        if ($pid > 0 && empty(get_post_meta($pid, $t['key'], true))) {
+            update_post_meta($pid, $t['key'], $t['val']);
+        }
+    }
+
+    foreach (mvc_get_campus_lists_catalog() as $slug => $cfg) {
+        if (strpos($slug, 'sz_') !== 0) {
+            continue;
+        }
+        $pid = mvc_inst_hub_page_id($cfg['page']['slug'], $cfg['page']['id']);
+        if ($pid > 0 && empty(get_post_meta($pid, $cfg['key'], true))) {
+            $val = !empty($cfg['getter']) && function_exists($cfg['getter']) ? call_user_func($cfg['getter']) : ($cfg['default'] ?? array());
+            if (!empty($val)) {
+                update_post_meta($pid, $cfg['key'], $val);
+            }
+        }
+    }
+
+    update_option('mvc_sz_configs_seeded_v1', 1);
 }
 
 function mvc_get_institutional_hub_payload() {
@@ -558,7 +763,7 @@ function mvc_rest_save_institutional_data($request) {
                     foreach ($cfg['fields'] as $field) {
                         if ($field === 'sr_no') {
                             $item[$field] = absint($r[$field] ?? ($idx + 1));
-                        } elseif ($field === 'src' || $field === 'url') {
+                        } elseif ($field === 'src' || $field === 'url' || $field === 'cta_url') {
                             $raw = trim((string) ($r[$field] ?? ''));
                             $item[$field] = (strpos($raw, '/') === 0) ? sanitize_text_field($raw) : esc_url_raw($raw);
                         } else {
