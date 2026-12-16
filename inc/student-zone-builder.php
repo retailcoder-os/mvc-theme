@@ -1740,9 +1740,11 @@ function mvc_seed_default_study_materials($force = false) {
             continue;
         }
 
-        $title = !empty($row['title'])
-            ? sanitize_text_field($row['title'])
-            : trim(implode(' — ', array_filter(array($dept, $class, $sem)))) ?: sprintf('Study Material #%d', $idx + 1);
+        $fallback_title = trim(implode(' — ', array_filter(array($dept, $class, $sem))));
+        if ($fallback_title === '') {
+            $fallback_title = sprintf('Study Material #%d', $idx + 1);
+        }
+        $title = !empty($row['title']) ? sanitize_text_field($row['title']) : $fallback_title;
 
         $ts = $date !== '' ? strtotime($date) : false;
         $post_date = $ts ? date('Y-m-d H:i:s', $ts) : current_time('mysql');
