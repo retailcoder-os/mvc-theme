@@ -296,6 +296,29 @@ get_header();
                 background: #ffebaa;
                 text-decoration: none !important;
             }
+            .mvc-profile-cv {
+                padding: 0;
+                overflow: hidden;
+            }
+            .mvc-profile-cv h2 {
+                margin: 0;
+                padding: clamp(22px, 3vw, 34px);
+                border-bottom: 1px solid var(--mvc-profile-border);
+            }
+            .mvc-profile-cv-frame {
+                display: block;
+                width: 100%;
+                height: clamp(560px, 78vh, 980px);
+                border: 0;
+                background: #eef2f6;
+            }
+            .mvc-profile-cv-fallback {
+                margin: 0;
+                padding: 18px 24px;
+                color: var(--mvc-profile-muted);
+                font-size: 14px;
+                line-height: 1.6;
+            }
             .mvc-profile-empty {
                 color: var(--mvc-profile-muted);
                 font-size: 14px;
@@ -480,16 +503,13 @@ get_header();
                                     <?php endif; ?>
                                 </div>
 
-                                <?php if ($email !== '' || $phone !== '' || $cv_url !== '') : ?>
+                                <?php if ($email !== '' || $phone !== '') : ?>
                                     <div class="mvc-profile-actions">
                                         <?php if ($email !== '') : ?>
                                             <a class="mvc-profile-action mvc-profile-action-primary" href="<?php echo esc_url('mailto:' . $email); ?>" itemprop="email">Email faculty member</a>
                                         <?php endif; ?>
                                         <?php if ($phone !== '') : ?>
                                             <a class="mvc-profile-action" href="<?php echo esc_url($faculty_phone_href); ?>" itemprop="telephone">Call <?php echo esc_html($phone); ?></a>
-                                        <?php endif; ?>
-                                        <?php if ($cv_url !== '') : ?>
-                                            <a class="mvc-profile-action" href="<?php echo esc_url($cv_url . '#toolbar=0'); ?>" target="_blank" rel="noopener" title="View faculty CV">View CV (PDF)</a>
                                         <?php endif; ?>
                                     </div>
                                     <?php if ($email !== '') : ?>
@@ -552,6 +572,20 @@ get_header();
                             <p class="mvc-profile-empty">Additional profile details have not been published yet.</p>
                         <?php endif; ?>
                     </section>
+
+                    <?php if ($cv_url !== '') : ?>
+                        <section class="mvc-profile-card mvc-profile-cv" aria-labelledby="mvc-profile-cv-title">
+                            <h2 id="mvc-profile-cv-title">Curriculum Vitae</h2>
+                            <iframe
+                                class="mvc-profile-cv-frame"
+                                src="<?php echo esc_url($cv_url . '#toolbar=0&navpanes=0&scrollbar=0'); ?>"
+                                title="<?php echo esc_attr($faculty_name . ' curriculum vitae'); ?>"
+                                loading="lazy"
+                            >
+                                <p class="mvc-profile-cv-fallback">This browser cannot display the CV preview inline.</p>
+                            </iframe>
+                        </section>
+                    <?php endif; ?>
                 </div>
             <?php endwhile; ?>
         </div>
