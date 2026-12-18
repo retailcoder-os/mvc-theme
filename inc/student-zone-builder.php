@@ -2885,10 +2885,10 @@ function mvc_render_sz_holiday_calendar() {
     }
 
     $meta = function_exists('mvc_get_holiday_calendar_meta') ? mvc_get_holiday_calendar_meta($post_id) : array(
-        'authority'              => 'राज्यपाल सचिवालय, बिहार (Governor’s Secretariat, Bihar)',
-        'title'                  => 'पर्व / अवसर / अवकाश तालिका (Institutional Holiday Calendar)',
-        'subtitle'               => 'महाविद्यालय में लागू राजभवन, बिहार एवं वीर कुंवर सिंह विश्वविद्यालय, आरा द्वारा अनुमोदित पर्व, अवसर, अवकाश के दिनों की संख्या, प्रारंभिक कलैण्डर के अनुसार तिथि एवं सप्ताह के दिनों की आधिकारिक तालिका:',
-        'total_excl_sundays'     => 53,
+        'authority'              => 'राज्यपाल सचिवालय, बिहार (Governor’s Secretariat, Bihar) • 2027',
+        'title'                  => 'वार्षिक अवकाश तालिका — 2027 (Institutional Holiday Calendar 2027)',
+        'subtitle'               => 'महाविद्यालय में लागू वर्ष 2027 हेतु राजभवन, बिहार एवं वीर कुंवर सिंह विश्वविद्यालय, आरा द्वारा अनुमोदित पर्व, अवसर, अवकाश के दिनों की संख्या, प्रारंभिक कलैण्डर के अनुसार तिथि एवं सप्ताह के दिनों की आधिकारिक तालिका:',
+        'total_excl_sundays'     => 52,
         'summer_vacation_days'   => 30,
         'summer_vacation_period' => '27 मई से 25 जून तक (27 May to 25 June)',
         'footnote'               => '* चाँद दिखाई देने के अनुसार मुस्लिम त्योहारों के अवकाश की तिथि में परिवर्तन हो सकता है। (Dates of Muslim festivals marked with an asterisk * are subject to moon sighting.)',
@@ -2982,7 +2982,7 @@ function mvc_render_sz_holiday_calendar() {
             <div style="background:var(--mvc-bg-alt); border:1px solid var(--mvc-border); border-left:4px solid var(--mvc-maroon); border-radius:10px; padding:16px 18px;">
                 <div style="font-size:12px; font-weight:700; color:var(--mvc-slate-light); text-transform:uppercase; letter-spacing:0.4px;">Total Holidays (Excl. Sundays)</div>
                 <div style="font-size:13px; font-weight:600; color:var(--mvc-navy); margin-top:2px;">रविवार छोड़कर अवकाश के कुल दिनों की संख्या</div>
-                <div style="font-size:28px; font-weight:800; color:var(--mvc-maroon); margin-top:6px;"><?php echo esc_html((int) ($meta['total_excl_sundays'] ?? 53)); ?> <span style="font-size:14px; font-weight:700; color:var(--mvc-slate-light);">Days</span></div>
+                <div style="font-size:28px; font-weight:800; color:var(--mvc-maroon); margin-top:6px;"><?php echo esc_html((int) ($meta['total_excl_sundays'] ?? 52)); ?> <span style="font-size:14px; font-weight:700; color:var(--mvc-slate-light);">Days</span></div>
             </div>
             <div style="background:var(--mvc-bg-alt); border:1px solid var(--mvc-border); border-left:4px solid var(--mvc-gold); border-radius:10px; padding:16px 18px;">
                 <div style="font-size:12px; font-weight:700; color:var(--mvc-slate-light); text-transform:uppercase; letter-spacing:0.4px;">Summer Vacation (Teachers Only)</div>

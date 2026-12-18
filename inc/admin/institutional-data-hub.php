@@ -45,7 +45,7 @@ function mvc_get_default_holiday_schedule() {
         array('occasion' => 'राम नवमी (Ram Navami)',                                                                            'days' => 1, 'date' => '15 अप्रैल (15 April)',                          'day_of_week' => 'गुरुवार (Thursday)'),
         array('occasion' => 'महावीर जयंती (Mahavir Jayanti)',                                                                   'days' => 1, 'date' => '19 अप्रैल (19 April)',                          'day_of_week' => 'सोमवार (Monday)'),
         array('occasion' => 'वीर कुंवर सिंह जयंती (Veer Kunwar Singh Jayanti)',                                                 'days' => 1, 'date' => '23 अप्रैल (23 April)',                          'day_of_week' => 'शुक्रवार (Friday)'),
-        array('occasion' => 'मई दिवस / श्रम दिवस (May Day / Labour Day)',                                                       'days' => 1, 'date' => '01 मई (01 May)',                                'day_of_week' => 'शुक्रवार (Friday)'),
+        array('occasion' => 'मई दिवस / श्रम दिवस (May Day / Labour Day)',                                                       'days' => 1, 'date' => '01 मई (01 May)',                                'day_of_week' => 'शनिवार (Saturday)'),
         array('occasion' => 'जानकी नवमी (Janaki Navami)',                                                                       'days' => 1, 'date' => '14 मई (14 May)',                                'day_of_week' => 'शुक्रवार (Friday)'),
         array('occasion' => 'ईद-उल-जोहा (बकरीद)* (Eid-ul-Zuha / Bakrid*)',                                                      'days' => 2, 'date' => '17 मई*, 18 मई* (17 May*, 18 May*)',             'day_of_week' => 'सोमवार एवं मंगलवार (Monday & Tuesday)'),
         array('occasion' => 'बुद्ध पूर्णिमा (Buddha Purnima)',                                                                  'days' => 1, 'date' => '20 मई (20 May)',                                'day_of_week' => 'गुरुवार (Thursday)'),
@@ -72,10 +72,10 @@ function mvc_get_default_holiday_schedule() {
 
 function mvc_get_default_holiday_calendar_meta() {
     return array(
-        'authority'              => 'राज्यपाल सचिवालय, बिहार (Governor’s Secretariat, Bihar)',
-        'title'                  => 'पर्व / अवसर / अवकाश तालिका (Institutional Holiday Calendar)',
-        'subtitle'               => 'महाविद्यालय में लागू राजभवन, बिहार एवं वीर कुंवर सिंह विश्वविद्यालय, आरा द्वारा अनुमोदित पर्व, अवसर, अवकाश के दिनों की संख्या, प्रारंभिक कलैण्डर के अनुसार तिथि एवं सप्ताह के दिनों की आधिकारिक तालिका:',
-        'total_excl_sundays'     => 53,
+        'authority'              => 'राज्यपाल सचिवालय, बिहार (Governor’s Secretariat, Bihar) • 2027',
+        'title'                  => 'वार्षिक अवकाश तालिका — 2027 (Institutional Holiday Calendar 2027)',
+        'subtitle'               => 'महाविद्यालय में लागू वर्ष 2027 हेतु राजभवन, बिहार एवं वीर कुंवर सिंह विश्वविद्यालय, आरा द्वारा अनुमोदित पर्व, अवसर, अवकाश के दिनों की संख्या, प्रारंभिक कलैण्डर के अनुसार तिथि एवं सप्ताह के दिनों की आधिकारिक तालिका:',
+        'total_excl_sundays'     => 52,
         'summer_vacation_days'   => 30,
         'summer_vacation_period' => '27 मई से 25 जून तक (27 May to 25 June)',
         'footnote'               => '* चाँद दिखाई देने के अनुसार मुस्लिम त्योहारों के अवकाश की तिथि में परिवर्तन हो सकता है। (Dates of Muslim festivals marked with an asterisk * are subject to moon sighting.)',
@@ -507,27 +507,25 @@ function mvc_maybe_seed_institutional_page_configs() {
 }
 
 /**
- * One-time v2 migration to populate the 36-entry Raj Bhavan Bihar Holiday Calendar
- * and summary metadata while preserving subsequent Admin UI edits.
+ * One-time v3 migration to populate the validated 2027 36-entry Raj Bhavan Bihar
+ * Holiday Calendar and summary metadata while preserving subsequent Admin UI edits.
  */
-add_action('init', 'mvc_maybe_seed_holiday_calendar_v2', 110);
-function mvc_maybe_seed_holiday_calendar_v2() {
-    if (get_option('mvc_holiday_calendar_seeded_v2')) {
+add_action('init', 'mvc_maybe_seed_holiday_calendar_v3', 110);
+function mvc_maybe_seed_holiday_calendar_v3() {
+    if (get_option('mvc_holiday_calendar_seeded_v3')) {
         return;
     }
 
     $pid = mvc_inst_hub_page_id('holiday-calendar', 280);
     if ($pid > 0) {
         update_post_meta($pid, 'mvc_holiday_schedule', mvc_get_default_holiday_schedule());
-        if (empty(get_post_meta($pid, 'mvc_holiday_calendar_meta', true))) {
-            update_post_meta($pid, 'mvc_holiday_calendar_meta', mvc_get_default_holiday_calendar_meta());
-        }
+        update_post_meta($pid, 'mvc_holiday_calendar_meta', mvc_get_default_holiday_calendar_meta());
         if (function_exists('mvc_flush_all_performance_caches')) {
             mvc_flush_all_performance_caches();
         }
     }
 
-    update_option('mvc_holiday_calendar_seeded_v2', 1);
+    update_option('mvc_holiday_calendar_seeded_v3', 1);
 }
 
 function mvc_get_institutional_hub_payload() {
@@ -692,7 +690,7 @@ function mvc_rest_save_institutional_data($request) {
                 $m = $params['meta'];
                 $defaults = mvc_get_default_holiday_calendar_meta();
                 $clean_meta = array(
-                    'authority'              => sanitize_text_field((string) ($m['authority'] ?? $defaults['authority'])),
+                    //'authority'              => sanitize_text_field((string) ($m['authority'] ?? $defaults['authority'])),
                     'title'                  => sanitize_text_field((string) ($m['title'] ?? $defaults['title'])),
                     'subtitle'               => sanitize_textarea_field((string) ($m['subtitle'] ?? $defaults['subtitle'])),
                     'total_excl_sundays'     => max(0, (int) ($m['total_excl_sundays'] ?? $defaults['total_excl_sundays'])),
