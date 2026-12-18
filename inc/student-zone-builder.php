@@ -2885,7 +2885,7 @@ function mvc_render_sz_holiday_calendar() {
     }
 
     $meta = function_exists('mvc_get_holiday_calendar_meta') ? mvc_get_holiday_calendar_meta($post_id) : array(
-        'authority'              => 'राज्यपाल सचिवालय, बिहार (Governor’s Secretariat, Bihar) • 2027',
+        'authority'              => '',
         'title'                  => 'वार्षिक अवकाश तालिका — 2027 (Institutional Holiday Calendar 2027)',
         'subtitle'               => 'महाविद्यालय में लागू वर्ष 2027 हेतु राजभवन, बिहार एवं वीर कुंवर सिंह विश्वविद्यालय, आरा द्वारा अनुमोदित पर्व, अवसर, अवकाश के दिनों की संख्या, प्रारंभिक कलैण्डर के अनुसार तिथि एवं सप्ताह के दिनों की आधिकारिक तालिका:',
         'total_excl_sundays'     => 52,

@@ -72,7 +72,7 @@ function mvc_get_default_holiday_schedule() {
 
 function mvc_get_default_holiday_calendar_meta() {
     return array(
-        'authority'              => 'राज्यपाल सचिवालय, बिहार (Governor’s Secretariat, Bihar) • 2027',
+        'authority'              => '',
         'title'                  => 'वार्षिक अवकाश तालिका — 2027 (Institutional Holiday Calendar 2027)',
         'subtitle'               => 'महाविद्यालय में लागू वर्ष 2027 हेतु राजभवन, बिहार एवं वीर कुंवर सिंह विश्वविद्यालय, आरा द्वारा अनुमोदित पर्व, अवसर, अवकाश के दिनों की संख्या, प्रारंभिक कलैण्डर के अनुसार तिथि एवं सप्ताह के दिनों की आधिकारिक तालिका:',
         'total_excl_sundays'     => 52,
@@ -507,25 +507,34 @@ function mvc_maybe_seed_institutional_page_configs() {
 }
 
 /**
- * One-time v3 migration to populate the validated 2027 36-entry Raj Bhavan Bihar
- * Holiday Calendar and summary metadata while preserving subsequent Admin UI edits.
+ * One-time v4 migration to populate the validated 2027 36-entry Holiday Calendar
+ * and clear the default authority badge while preserving subsequent Admin UI edits.
  */
-add_action('init', 'mvc_maybe_seed_holiday_calendar_v3', 110);
-function mvc_maybe_seed_holiday_calendar_v3() {
-    if (get_option('mvc_holiday_calendar_seeded_v3')) {
+add_action('init', 'mvc_maybe_seed_holiday_calendar_v4', 110);
+function mvc_maybe_seed_holiday_calendar_v4() {
+    if (get_option('mvc_holiday_calendar_seeded_v4')) {
         return;
     }
 
     $pid = mvc_inst_hub_page_id('holiday-calendar', 280);
     if ($pid > 0) {
-        update_post_meta($pid, 'mvc_holiday_schedule', mvc_get_default_holiday_schedule());
-        update_post_meta($pid, 'mvc_holiday_calendar_meta', mvc_get_default_holiday_calendar_meta());
+        if (!get_option('mvc_holiday_calendar_seeded_v3')) {
+            update_post_meta($pid, 'mvc_holiday_schedule', mvc_get_default_holiday_schedule());
+            update_post_meta($pid, 'mvc_holiday_calendar_meta', mvc_get_default_holiday_calendar_meta());
+        } else {
+            $meta = mvc_get_holiday_calendar_meta($pid);
+            if (strpos((string) ($meta['authority'] ?? ''), 'Governor’s Secretariat, Bihar') !== false) {
+                $meta['authority'] = '';
+                update_post_meta($pid, 'mvc_holiday_calendar_meta', $meta);
+            }
+        }
         if (function_exists('mvc_flush_all_performance_caches')) {
             mvc_flush_all_performance_caches();
         }
     }
 
     update_option('mvc_holiday_calendar_seeded_v3', 1);
+    update_option('mvc_holiday_calendar_seeded_v4', 1);
 }
 
 function mvc_get_institutional_hub_payload() {
