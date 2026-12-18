@@ -31,19 +31,90 @@ function mvc_get_default_enrollment_records() {
 
 function mvc_get_default_holiday_schedule() {
     return array(
-        array('occasion' => 'Republic Day (गणतंत्र दिवस)',                'nature' => 'National Holiday / Flag Hoisting',   'period' => '26th January',          'sanction' => 'Gazetted'),
-        array('occasion' => 'Basant Panchami / Saraswati Puja',           'nature' => 'Cultural & Academic Puja',           'period' => 'Spring Festival',       'sanction' => 'University Approved'),
-        array('occasion' => 'Maha Shivratri (महाशिवरात्रि)',              'nature' => 'Religious Observance',               'period' => 'March',                 'sanction' => 'Executive Holiday'),
-        array('occasion' => 'Holi Festival (होली / धुलेंडी)',            'nature' => 'Spring Festival Recess',             'period' => 'March (Multi-day)',     'sanction' => 'Gazetted Recess'),
-        array('occasion' => 'Bihar Diwas (बिहार दिवस)',                   'nature' => 'State Foundation Day',               'period' => '22nd March',            'sanction' => 'State Celebration'),
-        array('occasion' => 'Dr. B.R. Ambedkar Jayanti',                  'nature' => 'National Commemoration',             'period' => '14th April',            'sanction' => 'Gazetted'),
-        array('occasion' => 'Summer Vacation (ग्रीष्मावकाश)',             'nature' => 'Annual Academic Recess',             'period' => 'June (Academic Break)', 'sanction' => 'VKSU Calendar'),
-        array('occasion' => 'Independence Day (स्वतंत्रता दिवस)',          'nature' => 'National Holiday / Celebration',     'period' => '15th August',           'sanction' => 'National Observance'),
-        array('occasion' => 'Mahatma Gandhi Jayanti',                     'nature' => 'National Commemoration',             'period' => '2nd October',           'sanction' => 'National Holiday'),
-        array('occasion' => 'Durga Puja & Vijayadashami',                 'nature' => 'Autumn Festival Break',              'period' => 'October (Multi-day)',   'sanction' => 'University Recess'),
-        array('occasion' => 'Diwali & Chhath Puja (दीपावली एवं छठ पूजा)', 'nature' => 'Mahaparv Recess',                    'period' => 'October / November',    'sanction' => 'Bihar State Gazetted'),
-        array('occasion' => 'Christmas Day (क्रिसमस दिवस)',               'nature' => 'Winter Holiday',                     'period' => '25th December',         'sanction' => 'Gazetted'),
+        array('occasion' => 'नव वर्ष (New Year’s Day)',                                                                        'days' => 1, 'date' => '01 जनवरी (01 January)',                         'day_of_week' => 'शुक्रवार (Friday)'),
+        array('occasion' => 'मकर संक्रांति / गुरु गोविन्द सिंह जन्म दिवस (Makar Sankranti / Guru Gobind Singh Jayanti)',       'days' => 1, 'date' => '15 जनवरी (15 January)',                         'day_of_week' => 'शुक्रवार (Friday)'),
+        array('occasion' => 'कर्पूरी ठाकुर जयंती / शब-ए-बारात* (Karpoori Thakur Jayanti / Shab-e-Barat*)',                     'days' => 1, 'date' => '24 जनवरी (24 January)',                         'day_of_week' => 'रविवार (Sunday)'),
+        array('occasion' => 'गणतंत्र दिवस (Republic Day)',                                                                      'days' => 1, 'date' => '26 जनवरी (26 January)',                         'day_of_week' => 'मंगलवार (Tuesday)'),
+        array('occasion' => 'बसंत पंचमी (Basant Panchami)',                                                                     'days' => 1, 'date' => '11 फरवरी (11 February)',                        'day_of_week' => 'गुरुवार (Thursday)'),
+        array('occasion' => 'संत रविदास जयंती (Sant Ravidas Jayanti)',                                                         'days' => 1, 'date' => '20 फरवरी (20 February)',                        'day_of_week' => 'शनिवार (Saturday)'),
+        array('occasion' => 'महाशिवरात्रि (Maha Shivratri)',                                                                    'days' => 1, 'date' => '06 मार्च (06 March)',                           'day_of_week' => 'शनिवार (Saturday)'),
+        array('occasion' => 'ईद-उल-फित्र (ईद)* (Eid-ul-Fitr / Eid*)',                                                          'days' => 2, 'date' => '10 मार्च*, 11 मार्च* (10 March*, 11 March*)',   'day_of_week' => 'बुधवार* एवं गुरुवार* (Wednesday* & Thursday*)'),
+        array('occasion' => 'बिहार दिवस / होलिकादहन / होली (Bihar Diwas / Holika Dahan / Holi)',                               'days' => 3, 'date' => '22 मार्च से 24 मार्च (22 March to 24 March)',    'day_of_week' => 'सोमवार से बुधवार (Monday to Wednesday)'),
+        array('occasion' => 'गुड फ्राइडे (Good Friday)',                                                                        'days' => 1, 'date' => '26 मार्च (26 March)',                           'day_of_week' => 'शुक्रवार (Friday)'),
+        array('occasion' => 'सम्राट अशोक अष्टमी / डॉ. भीमराव अम्बेडकर जयंती (Samrat Ashok Ashtami / Dr. B.R. Ambedkar Jayanti)', 'days' => 1, 'date' => '14 अप्रैल (14 April)',                          'day_of_week' => 'बुधवार (Wednesday)'),
+        array('occasion' => 'राम नवमी (Ram Navami)',                                                                            'days' => 1, 'date' => '15 अप्रैल (15 April)',                          'day_of_week' => 'गुरुवार (Thursday)'),
+        array('occasion' => 'महावीर जयंती (Mahavir Jayanti)',                                                                   'days' => 1, 'date' => '19 अप्रैल (19 April)',                          'day_of_week' => 'सोमवार (Monday)'),
+        array('occasion' => 'वीर कुंवर सिंह जयंती (Veer Kunwar Singh Jayanti)',                                                 'days' => 1, 'date' => '23 अप्रैल (23 April)',                          'day_of_week' => 'शुक्रवार (Friday)'),
+        array('occasion' => 'मई दिवस / श्रम दिवस (May Day / Labour Day)',                                                       'days' => 1, 'date' => '01 मई (01 May)',                                'day_of_week' => 'शुक्रवार (Friday)'),
+        array('occasion' => 'जानकी नवमी (Janaki Navami)',                                                                       'days' => 1, 'date' => '14 मई (14 May)',                                'day_of_week' => 'शुक्रवार (Friday)'),
+        array('occasion' => 'ईद-उल-जोहा (बकरीद)* (Eid-ul-Zuha / Bakrid*)',                                                      'days' => 2, 'date' => '17 मई*, 18 मई* (17 May*, 18 May*)',             'day_of_week' => 'सोमवार एवं मंगलवार (Monday & Tuesday)'),
+        array('occasion' => 'बुद्ध पूर्णिमा (Buddha Purnima)',                                                                  'days' => 1, 'date' => '20 मई (20 May)',                                'day_of_week' => 'गुरुवार (Thursday)'),
+        array('occasion' => 'मुहर्रम (यौम-ए-आशूरा)* (Muharram / Youm-e-Ashura*)',                                              'days' => 2, 'date' => '16 जून*, 17 जून* (16 June*, 17 June*)',         'day_of_week' => 'बुधवार* एवं गुरुवार* (Wednesday* & Thursday*)'),
+        array('occasion' => 'कबीर जयंती (Kabir Jayanti)',                                                                       'days' => 1, 'date' => '18 जून (18 June)',                              'day_of_week' => 'शुक्रवार (Friday)'),
+        array('occasion' => 'चेहल्लुम* (Chehallum*)',                                                                           'days' => 1, 'date' => '25 जुलाई* (25 July*)',                          'day_of_week' => 'रविवार* (Sunday*)'),
+        array('occasion' => 'स्वतंत्रता दिवस / हजरत मोहम्मद साहब का जन्म दिवस* (Independence Day / Eid-e-Milad*)',               'days' => 1, 'date' => '15 अगस्त (15 August)',                          'day_of_week' => 'रविवार (Sunday)'),
+        array('occasion' => 'अंतिम श्रावणी सोमवार (Final Shravani Somwar)',                                                     'days' => 1, 'date' => '16 अगस्त (16 August)',                          'day_of_week' => 'सोमवार (Monday)'),
+        array('occasion' => 'रक्षाबंधन (Raksha Bandhan)',                                                                       'days' => 1, 'date' => '17 अगस्त (17 August)',                          'day_of_week' => 'मंगलवार (Tuesday)'),
+        array('occasion' => 'श्री कृष्ण जन्माष्टमी (Shri Krishna Janmashtami)',                                                 'days' => 1, 'date' => '25 अगस्त (25 August)',                          'day_of_week' => 'बुधवार (Wednesday)'),
+        array('occasion' => 'अनन्त चतुर्दशी (Anant Chaturdashi)',                                                               'days' => 1, 'date' => '14 सितम्बर (14 September)',                     'day_of_week' => 'मंगलवार (Tuesday)'),
+        array('occasion' => 'विश्वकर्मा पूजा (Vishwakarma Puja)',                                                               'days' => 1, 'date' => '17 सितम्बर (17 September)',                     'day_of_week' => 'शुक्रवार (Friday)'),
+        array('occasion' => 'दुर्गा पूजा कलश स्थापना (Durga Puja Kalash Sthapana)',                                             'days' => 1, 'date' => '01 अक्टूबर (01 October)',                       'day_of_week' => 'शुक्रवार (Friday)'),
+        array('occasion' => 'महात्मा गांधी जयंती (Mahatma Gandhi Jayanti)',                                                     'days' => 1, 'date' => '02 अक्टूबर (02 October)',                       'day_of_week' => 'शनिवार (Saturday)'),
+        array('occasion' => 'दुर्गा पूजा / जय प्रकाश नारायण जयंती (Durga Puja / Jayaprakash Narayan Jayanti)',                 'days' => 6, 'date' => '06 अक्टूबर से 11 अक्टूबर (06 Oct to 11 Oct)',   'day_of_week' => 'बुधवार से सोमवार (Wednesday to Monday)'),
+        array('occasion' => 'श्री कृष्ण सिंह जयंती (Shri Krishna Singh Jayanti)',                                               'days' => 1, 'date' => '21 अक्टूबर (21 October)',                       'day_of_week' => 'गुरुवार (Thursday)'),
+        array('occasion' => 'दीपावली / चित्रगुप्त पूजा / भाईदूज / छठ पूजा (Deepawali / Chitragupta Puja / Bhai Dooj / Chhath Puja)', 'days' => 9, 'date' => '28 अक्टूबर से 05 नवम्बर (28 Oct to 05 Nov)', 'day_of_week' => 'गुरुवार से शुक्रवार (Thursday to Friday)'),
+        array('occasion' => 'गुरु नानक जयंती / कार्तिक पूर्णिमा (Guru Nanak Jayanti / Kartik Purnima)',                         'days' => 1, 'date' => '14 नवम्बर (14 November)',                       'day_of_week' => 'रविवार (Sunday)'),
+        array('occasion' => 'डॉ. राजेन्द्र प्रसाद जयंती (Dr. Rajendra Prasad Jayanti)',                                         'days' => 1, 'date' => '03 दिसम्बर (03 December)',                      'day_of_week' => 'शुक्रवार (Friday)'),
+        array('occasion' => 'क्रिसमस दिवस (Christmas Day)',                                                                     'days' => 1, 'date' => '25 दिसम्बर (25 December)',                      'day_of_week' => 'शनिवार (Saturday)'),
+        array('occasion' => 'शीतकालीन अवकाश (Winter Vacation)',                                                                 'days' => 6, 'date' => '26 दिसम्बर से 31 दिसम्बर (26 Dec to 31 Dec)',   'day_of_week' => 'रविवार से शुक्रवार (Sunday to Friday)'),
     );
+}
+
+function mvc_get_default_holiday_calendar_meta() {
+    return array(
+        'authority'              => 'राज्यपाल सचिवालय, बिहार (Governor’s Secretariat, Bihar)',
+        'title'                  => 'पर्व / अवसर / अवकाश तालिका (Institutional Holiday Calendar)',
+        'subtitle'               => 'महाविद्यालय में लागू राजभवन, बिहार एवं वीर कुंवर सिंह विश्वविद्यालय, आरा द्वारा अनुमोदित पर्व, अवसर, अवकाश के दिनों की संख्या, प्रारंभिक कलैण्डर के अनुसार तिथि एवं सप्ताह के दिनों की आधिकारिक तालिका:',
+        'total_excl_sundays'     => 53,
+        'summer_vacation_days'   => 30,
+        'summer_vacation_period' => '27 मई से 25 जून तक (27 May to 25 June)',
+        'footnote'               => '* चाँद दिखाई देने के अनुसार मुस्लिम त्योहारों के अवकाश की तिथि में परिवर्तन हो सकता है। (Dates of Muslim festivals marked with an asterisk * are subject to moon sighting.)',
+    );
+}
+
+function mvc_normalize_holiday_rows($rows) {
+    $clean = array();
+    foreach ((array) $rows as $r) {
+        if (!is_array($r)) {
+            continue;
+        }
+        $occasion = sanitize_text_field((string) ($r['occasion'] ?? ''));
+        if ($occasion === '') {
+            continue;
+        }
+        $days = isset($r['days']) && is_numeric($r['days']) ? max(1, (int) $r['days']) : 1;
+        $date = sanitize_text_field((string) ($r['date'] ?? ($r['period'] ?? '')));
+        $dow  = sanitize_text_field((string) ($r['day_of_week'] ?? ($r['nature'] ?? '')));
+        $clean[] = array(
+            'occasion'    => $occasion,
+            'days'        => $days,
+            'date'        => $date,
+            'day_of_week' => $dow,
+        );
+    }
+    return $clean;
+}
+
+function mvc_get_holiday_calendar_meta($post_id = 0) {
+    if ($post_id <= 0) {
+        $post_id = mvc_inst_hub_page_id('holiday-calendar', 280);
+    }
+    $defaults = mvc_get_default_holiday_calendar_meta();
+    $saved = $post_id > 0 ? get_post_meta($post_id, 'mvc_holiday_calendar_meta', true) : array();
+    if (!is_array($saved)) {
+        $saved = array();
+    }
+    return wp_parse_args($saved, $defaults);
 }
 
 function mvc_get_default_monthly_calendar_matrix() {
@@ -435,6 +506,30 @@ function mvc_maybe_seed_institutional_page_configs() {
     update_option('mvc_sz_configs_seeded_v1', 1);
 }
 
+/**
+ * One-time v2 migration to populate the 36-entry Raj Bhavan Bihar Holiday Calendar
+ * and summary metadata while preserving subsequent Admin UI edits.
+ */
+add_action('init', 'mvc_maybe_seed_holiday_calendar_v2', 110);
+function mvc_maybe_seed_holiday_calendar_v2() {
+    if (get_option('mvc_holiday_calendar_seeded_v2')) {
+        return;
+    }
+
+    $pid = mvc_inst_hub_page_id('holiday-calendar', 280);
+    if ($pid > 0) {
+        update_post_meta($pid, 'mvc_holiday_schedule', mvc_get_default_holiday_schedule());
+        if (empty(get_post_meta($pid, 'mvc_holiday_calendar_meta', true))) {
+            update_post_meta($pid, 'mvc_holiday_calendar_meta', mvc_get_default_holiday_calendar_meta());
+        }
+        if (function_exists('mvc_flush_all_performance_caches')) {
+            mvc_flush_all_performance_caches();
+        }
+    }
+
+    update_option('mvc_holiday_calendar_seeded_v2', 1);
+}
+
 function mvc_get_institutional_hub_payload() {
     $enr_id  = mvc_inst_hub_page_id('enrollment-position', 272);
     $pro_id  = mvc_inst_hub_page_id('college-prospectus', 275);
@@ -489,7 +584,8 @@ function mvc_get_institutional_hub_payload() {
             'pdf_url' => (string) (function_exists('mvc_get_page_meta') ? mvc_get_page_meta($pro_id, 'mvc_prospectus_pdf_url', home_url('/wp-content/uploads/college_prospectus/prospectus_1763966427.pdf')) : ''),
         ),
         'holidays' => array(
-            'rows' => array_values((array) (function_exists('mvc_get_page_array') ? mvc_get_page_array($hol_id, 'mvc_holiday_schedule', mvc_get_default_holiday_schedule()) : mvc_get_default_holiday_schedule())),
+            'rows' => mvc_normalize_holiday_rows(function_exists('mvc_get_page_array') ? mvc_get_page_array($hol_id, 'mvc_holiday_schedule', mvc_get_default_holiday_schedule()) : mvc_get_default_holiday_schedule()),
+            'meta' => mvc_get_holiday_calendar_meta($hol_id),
         ),
         'calendar_matrix' => array(
             'rows' => array_values((array) (function_exists('mvc_get_page_array') ? mvc_get_page_array($cal_id, 'mvc_calendar_monthly_matrix', mvc_get_default_monthly_calendar_matrix()) : mvc_get_default_monthly_calendar_matrix())),
@@ -590,19 +686,22 @@ function mvc_rest_save_institutional_data($request) {
 
         case 'holidays':
             $pid = mvc_inst_hub_page_id('holiday-calendar', 280);
-            $clean = array();
-            foreach ((array) ($params['rows'] ?? array()) as $r) {
-                if (!is_array($r) || trim((string) ($r['occasion'] ?? '')) === '') {
-                    continue;
-                }
-                $clean[] = array(
-                    'occasion' => sanitize_text_field((string) ($r['occasion'] ?? '')),
-                    'nature'   => sanitize_text_field((string) ($r['nature'] ?? '')),
-                    'period'   => sanitize_text_field((string) ($r['period'] ?? '')),
-                    'sanction' => sanitize_text_field((string) ($r['sanction'] ?? '')),
-                );
-            }
+            $clean = mvc_normalize_holiday_rows($params['rows'] ?? array());
             update_post_meta($pid, 'mvc_holiday_schedule', $clean);
+            if (is_array($params['meta'] ?? null)) {
+                $m = $params['meta'];
+                $defaults = mvc_get_default_holiday_calendar_meta();
+                $clean_meta = array(
+                    'authority'              => sanitize_text_field((string) ($m['authority'] ?? $defaults['authority'])),
+                    'title'                  => sanitize_text_field((string) ($m['title'] ?? $defaults['title'])),
+                    'subtitle'               => sanitize_textarea_field((string) ($m['subtitle'] ?? $defaults['subtitle'])),
+                    'total_excl_sundays'     => max(0, (int) ($m['total_excl_sundays'] ?? $defaults['total_excl_sundays'])),
+                    'summer_vacation_days'   => max(0, (int) ($m['summer_vacation_days'] ?? $defaults['summer_vacation_days'])),
+                    'summer_vacation_period' => sanitize_text_field((string) ($m['summer_vacation_period'] ?? $defaults['summer_vacation_period'])),
+                    'footnote'               => sanitize_textarea_field((string) ($m['footnote'] ?? $defaults['footnote'])),
+                );
+                update_post_meta($pid, 'mvc_holiday_calendar_meta', $clean_meta);
+            }
             $message = sprintf('Holiday Calendar saved (%d entries).', count($clean));
             break;
 

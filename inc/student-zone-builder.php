@@ -2864,54 +2864,184 @@ function mvc_render_sz_result() {
  */
 function mvc_render_sz_holiday_calendar() {
     $post_id = mvc_get_sz_page_id('holiday-calendar');
-    $holidays = function_exists('mvc_get_page_array') ? mvc_get_page_array($post_id, 'mvc_holiday_schedule', array()) : array();
+    $default_holidays = function_exists('mvc_get_default_holiday_schedule') ? mvc_get_default_holiday_schedule() : array();
+    $raw_holidays = function_exists('mvc_get_page_array') ? mvc_get_page_array($post_id, 'mvc_holiday_schedule', $default_holidays) : $default_holidays;
+
+    if (function_exists('mvc_normalize_holiday_rows')) {
+        $holidays = mvc_normalize_holiday_rows($raw_holidays);
+    } else {
+        $holidays = array();
+        foreach ((array) $raw_holidays as $r) {
+            if (!is_array($r) || trim((string) ($r['occasion'] ?? '')) === '') {
+                continue;
+            }
+            $holidays[] = array(
+                'occasion'    => (string) ($r['occasion'] ?? ''),
+                'days'        => isset($r['days']) && is_numeric($r['days']) ? max(1, (int) $r['days']) : 1,
+                'date'        => (string) ($r['date'] ?? ($r['period'] ?? '')),
+                'day_of_week' => (string) ($r['day_of_week'] ?? ($r['nature'] ?? '')),
+            );
+        }
+    }
+
+    $meta = function_exists('mvc_get_holiday_calendar_meta') ? mvc_get_holiday_calendar_meta($post_id) : array(
+        'authority'              => 'राज्यपाल सचिवालय, बिहार (Governor’s Secretariat, Bihar)',
+        'title'                  => 'पर्व / अवसर / अवकाश तालिका (Institutional Holiday Calendar)',
+        'subtitle'               => 'महाविद्यालय में लागू राजभवन, बिहार एवं वीर कुंवर सिंह विश्वविद्यालय, आरा द्वारा अनुमोदित पर्व, अवसर, अवकाश के दिनों की संख्या, प्रारंभिक कलैण्डर के अनुसार तिथि एवं सप्ताह के दिनों की आधिकारिक तालिका:',
+        'total_excl_sundays'     => 53,
+        'summer_vacation_days'   => 30,
+        'summer_vacation_period' => '27 मई से 25 जून तक (27 May to 25 June)',
+        'footnote'               => '* चाँद दिखाई देने के अनुसार मुस्लिम त्योहारों के अवकाश की तिथि में परिवर्तन हो सकता है। (Dates of Muslim festivals marked with an asterisk * are subject to moon sighting.)',
+    );
+
+    $total_incl_sundays = 0;
+    foreach ($holidays as $h) {
+        $total_incl_sundays += (int) ($h['days'] ?? 1);
+    }
     ?>
     <div class="mvc-sz-card">
         <div class="mvc-sz-section-header">
             <h2 class="mvc-sz-section-title">
-                Annual Institutional Holiday Calendar
+                <?php echo esc_html($meta['title']); ?>
             </h2>
-            <!-- <span class="mvc-sz-badge">Approved by Chancellor's Secretariat</span> -->
-        </div>
-        <p style="color:var(--mvc-slate-light); font-size:14.5px; line-height:1.6; margin-bottom:20px;">
-            The list of gazetted, executive, and academic recess holidays observed by Maharshi Vishwamitra Mahavidyalaya as officially approved by Raj Bhavan, Patna and Veer Kunwar Singh University, Ara:
-        </p>
-
-        <div class="mvc-sz-table-wrap">
-            <?php if (!empty($holidays)): ?>
-                <table class="mvc-sz-table">
-                    <thead>
-                        <tr>
-                            <th style="width:70px;">Sr. No.</th>
-                            <th>Occasion / Festival</th>
-                            <th>Nature of Observance</th>
-                            <th>Calendar Period</th>
-                            <th>Statutory Sanction</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <?php foreach ($holidays as $idx => $h): ?>
-                            <tr>
-                                <td data-label="Sr. No."><?php echo esc_html($idx + 1); ?></td>
-                                <td data-label="Occasion"><strong><?php echo esc_html($h['occasion']); ?></strong></td>
-                                <td data-label="Nature"><?php echo esc_html($h['nature']); ?></td>
-                                <td data-label="Period"><?php echo esc_html($h['period']); ?></td>
-                                <td data-label="Sanction"><?php echo esc_html($h['sanction']); ?></td>
-                            </tr>
-                        <?php endforeach; ?>
-                    </tbody>
-                </table>
-            <?php else: ?>
-                <p style="color:var(--mvc-slate-light); font-size:14px; margin:0;">No holiday entries configured yet. Manage entries in Pages &amp; Campus Data Hub.</p>
+            <?php if (!empty($meta['authority'])): ?>
+                <span class="mvc-sz-badge"><?php echo esc_html($meta['authority']); ?></span>
             <?php endif; ?>
         </div>
 
-        <div style="margin-top:20px;">
+        <?php if (!empty($meta['subtitle'])): ?>
+            <p style="color:var(--mvc-slate-light); font-size:14.5px; line-height:1.6; margin-bottom:18px;">
+                <?php echo esc_html($meta['subtitle']); ?>
+            </p>
+        <?php endif; ?>
+
+        <?php if (!empty($holidays)): ?>
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:16px;">
+                <div style="position:relative; flex:1 1 280px; max-width:420px;">
+                    <input type="search" id="mvcHolidaySearch" class="mvc-input-control" style="padding:10px 14px; font-size:13.5px;" placeholder="Search occasion, month, date, or day..." aria-label="Search Holiday Calendar">
+                </div>
+                <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; font-size:13px; color:var(--mvc-slate);">
+                    <span id="mvcHolidayMatchCount" style="background:var(--mvc-bg-alt); border:1px solid var(--mvc-border); padding:6px 12px; border-radius:999px; font-weight:700; color:var(--mvc-navy);">
+                        <?php echo esc_html(sprintf('%d Holidays • %d Total Days', count($holidays), $total_incl_sundays)); ?>
+                    </span>
+                </div>
+            </div>
+        <?php endif; ?>
+
+        <div class="mvc-sz-table-wrap">
+            <?php if (!empty($holidays)): ?>
+                <table class="mvc-sz-table" id="mvcHolidayTable">
+                    <thead>
+                        <tr>
+                            <th style="width:85px; text-align:center;">Sr. No.<br><span style="font-weight:500; font-size:11.5px; opacity:0.85;">क्रमांक</span></th>
+                            <th>Occasion / Festival / Holiday<br><span style="font-weight:500; font-size:11.5px; opacity:0.85;">पर्व / अवसर / अवकाश का नाम</span></th>
+                            <th style="width:125px; text-align:center;">No. of Days<br><span style="font-weight:500; font-size:11.5px; opacity:0.85;">अवकाश के दिनों की संख्या</span></th>
+                            <th>Date as per Calendar<br><span style="font-weight:500; font-size:11.5px; opacity:0.85;">प्रारंभिक कलैण्डर के अनुसार तिथि</span></th>
+                            <th>Day(s) of Week<br><span style="font-weight:500; font-size:11.5px; opacity:0.85;">सप्ताह के दिन</span></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <?php foreach ($holidays as $idx => $h):
+                            $days = (int) ($h['days'] ?? 1);
+                            $is_multi = $days > 1;
+                            $day_badge_bg = $is_multi ? '#FEF2F2' : '#EFF6FF';
+                            $day_badge_fg = $is_multi ? 'var(--mvc-maroon)' : 'var(--mvc-navy)';
+                            $day_badge_bd = $is_multi ? '#FECACA' : '#BFDBFE';
+                        ?>
+                            <tr class="mvc-holiday-row">
+                                <td data-label="Sr. No. (क्रमांक)" style="text-align:center; font-weight:700; color:var(--mvc-navy);"><?php echo esc_html($idx + 1); ?></td>
+                                <td data-label="Occasion (पर्व / अवकाश)"><strong><?php echo esc_html($h['occasion']); ?></strong></td>
+                                <td data-label="No. of Days (दिनों की संख्या)" style="text-align:center;">
+                                    <span style="display:inline-block; min-width:38px; padding:3px 10px; border-radius:999px; font-weight:800; font-size:13px; background:<?php echo esc_attr($day_badge_bg); ?>; color:<?php echo esc_attr($day_badge_fg); ?>; border:1px solid <?php echo esc_attr($day_badge_bd); ?>;">
+                                        <?php echo esc_html(sprintf('%02d', $days)); ?>
+                                    </span>
+                                </td>
+                                <td data-label="Date (तिथि)"><?php echo esc_html($h['date']); ?></td>
+                                <td data-label="Day of Week (सप्ताह के दिन)"><?php echo esc_html($h['day_of_week']); ?></td>
+                            </tr>
+                        <?php endforeach; ?>
+                        <tr id="mvcHolidayTotalRow" style="background:#FAF9F6; font-weight:800;">
+                            <td colspan="2" data-label="Summary" style="text-align:right; color:var(--mvc-navy);">अवकाश के कुल दिनों की संख्या (रविवार सहित) / Total Holiday Days (Incl. Sundays):</td>
+                            <td data-label="Total Days" style="text-align:center; color:var(--mvc-maroon); font-size:16px;"><?php echo esc_html($total_incl_sundays); ?> Days</td>
+                            <td colspan="2" data-label="Entries" style="color:var(--mvc-slate-light); font-size:13px;"><?php echo esc_html(count($holidays)); ?> Scheduled Occasions</td>
+                        </tr>
+                    </tbody>
+                </table>
+            <?php else: ?>
+                <p style="color:var(--mvc-slate-light); font-size:14px; margin:0; padding:18px;">No holiday entries configured yet. Manage entries in Pages &amp; Campus Data Hub.</p>
+            <?php endif; ?>
+        </div>
+
+        <!-- Summary Metrics & Statutory Footnote -->
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(230px, 1fr)); gap:16px; margin:22px 0 18px;">
+            <div style="background:var(--mvc-bg-alt); border:1px solid var(--mvc-border); border-left:4px solid var(--mvc-navy); border-radius:10px; padding:16px 18px;">
+                <div style="font-size:12px; font-weight:700; color:var(--mvc-slate-light); text-transform:uppercase; letter-spacing:0.4px;">Total Holidays (Incl. Sundays)</div>
+                <div style="font-size:13px; font-weight:600; color:var(--mvc-navy); margin-top:2px;">अवकाश के कुल दिनों की संख्या (रविवार सहित)</div>
+                <div style="font-size:28px; font-weight:800; color:var(--mvc-maroon); margin-top:6px;"><?php echo esc_html($total_incl_sundays); ?> <span style="font-size:14px; font-weight:700; color:var(--mvc-slate-light);">Days</span></div>
+            </div>
+            <div style="background:var(--mvc-bg-alt); border:1px solid var(--mvc-border); border-left:4px solid var(--mvc-maroon); border-radius:10px; padding:16px 18px;">
+                <div style="font-size:12px; font-weight:700; color:var(--mvc-slate-light); text-transform:uppercase; letter-spacing:0.4px;">Total Holidays (Excl. Sundays)</div>
+                <div style="font-size:13px; font-weight:600; color:var(--mvc-navy); margin-top:2px;">रविवार छोड़कर अवकाश के कुल दिनों की संख्या</div>
+                <div style="font-size:28px; font-weight:800; color:var(--mvc-maroon); margin-top:6px;"><?php echo esc_html((int) ($meta['total_excl_sundays'] ?? 53)); ?> <span style="font-size:14px; font-weight:700; color:var(--mvc-slate-light);">Days</span></div>
+            </div>
+            <div style="background:var(--mvc-bg-alt); border:1px solid var(--mvc-border); border-left:4px solid var(--mvc-gold); border-radius:10px; padding:16px 18px;">
+                <div style="font-size:12px; font-weight:700; color:var(--mvc-slate-light); text-transform:uppercase; letter-spacing:0.4px;">Summer Vacation (Teachers Only)</div>
+                <div style="font-size:13px; font-weight:600; color:var(--mvc-navy); margin-top:2px;">ग्रीष्मावकाश (केवल शिक्षकों के लिए)</div>
+                <div style="font-size:28px; font-weight:800; color:var(--mvc-navy); margin-top:6px;"><?php echo esc_html((int) ($meta['summer_vacation_days'] ?? 30)); ?> <span style="font-size:14px; font-weight:700; color:var(--mvc-slate-light);">Days</span></div>
+                <?php if (!empty($meta['summer_vacation_period'])): ?>
+                    <div style="font-size:12.5px; font-weight:700; color:var(--mvc-maroon); margin-top:4px;"><?php echo esc_html($meta['summer_vacation_period']); ?></div>
+                <?php endif; ?>
+            </div>
+        </div>
+
+        <?php if (!empty($meta['footnote'])): ?>
+            <div style="background:#FFFBEB; border:1px solid #FDE68A; border-left:4px solid #D97706; border-radius:10px; padding:14px 18px; color:#78350F; font-size:13.5px; line-height:1.6; margin-bottom:20px;">
+                <strong>Note / टिप्पणी:</strong> <?php echo esc_html($meta['footnote']); ?>
+            </div>
+        <?php endif; ?>
+
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-top:20px;">
             <a href="<?php echo esc_url(home_url('/academic-calendar/')); ?>" class="mvc-btn mvc-btn-primary">
-                View Detailed Academic Calendar (Teaching, CIA & Exams) &rarr;
+                View Detailed Academic Calendar (Teaching, CIA &amp; Exams) &rarr;
             </a>
+            <?php if (current_user_can('manage_options') || current_user_can('mvc_review_content')): ?>
+                <a href="<?php echo esc_url(admin_url('admin.php?page=mvc-command-center&section=institutional-data&inst_tab=holidays')); ?>" class="mvc-btn mvc-btn-outline">
+                    ✏️ Manage Holidays in Admin Hub
+                </a>
+            <?php endif; ?>
         </div>
     </div>
+    <?php if (!empty($holidays)): ?>
+        <script>
+            document.addEventListener('DOMContentLoaded', function() {
+                var input = document.getElementById('mvcHolidaySearch');
+                var table = document.getElementById('mvcHolidayTable');
+                var badge = document.getElementById('mvcHolidayMatchCount');
+                if (!input || !table) return;
+                var rows = Array.prototype.slice.call(table.querySelectorAll('tbody tr.mvc-holiday-row'));
+                var totalRow = document.getElementById('mvcHolidayTotalRow');
+                var totalEntries = rows.length;
+                var totalDaysAll = <?php echo (int) $total_incl_sundays; ?>;
+                input.addEventListener('input', function() {
+                    var q = (input.value || '').trim().toLowerCase();
+                    var visible = 0;
+                    rows.forEach(function(tr) {
+                        var match = !q || tr.textContent.toLowerCase().indexOf(q) !== -1;
+                        tr.style.display = match ? '' : 'none';
+                        if (match) visible++;
+                    });
+                    if (totalRow) {
+                        totalRow.style.display = q ? 'none' : '';
+                    }
+                    if (badge) {
+                        badge.textContent = q
+                            ? (visible + ' of ' + totalEntries + ' Holidays shown')
+                            : (totalEntries + ' Holidays • ' + totalDaysAll + ' Total Days');
+                    }
+                });
+            });
+        </script>
+    <?php endif; ?>
     <?php
 }
 

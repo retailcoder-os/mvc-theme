@@ -6,7 +6,9 @@
     let sanctionedLoading = false;
     let instLoading = false;
     let activeSanctionedTab = 'seats';
-    let activeInstTab = 'enrollment';
+    const urlParams = new URLSearchParams(window.location.search || '');
+    const initialInstTab = urlParams.get('inst_tab');
+    let activeInstTab = ['enrollment', 'prospectus', 'holidays', 'library', 'vksu', 'campus'].includes(initialInstTab) ? initialInstTab : 'enrollment';
     let activeCampusListKey = 'ec_facilities';
 
     function esc(str) {
@@ -515,13 +517,14 @@
         }
     };
 
-    function bindGenericTable(tbodyId, rows, cols, onMediaPick) {
+    function bindGenericTable(tbodyId, rows, cols, onMediaPick, opts) {
         const tbody = document.getElementById(tbodyId);
         if (!tbody) return;
+        const cfg = opts || {};
         tbody.innerHTML = '';
         rows.forEach((row, i) => {
             const tr = document.createElement('tr');
-            let cells = '';
+            let cells = cfg.showIndex ? '<td style="font-weight:700; color:var(--mvc-navy); text-align:center;">' + (i + 1) + '</td>' : '';
             cols.forEach(c => {
                 const val = row[c.key] !== undefined && row[c.key] !== null ? row[c.key] : '';
                 if (c.type === 'checkbox') {
@@ -529,7 +532,8 @@
                 } else if (c.type === 'media') {
                     cells += '<td><div style="display:flex; gap:4px;"><input type="text" class="mvc-input" style="padding:5px 7px;" data-col="' + esc(c.key) + '" data-i="' + i + '" value="' + esc(val) + '"><button type="button" class="mvc-btn mvc-btn-outline" style="padding:4px 8px;" data-pick="' + esc(c.key) + ':' + i + '">📁</button></div></td>';
                 } else {
-                    cells += '<td><input type="' + (c.type || 'text') + '" class="mvc-input" style="padding:5px 7px;" data-col="' + esc(c.key) + '" data-i="' + i + '" value="' + esc(val) + '"></td>';
+                    const extra = c.type === 'number' && c.min !== undefined ? ' min="' + c.min + '"' : '';
+                    cells += '<td><input type="' + (c.type || 'text') + '" class="mvc-input" style="padding:5px 7px;" data-col="' + esc(c.key) + '" data-i="' + i + '" value="' + esc(val) + '"' + extra + '></td>';
                 }
             });
             cells += '<td><div style="display:flex; gap:4px;"><button type="button" class="mvc-btn mvc-btn-outline" style="padding:4px 7px;" data-mv="' + i + ':-1">↑</button><button type="button" class="mvc-btn mvc-btn-outline" style="padding:4px 7px;" data-mv="' + i + ':1">↓</button><button type="button" class="mvc-btn mvc-btn-danger" style="padding:4px 7px;" data-rm="' + i + '">✕</button></div></td>';
@@ -543,6 +547,7 @@
                 const idx = parseInt(el.getAttribute('data-i'), 10);
                 const k = el.getAttribute('data-col');
                 rows[idx][k] = el.type === 'checkbox' ? el.checked : (el.type === 'number' ? (parseInt(el.value, 10) || 0) : el.value);
+                if (typeof cfg.onChange === 'function') cfg.onChange(rows);
             });
         });
         tbody.querySelectorAll('[data-pick]').forEach(btn => {
@@ -650,15 +655,34 @@
             };
         } else if (activeInstTab === 'holidays') {
             const hols = instState.holidays.rows || [];
+            const holMeta = instState.holidays.meta || {};
             const mat = instState.calendar_matrix.rows || [];
+            const sumHolDays = () => hols.reduce((acc, r) => acc + Math.max(0, parseInt(r.days, 10) || 0), 0);
             root.innerHTML = `
                 <div class="mvc-card" style="padding:20px; margin-bottom:20px;">
                     <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:14px;">
-                        <div><h3 style="margin:0; font-size:16px; color:var(--mvc-navy);">Holiday Calendar (/holiday-calendar/)</h3></div>
+                        <div>
+                            <h3 style="margin:0; font-size:16px; color:var(--mvc-navy);">Holiday Calendar (/holiday-calendar/)</h3>
+                            <div style="font-size:12px; color:var(--mvc-text-muted); margin-top:2px;">
+                                Entries: <strong>${hols.length}</strong> &bull; Total Holiday Days (Incl. Sundays): <strong id="mvcHolDaysTotal">${sumHolDays()}</strong>
+                            </div>
+                        </div>
                         <button type="button" class="mvc-btn mvc-btn-outline" id="mvcAddHolBtn">+ Add Holiday</button>
                     </div>
-                    <div style="overflow-x:auto;"><table class="mvc-table" style="width:100%;"><thead><tr><th>Occasion / Festival</th><th>Nature</th><th>Period</th><th>Sanction</th><th>Actions</th></tr></thead><tbody id="mvcHolBody"></tbody></table></div>
-                    <div style="display:flex; justify-content:flex-end; margin-top:14px;"><button type="button" class="mvc-btn mvc-btn-primary" id="mvcSaveHolBtn">💾 Save Holiday Calendar</button></div>
+                    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:12px; background:#F8FAFC; border:1px solid #E2E8F0; border-radius:10px; padding:14px; margin-bottom:16px;">
+                        <div><label style="font-weight:700; font-size:12px;">Issuing Authority / Header</label><input type="text" id="mvcHolAuthority" class="mvc-input" value="${esc(holMeta.authority)}"></div>
+                        <div><label style="font-weight:700; font-size:12px;">Table Section Title</label><input type="text" id="mvcHolTitle" class="mvc-input" value="${esc(holMeta.title)}"></div>
+                        <div><label style="font-weight:700; font-size:12px;">Total Holidays (Excl. Sundays)</label><input type="number" min="0" id="mvcHolExclSun" class="mvc-input" value="${esc(holMeta.total_excl_sundays)}"></div>
+                        <div><label style="font-weight:700; font-size:12px;">Summer Vacation Days (Teachers)</label><input type="number" min="0" id="mvcHolSummerDays" class="mvc-input" value="${esc(holMeta.summer_vacation_days)}"></div>
+                        <div><label style="font-weight:700; font-size:12px;">Summer Vacation Period</label><input type="text" id="mvcHolSummerPeriod" class="mvc-input" value="${esc(holMeta.summer_vacation_period)}"></div>
+                        <div><label style="font-weight:700; font-size:12px;">Moon Sighting / Statutory Footnote</label><input type="text" id="mvcHolFootnote" class="mvc-input" value="${esc(holMeta.footnote)}"></div>
+                        <div style="grid-column:1 / -1;"><label style="font-weight:700; font-size:12px;">Calendar Subtitle / Description</label><textarea id="mvcHolSubtitle" rows="2" class="mvc-input">${esc(holMeta.subtitle)}</textarea></div>
+                    </div>
+                    <div style="overflow-x:auto;"><table class="mvc-table" style="width:100%;"><thead><tr><th style="width:50px; text-align:center;">#</th><th>Occasion / Festival Name (पर्व / अवसर / अवकाश का नाम)</th><th style="width:90px;">Days (संख्या)</th><th>Date as per Calendar (तिथि)</th><th>Day(s) of Week (सप्ताह के दिन)</th><th style="width:115px;">Actions</th></tr></thead><tbody id="mvcHolBody"></tbody></table></div>
+                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-top:14px;">
+                        <div style="font-size:12.5px; color:var(--mvc-text-muted);">Live Total (Incl. Sundays): <strong id="mvcHolDaysTotalFoot">${sumHolDays()} Days</strong> across ${hols.length} entries</div>
+                        <button type="button" class="mvc-btn mvc-btn-primary" id="mvcSaveHolBtn">💾 Save Holiday Calendar</button>
+                    </div>
                 </div>
                 <div class="mvc-card" style="padding:20px;">
                     <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:14px;">
@@ -669,14 +693,40 @@
                     <div style="display:flex; justify-content:flex-end; margin-top:14px;"><button type="button" class="mvc-btn mvc-btn-primary" id="mvcSaveMatBtn">💾 Save Monthly Matrix</button></div>
                 </div>
             `;
-            bindGenericTable('mvcHolBody', hols, [{ key: 'occasion' }, { key: 'nature' }, { key: 'period' }, { key: 'sanction' }], renderInstitutionalDataHub);
+            const updateHolTotalBadge = () => {
+                const total = sumHolDays();
+                const topEl = document.getElementById('mvcHolDaysTotal');
+                const footEl = document.getElementById('mvcHolDaysTotalFoot');
+                if (topEl) topEl.textContent = String(total);
+                if (footEl) footEl.textContent = total + ' Days';
+            };
+            bindGenericTable('mvcHolBody', hols, [
+                { key: 'occasion' },
+                { key: 'days', type: 'number', min: 1 },
+                { key: 'date' },
+                { key: 'day_of_week' }
+            ], renderInstitutionalDataHub, { showIndex: true, onChange: updateHolTotalBadge });
             bindGenericTable('mvcMatBody', mat, [
                 { key: 'month' }, { key: 'cal_days', type: 'number' }, { key: 'sundays_holidays', type: 'number' },
                 { key: 'teaching_days', type: 'number' }, { key: 'progress', type: 'number' }, { key: 'primary_activity' }
             ], renderInstitutionalDataHub);
-            document.getElementById('mvcAddHolBtn').onclick = () => { hols.push({ occasion: '', nature: 'Gazetted Holiday', period: '', sanction: 'VKSU Calendar' }); renderInstitutionalDataHub(); };
+            document.getElementById('mvcAddHolBtn').onclick = () => { hols.push({ occasion: '', days: 1, date: '', day_of_week: '' }); renderInstitutionalDataHub(); };
             document.getElementById('mvcAddMatBtn').onclick = () => { mat.push({ month: '', cal_days: 30, sundays_holidays: 6, teaching_days: 24, progress: 96, primary_activity: '' }); renderInstitutionalDataHub(); };
-            document.getElementById('mvcSaveHolBtn').onclick = function () { saveInstSection(this, { section: 'holidays', rows: hols }); };
+            document.getElementById('mvcSaveHolBtn').onclick = function () {
+                saveInstSection(this, {
+                    section: 'holidays',
+                    rows: hols,
+                    meta: {
+                        authority: document.getElementById('mvcHolAuthority').value,
+                        title: document.getElementById('mvcHolTitle').value,
+                        subtitle: document.getElementById('mvcHolSubtitle').value,
+                        total_excl_sundays: parseInt(document.getElementById('mvcHolExclSun').value, 10) || 0,
+                        summer_vacation_days: parseInt(document.getElementById('mvcHolSummerDays').value, 10) || 0,
+                        summer_vacation_period: document.getElementById('mvcHolSummerPeriod').value,
+                        footnote: document.getElementById('mvcHolFootnote').value
+                    }
+                });
+            };
             document.getElementById('mvcSaveMatBtn').onclick = function () { saveInstSection(this, { section: 'calendar_matrix', rows: mat }); };
         } else if (activeInstTab === 'library') {
             const lib = instState.library || {};
